@@ -1,0 +1,148 @@
+<body>
+<style>.seg{display:flex;flex-wrap:wrap;max-width:100%;width:fit-content}.rank{list-style:none;margin:0;padding:0;display:grid;gap:10px}.rank li{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:6px}.rank .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.rank .pg{text-decoration:none;color:inherit;font-family:"IBM Plex Mono",monospace;font-size:12px;border:1px solid var(--line);border-radius:4px;padding:1px 6px}.rank .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.rank .bar i{display:block;height:100%;background:#C9A227}.rank .pro{color:#2F7A4B}.rank .con{color:#A3423A}.rank b.nm{font-size:16px}.selrow{display:grid;gap:6px}.selrow>span{font-size:13px;opacity:.8}.dots{font-family:"IBM Plex Mono",monospace;letter-spacing:1px}td.c{text-align:center}#sel{margin-bottom:16px}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Selection · Page 20</div>
+    <h1>Valve Selection Guide</h1>
+    <p class="lede">Pulling the guide together: describe the job and the selector ranks the valve types from pages 1–16 with reasons for and against each. Below it are a comparison of every type, a pressure–temperature rating calculator for ASME classes, end connections, and the shell and seat tests valves are built and inspected to.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#sel">Selector</a><a href="#cmp">Comparison</a><a href="#pt">Pressure ratings</a><a href="#ends">End connections</a><a href="#test">Testing and leakage</a><a href="#act">Actuation</a><a href="#steps">Checklist</a>
+    </nav>
+  </header>
+
+  <section class="card stack" id="sel">
+    <h2>Selector</h2>
+    <div class="selrow"><span>What should the valve do?</span>
+      <div class="seg" role="group" aria-label="Function">
+        <button type="button" data-k="fn" data-v="onoff" aria-pressed="true">Isolate (on/off)</button>
+        <button type="button" data-k="fn" data-v="throttle" aria-pressed="false">Throttle / control</button>
+        <button type="button" data-k="fn" data-v="check" aria-pressed="false">Stop backflow</button>
+        <button type="button" data-k="fn" data-v="relief" aria-pressed="false">Overpressure relief</button>
+        <button type="button" data-k="fn" data-v="reduce" aria-pressed="false">Reduce pressure</button>
+        <button type="button" data-k="fn" data-v="switch" aria-pressed="false">Switch / mix / divert</button>
+      </div></div>
+    <div class="selrow"><span>Fluid</span>
+      <div class="seg" role="group" aria-label="Fluid">
+        <button type="button" data-k="fl" data-v="clean" aria-pressed="true">Clean liquid</button>
+        <button type="button" data-k="fl" data-v="gas" aria-pressed="false">Gas or steam</button>
+        <button type="button" data-k="fl" data-v="slurry" aria-pressed="false">Slurry or solids</button>
+        <button type="button" data-k="fl" data-v="corr" aria-pressed="false">Corrosive</button>
+        <button type="button" data-k="fl" data-v="san" aria-pressed="false">Sanitary</button>
+      </div></div>
+    <div class="selrow"><span>Line size</span>
+      <div class="seg" role="group" aria-label="Size">
+        <button type="button" data-k="sz" data-v="0" aria-pressed="false">2 in and under</button>
+        <button type="button" data-k="sz" data-v="1" aria-pressed="true">2–12 in</button>
+        <button type="button" data-k="sz" data-v="2" aria-pressed="false">Over 12 in</button>
+      </div></div>
+    <div class="selrow"><span>Pressure</span>
+      <div class="seg" role="group" aria-label="Pressure">
+        <button type="button" data-k="pr" data-v="0" aria-pressed="true">Low (Class 150)</button>
+        <button type="button" data-k="pr" data-v="1" aria-pressed="false">Medium (300–600)</button>
+        <button type="button" data-k="pr" data-v="2" aria-pressed="false">High (900+)</button>
+      </div></div>
+    <div class="selrow"><span>What matters most?</span>
+      <div class="seg" role="group" aria-label="Priority">
+        <button type="button" data-k="pi" data-v="0" aria-pressed="true">Tight shutoff</button>
+        <button type="button" data-k="pi" data-v="1" aria-pressed="false">Low pressure drop</button>
+        <button type="button" data-k="pi" data-v="2" aria-pressed="false">Fast operation</button>
+        <button type="button" data-k="pi" data-v="3" aria-pressed="false">Low cost</button>
+        <button type="button" data-k="pi" data-v="4" aria-pressed="false">Compact</button>
+      </div></div>
+    <p class="note" id="selnote"></p>
+    <ol class="rank" id="rank"></ol>
+    <p class="note">The ranking is a starting point from general practice, not a substitute for the valve maker's data, your company specs or a process engineer. Control valves with positioners are covered in the Industrial Instrumentation Guide.</p>
+  </section>
+
+  <div class="grid2">
+    <section class="card stack full" id="cmp">
+      <h2>Comparison</h2>
+      <p class="note">● good · ◐ fair · ○ poor or not suitable</p>
+      <div class="tblwrap"><table id="cmpT"></table></div>
+    </section>
+
+    <section class="card stack" id="pt">
+      <h2>Pressure–temperature ratings</h2>
+      <p>An ASME class isn't a pressure: the allowed pressure falls as temperature rises. Values below are for Group 1.1 carbon steel (A105 forgings, A216 WCB castings) from ASME B16.5 / B16.34 standard class; other materials have their own tables.</p>
+      <div class="selrow"><span>Class</span>
+        <div class="seg" role="group" aria-label="Class">
+          <button type="button" data-k="cl" data-v="0" aria-pressed="true">150</button>
+          <button type="button" data-k="cl" data-v="1" aria-pressed="false">300</button>
+          <button type="button" data-k="cl" data-v="2" aria-pressed="false">600</button>
+        </div></div>
+      <label for="tmp">Design temperature</label>
+      <div class="ctl-row"><input id="tmp" type="range" min="-20" max="800" step="10" value="100"><b class="result" id="tmpV">—</b></div>
+      <div class="readouts"><div class="ro"><span>Maximum working pressure</span><b id="ptOut">—</b></div></div>
+      <svg id="ptChart" viewBox="0 0 520 200" width="100%" role="img" aria-label="Pressure-temperature rating curves for Class 150, 300 and 600"></svg>
+      <p class="note">Check the current edition and the actual material group before relying on a number. Classes 900, 1500 and 2500 are 1.5×, 2.5× and about 4.2× Class 600.</p>
+    </section>
+
+    <section class="card stack" id="ends">
+      <h2>End connections</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Where used</th><th>Watch for</th></tr></thead>
+        <tbody>
+          <tr><td>Flanged, raised face (RF)</td><td>Most process piping, Class 150–600</td><td>Gasket type and bolt torque; ASME B16.5 / B16.47</td></tr>
+          <tr><td>Flanged, ring joint (RTJ)</td><td>High pressure and temperature, oil and gas</td><td>Ring and groove must match; no reuse of rings</td></tr>
+          <tr><td>Butt weld (BW)</td><td>High pressure, steam, no-leak service</td><td>Remove soft seats before welding; B16.25 bevels</td></tr>
+          <tr><td>Socket weld (SW)</td><td>Small bore (2 in and under)</td><td>1/16 in gap at the socket bottom</td></tr>
+          <tr><td>Threaded (NPT)</td><td>Small, low-pressure utilities</td><td>Not for cyclic, high-temperature or toxic service</td></tr>
+          <tr><td>Wafer / lug</td><td>Butterfly and check valves between flanges</td><td>Wafer can't be used for dead-end service; lug can</td></tr>
+          <tr><td>Grooved</td><td>Water, fire protection, HVAC</td><td>Coupling rating and gasket</td></tr>
+          <tr><td>Tri-clamp (sanitary)</td><td>Food, dairy, pharma</td><td>Gasket material and hygienic design (ASME BPE, 3-A)</td></tr>
+          <tr><td>Compression / tube fittings</td><td>Instrument tubing</td><td>Make up to the maker's gauge; don't mix brands</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="test">
+      <h2>Testing and leakage</h2>
+      <ul class="tight">
+        <li><b>Shell test:</b> body and bonnet with water at 1.5× the 100 °F rating, valve part open: no visible leakage (API 598, ISO 5208, API 6D).</li>
+        <li><b>Seat (closure) test:</b> high-pressure liquid at 1.1× the rating, and/or low-pressure air at 60–100 psi; allowed leakage depends on valve type and standard.</li>
+        <li><b>Backseat test</b> for gate and globe valves with a backseat.</li>
+        <li><b>Control valve leakage classes</b> (ANSI/FCI 70-2, IEC 60534-4): Class II–IV metal seats, Class V tight metal, Class VI soft seats (bubbles per minute).</li>
+        <li><b>Fire-safe</b> (API 607 / ISO 10497) and <b>fugitive emissions</b> (ISO 15848, API 622/624) where required.</li>
+        <li>MSS SP-61 covers pressure testing of general-purpose valves; MSS SP-25 covers body markings.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="act">
+      <h2>Actuation</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Need</th><th>Choose</th><th>Page</th></tr></thead>
+        <tbody>
+          <tr><td>Manual, small valve</td><td>Lever or handwheel</td><td>17</td></tr>
+          <tr><td>Manual, high torque</td><td>Worm or bevel gearbox</td><td>17</td></tr>
+          <tr><td>Remote on/off, fail-safe</td><td>Pneumatic spring-return</td><td>19</td></tr>
+          <tr><td>Remote on/off, no air on site</td><td>Electric actuator (with battery or spring for fail-safe)</td><td>18</td></tr>
+          <tr><td>Small lines, fast and cheap</td><td>Solenoid valve</td><td>15</td></tr>
+          <tr><td>Large multi-turn valves</td><td>Electric multi-turn (MOV)</td><td>18</td></tr>
+          <tr><td>Modulating control</td><td>Control valve with positioner</td><td>Instrument guide</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="steps">
+      <h2>Selection checklist</h2>
+      <ol class="tight">
+        <li>Function: isolate, throttle, check, relieve, regulate or switch.</li>
+        <li>Fluid: phase, solids, corrosion, temperature, cleanliness.</li>
+        <li>Pressure and temperature: pick the class from the P–T table at the worst case.</li>
+        <li>Shutoff: what leakage is acceptable; is bubble-tight or double block and bleed needed?</li>
+        <li>Pressure drop and flow capacity (Cv) when open.</li>
+        <li>Materials: body, trim, seats, packing and gaskets for the fluid.</li>
+        <li>End connections to match the pipe spec.</li>
+        <li>Operation: manual or actuated, speed, fail position, torque with margin.</li>
+        <li>Standards and tests: design code, fire-safe, emissions, certificates.</li>
+        <li>Maintenance: access, spares, in-line repair, cost over its life.</li>
+      </ol>
+    </section>
+
+    <section class="card stack full">
+      <h2>Guide pages</h2>
+      <p class="note">01 Gate · 02 Globe · 03 Ball · 04 Butterfly · 05 Plug · 06 Knife gate · 07 Needle and manifolds · 08 Diaphragm · 09 Pinch · 10 Swing check · 11 Lift and piston check · 12 Dual-plate check · 13 Pressure safety valve · 14 Regulator · 15 Solenoid · 16 Three-way · 17 Manual operators · 18 Electric actuator · 19 Pneumatic actuators · 20 Selection</p>
+      <p class="warnbox">A valve is a pressure boundary. Never substitute a different valve type, class, material or end connection without checking it against the pipe spec and getting the change approved.</p>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vibration Analysis: Reading the Spectrum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Maintenance strategy · Page 59</div>
+    <h1>Vibration Analysis: Reading the Spectrum</h1>
+    <p class="lede">An overall vibration number tells you something is wrong. The spectrum tells you what. Walk the route on a motor-driven pump: put the accelerometer on each bearing in the horizontal, vertical and axial directions, read the spectrum and waveform, and name the fault. Each machine hides a different problem: unbalance, misalignment, looseness, a bearing defect, cavitation, or nothing at all.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#read">Reading a spectrum</a><a href="#faults">Fault signatures</a><a href="#freq">Bearing frequencies</a><a href="#levels">Alarm levels</a><a href="#data">Taking good data</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Motor and pump with measurement points">
+      <div class="figure">
+        <svg id="rig" viewBox="-76 -58 152 100" role="img" aria-label="Isometric view of a motor driving an end-suction pump through a flexible coupling on a baseplate. Measurement points at the motor outboard and inboard bearings and the pump inboard and outboard bearings, an accelerometer on the selected point and direction, and a data collector."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Point</span>
+          <div class="seg" role="group" aria-label="Measurement point"><button type="button" data-pt="MOB" aria-pressed="false">MOB</button><button type="button" data-pt="MIB" aria-pressed="false">MIB</button><button type="button" data-pt="PIB" aria-pressed="true">PIB</button><button type="button" data-pt="POB" aria-pressed="false">POB</button></div>
+          <div class="seg" role="group" aria-label="Direction"><button type="button" data-dr="H" aria-pressed="true">H</button><button type="button" data-dr="V" aria-pressed="false">V</button><button type="button" data-dr="A" aria-pressed="false">A</button></div>
+          <button class="btn" type="button" id="bMeas">Measure</button>
+        </div>
+        <div class="cfg">
+          <label for="dg">Diagnosis</label>
+          <select id="dg"><option value="">— choose —</option><option value="ok">No significant fault</option><option value="unb">Unbalance</option><option value="mis">Misalignment</option><option value="loose">Mechanical looseness</option><option value="brg">Rolling bearing defect (outer race)</option><option value="cav">Cavitation</option></select>
+          <button class="btn" type="button" id="bDx">Submit</button>
+          <button class="btn" type="button" id="bNew">Next machine</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Point</span><b id="roPt">—</b></div>
+          <div class="ro"><span>Overall</span><b id="roO">—</b></div>
+          <div class="ro"><span>ISO zone</span><b id="roZ">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 330" width="100%" role="img" aria-label="Velocity spectrum from 0 to 600 Hz with markers at 1x, 2x, the bearing outer race frequency and vane pass; time waveform; and the table of readings taken"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="read">
+      <h2>Reading a spectrum</h2>
+      <ul class="tight">
+        <li>The spectrum (FFT) splits the vibration into frequencies. The tallest peaks tell you what's shaking the machine.</li>
+        <li>Everything is judged against <b>running speed (1x)</b>. This pump runs at 1780 rpm: 1x = 29.7 Hz.</li>
+        <li>Peaks at whole multiples (2x, 3x…) are <b>harmonics</b>. Peaks that aren't multiples of 1x often come from bearings.</li>
+        <li><b>Direction matters</b>: radial (H, V) versus axial (A) separates unbalance from misalignment.</li>
+        <li>The <b>waveform</b> shows what the spectrum hides: impacts from a bearing defect, randomness from cavitation, truncation from looseness.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="faults">
+      <h2>Fault signatures</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Fault</th><th>Spectrum</th><th>Where</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>Unbalance</td><td>High 1x, little else</td><td>Radial, H usually &gt; V; low axial</td><td>Clean or balance the rotor</td></tr>
+          <tr><td>Misalignment</td><td>High 1x and 2x</td><td>Axial at the coupling-end bearings</td><td>Laser align (page 09)</td></tr>
+          <tr><td>Looseness</td><td>Many harmonics, often ½x steps</td><td>Strongest vertical at the loose part</td><td>Tighten, fix soft foot, grout</td></tr>
+          <tr><td>Bearing defect</td><td>Non-synchronous peaks (BPFO) and harmonics</td><td>Radial at that bearing</td><td>Plan replacement (page 55)</td></tr>
+          <tr><td>Cavitation</td><td>Broadband noise, vane pass</td><td>Pump end, varies with flow</td><td>Check NPSH, suction (page 01)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="freq">
+      <h2>Bearing frequencies</h2>
+      <ul class="tight">
+        <li>Each bearing has defect frequencies set by its geometry: outer race (BPFO), inner race (BPFI), ball spin (BSF) and cage (FTF).</li>
+        <li>BPFO = (n/2) × RPM/60 × (1 − d/D·cos θ), with n balls of diameter d on pitch diameter D.</li>
+        <li>For this pump's 6311: BPFO ≈ 3.08x = 91.4 Hz; BPFI ≈ 4.92x = 146 Hz.</li>
+        <li>Early bearing damage shows first at high frequency (ultrasound, enveloping/demodulation) long before the overall velocity rises.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="levels">
+      <h2>Alarm levels</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Zone</th><th>mm/s RMS</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>≤ 1.4</td><td>Newly commissioned machines</td></tr>
+          <tr><td>B</td><td>1.4–2.8</td><td>Acceptable for long-term running</td></tr>
+          <tr><td>C</td><td>2.8–4.5</td><td>Not for long-term running: plan action</td></tr>
+          <tr><td>D</td><td>&gt; 4.5</td><td>Damage likely</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">ISO 10816-3 / 20816-3, group 2 machines (15–300 kW) on rigid foundations. Trends against the machine's own baseline matter more than any one number.</p>
+    </section>
+
+    <section class="card stack" id="data">
+      <h2>Taking good data</h2>
+      <ul class="tight">
+        <li>Same point, same direction, same mounting every time: mark the spot or fit a target pad.</li>
+        <li>Magnet on a clean, flat, bare-metal spot, as close to the bearing load zone as possible.</li>
+        <li>Note the operating condition (flow, load, speed). Cavitation and some faults change with flow.</li>
+        <li>Velocity for general machine health (10–1000 Hz); acceleration and enveloping for bearings and gears.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Judging by overall only</td><td>Bearing defects missed until late</td><td>Look at the spectrum and waveform</td></tr>
+          <tr><td class="sym">Skipping the axial reading</td><td>Misalignment called unbalance</td><td>H, V and A at the coupling-end bearings</td></tr>
+          <tr><td class="sym">Measuring on a guard or cover</td><td>Cover resonance, not the bearing</td><td>Bare metal on the bearing housing</td></tr>
+          <tr><td class="sym">Balancing a misaligned machine</td><td>Weights fix nothing; it comes back</td><td>Diagnose first, then act</td></tr>
+          <tr><td class="sym">One reading, no trend</td><td>No idea if it's getting worse</td><td>Trend against the baseline</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Keep cables and hands clear of rotating couplings and shafts: measure with guards in place, on the bearing housings only.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#3E86C9"></i>Spectrum</li>
+        <li><i style="background:#E08A2A"></i>1x and harmonics markers</li>
+        <li><i style="background:#B4235A"></i>Bearing defect markers (BPFO)</li>
+        <li><i style="background:#2F9E5B"></i>Vane pass</li>
+        <li><i style="background:#F2C230"></i>Accelerometer</li>
+      </ul>
+      <div class="pid">
+        <svg width="120" height="80" viewBox="0 0 120 80" aria-label="ISA symbol for a vibration transmitter VT">
+          <circle cx="60" cy="40" r="24" fill="none" stroke="currentColor" stroke-width="2"/>
+          <text x="60" y="37" text-anchor="middle" font-size="13" font-family="IBM Plex Mono, monospace" fill="currentColor">VT</text>
+          <text x="60" y="53" text-anchor="middle" font-size="12" font-family="IBM Plex Mono, monospace" fill="currentColor">210</text>
+        </svg>
+        <p>Permanently mounted vibration transmitters (VT) send a 4–20 mA overall to the DCS. Route-based data collection gives the full spectrum.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model with simplified signatures. Real spectra mix faults, and a diagnosis is confirmed by trend, phase and inspection.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=2.9;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+initSvg(null);
+CO={L:-66,R:66,top:-50,bot:34,gap:11};
+const F1=1780/60,VP=6*F1,BPFO=3.08*F1,ZA=4;
+const PT={MOB:{x:-10.4,r:3.0,pump:false,cpl:false},MIB:{x:-3.6,r:3.0,pump:false,cpl:true},PIB:{x:0.9,r:1.9,pump:true,cpl:true},POB:{x:5.1,r:1.9,pump:true,cpl:false}};
+const FAULTS=['ok','unb','mis','loose','brg','cav'];
+const S={pt:'PIB',dr:'H',fault:'unb',reads:[],cur:null,score:0,n:0,done:false,msg:'',rot:0,seed:1};
+PARTS=[
+{n:1,name:'Induction motor',c:'#3D6A99',a:()=>[-7,0,7],does:'Drives the pump at 1780 rpm (29.7 Hz).',fails:'Unbalance, bearing wear, electrical faults at 2× line frequency (120 Hz).',tip:'Electrical vibration disappears the instant power is cut; mechanical coasts down.',spec:'50 hp, 1780 rpm.'},
+{n:2,name:'Motor bearings (MOB, MIB)',c:'#5A86B8',a:()=>[-3.6,0,7],does:'Outboard (fan end) and inboard (drive end) measurement points.',fails:'Bearing wear; misalignment shows axially at the inboard bearing.',tip:'Measure on the end bell over the bearing, not on the fan cover.',spec:'H, V and A at each.'},
+{n:3,name:'Flexible coupling',c:'#E08A2A',a:()=>[-1.2,0,5.3],does:'Transmits torque and takes up small misalignment.',fails:'Misalignment shows as high 1x and 2x, strongest axially near the coupling.',tip:'Laser align to the shop tolerance (page 09).',spec:'—'},
+{n:4,name:'Pump bearing frame (PIB, POB)',c:'#8E99A4',a:()=>[3,0,5.9],does:'Holds the pump bearings. PIB is the coupling end, POB the impeller end.',fails:'Bearing defects, looseness at the frame foot, oil problems.',tip:'The 6311 here: BPFO = 91.4 Hz.',spec:'6311 bearings.'},
+{n:5,name:'Pump casing and impeller',c:'#A3ADB7',a:()=>[7.8,0,7.6],does:'Six-vane impeller: vane pass = 6 × 29.7 = 178 Hz.',fails:'Cavitation, recirculation, impeller unbalance from wear or buildup.',tip:'Check whether the vibration changes with flow.',spec:'6 vanes.'},
+{n:6,name:'Baseplate and hold-down bolts',c:'#5B6670',a:()=>[-11,3.4,0.6],does:'Ties motor and pump together on a rigid, grouted base.',fails:'Loose bolts, cracked grout, soft foot: looseness harmonics.',tip:'Check foot bolts with the machine running using the phase or a stethoscope.',spec:'—'},
+{n:7,name:'Accelerometer',c:'#F2C230',a:()=>{const p=sPos();return p;},does:'Measures vibration at the selected point and direction; the collector integrates it to velocity.',fails:'Loose magnet, measuring on paint or a guard.',tip:'Same spot, same direction, every time.',spec:'100 mV/g.'},
+{n:8,name:'Data collector',c:'#2A3036',a:()=>[2.5,7,2.4],does:'Records spectra and waveforms on a route and uploads them for trending.',fails:'Wrong route point selected.',tip:'Check the point name before pressing collect.',spec:'Fmax 600 Hz, 1 Hz resolution here.'}
+];
+function sPos(){const p=PT[S.pt],ax=p.x+(S.pt==='MOB'?-0.4:0);return S.dr==='H'?[ax,p.r+0.35,ZA]:S.dr==='V'?[ax,0,ZA+p.r+0.35]:[S.pt==='MOB'?-11.75:S.pt==='MIB'?-3.0:S.pt==='PIB'?0.2:5.8,S.pt==='MOB'?0:1.2,ZA+(S.pt==='MOB'?0:1.0)];}
+wireUI();legend();
+let rnd=1;const R=()=>{rnd=(rnd*16807)%2147483647;return rnd/2147483647;};
+function peaks(pt,dr){const p=PT[pt],rad=dr!=='A',k=[];const f=S.fault;let a1=rad?(dr==='H'?0.7:0.55):0.35;a1*=p.pump?1:0.8;
+  const add=(fr,a)=>{if(a>0.005)k.push([fr,a]);};
+  let e1=0,e2=0;
+  if(f==='unb'){e1=rad?(dr==='H'?5.4:3.9):0.7;e1*=p.pump?1:0.45;}
+  if(f==='mis'){if(!rad){e1=p.cpl?3.1:1.4;e2=p.cpl?4.0:1.7;}else{e1=p.cpl?1.6:0.8;e2=p.cpl?2.3:1.0;}}
+  add(F1,Math.hypot(a1,e1));add(2*F1,0.18+e2);
+  if(f==='loose'){const s=p.pump?(dr==='V'?1:dr==='H'?0.5:0.25):0.15;for(let h=2;h<=10;h++)add(h*F1,s*(2.4-h*0.18));[0.5,1.5,2.5,3.5].forEach(h=>add(h*F1,s*0.55));add(F1,s*2.6);}
+  if(f==='brg'){const s=pt==='PIB'?(rad?1:0.4):pt==='POB'?0.4:0.08;[1.15,0.85,0.65,0.5,0.38].forEach((a,i)=>add((i+1)*BPFO,s*a));[1,2].forEach(i=>{add(i*BPFO-F1,s*0.25);add(i*BPFO+F1,s*0.25);});}
+  add(VP,(p.pump?(rad?0.3:0.15):0.08)+(f==='cav'&&p.pump?1.4:0));
+  return k;}
+function floor(fr,pt){const p=PT[pt];let n=0.012;if(S.fault==='cav'&&p.pump&&fr>90)n+=0.085*(0.6+0.4*Math.sin(fr/37));if(S.fault==='brg'&&pt==='PIB'&&fr>380)n+=0.02;return n;}
+function measure(){rnd=S.seed+S.pt.charCodeAt(1)*7+S.dr.charCodeAt(0)*13;const pk=peaks(S.pt,S.dr);const spec=[];let e=0;
+  for(let fr=0;fr<=600;fr++){let a=floor(fr,S.pt)*(0.5+R());e+=a*a;for(const [fp,ap] of pk)a+=ap*Math.exp(-((fr-fp)**2)/(2*1.1*1.1));spec.push(a);}
+  pk.forEach(([,a])=>e+=a*a);const ov=Math.sqrt(e);
+  const wave=[];for(let i=0;i<400;i++){const t=i/400*0.2;let v=0;for(const [fp,ap] of pk)v+=ap*1.414*Math.sin(2*Math.PI*fp*t+fp);
+    if(S.fault==='brg'&&PT[S.pt].pump){const s=S.pt==='PIB'?1:0.4,tt=t%(1/BPFO);v+=s*6*Math.exp(-tt*350)*Math.sin(2*Math.PI*700*tt);}
+    if(S.fault==='cav'&&PT[S.pt].pump)v+=(R()-0.5)*3.2;else v+=(R()-0.5)*0.15;
+    if(S.fault==='loose'&&PT[S.pt].pump&&S.dr==='V')v=Math.max(v,-2.2);wave.push(v);}
+  S.cur={pt:S.pt,dr:S.dr,ov,spec,wave};const i=S.reads.findIndex(r=>r.pt===S.pt&&r.dr===S.dr);const rec={pt:S.pt,dr:S.dr,ov};if(i>=0)S.reads[i]=rec;else S.reads.push(rec);}
+const zone=v=>v<=1.4?'A':v<=2.8?'B':v<=4.5?'C':'D';
+const ZC={A:'#2F9E5B',B:'#8DB33A',C:'#E0A100',D:'#C8362A'};
+const DX={ok:['No significant fault','Everything is low: a small 1x and vane pass, all in zone A. Record it as the baseline and keep the route interval.'],
+  unb:['Unbalance','High 1x radially, horizontal higher than vertical, low axial, almost nothing else: classic unbalance, worst at the pump. Clean or balance the impeller; check for wear or buildup.'],
+  mis:['Misalignment','High 1x and 2x, strongest axially at the coupling-end bearings (MIB and PIB). Laser-align the pump and motor (page 09) and check for soft foot first.'],
+  loose:['Mechanical looseness','A string of harmonics of 1x with half-order peaks between, strongest vertically at the pump, and a clipped waveform. Check the pump frame foot bolts, soft foot and grout.'],
+  brg:['Rolling bearing defect (outer race)','Non-synchronous peaks at 91.4 Hz (BPFO) and harmonics with running-speed sidebands at PIB, impacts in the waveform, but the overall is still only zone B. Plan the bearing change (page 55) before it gets worse.'],
+  cav:['Cavitation','A raised, noisy floor across the spectrum at the pump, high vane pass and a random waveform. Check suction pressure, NPSH available and strainers (pages 01 and 27).']};
+function newMachine(){let f;do{f=FAULTS[Math.floor(Math.random()*FAULTS.length)];}while(f===S.fault&&Math.random()<0.7);S.fault=f;S.seed=Math.floor(Math.random()*1e6)+1;S.reads=[];S.cur=null;S.done=false;S.msg='';$('dg').value='';coDue=true;}
+window.__vb=f=>{S.fault=f;S.reads=[];S.cur=null;S.done=false;};
+seg('data-pt',v=>{S.pt=v;coDue=true;});seg('data-dr',v=>{S.dr=v;coDue=true;});
+$('bMeas').addEventListener('click',()=>{measure();});
+$('bNew').addEventListener('click',newMachine);
+$('bDx').addEventListener('click',()=>{const v=$('dg').value;if(!v||S.done)return;if(S.reads.length<3){S.msg='Take at least three readings first, including the pump bearings in more than one direction.';return;}
+  S.n++;S.done=true;if(v===S.fault){S.score++;S.msg='✔ '+DX[S.fault][0]+'. '+DX[S.fault][1];}else S.msg='✘ It was '+DX[S.fault][0].toLowerCase()+', not '+DX[v][0].toLowerCase()+'. '+DX[S.fault][1];});
+function step(dt){S.rot+=dt*F1*0.05;}
+// ---------- drawing ----------
+const BL=['#5A86B8','#2A4D73','#3D6A99'];
+function draw(){let g='';
+  g+=polyS([[-13,-5,0],[13,-5,0],[13,9,0],[-13,9,0]],`fill="currentColor" opacity=".05"`);
+  g+=part(6,boxS(-12.4,11.6,-3.4,3.4,0,0.7,['#7E8893','#4A5058','#5B6670'])+[-11.4,-4,1.6,9].map(x=>polyS(zCyl(x,3.0,0.28,0.7,1.1),`fill="#3A4048" ${ES}`)).join(''));
+  // motor
+  let m=boxS(-11,-4,-2.6,2.6,0.7,1.4,['#4A5058','#3A4048','#4A5058'])+polyS(xCyl(-11.8,-11,0,ZA,2.6),`fill="#2A4D73" ${ES}`)+polyS(xEnd(-11,0,ZA,2.6),`fill="#3D6A99" ${ES}`)+polyS(xCyl(-11,-3.2,0,ZA,3),`fill="#3D6A99" ${ES}`);
+  for(let k=0;k<7;k++){const a=(200+k*22)*D;m+=`<path d="${path3([[-10.8,3*Math.cos(a),ZA+3*Math.sin(a)],[-3.4,3*Math.cos(a),ZA+3*Math.sin(a)]])}" stroke="#2A4D73" stroke-width=".5"/>`;}
+  m+=polyS(xEnd(-3.2,0,ZA,3),`fill="#5A86B8" ${ES}`)+boxS(-8,-5.6,-1.2,1.2,ZA+2.8,ZA+4.2,BL);
+  g+=part(1,m);
+  g+=part(2,polyS(xEnd(-3.19,0,ZA,1.1),`fill="#7FA6D0" ${ES}`)+tYp(-10.4,3.05,ZA-1.4,'MOB',0.75,'#FFFFFF')+tYp(-4.6,3.05,ZA-1.4,'MIB',0.75,'#FFFFFF'));
+  g+=polyS(xCyl(-3.2,-2,0,ZA,0.5),`fill="#C8D0D7" ${ES}`);
+  let c=polyS(xCyl(-2,-0.4,0,ZA,1.3),`fill="#E08A2A" ${ES}`)+polyS(xEnd(-0.4,0,ZA,1.3),`fill="#F0A64E" ${ES}`);
+  for(let k=0;k<4;k++){const a=S.rot*2*Math.PI+k*Math.PI/2;c+=`<path d="${path3([[-2,1.3*Math.cos(a),ZA+1.3*Math.sin(a)],[-0.4,1.3*Math.cos(a),ZA+1.3*Math.sin(a)]])}" stroke="#8A4A10" stroke-width=".6" opacity="${Math.sin(a)>-0.3?1:0}"/>`;}
+  g+=part(3,c);
+  let pb=boxS(1.2,4.8,-1.1,1.1,0.7,ZA-1.4,['#8E99A4','#5B6670','#6E7F90'])+polyS(xCyl(-0.4,6,0,ZA,1.6),`fill="#8E99A4" ${ES}`)+polyS(xCyl(0.4,1.4,0,ZA,1.9),`fill="#A3ADB7" ${ES}`)+polyS(xEnd(1.4,0,ZA,1.9),`fill="#B9C1C9" ${ES}`)+polyS(xCyl(4.6,5.6,0,ZA,1.9),`fill="#A3ADB7" ${ES}`)+polyS(xEnd(5.6,0,ZA,1.9),`fill="#B9C1C9" ${ES}`)
+    +polyS(zCyl(3,0,0.35,ZA+1.5,ZA+2.2),`fill="#E8E8E8" ${ES}`)+tYp(0.9,1.95,ZA-0.6,'PIB',0.7,'#FFFFFF')+tYp(5.1,1.95,ZA-0.6,'POB',0.7,'#FFFFFF');
+  g+=part(4,pb);
+  let cs=boxS(6.6,9,-1.6,1.6,0.7,1.2,['#7E8893','#4A5058','#5B6670'])+polyS(xCyl(6,9.4,0,ZA,3.4),`fill="#A3ADB7" ${ES}`)+polyS(xEnd(9.4,0,ZA,3.4),`fill="#C8D0D7" ${ES}`)+polyS(xCyl(9.4,10.9,0,ZA,1.3),`fill="#A3ADB7" ${ES}`)+polyS(xCyl(10.9,11.4,0,ZA,2),`fill="#8E99A4" ${ES}`)+polyS(xEnd(11.4,0,ZA,2),`fill="#B9C1C9" ${ES}`)+polyS(xEnd(11.41,0,ZA,1.3),`fill="#2A3036"`)
+    +polyS(zCyl(7.7,0,1.2,ZA+3,ZA+5.6),`fill="#A3ADB7" ${ES}`)+polyS(zCyl(7.7,0,1.8,ZA+5.6,ZA+6.1),`fill="#8E99A4" ${ES}`)+polyS(zEnd(7.7,0,ZA+6.1,1.8),`fill="#B9C1C9" ${ES}`)+polyS(zEnd(7.7,0,ZA+6.11,1.2),`fill="#2A3036"`);
+  g+=part(5,cs);
+  // sensor
+  const p=sPos();let s='';const Y=['#F2C230','#B08D1C','#C9A227'];
+  if(S.dr==='H')s=polyS(yCyl(p[0],p[2],0.38,p[1]-0.3,p[1]+0.8),`fill="#E2C25A" ${ES}`)+polyS(circ(p[0],p[2],0.38,14).map(q=>[q[0],p[1]+0.8,q[2]]),`fill="#F2C230" ${ES}`);
+  else if(S.dr==='V')s=polyS(zCyl(p[0],p[1],0.38,p[2]-0.3,p[2]+0.8),`fill="#E2C25A" ${ES}`)+polyS(zEnd(p[0],p[1],p[2]+0.8,0.38),`fill="#F2C230" ${ES}`);
+  else{const dir=S.pt==='MOB'?-1:1;const a=p[0],b=p[0]+dir*1.1;s=polyS(xCyl(Math.min(a,b),Math.max(a,b),p[1],p[2],0.38),`fill="#E2C25A" ${ES}`)+polyS(xEnd(Math.max(a,b),p[1],p[2],0.38),`fill="#F2C230" ${ES}`);}
+  s+=`<path d="${path3([p,[p[0]+1,p[1]+2,p[2]+0.6],[2.5,6.2,2.2]])}" fill="none" stroke="#2A3036" stroke-width=".7"/>`;
+  const col=boxS(1,4,6,8,0,2.2,['#3A4048','#2A3036','#3A4048'])+polyS([[1.4,8.02,0.5],[3.6,8.02,0.5],[3.6,8.02,1.8],[1.4,8.02,1.8]],`fill="#C9E4C4" ${ES}`)+tYp(2.5,8.02,0.95,S.cur?S.cur.ov.toFixed(1):'--',0.8,'#1A2A1A');
+  g+=part(8,col)+part(7,s);
+  $('dyn').innerHTML=g;}
+// ---------- chart ----------
+function chart(){const nar=$('chart').clientWidth<520,W=nar?300:560;$('chart').setAttribute('viewBox',nar?'0 0 300 470':'0 0 560 330');
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">`;const c=S.cur;
+  const x0=34,x1=W-10,y0=24,y1=nar?160:170,X=f=>x0+f/600*(x1-x0);const mx=c?Math.max(1,...c.spec)*1.1:2,Y=v=>y1-v/mx*(y1-y0);
+  g+=`<text x="${x0}" y="14" font-weight="700">Spectrum ${c?c.pt+' '+c.dr:''} (mm/s RMS)</text><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="currentColor" opacity=".04"/>`;
+  [[F1,'1x','#E08A2A'],[2*F1,'2x','#E08A2A'],[BPFO,'BPFO','#B4235A'],[2*BPFO,'2B','#B4235A'],[VP,'VP','#2F9E5B']].forEach(([f,l,cl])=>g+=`<line x1="${X(f).toFixed(1)}" y1="${y0}" x2="${X(f).toFixed(1)}" y2="${y1}" stroke="${cl}" stroke-width=".8" stroke-dasharray="2 3"/><text x="${X(f).toFixed(1)}" y="${y0+8+(l==='2x'||l==='2B'?9:0)}" text-anchor="middle" font-size="7.5" fill="${cl}">${l}</text>`);
+  [0,100,200,300,400,500,600].forEach(f=>g+=`<text x="${X(f)}" y="${y1+11}" text-anchor="middle" font-size="8" opacity=".6">${f}</text>`);
+  g+=`<text x="${x1}" y="${y1+22}" text-anchor="end" font-size="8" opacity=".6">Hz</text>`;
+  if(c){g+=`<path d="${c.spec.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('')}" fill="none" stroke="#3E86C9" stroke-width="1.2"/><text x="${x0-4}" y="${y0+4}" text-anchor="end" font-size="8" opacity=".6">${(mx).toFixed(1)}</text>`;}
+  else g+=`<text x="${(x0+x1)/2}" y="${(y0+y1)/2}" text-anchor="middle" opacity=".5">Choose a point and direction, then Measure</text>`;
+  const w0=y1+40,w1=w0+64,wm=(w0+w1)/2;g+=`<text x="${x0}" y="${w0-6}" font-weight="700">Waveform (0.2 s)</text><rect x="${x0}" y="${w0}" width="${x1-x0}" height="${w1-w0}" fill="currentColor" opacity=".04"/>`;
+  if(c){const wm_=Math.max(1,...c.wave.map(Math.abs));g+=`<path d="${c.wave.map((v,i)=>(i?'L':'M')+(x0+i/399*(x1-x0)).toFixed(1)+','+(wm-v/wm_*(w1-w0)/2*0.95).toFixed(1)).join('')}" fill="none" stroke="#5A86B8" stroke-width=".8"/>`;}
+  const t0=w1+22;g+=`<text x="${x0}" y="${t0}" font-weight="700">Readings (overall mm/s RMS)</text>`;
+  const cols=nar?2:4,cw=(x1-x0)/cols;S.reads.forEach((r,i)=>{const cx=x0+(i%cols)*cw,cy=t0+16+Math.floor(i/cols)*18;const z=zone(r.ov);g+=`<rect x="${cx}" y="${cy-11}" width="${cw-6}" height="15" rx="3" fill="${ZC[z]}" opacity=".2"/><text x="${cx+4}" y="${cy}">${r.pt} ${r.dr}</text><text x="${cx+cw-10}" y="${cy}" text-anchor="end">${r.ov.toFixed(2)} ${z}</text>`;});
+  $('chart').innerHTML=g+'</g>';}
+function ui(){$('roPt').textContent=S.pt+' '+S.dr;$('roO').textContent=S.cur?S.cur.ov.toFixed(2)+' mm/s':'—';const z=S.cur?zone(S.cur.ov):null;$('roZ').textContent=z||'—';$('roS').textContent=S.score+' / '+S.n;
+  const n=[];let cls='ok';if(S.msg){n.push(S.msg);cls=S.msg[0]==='✘'||S.msg.startsWith('Take')?'warn':'ok';}else if(!S.reads.length)n.push('Walk the route: measure each bearing in H, V and A. The pump bearings and the coupling-end axials tell you the most.');
+  else n.push(`${S.reads.length} reading${S.reads.length>1?'s':''} taken. Compare directions and points, read the peaks against the markers, then submit a diagnosis.`);
+  if(S.done)n.push('Press Next machine.');setStatus(n,cls);}
+startLoop(step,draw,chart,ui,1);
+newMachine();
+select(7,false);
+})();
+
+</script>
+</body>
+</html>

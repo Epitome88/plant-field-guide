@@ -1,0 +1,182 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Operators · Page 18</div>
+    <h1>Electric Motor Actuator</h1>
+    <p class="lede">A multi-turn motor-operated valve (MOV): an electric actuator on a 6 in gate valve. The gear compartment cover is off so you can see the motor driving a worm and worm gear that spin a stem nut, which raises and lowers the stem. A spring pack measures torque and opens the torque switch; a geared limit switch counts turns. Open and close it, set the torque switch, and see torque vs limit seating, the torque bypass, reversed phases, single phasing and dry stem threads.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#seat">Torque vs limit</a><a href="#ctrl">Controls and wiring</a><a href="#types">Types</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Motor-operated valve drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-86 -58 200 148" role="img" aria-label="Isometric cutaway of an electric multi-turn actuator on a gate valve: valve body and wedge, stem, yoke, gearcase, motor, worm, worm gear, drive sleeve and stem nut, spring pack, torque switch, limit switch, handwheel and declutch lever, stem cover and local control station"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bO">Open</button>
+          <button class="btn" type="button" id="bS">Stop</button>
+          <button class="btn" type="button" id="bC">Close</button>
+          <button class="btn" type="button" id="bR">Reset</button>
+          <div class="seg" role="group" aria-label="Closing">
+            <button type="button" data-cm="tq" aria-pressed="true">Close on torque</button>
+            <button type="button" data-cm="lim" aria-pressed="false">Close on limit</button>
+          </div>
+        </div>
+        <label for="dp">Pressure differential across the gate</label>
+        <div class="ctl-row"><input id="dp" type="range" min="0" max="600" step="10" value="300"><b class="result" id="dpV">—</b></div>
+        <label for="ts">Torque switch setting</label>
+        <div class="ctl-row"><input id="ts" type="range" min="60" max="320" step="5" value="150"><b class="result" id="tsV">—</b></div>
+        <div class="cfg">
+          <label for="byp"><input id="byp" type="checkbox"> Torque bypass not wired (open)</label>
+          <label for="rev"><input id="rev" type="checkbox"> Two phases swapped</label>
+          <label for="sph"><input id="sph" type="checkbox"> Lost one phase</label>
+          <label for="dry"><input id="dry" type="checkbox"> Stem threads dry</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Valve position</span><b id="roX">—</b></div>
+          <div class="ro"><span>Output torque</span><b id="roT">—</b></div>
+          <div class="ro"><span>Motor current</span><b id="roI">—</b></div>
+          <div class="ro"><span>Actuator state</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 210" width="100%" role="img" aria-label="Live trace of valve position and output torque over the last 15 seconds, with the torque switch setting and the valve's torque limit"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Motor and gearing.</b> A 3-phase motor <button class="ref" data-p="5" type="button">5</button> turns a worm <button class="ref" data-p="6" type="button">6</button>, which drives the worm gear <button class="ref" data-p="7" type="button">7</button> and the drive sleeve <button class="ref" data-p="8" type="button">8</button>.</p></li>
+        <li><p><b>Stem nut.</b> The stem nut inside the drive sleeve is threaded on the valve stem <button class="ref" data-p="2" type="button">2</button>. Turning the nut raises or lowers the non-rotating stem, and with it the wedge.</p></li>
+        <li><p><b>Torque sensing.</b> The worm can slide along its shaft against a stack of disc springs, the spring pack <button class="ref" data-p="9" type="button">9</button>. As output torque rises, the worm walks along and compresses the springs; at the set torque the torque switch <button class="ref" data-p="10" type="button">10</button> opens and drops out the motor contactor.</p></li>
+        <li><p><b>Position.</b> The limit switch <button class="ref" data-p="11" type="button">11</button> is geared to the drive sleeve and counts turns; its rotors open contacts at the set positions and drive the indicating lights.</p></li>
+        <li><p><b>Manual.</b> Pull the declutch lever <button class="ref" data-p="12" type="button">12</button> and the handwheel drives the sleeve; starting the motor re-engages motor drive automatically.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="seat">
+      <h2>Torque vs limit seating</h2>
+      <ul class="tight">
+        <li><b>Wedge gates and globes close on torque:</b> the torque switch stops the motor when the wedge is driven into the seats hard enough to seal. The close limit switch is set just before that, for the lights.</li>
+        <li><b>Parallel-slide gates, butterflies and balls close on limit:</b> they seal by position; torque seating would jam them or damage the seat.</li>
+        <li><b>Opening is always on limit.</b> The torque switch still protects the rest of the stroke.</li>
+        <li><b>Torque bypass:</b> breaking a wedge out of its seat takes more torque than seating it, so a limit contact bypasses the open torque switch for the first few percent of travel. Without it, the actuator trips the moment it tries to open.</li>
+        <li><b>Inertia:</b> after the torque switch opens, the motor coasts and adds more torque (hammer blow). Set the switch with margin below the valve's weak link.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ctrl">
+      <h2>Controls and wiring</h2>
+      <ul class="tight">
+        <li>Reversing contactors swap two phases to change direction; they're interlocked so both can't close together.</li>
+        <li><b>Phase rotation matters:</b> with two phases swapped, "Open" drives the valve closed and the switches that should stop it aren't in that circuit. Always check direction with the valve mid-travel after any rewiring.</li>
+        <li>Thermal overloads or thermostats in the windings protect the motor when it stalls; single phasing makes a 3-phase motor hum, not start, and overheat.</li>
+        <li>Local control station: Open, Stop, Close and a Local/Off/Remote selector. Lights: red = open, green = closed, both lit mid-travel (US convention).</li>
+        <li>Remote control by hard-wired contacts or fieldbus (Modbus, Profibus, HART, Foundation Fieldbus); "intelligent" actuators replace mechanical switches with encoders and torque sensing.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Output</th><th>Used on</th></tr></thead>
+        <tbody>
+          <tr><td>Multi-turn</td><td>Many turns; thrust through the stem nut</td><td>Gate, globe, sluice gates</td></tr>
+          <tr><td>Part-turn (quarter-turn)</td><td>90° with mechanical stops</td><td>Ball, butterfly, plug</td></tr>
+          <tr><td>Multi-turn + gearbox</td><td>Worm or bevel gearbox</td><td>Large quarter-turn or multi-turn valves</td></tr>
+          <tr><td>Linear</td><td>Push–pull thrust</td><td>Globe control valves</td></tr>
+          <tr><td>Modulating</td><td>Rated for many starts per hour</td><td>Control duty, not just on/off</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ISO 22153</td><td>Electric actuators for industrial valves</td></tr>
+          <tr><td>ISO 5210 / ISO 5211</td><td>Multi-turn and part-turn mounting</td></tr>
+          <tr><td>IEEE 382</td><td>Qualification of actuators for nuclear plants</td></tr>
+          <tr><td>IEC 60079 / ATEX / UL 1203</td><td>Explosion-proof actuators</td></tr>
+          <tr><td>IEC 60529 / NEMA 250</td><td>Enclosure ratings (IP68, NEMA 4X/6)</td></tr>
+          <tr><td>NRC GL 89-10 / 96-05</td><td>MOV testing and setup in US nuclear plants</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Grease the stem threads; dry threads raise the stem factor, so the same torque gives less thrust and the actuator can trip mid-stroke.</li>
+        <li>Check gearcase grease, and look for water in the switch compartment; keep the heater powered.</li>
+        <li>Diagnostic testing (thrust, torque and current traces) shows packing load, seating and spring pack health.</li>
+        <li>After any work: check direction mid-travel, then limit switch settings, then torque switch settings.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Trips on torque mid-stroke</td><td>Torque switch set too low; dry stem; packing too tight; debris in the valve; high ΔP</td><td>Stem grease; packing; torque setting vs required</td></tr>
+          <tr><td class="sym">Won't open from closed, trips at once</td><td>Torque bypass missing or set wrong; wedge thermally bound or pressure locked</td><td>Bypass limit contact</td></tr>
+          <tr><td class="sym">Runs the wrong way</td><td>Phase rotation reversed</td><td>Stop immediately; swap two phases at the actuator</td></tr>
+          <tr><td class="sym">Hums, doesn't start, trips overload</td><td>Lost phase; seized valve; low voltage</td><td>Voltage on all three phases</td></tr>
+          <tr><td class="sym">Closed light on, valve leaks</td><td>Closing on limit with a wedge gate; torque set too low to seat</td><td>Closing mode; torque setting</td></tr>
+          <tr><td class="sym">Bent stem or cracked yoke</td><td>Torque set too high; hammer blow; reversed phases into the seat</td><td>Torque setting vs valve weak link</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out the actuator power and the control circuit before opening covers or using the handwheel near moving parts. Actuators can start remotely without warning. Don't open switch compartments in hazardous areas without a hot-work permit or gas test.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Valve, gearcase, yoke</li>
+        <li><i style="background:#4E7DB0"></i>Motor</li>
+        <li><i style="background:#C9A227"></i>Bronze worm gear and stem nut</li>
+        <li><i style="background:#7E8893"></i>Steel worm, stem, spring pack</li>
+        <li><i style="background:#3E86C9"></i>Process (dark = higher pressure)</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="110" viewBox="0 0 220 110" aria-label="Motor-operated valve symbol">
+          <line x1="10" y1="80" x2="70" y2="80" stroke="currentColor" stroke-width="2"/><line x1="150" y1="80" x2="210" y2="80" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,64 L70,96 L150,64 L150,96 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="110" y1="80" x2="110" y2="48" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="110" cy="32" r="16" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="110" y="37" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="currentColor">M</text>
+        </svg>
+        <p>A valve with a circle marked M on the stem: a motor-operated valve, tagged MOV or by loop (for example HV-101).</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 6 in gate valve. The stroke is sped up to about 8 s (real MOVs take about 30 s to several minutes). The actuator stalls at 350 ft·lbf, and 280 ft·lbf stands in for the valve's weak link. Numbers are illustrative.</p>
+</div>

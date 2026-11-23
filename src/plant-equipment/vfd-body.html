@@ -1,0 +1,203 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Motors and drives · Page 25</div>
+    <h1>Variable Frequency Drive</h1>
+    <p class="lede">A VFD turns fixed 60 Hz power into whatever frequency and voltage the motor needs. It rectifies the AC to DC, stores it on a capacitor bank, then switches IGBTs thousands of times a second to rebuild a variable-frequency sine wave. Ramp the speed up and down, change the load, carrier frequency and cable length, and see the PWM waveform, DC bus, current and heat sink respond. Faults include overvoltage on a fast decel, input phase loss, a failed heat sink fan and reflected-wave voltage spikes.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#ctl">Control modes</a><a href="#par">Key parameters</a><a href="#motor">Motor side</a><a href="#pq">Power quality</a><a href="#faults">Fault codes</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="VFD drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-90 -70 196 126" role="img" aria-label="Isometric cutaway of a wall-mounted variable frequency drive with the front cover cut away below the keypad. Visible inside: input terminals, diode rectifier, pre-charge circuit, DC bus capacitors, control board with I/O terminals, IGBT inverter module, brake chopper terminals, output terminals and shielded motor cable. A finned heat sink and cooling fan are on the side."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Run</button>
+          <button class="btn" type="button" id="bRst">Reset fault</button>
+          <div class="seg" role="group" aria-label="Driven load">
+            <button type="button" data-lt="fan" aria-pressed="true">Big fan (high inertia)</button>
+            <button type="button" data-lt="cv" aria-pressed="false">Conveyor (constant torque)</button>
+          </div>
+        </div>
+        <label for="hz">Speed reference</label>
+        <div class="ctl-row"><input id="hz" type="range" min="0" max="60" step="1" value="45"><b class="result" id="hzV">—</b></div>
+        <label for="ac">Accel time (0–60 Hz)</label>
+        <div class="ctl-row"><input id="ac" type="range" min="1" max="30" step="1" value="10"><b class="result" id="acV">—</b></div>
+        <label for="dc">Decel time (60–0 Hz)</label>
+        <div class="ctl-row"><input id="dc" type="range" min="1" max="30" step="1" value="15"><b class="result" id="dcV">—</b></div>
+        <label for="cr">Carrier frequency</label>
+        <div class="ctl-row"><input id="cr" type="range" min="2" max="16" step="1" value="4"><b class="result" id="crV">—</b></div>
+        <label for="cb">Motor cable length</label>
+        <div class="ctl-row"><input id="cb" type="range" min="10" max="600" step="10" value="80"><b class="result" id="cbV">—</b></div>
+        <div class="cfg">
+          <label for="br"><input id="br" type="checkbox"> Braking resistor fitted</label>
+          <label for="fl"><input id="fl" type="checkbox"> dV/dt output filter</label>
+          <label for="pl"><input id="pl" type="checkbox"> Input phase lost</label>
+          <label for="hf"><input id="hf" type="checkbox"> Heat sink fan failed</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Output · motor speed</span><b id="roF">—</b></div>
+          <div class="ro"><span>Motor current · torque</span><b id="roI">—</b></div>
+          <div class="ro"><span>DC bus · motor peak</span><b id="roD">—</b></div>
+          <div class="ro"><span>Heat sink · motor</span><b id="roH">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 270" width="100%" role="img" aria-label="PWM output voltage pulses with the resulting sine-wave motor current, and 20-second trends of output frequency, motor current and DC bus voltage with the brake-chopper and overvoltage-trip levels"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Rectify.</b> A six-diode <button class="ref" data-p="4" type="button">bridge</button> turns 480 V AC into about 650 V DC (480 × 1.35). The <button class="ref" data-p="5" type="button">pre-charge circuit</button> limits inrush while the capacitors charge.</p></li>
+        <li><p><b>Store.</b> The <button class="ref" data-p="6" type="button">DC bus capacitors</button> smooth the six-pulse ripple and supply the current spikes the inverter draws.</p></li>
+        <li><p><b>Invert.</b> Six <button class="ref" data-p="9" type="button">IGBTs</button> connect each motor lead to DC+ or DC− thousands of times a second (the carrier). Varying the pulse widths (PWM) builds a sine-wave current at the output frequency.</p></li>
+        <li><p><b>Control.</b> The <button class="ref" data-p="7" type="button">control board</button> keeps volts per hertz constant (460 V ÷ 60 Hz = 7.67 V/Hz) so the motor's flux, and its torque capability, stay the same at every speed.</p></li>
+        <li><p><b>Regenerate.</b> If the load drives the motor faster than the output frequency (a fast decel on a big fan), energy flows back and pumps up the DC bus. A <button class="ref" data-p="10" type="button">brake chopper</button> burns it in a resistor; otherwise the drive trips on overvoltage.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="ctl">
+      <h2>Control modes</h2>
+      <ul class="tight">
+        <li><b>V/Hz (scalar):</b> simplest. It's fine for fans and pumps and can run several motors from one drive. Speed droops with load (slip).</li>
+        <li><b>Sensorless vector:</b> the drive models the motor to control flux and torque separately. You get full torque near zero speed and better speed regulation. It needs an auto-tune.</li>
+        <li><b>Closed-loop vector (encoder):</b> full torque at zero speed and precise speed. Used for hoists, winders and positioning.</li>
+        <li><b>Auto-tune</b> with the motor uncoupled (rotating) for the best model; a static tune if you can't uncouple it.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="par">
+      <h2>Key parameters to set</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Parameter</th><th>Set to</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Motor nameplate (V, FLA, Hz, rpm, hp)</td><td>Exactly the nameplate</td><td>Motor overload protection and the motor model depend on it</td></tr>
+          <tr><td>Min / max frequency</td><td>For example 10–60 Hz</td><td>Pump minimum flow, motor cooling, mechanical limits</td></tr>
+          <tr><td>Accel / decel time</td><td>As fast as the load allows without current limit or overvoltage</td><td>Too fast gives nuisance trips; too slow makes a sluggish process</td></tr>
+          <tr><td>Stop mode</td><td>Ramp or coast</td><td>Coast avoids regen on high-inertia fans</td></tr>
+          <tr><td>Carrier frequency</td><td>2–8 kHz typical</td><td>Higher is quieter but hotter (derate), with more leakage current</td></tr>
+          <tr><td>Speed reference source</td><td>Keypad, 4–20 mA, 0–10 V or network</td><td>Match the control system; set the loss-of-signal action</td></tr>
+          <tr><td>Skip frequencies</td><td>Bands around resonances</td><td>Avoid running at a structural natural frequency</td></tr>
+          <tr><td>Auto-restart / flying start</td><td>Per the risk assessment</td><td>Catch a spinning fan; restarts on its own after a power blip</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="motor">
+      <h2>The motor side</h2>
+      <ul class="tight">
+        <li><b>Reflected wave:</b> fast IGBT edges on long cables can nearly double the voltage at the motor terminals (about 1,200 V on a 480 V system). Use inverter-duty motors (NEMA MG 1 Part 31, 1,600 V peak) or a dV/dt or sine filter.</li>
+        <li><b>Bearing currents:</b> common-mode voltage discharges through the bearings and causes fluting. Use shaft grounding rings, insulated bearings and proper bonding.</li>
+        <li><b>Low-speed cooling:</b> a shaft-mounted fan slows down too, so constant-torque loads at low speed need a derate or a separate blower.</li>
+        <li><b>Cable:</b> symmetrical shielded VFD cable, with the shield bonded 360° at both ends.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="pq">
+      <h2>Power quality</h2>
+      <ul class="tight">
+        <li>A six-pulse rectifier draws current in pulses, giving 5th, 7th, 11th and 13th harmonics (current THD 30–80% without reactors).</li>
+        <li><b>Mitigation:</b> 3–5% line reactor or DC choke, 12- or 18-pulse rectifiers, passive filters, or active front ends.</li>
+        <li>The target is IEEE 519 limits at the point of common coupling.</li>
+        <li>Displacement power factor stays near 0.95 at every speed. That's one reason a VFD saves money over a throttled pump.</li>
+        <li>The energy saving on fans and pumps follows the affinity laws: 80% speed needs about 51% power.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="faults">
+      <h2>Common fault codes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Fault</th><th>Means</th><th>Usual causes</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">OC (overcurrent)</td><td>Instantaneous output current above about 200%</td><td>Accel too fast, shorted motor or cable, mechanical jam, wrong motor data</td></tr>
+          <tr><td class="sym">OV (overvoltage)</td><td>DC bus above about 800 V (480 V class)</td><td>Decel too fast, overhauling load, high line voltage, no brake resistor</td></tr>
+          <tr><td class="sym">UV (undervoltage)</td><td>DC bus too low</td><td>Supply sag, blown input fuse, loose input lug</td></tr>
+          <tr><td class="sym">OH (overtemperature)</td><td>Heat sink too hot</td><td>Fan failed, clogged fins or filters, high ambient, high carrier</td></tr>
+          <tr><td class="sym">PHL / input phase loss</td><td>Large DC ripple</td><td>Blown input fuse, loose lug, upstream single phasing</td></tr>
+          <tr><td class="sym">GF (ground fault)</td><td>Output current imbalance to ground</td><td>Damaged motor insulation or cable, moisture</td></tr>
+          <tr><td class="sym">OL (motor overload)</td><td>Electronic thermal model exceeded</td><td>Overload, low speed with constant torque, wrong FLA parameter</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>IEC 61800 series</td><td>Adjustable speed drives: ratings, EMC, safety (STO)</td></tr>
+          <tr><td>UL 61800-5-1</td><td>Drive electrical safety</td></tr>
+          <tr><td>NEMA MG 1 Part 31</td><td>Inverter-duty motors</td></tr>
+          <tr><td>IEEE 519</td><td>Harmonic limits</td></tr>
+          <tr><td>NEC 430 Part X</td><td>Adjustable-speed drive systems</td></tr>
+          <tr><td>IEC 61800-5-2</td><td>Safe Torque Off and other drive safety functions</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">OV trips on stop</td><td>Lengthen decel, coast to stop, or add a brake resistor</td></tr>
+          <tr><td class="sym">Runs, but won't reach speed</td><td>Current limit, max frequency, reference scaling</td></tr>
+          <tr><td class="sym">Speed hunts</td><td>4–20 mA signal noise, shield grounding, PID tuning</td></tr>
+          <tr><td class="sym">Motor failed early</td><td>Peak voltage at the terminals, bearing fluting</td></tr>
+          <tr><td class="sym">Nearby instruments act up</td><td>Cable shield bonding, segregation from signal cables</td></tr>
+          <tr><td class="sym">OH trips in summer</td><td>Fan, filters, cabinet ventilation, carrier frequency</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Safety and symbols</h2>
+      <p class="warnbox">The DC bus capacitors stay charged after the power is off: wait the time on the label (often 5–15 minutes), then measure DC+ to DC− before touching anything. Megger the motor with the drive leads disconnected, because a megger will destroy the IGBTs. Safe Torque Off (STO) removes the motor's ability to make torque, but it doesn't isolate power; lock out the disconnect for electrical work. A drive set to auto-restart can start the motor after a power blip, so post it.</p>
+      <ul class="keys">
+        <li><i style="background:#D24A3C"></i>DC+ bus</li>
+        <li><i style="background:#2A3036"></i>DC− bus</li>
+        <li><i style="background:#E08A2A"></i>Input and output phases</li>
+        <li><i style="background:#2F9E5B"></i>Control board</li>
+        <li><i style="background:#F07C1B"></i>Hot components</li>
+      </ul>
+      <div class="pid">
+        <svg width="140" height="90" viewBox="0 0 140 90" aria-label="VFD symbol: a square divided diagonally with AC on one side and variable AC on the other">
+          <g fill="none" stroke="currentColor" stroke-width="2"><rect x="40" y="15" width="60" height="60"/><line x1="40" y1="75" x2="100" y2="15"/><line x1="10" y1="45" x2="40" y2="45"/><line x1="100" y1="45" x2="130" y2="45"/></g>
+          <g font-size="12" fill="currentColor" text-anchor="middle"><text x="56" y="36">~</text><text x="84" y="64">~</text></g>
+        </svg>
+        <p>On one-lines, a VFD is drawn as a box split diagonally (AC in, variable AC out), or labelled VFD or ASD. On P&amp;IDs it's tagged with the motor and gets a speed-control signal line (SC or SIC).</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 50 hp, 480 V drive and motor: 60 A full load, 650 V DC bus, 150% current limit, brake chopper at 750 V, overvoltage trip at 800 V. Times and heating are compressed. Figures are illustrative.</p>
+</div>

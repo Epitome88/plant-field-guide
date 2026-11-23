@@ -1,0 +1,193 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Level · Page 22</div>
+    <h1>Ultrasonic Level Transmitter</h1>
+    <p class="lede">A non-contact ultrasonic transmitter on a tank cut in half. It sends a burst of sound down to the liquid and times the echo. Unlike radar, the speed of sound depends on the air it travels through, so temperature, vapors and stratification all move the reading. Change them and watch the echo and the error.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#sound">Speed of sound</a><a href="#beam">Beam and blind zone</a><a href="#vsradar">Ultrasonic vs radar</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-118 -176 260 232" role="img" aria-label="Isometric half-section of a tank with an ultrasonic level transmitter, 11 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="lv">Liquid level (reference point 8.5 m above bottom, range 0–8.0 m)</label>
+        <div class="ctl-row"><input id="lv" type="range" min="0" max="8.3" step="0.01" value="4.0"><b class="result" id="lvV">—</b></div>
+        <label for="tmp">Average air temperature in the tank</label>
+        <div class="ctl-row"><input id="tmp" type="range" min="-20" max="80" step="1" value="20"><b class="result" id="tmpV">—</b></div>
+        <div class="cfg">
+          <label for="comp">Temperature compensation <select id="comp">
+            <option value="on" selected>On (sensor in transducer)</option>
+            <option value="off">Off (fixed 343.2 m/s, 20 °C)</option>
+          </select></label>
+        </div>
+        <div class="cfg">
+          <label for="strat"><input id="strat" type="checkbox"> Stratified air (top 25 °C cooler)</label>
+          <label for="vap"><input id="vap" type="checkbox"> Solvent vapor (−15 % sound speed)</label>
+          <label for="foam"><input id="foam" type="checkbox"> Foam</label>
+          <label for="dust"><input id="dust" type="checkbox"> Dust / steam</label>
+          <label for="cond"><input id="cond" type="checkbox"> Condensation on face</label>
+          <label for="near"><input id="near" type="checkbox"> Beam clips the ladder</label>
+          <label for="map"><input id="map" type="checkbox"> False echo map</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Sound speed: actual / assumed</span><b id="roC">—</b></div>
+          <div class="ro"><span>Echo time (round trip)</span><b id="roT">—</b></div>
+          <div class="ro"><span>Indicated level</span><b id="roL">—</b></div>
+          <div class="ro"><span>Output</span><b id="roM">—</b></div>
+        </div>
+        <svg id="echo" viewBox="0 0 560 200" width="100%" role="img" aria-label="Ultrasonic echo profile: amplitude against indicated distance"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 2 of 11</div>
+          <h2 id="dName">Transducer</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A burst of sound.</b> The piezoelectric transducer <button class="ref" data-p="2" type="button">2</button> vibrates for a moment at 10–70 kHz, sending a pulse of sound <button class="ref" data-p="5" type="button">5</button> down through the air.</p></li>
+        <li><p><b>It rings, then listens.</b> The same transducer keeps ringing briefly after the burst. Echoes inside this blind zone <button class="ref" data-p="10" type="button">10</button> cannot be heard.</p></li>
+        <li><p><b>The surface reflects.</b> Almost any liquid or solid surface <button class="ref" data-p="6" type="button">6</button> reflects sound strongly; dielectric constant does not matter.</p></li>
+        <li><p><b>Time becomes distance.</b> d = c · t / 2, using a speed of sound c corrected for air temperature from the sensor <button class="ref" data-p="3" type="button">3</button>.</p></li>
+        <li><p><b>Distance becomes level.</b> L = E − d, scaled to 4–20 mA by the electronics <button class="ref" data-p="1" type="button">1</button>.</p></li>
+      </ol>
+      <p class="note">Sound needs a medium. Ultrasonic level does not work in vacuum, and anything that changes the gas changes the measurement.</p>
+    </section>
+
+    <section class="card stack" id="sound">
+      <h2>Speed of sound</h2>
+      <div class="eq">c ≈ 331.3 · √(1 + T/273.15) m/s (dry air)<br>
+      ≈ 331.3 + 0.606 · T m/s<br>
+      d = c · t / 2 &nbsp;&nbsp; L = E − d</div>
+      <ul class="tight">
+        <li>Air at 20 °C: 343.2 m/s. At 60 °C: 365.9 m/s. That is a 0.17 % change per °C.</li>
+        <li>Uncompensated, a 40 °C change gives about a 6.5 % distance error: 0.3 m at 4.5 m distance.</li>
+        <li>The built-in sensor measures air temperature at the transducer only. If the air is stratified (hot liquid, cool roof), the average along the path is different and the error remains.</li>
+        <li>Gas composition matters too: CO₂, solvent vapors and steam change the speed of sound. Compensation with a temperature sensor cannot fix that; a fixed reference target (or radar) can.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="beam">
+      <h2>Beam, blind zone and echo strength</h2>
+      <ul class="tight">
+        <li><b>Beam angle:</b> typically 5–12° (−3 dB) depending on frequency and transducer size. Anything in the beam can echo: keep ladders, inlets and welds out of it.</li>
+        <li><b>Blind zone (blanking distance):</b> ≈ 0.25–0.6 m. Lower frequencies reach farther but ring longer and have bigger blind zones.</li>
+        <li><b>Attenuation:</b> sound loses strength in air with distance, more at higher frequency. Range is ≈ 5–15 m for liquids, less for solids.</li>
+        <li><b>Foam absorbs sound</b> very strongly; even thin, dry foam can lose the echo.</li>
+        <li><b>Dust and steam</b> scatter and absorb the beam; heavy dust on solids filling is a classic loss-of-echo cause.</li>
+        <li><b>Condensation</b> on the transducer face damps it and extends ringing.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="vsradar">
+      <h2>Ultrasonic vs radar</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Ultrasonic</th><th>Radar (page 17)</th></tr></thead>
+        <tbody>
+          <tr><td>Wave</td><td>Sound (mechanical)</td><td>Microwave (electromagnetic)</td></tr>
+          <tr><td>Speed affected by</td><td>Temperature, gas composition, pressure only weakly</td><td>Essentially nothing in the vapor space</td></tr>
+          <tr><td>Reflects from</td><td>Almost any surface</td><td>Depends on dielectric constant</td></tr>
+          <tr><td>Vacuum / high pressure</td><td>No / limited (≈ 3 bar)</td><td>Yes</td></tr>
+          <tr><td>Foam, vapor, dust</td><td>Poor</td><td>Better (80 GHz especially)</td></tr>
+          <tr><td>Cost</td><td>Low</td><td>Higher, falling</td></tr>
+          <tr><td>Typical use</td><td>Water and wastewater, sumps, open channels, simple tanks</td><td>Process tanks, hydrocarbons, pressure</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Ultrasonic sensors also measure open-channel flow (level over a weir or flume converted to flow) and pump control in lift stations.</p>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Accuracy</td><td class="m">±0.25 % of range or ±3–6 mm</td></tr>
+          <tr><td>Range (liquids)</td><td class="m">≈ 5–15 m (up to ≈ 60 m low frequency)</td></tr>
+          <tr><td>Blind zone</td><td class="m">≈ 0.25–0.6 m</td></tr>
+          <tr><td>Beam angle</td><td class="m">≈ 5–12°</td></tr>
+          <tr><td>Process</td><td class="m">≈ −40 to +90 °C, ≈ 0.5–3 bar max</td></tr>
+          <tr><td>Outputs</td><td class="m">4–20 mA HART, relays, Modbus</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Blind zone:</b> mount so maximum level stays at least the blind zone below the transducer face. A stand-off pipe raises the transducer if needed.</li>
+        <li><b>Vertical:</b> the transducer face must be level so the echo comes back to it.</li>
+        <li><b>Away from the wall</b> (⅙ of the diameter or per the manual) and away from inlets, ladders and agitators.</li>
+        <li><b>Stand-off pipes</b> must be smooth, short and wide, with the end cut square or chamfered, or they create their own echo.</li>
+        <li><b>Sun shield</b> outdoors: a sun-heated housing gives a wrong compensation temperature.</li>
+        <li>Do not over-tighten plastic threaded transducers; mount with a vibration-isolating flange if the roof vibrates.</li>
+      </ul>
+      <p class="warnbox">Check the hazardous-area rating before installing over flammable liquids, and confirm the tank pressure is within the transducer's limit. Do not use in vacuum service.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reading drifts with time of day or season</td><td>Compensation off; sun heating the sensor; stratified air</td><td>Check compensation setting and the temperature reading; add a sun shield or a remote temperature sensor</td></tr>
+          <tr><td class="sym">Constant percentage error over the range</td><td>Gas with a different sound speed (vapor, CO₂)</td><td>Compare at two levels; use a reference target, or switch to radar</td></tr>
+          <tr><td class="sym">Loss of echo (LOE) during filling or mixing</td><td>Foam, dust, turbulence</td><td>View the echo profile; check LOE timer and fail-safe setting; consider radar or GWR</td></tr>
+          <tr><td class="sym">Reads full when the tank is not</td><td>Condensation or buildup on the face; level in blind zone; stand-off pipe echo</td><td>Clean the face; increase blanking; check mounting</td></tr>
+          <tr><td class="sym">Sticks at one level when the tank drains</td><td>False echo from a ladder, inlet or weld</td><td>Run a false echo map with the tank empty; re-aim or move the sensor</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Tank, nozzle, housing</li>
+        <li><i style="background:#1B1D1F"></i>Transducer face</li>
+        <li><i style="background:#FFD27A"></i>Sound beam</li>
+        <li><i style="background:#3E86C9"></i>Liquid</li>
+        <li><i style="background:#B4235A"></i>False echo source</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+      </ul>
+      <div class="pid">
+        <svg width="150" height="90" viewBox="0 0 150 90" aria-label="Ultrasonic level transmitter LT 122">
+          <rect x="10" y="40" width="60" height="46" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M30,40 L40,52 L50,40" fill="none" stroke="currentColor" stroke-width="1"/>
+          <line x1="40" y1="40" x2="40" y2="30" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="40" y1="30" x2="90" y2="30" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="110" cy="30" r="20" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="110" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">LT</text>
+          <text x="110" y="41" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">122</text>
+        </svg>
+        <p>Tagged <b>LT</b>, often with a note "US" or "ultrasonic". The V under the instrument line represents the non-contact beam.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic integral ultrasonic transmitter. Echo amplitudes, attenuation and the solvent-vapor effect are illustrative; the sound-speed formula is for dry air.</p>
+</div>

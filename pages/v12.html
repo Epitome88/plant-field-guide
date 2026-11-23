@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dual-Plate Check Valve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Check valves · Page 12</div>
+    <h1>Dual-Plate Wafer Check Valve</h1>
+    <p class="lede">An 8 in dual-plate (split-disc) check valve clamped between two flanges and cut in half: two half-moon plates fold back on a central hinge pin when the flow runs, and torsion springs snap them shut the moment it stops. It's short, light and closes fast, which makes it the usual "non-slam" check on pump discharges. Start and trip the pump and compare with the swing check on page 10.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#slam">Why it doesn't slam</a><a href="#install">Installation</a><a href="#design">Design details</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Dual-plate check valve drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-92 -62 196 112" role="img" aria-label="Isometric half-section of a dual-plate wafer check valve between flanges, with body, seat, plate, hinge pin, stop pin, torsion spring, pin retainers, mating flanges and flow path"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="start">Start pump</button>
+          <button class="btn" type="button" id="trip">Trip pump</button>
+        </div>
+        <label for="flow">Pump flow (velocity when running)</label>
+        <div class="ctl-row"><input id="flow" type="range" min="15" max="100" step="5" value="80"><b class="result" id="flowV">—</b></div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Springs">
+            <button type="button" data-sp="std" aria-pressed="true">Standard springs</button>
+            <button type="button" data-sp="heavy" aria-pressed="false">Heavy springs</button>
+            <button type="button" data-sp="none" aria-pressed="false">Springs broken</button>
+          </div>
+          <div class="seg" role="group" aria-label="System">
+            <button type="button" data-sy="low" aria-pressed="false">Slow flow reversal</button>
+            <button type="button" data-sy="high" aria-pressed="true">Fast flow reversal</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <label for="elbow"><input id="elbow" type="checkbox"> Installed right after an elbow</label>
+          <label for="tight"><input id="tight" type="checkbox"> Small bore next to the valve</label>
+          <label for="seat"><input id="seat" type="checkbox"> Seat damaged</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Velocity · flow</span><b id="roV">—</b></div>
+          <div class="ro"><span>Plate opening</span><b id="roD">—</b></div>
+          <div class="ro"><span>Valve ΔP running</span><b id="roK">—</b></div>
+          <div class="ro"><span>Surge at last closure</span><b id="roP">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Live trace of velocity, plate opening and pressure surge over the last 12 seconds"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Two half discs.</b> The disc is split into two D-shaped plates <button class="ref" data-p="3" type="button">3</button> that hinge on one pin <button class="ref" data-p="4" type="button">4</button> across the middle of the bore. The cutaway removes the front plate; the back one is shown.</p></li>
+        <li><p><b>Flow folds them back.</b> Forward flow pushes the plates open until they rest on the stop pin <button class="ref" data-p="5" type="button">5</button>, nearly in line with the flow.</p></li>
+        <li><p><b>Springs close them.</b> A torsion spring <button class="ref" data-p="6" type="button">6</button> on the hinge pin pushes the plates back onto the seat <button class="ref" data-p="2" type="button">2</button> as soon as the flow slows.</p></li>
+        <li><p><b>Wafer body.</b> The body <button class="ref" data-p="1" type="button">1</button> is a short ring clamped between the pipe flanges <button class="ref" data-p="8" type="button">8</button>, a fraction of the length and weight of a swing check.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="slam">
+      <h2>Why it doesn't slam</h2>
+      <ul class="tight">
+        <li>Each plate's weight sits close to the hinge and only swings about 80°, so it moves fast.</li>
+        <li>The springs start closing the plates while the flow is still forward but slowing, so they're nearly shut when the flow reaches zero.</li>
+        <li>Little backflow builds, so the pressure surge is small. Compare the trace here with a plain swing check in the same "fast reversal" system.</li>
+        <li>Heavy springs close even faster, at the cost of more pressure drop and a higher velocity to hold the plates open.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Follow the arrow. In horizontal lines, fit the hinge pin <b>vertical</b> so both plates behave the same. In vertical lines, flow must be upward.</li>
+        <li>Allow straight pipe upstream, typically about 3–5 diameters after elbows, pumps and reducers, or the plates flutter in the uneven flow.</li>
+        <li>The open plates stick out past the downstream face. Check that they clear lined or heavy-wall pipe, reducers and the disc of an adjacent butterfly valve.</li>
+        <li>Centre the wafer on the flange bolts and use the gaskets the maker specifies.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="design">
+      <h2>Design details</h2>
+      <ul class="tight">
+        <li><b>Retainer-type:</b> the hinge and stop pins pass through holes in the body sealed with plugs <button class="ref" data-p="7" type="button">7</button>; these are potential leak paths.</li>
+        <li><b>Retainerless:</b> pins are held inside the body with no holes through the wall, so there's no external leak path. Preferred for hazardous fluids.</li>
+        <li>Seats can be resilient (bonded rubber, tight shutoff, lower temperature) or metal (high temperature, small allowed leakage).</li>
+        <li>Lug and double-flanged bodies are available for dead-end service or larger sizes.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 594</td><td>Check valves; Type A covers wafer, lug and double-flanged dual-plate valves</td></tr>
+          <tr><td>API 6D</td><td>Pipeline check valves</td></tr>
+          <tr><td>ASME B16.34 / API 598</td><td>Ratings / pressure and seat testing</td></tr>
+          <tr><td>ASME B16.5</td><td>Mating flange drilling the wafer centres on</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Listen for chatter (plates hitting the stop or seat repeatedly) when running and banging when the pump stops.</li>
+        <li>On removal, check spring legs, hinge-pin wear and the plate bushings; replace springs as a set.</li>
+        <li>Check retainer plugs for weeping on retainer-type valves.</li>
+        <li>Resilient seats: look for tears and swelling.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Chattering while running</td><td>Flow below the full-open velocity; turbulence from a nearby elbow or pump; springs too heavy</td><td>Flow vs size; straight run upstream</td></tr>
+          <tr><td class="sym">High pressure drop</td><td>Plates not fully open: low flow, or hitting the downstream pipe</td><td>Plate clearance; velocity</td></tr>
+          <tr><td class="sym">Bang on pump stop</td><td>Broken spring; plates jammed open</td><td>Springs; debris</td></tr>
+          <tr><td class="sym">Leak back when stopped</td><td>Seat damaged; spring broken on one plate; plate bushing worn</td><td>Seat and plates</td></tr>
+          <tr><td class="sym">External leak at the body</td><td>Retainer plug seal</td><td>Plugs; consider retainerless design</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">A wafer check is held only by the flange bolts. Isolate and drain both sides before loosening them. The springs are preloaded, so keep fingers clear of the plates when handling the valve.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body and flanges</li>
+        <li><i style="background:#C9A227"></i>Plates and pins</li>
+        <li><i style="background:#2A2D30"></i>Resilient seat, gaskets</li>
+        <li><i style="background:#5B6670"></i>Spring</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="90" viewBox="0 0 220 90" aria-label="Check valve symbol">
+          <line x1="10" y1="60" x2="70" y2="60" stroke="currentColor" stroke-width="2"/><line x1="150" y1="60" x2="210" y2="60" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,44 L70,76 L150,44 L150,76 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M70,76 L150,44 L150,76 Z" fill="currentColor"/>
+        </svg>
+        <p>Drawn with the usual check valve symbol; the type (dual-plate, wafer) is in the valve specification.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">An 8 in water line on a pump discharge. Plate motion, flow reversal and surge come from a simple model (Joukowsky surge for a steel water line); the drawing exaggerates clearances. Numbers are illustrative.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=1.3,sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="600" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const xH=(x0,x1,r)=>hull(arc(a=>[x0,-r*Math.sin(a),r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),r*Math.cos(a)],0,180,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,12).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,12)));
+const vCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,12).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,12)));
+const BR=C.brass,BRD='#8F7518',RUB='#2A2D30';
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const pc=t=>lerpC('#C8DCEF','#245E9E',t);
+const R=13,RP=14.6,PX=3.9,THMAX=82,SPX=5.2;
+const BOLT=[112.5,157.5,202.5,247.5].map(a=>[20.5*Math.cos(a*D),20.5*Math.sin(a*D)]);
+const svg=$('rig');
+svg.innerHTML=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<pattern id="hatchB" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(80,60,10,.35)" stroke-width=".8"/></pattern>
+<marker id="ahw" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#fff"/></marker></defs><g id="dyn"></g><g id="co"></g>`;
+
+const S={V:0,f:0,w:0,run:false,sp:'std',sy:'high',t:0,hist:[],lastVr:null,lastP:null,slamT:-9,dirty:true,flut:0,ph:0};
+const SP={std:{vfull:8,tauO:0.1,acc:25,K:1.6,name:'standard springs'},heavy:{vfull:10,tauO:0.08,acc:45,K:2.0,name:'heavy springs'},none:{vfull:5,tauO:0.12,acc:1.5,K:1.4,name:'broken springs'}};
+const fMax=c=>c.tight?0.6:1;
+const plateFace=(off,f)=>{const th=f*THMAX*D,cs=Math.cos(th),sn=Math.sin(th);return arc(t=>{const d=RP*Math.cos(t),z=RP*Math.sin(t),lx=2.25+off-PX,ly=-d;return [PX+lx*cs-ly*sn,lx*sn+ly*cs,z];},-90,90,30);};
+const PARTS=[
+{n:1,name:'Body (wafer)',c:'#A3ADB7',a:()=>[6,0,-17],does:'Short ring clamped between the pipe flanges; holds the seat and pins.',fails:'Off-centre on the bolts, so the plates rub.',tip:'Centre it on the flange studs before tightening.',spec:'Carbon steel, ductile iron, stainless; Class 150–2500.'},
+{n:2,name:'Seat',c:'#2A2D30',a:()=>[1.4,0,-14],does:'Face the plates close on: bonded rubber for tight shutoff, or metal for high temperature.',fails:'Torn or swollen rubber; hammered metal.',tip:'Rubber seats bubble-tight; metal seats allow a small test leakage.',spec:'EPDM, NBR, FKM or integral metal.'},
+{n:3,name:'Plate',c:'#C9A227',a:()=>{const p=plateFace(0.75,S.f)[18];return [p[0],p[1],p[2]-3];},does:'One of two D-shaped half discs. The front one is cut away here.',fails:'Bushings wear; edges hammered by chatter.',tip:'Both plates should swing freely and land together.',spec:'Stainless, bronze or ductile iron.'},
+{n:4,name:'Hinge pin',c:'#8F7518',a:()=>[4.8,0,-9],does:'Vertical pin across the bore that both plates swing on.',fails:'Wears where the plate bushings ride.',tip:'Fit with the pin vertical in a horizontal line.',spec:'Stainless.'},
+{n:5,name:'Stop pin',c:'#8F7518',a:()=>[SPX+0.6,0,9],does:'Second pin the plates rest on when fully open, so they can\'t go past centre and stick.',fails:'Worn from chatter.',tip:'Plates hammering the stop pin mean the flow is unsteady.',spec:'Stainless.'},
+{n:6,name:'Torsion springs',c:'#5B6670',a:()=>[PX+1.6,0,5],does:'Coiled round the hinge pin; their legs push the plates closed.',fails:'Break or lose tension: the plates close late and slam.',tip:'Replace springs as a set.',spec:'Stainless or Inconel.'},
+{n:7,name:'Pin retainers',c:'#7E8893',a:()=>[4,0,19.6],does:'Plugs in the body that hold the pins on retainer-type valves.',fails:'Seal weeps: an external leak path.',tip:'Retainerless designs have no holes through the body at all.',spec:'Threaded plugs with seals.'},
+{n:8,name:'Mating flanges and bolts',c:'#7E8893',a:()=>[-10.3,0,20],does:'Clamp the wafer body between them.',fails:'Uneven bolting distorts the body.',tip:'Use the gaskets the maker specifies.',spec:'ASME B16.5.'},
+{n:9,name:'Flow path',c:'#3E86C9',a:()=>[28,0,-6],does:'Through the two half-moon openings either side of the plates.',fails:'—',tip:'Keep a few diameters of straight pipe upstream.',spec:'K about 1.5–2 fully open.'}
+];
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=1;const tx=v=>typeof v==='function'?v():v;
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:-80,R:92};let co='';const top=-56,bot=42;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){
+    const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+18,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*7.5)}" y1="${r1(by+dy/L*7.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="10" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="7.4"/><text x="${bx}" y="${r1(by+2.6)}" text-anchor="middle" style="font-size:7.4px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=n;svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));showDetail();}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+const segB=(a,k)=>document.querySelectorAll(`[data-${a}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[data-${a}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));S[k]=b.dataset[a];}));
+segB('sp','sp');segB('sy','sy');
+$('start').addEventListener('click',()=>{S.run=true;});
+$('trip').addEventListener('click',()=>{S.run=false;});
+
+// ---------- physics ----------
+const GPMf=0.3474*448.8,JK=54;
+const cfg=()=>({flow:+$('flow').value,elbow:$('elbow').checked,tight:$('tight').checked,seat:$('seat').checked});
+function step(dt,c){const d=SP[S.sp],Vt=12*c.flow/100,D2=S.sy==='high'?9:2.5,fm=fMax(c);
+  if(S.run)S.V+=(Vt-S.V)*Math.min(1,dt/0.8);
+  else{if(S.f>0.002){S.V-=D2*dt;S.V=Math.max(-12,S.V);}else S.V=c.seat?-0.25:0;}
+  const eq=S.V>0?Math.min(fm,Math.pow(S.V/d.vfull,2)):0;
+  if(eq>=S.f){S.f+=(eq-S.f)*Math.min(1,dt/d.tauO);S.w=0;}
+  else{S.w+=(d.acc+(S.V<0?6*(-S.V):0))*dt;S.f-=S.w*dt;if(S.V>0&&S.f<eq){S.f=eq;S.w=0;}
+    if(S.f<=0){S.f=0;const vr=Math.max(0,-S.V);if(!S.run){S.lastVr=vr;S.lastP=JK*vr;if(vr>0.3)S.slamT=S.t;}S.w=0;S.V=c.seat?-0.25:0;}}
+  S.f=Math.min(S.f,fm);
+  S.flut=S.run&&S.V>0.5?Math.max(S.V<d.vfull*0.97?(1-S.V/d.vfull):0,c.elbow?0.35:0):0;
+  S.t+=dt;
+  if(!S.hist.length||S.t-S.hist[S.hist.length-1].t>0.05){S.hist.push({t:S.t,V:S.V,f:Math.max(0,S.f+(S.flut?Math.sin(S.t*24)*0.12*S.flut:0)),sl:S.t-S.slamT<0.06?S.lastP:0});while(S.hist.length&&S.t-S.hist[0].t>12)S.hist.shift();}
+}
+function chart(){const x0=48,x1=520,y0=12,y1=180,ym=(y0+y1)/2;const tN=S.t,X=t=>x1-(tN-t)/12*(x1-x0),YV=v=>ym-v/12*(ym-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor"><line x1="${x0}" y1="${ym}" x2="${x1}" y2="${ym}" stroke="currentColor" opacity=".25"/>`;
+  for(const v of [-12,-6,6,12])g+=`<line x1="${x0}" y1="${YV(v)}" x2="${x1}" y2="${YV(v)}" stroke="currentColor" opacity=".07"/><text x="${x0-4}" y="${YV(v)+3}" text-anchor="end">${v}</text>`;
+  g+=`<text x="${x0-4}" y="${ym+3}" text-anchor="end">0</text><text x="${x0}" y="${y0-2}" opacity=".7">ft/s</text><text x="${x1}" y="${y1+14}" text-anchor="end" opacity=".7">last 12 s →  now</text>`;
+  let dv='',dt='';S.hist.forEach((h,i)=>{dv+=(i?'L':'M')+X(h.t).toFixed(1)+','+YV(h.V).toFixed(1);dt+=(i?'L':'M')+X(h.t).toFixed(1)+','+(y1-h.f*(y1-ym)).toFixed(1);});
+  g+=`<path d="${dt}" fill="none" stroke="#C9A227" stroke-width="2"/><path d="${dv}" fill="none" stroke="#3E86C9" stroke-width="2.4"/>`;
+  for(const h of S.hist)if(h.sl>0){const hgt=Math.min(160,h.sl*0.6);g+=`<line x1="${X(h.t)}" y1="${ym}" x2="${X(h.t)}" y2="${ym-hgt}" stroke="#B4235A" stroke-width="3"/><text x="${X(h.t)+4}" y="${ym-hgt+8}" fill="#B4235A">${h.sl.toFixed(0)} psi</text>`;}
+  g+=`<g transform="translate(${x0+10},${y1+4})"><line x1="0" y1="10" x2="14" y2="10" stroke="#3E86C9" stroke-width="2.4"/><text x="18" y="13">velocity (− = backflow)</text><line x1="170" y1="10" x2="184" y2="10" stroke="#C9A227" stroke-width="2"/><text x="188" y="13">plate opening (lower half)</text><line x1="350" y1="4" x2="350" y2="16" stroke="#B4235A" stroke-width="3"/><text x="356" y="13">surge</text></g>`;
+  $('chart').innerHTML=g+'</g>';}
+let last=performance.now(),uiT=0,coT=0,chT=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ts){const c=cfg();let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;
+  const prev=S.f;for(let k=0;k<4;k++)step(dt/4,c);
+  draw(c,dt);
+  if(ts-coT>150&&(Math.abs(S.f-prev)>0.002||S.dirty)){coT=ts;S.dirty=false;callouts();}
+  if(ts-chT>80){chT=ts;chart();}
+  if(ts-uiT>250){uiT=ts;ui(c);}
+  requestAnimationFrame(frame);}
+function draw(c,dt){
+  const f=Math.max(0,Math.min(1,S.f+(S.flut&&!RM?Math.sin(S.t*24)*0.12*S.flut:0))),sl=S.t-S.slamT<0.35;
+  const up=S.run?1:(S.V>0?0.6:0.08),dn=sl?1:0.85,rp=c.tight?10.5:R;
+  let g=polyS([[-38,-26,-26],[38,-26,-26],[38,8,-26],[-38,8,-26]],`fill="currentColor" opacity=".035"`);
+  // backs, upstream to downstream
+  let b=poly(sc(xH(-34,-10.3,14.5)),`fill="${C.steel}" ${ES}`);for(const q of BOLT)b+=poly(sc(xCyl(-12.8,-10.3,q[0],q[1],1.8)),`fill="${C.steelD}" ${ES}`);b+=poly(sc(xH(-10.3,-6.3,22)),`fill="${C.steel}" ${ES}`);
+  g+=part(8,b);
+  g+=part(1,poly(sc(xH(-6,6,18.5)),`fill="${C.steel}" ${ES}`));
+  g+=part(7,poly(sc(vCyl(4,0,1.4,18.5,20.2)),`fill="${C.steelD}" ${ES}`));
+  let b2='';for(const q of BOLT)b2+=poly(sc(xCyl(-6.3,6.3,q[0],q[1],1.1)),`fill="#5B6670" ${ES}`);b2+=poly(sc(xH(6.3,10.3,22)),`fill="${C.steel}" ${ES}`);for(const q of BOLT)b2+=poly(sc(xCyl(10.3,12.8,q[0],q[1],1.8)),`fill="${C.steelD}" ${ES}`);b2+=poly(sc(xH(10.3,34,14.5)),`fill="${C.steel}" ${ES}`);
+  g+=part(8,b2);
+  // inner surfaces
+  g+=part(9,poly(sc(xH(-34,-6,R)),`fill="${pc(up)}"`)+poly(sc(xH(-6,1.5,R)),`fill="${pc(up)}"`)+poly(sc(xH(1.5,6,15)),`fill="${pc(dn)}"`)+poly(sc(xH(6,34,rp)),`fill="${pc(dn)}"`));
+  // plate (back one)
+  const Ff=plateFace(0.75,f),Fb=plateFace(-0.75,f);
+  g+=part(3,poly(sc(hull(Ff.concat(Fb))),`fill="${BRD}" ${ES}`)+poly(sc(Ff),`fill="${BR}" ${ES}`));
+  // springs (helix around hinge pin)
+  let sp='';for(const z0 of [3,-8]){const pts=[];for(let a=0;a<=360*4;a+=20){const r=a*D;pts.push([PX+1.6*Math.cos(r),1.6*Math.sin(r),z0+a/360*1.2]);}sp+=`<path d="${path3(pts)}" fill="none" stroke="${S.sp==='none'?'#B4235A':'#3A4148'}" stroke-width="0.9"/>`;}
+  g+=part(6,sp);
+  // particles
+  if(!RM)S.ph=(S.ph+dt*Math.min(3,Math.abs(S.V)*0.12))%1;
+  let fp='';if(Math.abs(S.V)>0.3){const dir=S.V>0?1:-1;for(let k=0;k<28;k++){let u=(S.ph+k/28+((k*37)%11)/110)%1;if(dir<0)u=1-u;const x=-34+68*u,fr=(((k*53)%15)-7)/7;const q=P(x*G,0,fr*Math.min(rp,R)*0.8*G);fp+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r=".9" fill="#fff" opacity=".85"/>`;}}
+  if(!S.run&&S.f===0&&c.seat&&!RM){for(let k=0;k<5;k++){const u=((performance.now()/900)+k/5)%1,x=2-u*14,z=12.6-u;const q=P(x*G,0,z*G);fp+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r=".8" fill="#fff"/>`;}}
+  g+=part(9,fp);
+  // cut faces
+  let cf='';for(const s of [-1,1]){const xp=s<0?[-34,-10.3]:[10.3,34],xf=s<0?[-10.3,-6.3]:[6.3,10.3],xg=s<0?[-6.3,-6]:[6,6.3];
+    cf+=cutY(xp[0],xp[1],R,14.5)+cutY(xp[0],xp[1],-14.5,-R)+cutY(xf[0],xf[1],R,22)+cutY(xf[0],xf[1],-22,-R)+rY(xg[0],xg[1],R,18.5,`fill="${RUB}"`)+rY(xg[0],xg[1],-18.5,-R,`fill="${RUB}"`);}
+  if(c.tight)cf+=rY(6.3,34,rp,R,`fill="#EDE9DC" ${ES}`)+rY(6.3,34,-R,-rp,`fill="#EDE9DC" ${ES}`);
+  g+=part(8,cf);
+  const BT=[[-6,R],[1.5,R],[1.5,15],[6,15],[6,18.5],[-6,18.5]];
+  g+=part(1,cutS(Y0(BT))+cutS(Y0(BT.map(p=>[p[0],-p[1]]))));
+  g+=part(2,rY(1.15,1.5,12.4,15,`fill="${RUB}" ${ES}`)+rY(1.15,1.5,-15,-12.4,`fill="${RUB}" ${ES}`)+(c.seat?`<path d="${path3([[1.2,0,13.2],[0.4,0,13.8],[1.2,0,14.4]])}" fill="none" stroke="#E55" stroke-width=".7"/>`:''));
+  g+=part(4,rY(PX-0.9,PX+0.9,-17,17,`fill="${BRD}" ${ES}`)+rY(PX-0.9,PX+0.9,-17,17,`fill="url(#hatchB)"`));
+  g+=part(5,rY(SPX-0.6,SPX+0.6,-16,16,`fill="${BRD}" ${ES}`));
+  g+=part(7,rY(3,5,17,18.5,`fill="${C.steelD}" ${ES}`)+rY(3,5,-18.5,-17,`fill="${C.steelD}" ${ES}`));
+  g+=`<path d="${path3([[-32,0,-5],[-22,0,-5]])}" stroke="#fff" stroke-width="1.4" marker-end="url(#ahw)"/>`+tYp(-27,0.1,-3,'FLOW',2.4,'#fff');
+  if(sl)g+=tYp(18,0.1,-2,'SLAM',4.5,'#fff');
+  $('dyn').innerHTML=g;
+}
+function ui(c){const d=SP[S.sp];
+  $('flowV').textContent=(12*c.flow/100).toFixed(1)+' ft/s';
+  $('roV').textContent=S.V.toFixed(1)+' ft/s · '+(S.V*GPMf).toFixed(0)+' gpm';
+  $('roD').textContent=(S.f*THMAX).toFixed(0)+'°'+(S.flut?' (chattering)':'');
+  const dP=S.run&&S.f>0.05?d.K/Math.max(0.15,S.f*S.f)*S.V*S.V/64.35*0.433:0;
+  $('roK').textContent=S.run?dP.toFixed(1)+' psi':'—';
+  $('roP').textContent=S.lastP===null?'—':S.lastP.toFixed(0)+' psi ('+S.lastVr.toFixed(1)+' ft/s back)';
+  const n=[];let cls='ok';
+  if(S.run){n.push(`Pump running: ${S.V.toFixed(1)} ft/s, plates ${(S.f*THMAX).toFixed(0)}° open, costing ${dP.toFixed(1)} psi.`);
+    if(c.tight){cls='warn';n.push('The plates hit the small-bore (lined) pipe at about 50° and can\'t open fully: pressure drop is several times normal and the plate edges get damaged. Fit a spacer or check clearance.');}
+    if(S.flut){cls='warn';n.push(c.elbow?'Uneven flow from the elbow right upstream makes the plates flap and hammer the stop pin. Allow 3–5 diameters of straight pipe.':`Below the ${d.vfull} ft/s needed to hold the plates fully open with ${d.name}: they chatter.`);}}
+  else{if(S.t<1)n.push('Pump stopped. Press Start pump, let it settle, then trip it.');
+    else if(S.f>0.01||S.V>0.05)n.push(`Pump tripped: plates closing (${(S.f*THMAX).toFixed(0)}°).`);
+    else{n.push('Closed: both plates on the seat.');
+      if(S.lastVr!==null){if(S.lastVr>0.3){cls='warn';n.push(`It slammed: ${S.lastVr.toFixed(1)} ft/s of backflow, about ${S.lastP.toFixed(0)} psi surge.${S.sp==='none'?' With no springs, nothing closes the plates until the flow has already reversed.':''}`);}
+        else n.push(`Closed with only ${S.lastVr.toFixed(1)} ft/s of backflow, about ${S.lastP.toFixed(0)} psi: the springs had the plates nearly shut before the flow reversed.`);}
+      if(c.seat){cls='warn';n.push('The damaged seat lets it seep back.');}}}
+  $('status').className='status '+cls;$('status').textContent=n.join(' ');}
+requestAnimationFrame(frame);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

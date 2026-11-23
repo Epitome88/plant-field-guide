@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electric Motor Actuator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Operators · Page 18</div>
+    <h1>Electric Motor Actuator</h1>
+    <p class="lede">A multi-turn motor-operated valve (MOV): an electric actuator on a 6 in gate valve. The gear compartment cover is off so you can see the motor driving a worm and worm gear that spin a stem nut, which raises and lowers the stem. A spring pack measures torque and opens the torque switch; a geared limit switch counts turns. Open and close it, set the torque switch, and see torque vs limit seating, the torque bypass, reversed phases, single phasing and dry stem threads.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#seat">Torque vs limit</a><a href="#ctrl">Controls and wiring</a><a href="#types">Types</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Motor-operated valve drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-86 -58 200 148" role="img" aria-label="Isometric cutaway of an electric multi-turn actuator on a gate valve: valve body and wedge, stem, yoke, gearcase, motor, worm, worm gear, drive sleeve and stem nut, spring pack, torque switch, limit switch, handwheel and declutch lever, stem cover and local control station"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bO">Open</button>
+          <button class="btn" type="button" id="bS">Stop</button>
+          <button class="btn" type="button" id="bC">Close</button>
+          <button class="btn" type="button" id="bR">Reset</button>
+          <div class="seg" role="group" aria-label="Closing">
+            <button type="button" data-cm="tq" aria-pressed="true">Close on torque</button>
+            <button type="button" data-cm="lim" aria-pressed="false">Close on limit</button>
+          </div>
+        </div>
+        <label for="dp">Pressure differential across the gate</label>
+        <div class="ctl-row"><input id="dp" type="range" min="0" max="600" step="10" value="300"><b class="result" id="dpV">—</b></div>
+        <label for="ts">Torque switch setting</label>
+        <div class="ctl-row"><input id="ts" type="range" min="60" max="320" step="5" value="150"><b class="result" id="tsV">—</b></div>
+        <div class="cfg">
+          <label for="byp"><input id="byp" type="checkbox"> Torque bypass not wired (open)</label>
+          <label for="rev"><input id="rev" type="checkbox"> Two phases swapped</label>
+          <label for="sph"><input id="sph" type="checkbox"> Lost one phase</label>
+          <label for="dry"><input id="dry" type="checkbox"> Stem threads dry</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Valve position</span><b id="roX">—</b></div>
+          <div class="ro"><span>Output torque</span><b id="roT">—</b></div>
+          <div class="ro"><span>Motor current</span><b id="roI">—</b></div>
+          <div class="ro"><span>Actuator state</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 210" width="100%" role="img" aria-label="Live trace of valve position and output torque over the last 15 seconds, with the torque switch setting and the valve's torque limit"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Motor and gearing.</b> A 3-phase motor <button class="ref" data-p="5" type="button">5</button> turns a worm <button class="ref" data-p="6" type="button">6</button>, which drives the worm gear <button class="ref" data-p="7" type="button">7</button> and the drive sleeve <button class="ref" data-p="8" type="button">8</button>.</p></li>
+        <li><p><b>Stem nut.</b> The stem nut inside the drive sleeve is threaded on the valve stem <button class="ref" data-p="2" type="button">2</button>. Turning the nut raises or lowers the non-rotating stem, and with it the wedge.</p></li>
+        <li><p><b>Torque sensing.</b> The worm can slide along its shaft against a stack of disc springs, the spring pack <button class="ref" data-p="9" type="button">9</button>. As output torque rises, the worm walks along and compresses the springs; at the set torque the torque switch <button class="ref" data-p="10" type="button">10</button> opens and drops out the motor contactor.</p></li>
+        <li><p><b>Position.</b> The limit switch <button class="ref" data-p="11" type="button">11</button> is geared to the drive sleeve and counts turns; its rotors open contacts at the set positions and drive the indicating lights.</p></li>
+        <li><p><b>Manual.</b> Pull the declutch lever <button class="ref" data-p="12" type="button">12</button> and the handwheel drives the sleeve; starting the motor re-engages motor drive automatically.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="seat">
+      <h2>Torque vs limit seating</h2>
+      <ul class="tight">
+        <li><b>Wedge gates and globes close on torque:</b> the torque switch stops the motor when the wedge is driven into the seats hard enough to seal. The close limit switch is set just before that, for the lights.</li>
+        <li><b>Parallel-slide gates, butterflies and balls close on limit:</b> they seal by position; torque seating would jam them or damage the seat.</li>
+        <li><b>Opening is always on limit.</b> The torque switch still protects the rest of the stroke.</li>
+        <li><b>Torque bypass:</b> breaking a wedge out of its seat takes more torque than seating it, so a limit contact bypasses the open torque switch for the first few percent of travel. Without it, the actuator trips the moment it tries to open.</li>
+        <li><b>Inertia:</b> after the torque switch opens, the motor coasts and adds more torque (hammer blow). Set the switch with margin below the valve's weak link.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ctrl">
+      <h2>Controls and wiring</h2>
+      <ul class="tight">
+        <li>Reversing contactors swap two phases to change direction; they're interlocked so both can't close together.</li>
+        <li><b>Phase rotation matters:</b> with two phases swapped, "Open" drives the valve closed and the switches that should stop it aren't in that circuit. Always check direction with the valve mid-travel after any rewiring.</li>
+        <li>Thermal overloads or thermostats in the windings protect the motor when it stalls; single phasing makes a 3-phase motor hum, not start, and overheat.</li>
+        <li>Local control station: Open, Stop, Close and a Local/Off/Remote selector. Lights: red = open, green = closed, both lit mid-travel (US convention).</li>
+        <li>Remote control by hard-wired contacts or fieldbus (Modbus, Profibus, HART, Foundation Fieldbus); "intelligent" actuators replace mechanical switches with encoders and torque sensing.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Output</th><th>Used on</th></tr></thead>
+        <tbody>
+          <tr><td>Multi-turn</td><td>Many turns; thrust through the stem nut</td><td>Gate, globe, sluice gates</td></tr>
+          <tr><td>Part-turn (quarter-turn)</td><td>90° with mechanical stops</td><td>Ball, butterfly, plug</td></tr>
+          <tr><td>Multi-turn + gearbox</td><td>Worm or bevel gearbox</td><td>Large quarter-turn or multi-turn valves</td></tr>
+          <tr><td>Linear</td><td>Push–pull thrust</td><td>Globe control valves</td></tr>
+          <tr><td>Modulating</td><td>Rated for many starts per hour</td><td>Control duty, not just on/off</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ISO 22153</td><td>Electric actuators for industrial valves</td></tr>
+          <tr><td>ISO 5210 / ISO 5211</td><td>Multi-turn and part-turn mounting</td></tr>
+          <tr><td>IEEE 382</td><td>Qualification of actuators for nuclear plants</td></tr>
+          <tr><td>IEC 60079 / ATEX / UL 1203</td><td>Explosion-proof actuators</td></tr>
+          <tr><td>IEC 60529 / NEMA 250</td><td>Enclosure ratings (IP68, NEMA 4X/6)</td></tr>
+          <tr><td>NRC GL 89-10 / 96-05</td><td>MOV testing and setup in US nuclear plants</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Grease the stem threads; dry threads raise the stem factor, so the same torque gives less thrust and the actuator can trip mid-stroke.</li>
+        <li>Check gearcase grease, and look for water in the switch compartment; keep the heater powered.</li>
+        <li>Diagnostic testing (thrust, torque and current traces) shows packing load, seating and spring pack health.</li>
+        <li>After any work: check direction mid-travel, then limit switch settings, then torque switch settings.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Trips on torque mid-stroke</td><td>Torque switch set too low; dry stem; packing too tight; debris in the valve; high ΔP</td><td>Stem grease; packing; torque setting vs required</td></tr>
+          <tr><td class="sym">Won't open from closed, trips at once</td><td>Torque bypass missing or set wrong; wedge thermally bound or pressure locked</td><td>Bypass limit contact</td></tr>
+          <tr><td class="sym">Runs the wrong way</td><td>Phase rotation reversed</td><td>Stop immediately; swap two phases at the actuator</td></tr>
+          <tr><td class="sym">Hums, doesn't start, trips overload</td><td>Lost phase; seized valve; low voltage</td><td>Voltage on all three phases</td></tr>
+          <tr><td class="sym">Closed light on, valve leaks</td><td>Closing on limit with a wedge gate; torque set too low to seat</td><td>Closing mode; torque setting</td></tr>
+          <tr><td class="sym">Bent stem or cracked yoke</td><td>Torque set too high; hammer blow; reversed phases into the seat</td><td>Torque setting vs valve weak link</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out the actuator power and the control circuit before opening covers or using the handwheel near moving parts. Actuators can start remotely without warning. Don't open switch compartments in hazardous areas without a hot-work permit or gas test.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Valve, gearcase, yoke</li>
+        <li><i style="background:#4E7DB0"></i>Motor</li>
+        <li><i style="background:#C9A227"></i>Bronze worm gear and stem nut</li>
+        <li><i style="background:#7E8893"></i>Steel worm, stem, spring pack</li>
+        <li><i style="background:#3E86C9"></i>Process (dark = higher pressure)</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="110" viewBox="0 0 220 110" aria-label="Motor-operated valve symbol">
+          <line x1="10" y1="80" x2="70" y2="80" stroke="currentColor" stroke-width="2"/><line x1="150" y1="80" x2="210" y2="80" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,64 L70,96 L150,64 L150,96 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="110" y1="80" x2="110" y2="48" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="110" cy="32" r="16" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="110" y="37" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="currentColor">M</text>
+        </svg>
+        <p>A valve with a circle marked M on the stem: a motor-operated valve, tagged MOV or by loop (for example HV-101).</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 6 in gate valve. The stroke is sped up to about 8 s (real MOVs take about 30 s to several minutes). The actuator stalls at 350 ft·lbf, and 280 ft·lbf stands in for the valve's weak link. Numbers are illustrative.</p>
+</div><script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=1.85,sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="middle" transform="matrix(${-K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const rZ=(x0,x1,y0,y1,z)=>[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]];
+const rYat=(y,x0,x1,z0,z1)=>[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]];
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const vHc=(r,z0,z1)=>hull(arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const vCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,18).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,18)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,18).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,18)));
+const yCyl=(xc,zc,r,y0,y1)=>hull(arc(a=>[xc+r*Math.cos(a),y0,zc+r*Math.sin(a)],0,360,18).concat(arc(a=>[xc+r*Math.cos(a),y1,zc+r*Math.sin(a)],0,360,18)));
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const pc=p=>lerpC('#D3E3F2','#1F548F',Math.min(1,p/600));
+const BRZ='#C9A227',STL='#7E8893',MOT='#4E7DB0',HW='#B4235A';
+const WY=-9.4,WZ=1.5,ZT=6,PZ=-32;
+const svg=$('rig');
+let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+st+=polyS([[-26,-18,-41],[26,-18,-41],[26,12,-41],[-26,12,-41]],`fill="currentColor" opacity=".035"`);
+// static valve back halves
+st+=part(1,poly(sc(xH(-14,-11,6.5,PZ)),`fill="${C.steel}" ${ES}`)+poly(sc(xH(-11,-9,4.8,PZ)),`fill="${C.steel}" ${ES}`)+boxS(-9,9,-7,0,-40,-24,[C.steelL,C.steel,'#B9C1C9'])+poly(sc(xH(9,11,4.8,PZ)),`fill="${C.steel}" ${ES}`)+poly(sc(xH(11,14,6.5,PZ)),`fill="${C.steel}" ${ES}`));
+st+=part(1,boxS(-6,6,-5,0,-24,-19,[C.steelL,C.steel,'#B9C1C9']));
+st+=`<g id="dyn"></g><g id="co"></g>`;
+svg.innerHTML=st;
+
+const S={seatT:0,xSeat:0.01,maxT:0,tsDir:0,x:0,cmd:0,T:0,I:0,ol:0,olTrip:false,ts:false,damage:false,dmgT:0,state:'Closed',t:0,hist:[],dirty:true,run:0,msg:'',msgT:-9,peak:0,hum:false};
+const PARTS=[
+{n:1,name:'Gate valve',c:'#A3ADB7',a:()=>[8,0,-38],does:'6 in wedge gate valve; the wedge rises out of the bore to open.',fails:'Seat damage; thermal binding; pressure locking.',tip:'The valve, not the actuator, sets the torque needed: packing, ΔP and seating.',spec:'Class 600 carbon steel.'},
+{n:2,name:'Valve stem',c:STL,a:()=>[0.8,0,-12],does:'Threaded, non-rotating stem that the stem nut drives up and down.',fails:'Galled or dry threads; bent by over-thrust.',tip:'Grease the threads: dry threads can halve the thrust for the same torque.',spec:'Acme thread; 410 SS.'},
+{n:3,name:'Yoke',c:'#A3ADB7',a:()=>[-5.2,1.5,-12],does:'Carries the actuator and takes the stem thrust back to the bonnet.',fails:'Cracks from over-thrust.',tip:'Often the valve\'s weak link.',spec:'—'},
+{n:4,name:'Gearcase',c:'#A3ADB7',a:()=>[11,-2,-4],does:'Grease-filled housing for the worm drive; cover cut away here.',fails:'Water ingress; grease breakdown.',tip:'Check grease at every PM.',spec:'Cast iron or aluminium.'},
+{n:5,name:'Motor',c:MOT,a:()=>[20,WY+4.6,WZ+2],does:'3-phase induction motor, high starting torque, short-time rated.',fails:'Burned windings from stalling or single phasing.',tip:'Measure insulation resistance and all three phase currents.',spec:'460 V 3-ph, 15-min duty.'},
+{n:6,name:'Worm',c:STL,a:()=>[2,WY,WZ+2.4],does:'Driven by the motor; free to slide along its splined shaft against the spring pack.',fails:'Wear; seized on its splines (torque switch stops working).',tip:'The worm sliding is how torque is measured.',spec:'Hardened steel.'},
+{n:7,name:'Worm gear',c:BRZ,a:()=>[-4.6,-2.4,3],does:'Bronze wheel that turns the drive sleeve.',fails:'Tooth wear and breakage.',tip:'—',spec:'Bronze.'},
+{n:8,name:'Drive sleeve and stem nut',c:BRZ,a:()=>[1.6,1.6,5.6],does:'Sleeve turned by the worm gear; the bronze stem nut inside it is threaded on the stem.',fails:'Worn stem nut threads.',tip:'The stem nut is a wear part: check its backlash.',spec:'Aluminium bronze nut.'},
+{n:9,name:'Spring pack',c:'#5B6670',a:()=>[-6.4,WY,WZ+2.4],does:'Stack of disc springs the worm pushes against; deflection = output torque.',fails:'Grease-packed (hydraulic lock) gives false high torque.',tip:'Diagnostic testing checks spring pack calibration.',spec:'Belleville washers.'},
+{n:10,name:'Torque switch',c:'#D64545',a:()=>[-13,-9.5,3.3],does:'Opens the open or close circuit when the spring pack deflects to the set torque.',fails:'Set too low: mid-stroke trips. Too high: damage.',tip:'Set below the valve weak link, allowing for hammer blow.',spec:'Dial settings 1–5.'},
+{n:11,name:'Limit switch',c:'#3A4148',a:()=>[-13,-3,5],does:'Geared counter that opens contacts at set positions: limits, lights, torque bypass.',fails:'Slipped setting: stops short or overtravels.',tip:'Set limits by counting handwheel turns from the seat.',spec:'4-train, 2 rotors each.'},
+{n:12,name:'Handwheel and declutch',c:HW,a:()=>[5.4,9.6,4.4],does:'Pull the declutch lever and turn the handwheel to operate by hand.',fails:'Declutch stuck: motor drives the handwheel.',tip:'The motor re-engages automatically when it starts.',spec:'—'},
+{n:13,name:'Stem cover',c:'#A3ADB7',a:()=>[-1.6,0,18],does:'Protects the rising stem above the actuator; sight marks show position.',fails:'Missing: debris on the threads.',tip:'Never put your hand on the stem cover while it can run.',spec:'—'},
+{n:14,name:'Local control station',c:'#3A4148',a:()=>[-8.6,9.6,-4],does:'Open, Stop and Close buttons, a Local/Off/Remote selector, and red (open) and green (closed) lights.',fails:'Left in Local: remote control doesn\'t work.',tip:'Check direction mid-travel with Open and Stop.',spec:'—'}
+];
+const leg=$('legend');
+const nm=p=>typeof p.name==='function'?p.name():p.name;
+const tx=v=>typeof v==='function'?v():v;
+let sel=1;
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:-76,R:104};let co='';const top=-52,bot=84;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){
+    const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+17,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=n;svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));showDetail();}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+let CM='tq';
+document.querySelectorAll('[data-cm]').forEach(b=>b.addEventListener('click',()=>{CM=b.dataset.cm;document.querySelectorAll('[data-cm]').forEach(o=>o.setAttribute('aria-pressed',o.dataset.cm===CM?'true':'false'));}));
+const say=m=>{S.msg=m;S.msgT=S.t;};
+$('bO').addEventListener('click',()=>{if(S.olTrip){say('Overload tripped: press Reset first.');return;}if(S.x>=0.999){say('Already open.');return;}S.cmd=1;S.ts=false;S.peak=0;S.msg='';});
+$('bC').addEventListener('click',()=>{if(S.olTrip){say('Overload tripped: press Reset first.');return;}S.cmd=-1;S.ts=false;S.peak=0;S.msg='';});
+$('bS').addEventListener('click',()=>{S.cmd=0;});
+$('bR').addEventListener('click',()=>{S.olTrip=false;S.ol=0;S.ts=false;S.damage=false;S.maxT=0;S.cmd=0;S.msg='';});
+
+// ---------- model ----------
+const cfg=()=>({dp:+$('dp').value,ts:+$('ts').value,byp:$('byp').checked,rev:$('rev').checked,sph:$('sph').checked,dry:$('dry').checked});
+const TSTALL=350,TWEAK=280,KW=5000,VS=1/8;
+const trun=(x,c)=>{const g=x<0.85?1:Math.max(0,(1-x)/0.15);return (25+0.17*c.dp*g)*(c.dry?1.6:1);};
+function load(x,dir,c){
+  if(dir<0)return x>0?trun(x,c):trun(0,c)+KW*(-x);
+  if(x>1)return trun(1,c)+KW*(x-1);
+  return x<0?1.25*S.seatT*Math.min(1,(-x)/Math.max(1e-4,S.xSeat))+0.25*trun(0,c):trun(x,c);}
+function stopMotor(why,msg){S.cmd=0;S.run=0;if(why==='ts')S.ts=true;if(msg)say(msg);}
+function step(dt,c){
+  S.t+=dt;let dir=S.cmd;S.hum=false;
+  if(dir===0){S.T*=Math.max(0,1-dt*10);S.I=0;S.run=0;}
+  else if(c.sph){S.T=0;S.I=18;S.hum=true;S.run=0;}
+  else{
+    const pd=c.rev?-dir:dir;let T=load(S.x,pd,c);
+    let v=0;if(T<TSTALL){v=VS*Math.max(0.15,1-Math.pow(T/TSTALL,4));}else T=TSTALL;
+    S.T=T;S.I=2.2+14*(T/TSTALL);S.run=pd;
+    S.x+=pd*v*dt;
+    // limit switches (wired by command direction)
+    if(dir>0&&!c.rev&&S.x>=1){S.x=1;stopMotor('lim');}
+    if(dir<0&&!c.rev&&CM==='lim'&&S.x<=0.005){S.x=Math.max(S.x,0.005);stopMotor('lim');}
+    // torque switch: deflection direction must match the commanded circuit
+    if(!c.rev&&S.cmd!==0){
+      const bypassed=dir>0&&!c.byp&&S.x<0.05;
+      if(T>=c.ts&&!bypassed){const over=1+0.12*Math.min(1,T/200);S.peak=T*over;if(dir<0&&S.x<0){S.x-=0.0035;S.seatT=S.peak;S.xSeat=-S.x;}S.T=S.peak;S.tsDir=dir;
+        stopMotor('ts',dir<0?(S.x<=0.001?'':'Torque switch tripped mid-stroke while closing.'):(S.x<0.01?'Torque switch tripped the instant it tried to unseat: the open torque switch isn\'t bypassed.':'Torque switch tripped mid-stroke while opening.'));}}
+    if(S.x>1.06)S.x=1.06;
+    if(S.x<-0.06)S.x=-0.06;
+  }
+  if(S.T>TWEAK&&!S.damage){S.damage=true;S.dmgT=S.t;}if(S.damage)S.maxT=Math.max(S.maxT,S.T);
+  // thermal overload
+  if(S.I>11)S.ol+=dt;else S.ol=Math.max(0,S.ol-dt*0.5);
+  if(S.ol>3&&!S.olTrip){S.olTrip=true;S.cmd=0;S.I=0;S.run=0;say(c.sph?'Thermal overload tripped: the motor hummed but couldn\'t start on two phases.':'Thermal overload tripped: the motor was stalled.');}
+  if(!S.hist.length||S.t-S.hist[S.hist.length-1].t>0.04){S.hist.push({t:S.t,x:Math.max(0,S.x),T:S.T});while(S.hist.length&&S.t-S.hist[0].t>15)S.hist.shift();}
+}
+function chart(c){const x0=60,x1=470,tN=S.t,X=t=>x1-(tN-t)/15*(x1-x0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  g+=`<text x="${x0-4}" y="38" text-anchor="end">position</text><line x1="${x0}" y1="60" x2="${x1}" y2="60" stroke="currentColor" opacity=".15"/><line x1="${x0}" y1="14" x2="${x1}" y2="14" stroke="currentColor" opacity=".07"/>`;
+  const Ty=T=>180-Math.min(T,360)/360*100;
+  g+=`<text x="${x0-4}" y="130" text-anchor="end">torque</text><line x1="${x0}" y1="180" x2="${x1}" y2="180" stroke="currentColor" opacity=".15"/>`;
+  g+=`<line x1="${x0}" y1="${Ty(c.ts)}" x2="${x1}" y2="${Ty(c.ts)}" stroke="#E07B39" stroke-dasharray="5 4"/><text x="${x1+6}" y="${Ty(c.ts)+3}" fill="#E07B39">switch ${c.ts}</text>`;
+  g+=`<line x1="${x0}" y1="${Ty(TWEAK)}" x2="${x1}" y2="${Ty(TWEAK)}" stroke="#B4235A" stroke-dasharray="2 3"/><text x="${x1+6}" y="${Ty(TWEAK)+3}" fill="#B4235A">valve limit ${TWEAK}</text>`;
+  g+=`<text x="${x1+6}" y="${Ty(TSTALL)+3}" opacity=".6">stall ${TSTALL}</text>`;
+  let d='',e='';S.hist.forEach((h,i)=>{d+=(i?'L':'M')+X(h.t).toFixed(1)+','+(60-h.x*46).toFixed(1);e+=(i?'L':'M')+X(h.t).toFixed(1)+','+Ty(h.T).toFixed(1);});
+  g+=`<path d="${d}" fill="none" stroke="#7E8893" stroke-width="2.2"/><path d="${e}" fill="none" stroke="#C9A227" stroke-width="2.2"/>`;
+  g+=`<text x="${x1+6}" y="22" fill="#7E8893">open</text><text x="${x1+6}" y="62" fill="#7E8893">closed</text>`;
+  g+=`<text x="${x1}" y="200" text-anchor="end" opacity=".7">ft·lbf · last 15 s → now</text></g>`;$('chart').innerHTML=g;}
+let last=performance.now(),uiT=0,coT=0,chT=0,lastX=-9;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ts){const c=cfg();let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;
+  for(let k=0;k<8;k++)step(dt/8,c);
+  draw(c);
+  if(ts-coT>150&&(Math.abs(S.x-lastX)>0.03||S.dirty)){coT=ts;lastX=S.x;S.dirty=false;callouts();}
+  if(ts-chT>80){chT=ts;chart(c);}
+  if(ts-uiT>250){uiT=ts;ui(c);}
+  requestAnimationFrame(frame);}
+function draw(c){
+  const x=Math.min(1,Math.max(0,S.x)),zw=-37+9*x,zs=zw+9.5,stTop=zs+40;
+  const shut=S.x<=0.002,up=pc(c.dp),dn=shut?pc(CM==='lim'&&S.x>0?c.dp*0.25:3):pc(c.dp*Math.max(0.05,1-x*3));
+  const rot=S.x*9*360,wph=S.x*360;
+  let g='';
+  // ---- valve section ----
+  g+=part(1,cutY(-14,-11,PZ-6.5,PZ+6.5)+cutY(-11,-9,PZ-4.8,PZ+4.8)+cutY(-9,9,-40,-24)+cutY(9,11,PZ-4.8,PZ+4.8)+cutY(11,14,PZ-6.5,PZ+6.5)+cutY(-6,6,-24,-19));
+  g+=part(1,rY(-14,-1.4,PZ-4,PZ+4,`fill="${up}"`)+rY(1.4,14,PZ-4,PZ+4,`fill="${dn}"`)+rY(-2.6,2.6,-38,-21,`fill="${x>0.05?up:lerpC(up,'#ffffff',0.15)}"`));
+  // wedge (tapered)
+  g+=part(1,polyS([[-1.6,0,zw],[1.6,0,zw],[1.9,0,zw+9.5],[-1.9,0,zw+9.5]],`fill="${C.steelD}" ${ES}`)+polyS([[-1.6,0,zw],[1.6,0,zw],[1.9,0,zw+9.5],[-1.9,0,zw+9.5]],`fill="url(#hatch)"`));
+  // packing
+  g+=part(1,rY(-2,-0.8,-21,-19.2,`fill="#2A2D30" ${ES}`)+rY(0.8,2,-21,-19.2,`fill="#2A2D30" ${ES}`));
+  // stem lower
+  g+=part(2,rY(-0.8,0.8,zs,-6,`fill="${STL}" ${ES}`));
+  {let th='';for(let z=zs+18;z<-6;z+=1){th+=`<path d="${path3([[-0.8,0,z],[0.8,0,z+0.5]])}" stroke="#4B545C" stroke-width=".5"/>`;}g+=part(2,th);}
+  // yoke posts
+  g+=part(3,boxS(-6.5,-4.5,-1.5,1.5,-19,-6,[C.steelL,C.steel,'#B9C1C9'])+boxS(4.5,6.5,-1.5,1.5,-19,-6,[C.steelL,C.steel,'#B9C1C9']));
+  // ---- switch compartment (left) ----
+  {const X0=-18,X1=-9,Y0=-13,Y1=1,Z0=-6,W=1;
+    g+=part(4,boxS(X0,X1,Y0,Y1,Z0,ZT,[C.steelL,C.steel,'#B9C1C9']));
+    g+=part(4,polyS(rZ(X0+W,X1,Y0+W,Y1-W,-5),`fill="#4B545C"`)+polyS([[X0+W,Y0+W,-5],[X0+W,Y1-W,-5],[X0+W,Y1-W,ZT],[X0+W,Y0+W,ZT]],`fill="#5B6670"`)+polyS([[X0+W,Y0+W,-5],[X1,Y0+W,-5],[X1,Y0+W,ZT],[X0+W,Y0+W,ZT]],`fill="#6B7680"`));
+    // torque switch
+    const tsc=S.ts?'#D64545':'#2F9E5B';
+    g+=part(10,boxS(-15.5,-11,-11.5,-8,-3,3,['#E9E4D8','#C9C3B5','#DDD7CA'])+polyS(rZ(-14.8,-13.6,-10.6,-9,3.05),`fill="${tsc}" ${ES}`)+polyS(rZ(-12.8,-11.6,-10.6,-9,3.05),`fill="${S.run<0&&!S.ts?'#2F9E5B':S.ts?'#D64545':'#2F9E5B'}" ${ES}`));
+    // lever from spring pack
+    g+=part(10,`<path d="${path3([[-11,-9.4,2.4],[-9,WY,WZ]])}" stroke="#2a2f35" stroke-width="1"/>`);
+    // limit switch with rotating drums
+    let ls=boxS(-16,-10,-6,-0.8,-1,2.8,['#4B545C','#3A4148','#5B6670']);
+    for(let k=0;k<4;k++){const xc=-15+k*1.4,a=(rot/40+k*70)*D;ls+=poly(sc(xCyl(xc-0.5,xc+0.5,-3.4,3.9,1.1)),`fill="#E9E4D8" ${ES}`)+`<path d="${path3([[xc,-3.4+1.1*Math.cos(a),3.9+1.1*Math.sin(a)],[xc,-3.4,3.9]])}" stroke="#D64545" stroke-width=".8"/>`;}
+    g+=part(11,ls);
+    g+=part(4,boxS(X0,X1,Y1-W,Y1,Z0,ZT,[C.steelL,C.steel,'#B9C1C9']));
+    g+=part(4,cutS(rZ(X0,X1,Y0,Y0+W,ZT))+cutS(rZ(X0,X1,Y1-W,Y1,ZT))+cutS(rZ(X0,X0+W,Y0+W,Y1-W,ZT)));
+  }
+  // ---- gearcase ----
+  {const X0=-9,X1=11,Y0=-13,Y1=7,Z0=-6,W=1.2;
+    g+=part(4,boxS(X0,X1,Y0,Y1,Z0,ZT,[C.steelL,C.steel,'#B9C1C9']));
+    g+=part(4,polyS(rZ(X0,X1-W,Y0+W,Y1-W,-5),`fill="#4B545C"`)+polyS([[X0+W,Y0+W,-5],[X1-W,Y0+W,-5],[X1-W,Y0+W,ZT],[X0+W,Y0+W,ZT]],`fill="#6B7680"`));
+    // worm wheel
+    const R=7;let tth=[];const n=60;for(let i=0;i<=n;i++){const a=(i/n*360)*D,r=i%2?R:R-0.5;tth.push([r*Math.cos(a),r*Math.sin(a),3]);}
+    let wg=poly(sc(vCyl(0,0,R,0,3)),`fill="#9C7C17" ${ES}`)+polyS(tth,`fill="${BRZ}" ${ES}`);
+    for(let k=0;k<4;k++){const a=(rot+k*90)*D;wg+=polyS([[2.8*Math.cos(a-0.25),2.8*Math.sin(a-0.25),3.02],[6*Math.cos(a-0.12),6*Math.sin(a-0.12),3.02],[6*Math.cos(a+0.12),6*Math.sin(a+0.12),3.02],[2.8*Math.cos(a+0.25),2.8*Math.sin(a+0.25),3.02]],`fill="#A8871C"`);}
+    g+=part(7,wg);
+    // drive sleeve and stem nut
+    g+=part(8,poly(sc(vCyl(0,0,2.6,3,5.4)),`fill="${BRZ}" ${ES}`)+polyS(arc(a=>[2.6*Math.cos(a),2.6*Math.sin(a),5.4],0,360,20),`fill="#DCC06A" ${ES}`)+polyS(arc(a=>[1.3*Math.cos(a),1.3*Math.sin(a),5.42],0,360,16),`fill="#8F7518" ${ES}`)+(()=>{const a=rot*D;return `<path d="${path3([[1.4*Math.cos(a),1.4*Math.sin(a),5.43],[2.5*Math.cos(a),2.5*Math.sin(a),5.43]])}" stroke="#5B4A10" stroke-width="1"/>`;})());
+    // worm shaft, spring pack, worm (slides with torque)
+    const sh=(S.run||S.ts?Math.sign(S.run||-1):0)*Math.min(1.3,S.T/TSTALL*1.6);
+    g+=part(6,poly(sc(xCyl(X0,X1,WY,WZ,0.8)),`fill="${STL}" ${ES}`));
+    let sp='';const comp=Math.max(0,-sh)*0.5;for(let k=0;k<6;k++){const xa=-8.6+k*(0.55-comp*0.12);sp+=poly(sc(xCyl(xa,xa+0.3,WY,WZ,2.1)),`fill="${k%2?'#5B6670':'#7E8893'}" ${ES}`);}
+    g+=part(9,sp);
+    g+=part(6,poly(sc(xCyl(-4+sh,6+sh,WY,WZ,2.1)),`fill="#99A2AB" ${ES}`));
+    {let th='';const ph=((wph%1)+1)%1;for(let k=-5;k<=5;k++){const xx=1+sh+k+ph-0.5;if(xx<-3.8+sh||xx>5.8+sh)continue;th+=`<path d="${path3([[xx-0.45,WY-2.05,WZ+0.4],[xx,WY,WZ+2.1],[xx+0.45,WY+2.05,WZ+0.4]])}" fill="none" stroke="#4B545C" stroke-width=".8"/>`;}g+=part(6,th);}
+    g+=part(4,boxS(X0,X1,Y1-W,Y1,Z0,ZT,[C.steelL,C.steel,'#B9C1C9'])+boxS(X1-W,X1,Y0,Y1,Z0,ZT,[C.steelL,C.steel,'#B9C1C9']));
+    g+=part(4,cutS(rZ(X0,X1,Y0,Y0+W,ZT))+cutS(rZ(X0,X1,Y1-W,Y1,ZT))+cutS(rZ(X0,X0+W,Y0+W,Y1-W,ZT))+cutS(rZ(X1-W,X1,Y0+W,Y1-W,ZT)));
+    // motor (right, on worm axis)
+    let m=poly(sc(xCyl(X1,X1+11,WY,WZ,4.6)),`fill="${MOT}" ${ES}`);
+    for(let k=1;k<9;k++){const xx=X1+k*1.2;m+=`<path d="${path3(arc(a=>[xx,WY+4.62*Math.cos(a),WZ+4.62*Math.sin(a)],20,200,10))}" fill="none" stroke="#2F5A88" stroke-width=".7"/>`;}
+    m+=polyS(arc(a=>[X1+11,WY+4.6*Math.cos(a),WZ+4.6*Math.sin(a)],0,360,24),`fill="#3D6A9A" ${ES}`)+boxS(X1+3,X1+7,WY-2,WY+2,WZ+4.2,WZ+6.4,['#5D8CBF','#3D6A9A','#4E7DB0']);
+    g+=part(5,m);
+    if(S.hum&&!RM){const q=P((X1+6)*G,WY*G,(WZ+8.2+Math.sin(S.t*60)*0.3)*G);g+=`<text x="${r1(q[0])}" y="${r1(q[1])}" font-family="IBM Plex Mono, monospace" font-size="5" font-weight="700" fill="#B4235A">HMMM</text>`;}
+    // handwheel on front face
+    const hx=5.4,hz=0,hy=Y1+2.2,hr=4.6,a0=rot*D*0;
+    let hw=poly(sc(yCyl(hx,hz,0.7,Y1,hy)),`fill="${STL}" ${ES}`);
+    hw+=`<path d="${path3(arc(a=>[hx+hr*Math.cos(a),hy,hz+hr*Math.sin(a)],0,360,36))}Z" fill="none" stroke="${HW}" stroke-width="${r1(1.2*G)}"/>`;
+    for(let k=0;k<3;k++){const a=a0+k*120*D;hw+=`<path d="${path3([[hx,hy,hz],[hx+hr*Math.cos(a),hy,hz+hr*Math.sin(a)]])}" stroke="${HW}" stroke-width="1.5"/>`;}
+    hw+=poly(sc(yCyl(hx,hz,1.1,hy-0.5,hy+0.5)),`fill="${HW}" ${ES}`);
+    hw+=polyS([[-0.6,Y1+0.3,-5.4],[3,Y1+0.3,-4.2],[3,Y1+0.3,-3.4],[-0.6,Y1+0.3,-4.6]],`fill="#E0533A" ${ES}`);
+    g+=part(12,hw);
+  }
+  // ---- local control station (on the gearcase front) ----
+  {const y=9.6;let cs=boxS(-8.6,-1.4,7,y,-5.5,4.6,['#4B545C','#3A4148','#5B6670']);
+    const btn=(xc,zc,col,lab)=>polyS(rYat(y+0.02,xc-0.8,xc+0.8,zc-0.8,zc+0.8),`fill="${col}" ${ES}`)+tYp(xc,y+0.05,zc-1.9,lab,1.2,'#E9E4D8');
+    cs+=btn(-7,-1.6,'#2F9E5B','OPEN')+btn(-5,-1.6,'#D64545','STOP')+btn(-3,-1.6,'#2F9E5B','CLOSE');
+    const openL=S.x>0.02,closedL=S.x<0.98;
+    cs+=polyS(arc(a=>[-7+0.7*Math.cos(a),y+0.02,2.4+0.7*Math.sin(a)],0,360,14),`fill="${openL?'#FF4A3D':'#5A2420'}" ${ES}`)+polyS(arc(a=>[-3+0.7*Math.cos(a),y+0.02,2.4+0.7*Math.sin(a)],0,360,14),`fill="${closedL?'#3BE07A':'#1F4A2E'}" ${ES}`);
+    cs+=tYp(-7,y+0.05,0.9,'OPEN',1.1,'#E9E4D8')+tYp(-3,y+0.05,0.9,'CLOSED',1.1,'#E9E4D8')+polyS(arc(a=>[-5+0.8*Math.cos(a),y+0.02,2.4+0.8*Math.sin(a)],0,360,14),`fill="#1B1D1F" ${ES}`)+`<path d="${path3([[-5,y+0.03,2.4],[-4.5,y+0.03,3]])}" stroke="#E9E4D8" stroke-width=".8"/>`+tYp(-5,y+0.05,0.9,'L/O/R',1.1,'#E9E4D8');
+    g+=part(14,cs);}
+  // ---- stem above and stem cover ----
+  g+=part(13,poly(sc(vHc(1.7,ZT,26)),`fill="${C.steelL}" ${ES}`));
+  g+=part(2,rY(-0.8,0.8,5.4,Math.min(stTop,25.6),`fill="${STL}" ${ES}`));
+  g+=part(13,cutY(-1.7,-1.2,ZT,26)+cutY(1.2,1.7,ZT,26)+cutY(-1.7,1.7,26,26.6));
+  g+=part(13,tYp(-2.4,0.05,12.6,'C',1.6,'currentColor','end')+tYp(-2.4,0.05,21.6,'O',1.6,'currentColor','end')+`<path d="${path3([[-2.2,0,12.5],[-1.7,0,12.5]])}M${''}" stroke="currentColor" stroke-width=".6"/><path d="${path3([[-2.2,0,21.5],[-1.7,0,21.5]])}" stroke="currentColor" stroke-width=".6"/>`);
+  if(S.damage&&S.t-S.dmgT<1.2)g+=tYp(9,0,-16,'OVERLOAD!',3.4,'#B4235A','start');
+  $('dyn').innerHTML=g;
+}
+function ui(c){
+  $('dpV').textContent=c.dp+' psi';$('tsV').textContent=c.ts+' ft·lbf';
+  $('roX').textContent=(Math.min(1,Math.max(0,S.x))*100).toFixed(0)+' % open';
+  $('roT').textContent=S.T.toFixed(0)+' ft·lbf'+(S.peak>0&&!S.run?` (peak ${S.peak.toFixed(0)})`:'');
+  $('roI').textContent=S.I.toFixed(1)+' A';
+  const st=S.olTrip?'Overload tripped':S.hum?'Humming, not turning':S.run>0?'Opening':S.run<0?'Closing':S.ts?'Stopped on torque':S.x>=0.999?'Open (on limit)':S.x<=0.006?(CM==='lim'?'Closed (on limit)':'Closed'):'Stopped mid-travel';
+  $('roS').textContent=st;
+  const n=[];let cls='ok';
+  if(S.msg&&S.t-S.msgT<12){n.push(S.msg);cls='warn';}
+  if(S.damage){cls='warn';n.push(`Torque reached ${Math.max(S.maxT,S.peak).toFixed(0)} ft·lbf, over the valve's ${TWEAK} ft·lbf limit: expect a bent stem, damaged yoke or galled stem nut.`+(c.rev?' With two phases swapped, the motor ran the opposite way to the button, so the limit and torque switches in that button\'s circuit never saw it.':c.ts>230?' The torque switch is set too high, and the hammer blow after it opens adds more.':''));}
+  if(c.rev&&S.run!==0&&!S.damage){cls='warn';n.push(`Phases swapped: the ${S.cmd>0?'Open':'Close'} button is driving the valve ${S.run>0?'open':'closed'}. Press Stop. The limit and torque switches for this circuit won't stop it.`);}
+  if(c.sph&&S.cmd!==0){cls='warn';n.push('Single phasing: one phase lost, so the 3-phase motor has no starting torque. It hums and draws locked-rotor current until the overload trips.');}
+  if(S.ts&&S.x>0.03&&S.run===0){cls='warn';const need=trun(S.x,c);n.push(`Stopped on torque at ${(S.x*100).toFixed(0)}% open: the valve needs about ${need.toFixed(0)} ft·lbf to keep moving, above the ${c.ts} ft·lbf setting.`+(c.dry?' Dry stem threads raise the torque needed for the same thrust.':''));}
+  if(!S.run&&S.x<=0.006&&S.x>0.001&&CM==='lim'){cls='warn';n.push('Closed on limit: the green light says closed, but a wedge gate stopped by position isn\'t driven into its seats, so it passes. Wedge gates should close on torque.');}
+  if(!S.run&&S.x<=0.001&&CM==='tq'&&S.ts&&S.tsDir<0&&!S.damage)n.push(`Seated on torque: the wedge was driven in until the spring pack reached ${c.ts} ft·lbf; inertia carried the peak to ${S.peak.toFixed(0)}. Breaking it out will take about ${(1.25*S.seatT+0.25*trun(0,c)).toFixed(0)} ft·lbf, more than the switch setting, so the open torque switch has to be bypassed at the start of opening.`);
+  if(!n.length){if(S.run>0)n.push(`Opening: ${S.T.toFixed(0)} ft·lbf, ${S.I.toFixed(1)} A.`+(S.x<0.05&&!c.byp?' The open torque switch is bypassed for the first 5% while the wedge breaks out.':''));else if(S.run<0)n.push(`Closing: ${S.T.toFixed(0)} ft·lbf running torque (packing plus ΔP drag on the wedge).`);
+    else if(S.x>=0.999)n.push('Open, stopped by the open limit switch. Red light on.');else if(S.x<=0.006)n.push('Closed. Press Open.');else n.push(`Stopped at ${(S.x*100).toFixed(0)}% open. Both lights on.`);}
+  $('status').className='status '+cls;$('status').textContent=n.join(' ');}
+requestAnimationFrame(frame);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

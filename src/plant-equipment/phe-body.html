@@ -1,0 +1,169 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Steam and heat transfer · Page 15</div>
+    <h1>Plate Heat Exchanger</h1>
+    <p class="lede">A stack of thin pressed plates clamped between a fixed frame plate and a movable pressure plate. Gaskets route the hot and cold streams into alternate gaps, so each plate has hot on one side and cold on the other. The corrugations stir the flow, giving very high heat transfer in a small footprint and approach temperatures of a few degrees. Change flows and the number of plates, set the tightening dimension, and see gasket leaks, a pinhole cross-leak and fouling.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#vs">Plate vs shell-and-tube</a><a href="#types">Types</a><a href="#tight">Tightening and gaskets</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Plate heat exchanger drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -64 192 128" role="img" aria-label="Isometric half-section of a gasketed plate heat exchanger: frame plate with hot and cold nozzles, plate pack with alternating hot and cold channels and port tunnels, gaskets, pressure plate, carrying and guide bars, tightening bolts, support column and leak telltales"></svg>
+      </div>
+      <div class="controls">
+        <label for="qh">Hot water flow</label>
+        <div class="ctl-row"><input id="qh" type="range" min="10" max="150" step="5" value="60"><b class="result" id="qhV">—</b></div>
+        <label for="qc">Cold water flow</label>
+        <div class="ctl-row"><input id="qc" type="range" min="10" max="150" step="5" value="60"><b class="result" id="qcV">—</b></div>
+        <label for="np">Number of plates</label>
+        <div class="ctl-row"><input id="np" type="range" min="9" max="41" step="2" value="21"><b class="result" id="npV">—</b></div>
+        <label for="ad">Tightening dimension (pack length vs nameplate)</label>
+        <div class="ctl-row"><input id="ad" type="range" min="-8" max="8" step="1" value="0"><b class="result" id="adV">—</b></div>
+        <div class="cfg">
+          <button class="btn" type="button" id="bClean">Open and clean the plates</button>
+          <label for="fl"><input id="fl" type="checkbox"> Fouling building up</label>
+          <label for="gk"><input id="gk" type="checkbox"> Gaskets old and hard</label>
+          <label for="ph"><input id="ph" type="checkbox"> Pinhole in a plate</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Hot in → out</span><b id="roH">—</b></div>
+          <div class="ro"><span>Cold in → out</span><b id="roC">—</b></div>
+          <div class="ro"><span>Duty · approach</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Pressure drop hot · cold</span><b id="roP">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 230" width="100%" role="img" aria-label="Counterflow temperature profiles of the hot and cold streams through the plate pack, and the tightening dimension on a scale between the minimum and maximum"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Four ports</b> in the corners of every plate line up to form tunnels through the pack.</p></li>
+        <li><p><b>Gaskets</b> <button class="ref" data-p="4" type="button">4</button> decide which tunnel feeds each gap: odd gaps take hot, even gaps take cold.</p></li>
+        <li><p><b>Counterflow:</b> hot runs down while cold runs up, so the cold outlet can get within a few degrees of the hot inlet.</p></li>
+        <li><p><b>Chevron corrugations</b> make the flow turbulent even at low velocity and brace the plates against each other.</p></li>
+        <li><p><b>Capacity</b> is changed by adding or removing plates and re-tightening to the new dimension.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="vs">
+      <h2>Plate vs shell-and-tube</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Plate</th><th>Shell-and-tube</th></tr></thead>
+        <tbody>
+          <tr><td>U, water-water</td><td>600–1,200 Btu/h·ft²·°F</td><td>150–300</td></tr>
+          <tr><td>Approach</td><td>2–5 °F possible</td><td>10–20 °F typical</td></tr>
+          <tr><td>Footprint</td><td>Small; expandable</td><td>Large</td></tr>
+          <tr><td>Pressure / temperature</td><td>Up to about 350 psi, 350 °F (gasket-limited)</td><td>Very high</td></tr>
+          <tr><td>Solids, fibres</td><td>Narrow gaps plug (use wide-gap plates)</td><td>Tolerant</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Types</h2>
+      <ul class="tight">
+        <li><b>Gasketed (plate-and-frame):</b> openable for cleaning and changing capacity.</li>
+        <li><b>Brazed:</b> copper or nickel brazed pack; compact and cheap, can't be opened. HVAC and refrigeration.</li>
+        <li><b>Welded / semi-welded:</b> laser-welded pairs for aggressive or refrigerant service.</li>
+        <li><b>Double-wall:</b> two plates with a vented gap so a leak goes to atmosphere, not into potable water.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="tight">
+      <h2>Tightening and gaskets</h2>
+      <ul class="tight">
+        <li>The nameplate gives the pack length (dimension A) for the number of plates. Tighten evenly, in steps, keeping the pressure plate parallel.</li>
+        <li>Too loose: gaskets leak. Too tight: plates crack and corrugations crush.</li>
+        <li>Leak telltales: the area between the two gasket lines at the ports is vented to the outside, so a gasket failure drips out instead of mixing the fluids.</li>
+        <li>Gaskets are glued or clip-in; choose EPDM, NBR or FKM for the fluids and temperature.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ASME Section VIII / PED</td><td>Pressure design of frame and plates</td></tr>
+          <tr><td>AHRI 400</td><td>Liquid-to-liquid heat exchanger ratings</td></tr>
+          <tr><td>3-A Sanitary Standards</td><td>Dairy and food plates</td></tr>
+          <tr><td>API 662</td><td>Plate heat exchangers for refinery service</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Clean in place (CIP) with the right chemicals, or open, lift out and clean the plates by hand or pressure washer (no wire brushes on stainless).</li>
+        <li>Dye-penetrant test plates for cracks and pinholes after cleaning.</li>
+        <li>Replace gaskets when hard, flattened or cracked; clean the glue grooves.</li>
+        <li>Keep the carrying bar clean and greased; check the bolt threads.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Dripping from the pack edge</td><td>Gasket out of groove, aged or not tight enough</td><td>Dimension A</td></tr>
+          <tr><td class="sym">Dripping from a telltale hole</td><td>Port gasket leaking</td><td>That gasket</td></tr>
+          <tr><td class="sym">One fluid in the other</td><td>Pinhole or crack in a plate</td><td>Pressure test each side; dye-penetrant</td></tr>
+          <tr><td class="sym">Rising pressure drop, falling duty</td><td>Fouling or a plugged port strainer</td><td>Inlet strainers, CIP</td></tr>
+          <tr><td class="sym">Cracked plates after reassembly</td><td>Over-tightened; plate out of order</td><td>Plate sequence drawing</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Depressurise and drain both sides and let it cool before slackening bolts; plates and gaskets can spray hot liquid. Plates are sharp. Loosen bolts gradually and evenly; the stored energy in a compressed pack is large.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#E0533A"></i>Hot side</li>
+        <li><i style="background:#3E86C9"></i>Cold side</li>
+        <li><i style="background:#2A2D30"></i>Gaskets</li>
+        <li><i style="background:#C8D0D7"></i>Plates</li>
+        <li><i style="background:#4E7DB0"></i>Frame</li>
+      </ul>
+      <div class="pid">
+        <svg width="180" height="90" viewBox="0 0 180 90" aria-label="Plate heat exchanger symbol">
+          <rect x="60" y="15" width="60" height="60" fill="none" stroke="currentColor" stroke-width="2"/><path d="M70,15 v60 M80,15 v60 M90,15 v60 M100,15 v60 M110,15 v60" stroke="currentColor" stroke-width="1"/><line x1="20" y1="25" x2="60" y2="25" stroke="currentColor" stroke-width="2"/><line x1="20" y1="65" x2="60" y2="65" stroke="currentColor" stroke-width="2"/><line x1="120" y1="25" x2="160" y2="25" stroke="currentColor" stroke-width="2"/><line x1="120" y1="65" x2="160" y2="65" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <p>A rectangle with vertical plate lines, tagged E-xxx, with the four connections.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Plates of 5 ft² each, hot water at 180 °F and cold at 60 °F. Fouling grows much faster than real time. Figures are illustrative.</p>
+</div>

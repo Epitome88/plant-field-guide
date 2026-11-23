@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guided Wave Radar Level Transmitter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Level · Page 18</div>
+    <h1>Guided Wave Radar Level Transmitter</h1>
+    <p class="lede">A guided wave radar (GWR) on a tank holding oil floating on water, with the tank cut in half. A low-power pulse runs down a metal probe, and every change in dielectric constant sends part of it back. Move the total level and the oil/water interface, switch probe types, and watch the reflection waveform show both levels at once.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#tdr">TDR physics</a><a href="#iface">Interface</a><a href="#probes">Probe types</a><a href="#config">Configuration</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-112 -142 236 176" role="img" aria-label="Isometric half-section of a tank with a guided wave radar probe, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="lvT">Total level (tank 6.0 m, reference point 6.5 m above bottom)</label>
+        <div class="ctl-row"><input id="lvT" type="range" min="0" max="6.2" step="0.01" value="4.0"><b class="result" id="lvTV">—</b></div>
+        <label for="lvI">Interface level (water under the upper product)</label>
+        <div class="ctl-row"><input id="lvI" type="range" min="0" max="6.2" step="0.01" value="1.8"><b class="result" id="lvIV">—</b></div>
+        <div class="cfg">
+          <label for="prod">Upper product <select id="prod">
+            <option value="2.1" selected>Oil (εr ≈ 2.1)</option>
+            <option value="2.4">Toluene (εr ≈ 2.4)</option>
+            <option value="33">Methanol (εr ≈ 33)</option>
+          </select></label>
+          <div class="seg" role="group" aria-label="Probe type">
+            <button type="button" data-pr="rod" aria-pressed="true">Single rod</button>
+            <button type="button" data-pr="coax" aria-pressed="false">Coaxial</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <label for="emul"><input id="emul" type="checkbox"> Emulsion layer</label>
+          <label for="build"><input id="build" type="checkbox"> Sticky buildup</label>
+          <label for="nozz"><input id="nozz" type="checkbox"> Narrow, tall nozzle</label>
+          <label for="epsw"><input id="epsw" type="checkbox"> Upper εr set wrong (+25 %)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Indicated total level</span><b id="roT">—</b></div>
+          <div class="ro"><span>Indicated interface</span><b id="roI">—</b></div>
+          <div class="ro"><span>Upper layer thickness</span><b id="roU">—</b></div>
+          <div class="ro"><span>Output (PV = total)</span><b id="roM">—</b></div>
+        </div>
+        <svg id="echo" viewBox="0 0 560 210" width="100%" role="img" aria-label="Reflection waveform: signal against apparent distance"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 3 of 12</div>
+          <h2 id="dName">Probe</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A pulse is launched.</b> The electronics <button class="ref" data-p="1" type="button">1</button> send a fast, low-power pulse <button class="ref" data-p="12" type="button">12</button> into the probe <button class="ref" data-p="3" type="button">3</button> at the process connection <button class="ref" data-p="2" type="button">2</button>.</p></li>
+        <li><p><b>The probe guides it.</b> The pulse travels along the probe as a field wrapped around the rod. It does not spread out like a free beam, so tank internals and nozzle shapes matter far less.</p></li>
+        <li><p><b>The surface reflects part of it.</b> At the surface <button class="ref" data-p="8" type="button">8</button> the impedance along the probe drops and part of the pulse returns. The rest carries on into the product, slower.</p></li>
+        <li><p><b>The interface reflects again.</b> If the upper product <button class="ref" data-p="5" type="button">5</button> has a low dielectric constant, enough pulse reaches the water <button class="ref" data-p="6" type="button">6</button> to send a second, strong echo from the interface <button class="ref" data-p="7" type="button">7</button>.</p></li>
+        <li><p><b>Times become levels.</b> Surface: L = E − d. Interface: the extra time in the upper layer is divided by √εr of that layer to give its real thickness.</p></li>
+      </ol>
+      <p class="note">GWR is time domain reflectometry (TDR), the same technique used to find faults in cables. The tank is essentially a cable whose insulation changes at the surface.</p>
+    </section>
+
+    <section class="card stack" id="tdr">
+      <h2>TDR physics</h2>
+      <div class="eq">d = c · t / 2 &nbsp;&nbsp; L = E − d<br>
+      Speed in a layer: v = c / √εr<br>
+      Reflection at a boundary: Γ = (√ε₁ − √ε₂) / (√ε₁ + √ε₂)</div>
+      <ul class="tight">
+        <li>Above the surface the pulse travels at nearly c in vapor (εr ≈ 1).</li>
+        <li>At the surface Γ is negative: the waveform dips. Water (εr 80) returns about 80 % of the amplitude; oil (εr 2.1) about 18 %.</li>
+        <li>Inside the upper layer the pulse slows by √εr, so the interface appears farther away than it really is. In oil, 1 m of layer looks like 1.45 m.</li>
+        <li>At an open probe end the impedance rises, so the end-of-probe echo has the opposite sign (a positive peak).</li>
+        <li>Pulse width sets resolution: two boundaries closer than about 0.1–0.15 m of apparent distance merge into one echo.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="iface">
+      <h2>Interface measurement</h2>
+      <div class="eq">Upper thickness t = (d<sub>I</sub> − d<sub>S</sub>) / √ε<sub>upper</sub><br>
+      Interface level L<sub>I</sub> = L<sub>total</sub> − t</div>
+      <ul class="tight">
+        <li><b>Upper εr low:</b> usually below about 10, so most of the pulse gets through to the interface.</li>
+        <li><b>Big εr difference:</b> lower product εr should be at least about 10 higher. Water under hydrocarbon is the classic case.</li>
+        <li><b>Upper εr must be known:</b> it is entered in the configuration. A 25 % error in εr gives about an 11 % error in upper layer thickness, all of it in the interface reading.</li>
+        <li><b>Minimum thickness:</b> the upper layer must be thick enough for the two echoes to separate (about 0.05–0.1 m with coax, more with single rod).</li>
+        <li><b>Clean interface:</b> an emulsion (rag) layer spreads and weakens the interface echo, sometimes until it is lost.</li>
+        <li><b>Coaxial or twin probes</b> are preferred for interface, because they concentrate the signal.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="probes">
+      <h2>Probe types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Probe</th><th>Strengths</th><th>Limits</th></tr></thead>
+        <tbody>
+          <tr><td>Single rod / cable</td><td>Tolerates coating and viscous or sticky products; easy to clean; cable versions go to ≈ 50 m</td><td>Weakest signal; largest upper dead zone; affected by nearby metal and tall nozzles</td></tr>
+          <tr><td>Twin rod / cable</td><td>Stronger signal than single; not affected by nozzle</td><td>Can bridge with buildup between rods</td></tr>
+          <tr><td>Coaxial</td><td>Strongest signal; lowest εr (≈ 1.4); immune to nozzles and internals; small dead zone; best for interface</td><td>Clogs and bridges with sticky, dirty or crystallizing products; length limited (≈ 6 m)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Switch probe type in the simulation: coax gives a stronger signal and ignores the narrow nozzle, but sticky buildup bridges the gap inside the tube and creates a false echo.</p>
+    </section>
+
+    <section class="card stack" id="config">
+      <h2>Configuration</h2>
+      <ul class="tight">
+        <li><b>Probe type and length:</b> after a probe is cut to length in the field, enter the new length.</li>
+        <li><b>Reference height (E):</b> process connection to tank zero.</li>
+        <li><b>Measurement mode:</b> level only, or level and interface (interface and total level as PV and SV over HART).</li>
+        <li><b>Upper product εr:</b> needed for interface. Verify it with a known interface (sample or sight glass) and adjust.</li>
+        <li><b>Upper and lower dead zones (transition zones):</b> no accurate measurement near the process connection and near the probe end.</li>
+        <li><b>Threshold and interference suppression:</b> mask known disturbances such as a nozzle echo.</li>
+        <li><b>End-of-probe projection</b> (some transmitters): uses the apparent shift of the probe-end echo to track very low εr products.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Accuracy (level)</td><td class="m">±2–3 mm</td></tr>
+          <tr><td>Accuracy (interface)</td><td class="m">±5–10 mm (clean interface)</td></tr>
+          <tr><td>Probe length</td><td class="m">rod ≈ 0.3–6 m, cable to ≈ 50 m</td></tr>
+          <tr><td>Min. εr</td><td class="m">≈ 1.4 (coax) to ≈ 1.6–2 (single rod)</td></tr>
+          <tr><td>Upper dead zone</td><td class="m">≈ 0.1–0.5 m depending on probe</td></tr>
+          <tr><td>Process temperature</td><td class="m">to ≈ 200 °C, special seals to ≈ 400 °C</td></tr>
+          <tr><td>Process pressure</td><td class="m">to ≈ 40 bar, special to ≈ 400 bar</td></tr>
+          <tr><td>Outputs</td><td class="m">4–20 mA HART (PV/SV), fieldbus</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Clearance:</b> keep a single rod probe away from walls, ladders, heating coils and inlets (typically 100–300 mm or more, see the manual). The field around a single rod reaches out from it.</li>
+        <li><b>Nozzles:</b> single rod probes want a short, wide nozzle; in tall or narrow nozzles the rod sees the nozzle wall and makes a false echo. Coaxial probes are not affected.</li>
+        <li><b>Anchoring:</b> fix or weight the probe end so it cannot swing into the wall or touch the agitator. Long cables use a centering weight <button class="ref" data-p="4" type="button">4</button>.</li>
+        <li><b>Bypass chambers (cages):</b> GWR is the common replacement for displacers. The chamber acts like the outer tube of a coaxial probe. Keep the probe centered and size the chamber per the manual.</li>
+        <li><b>Cutting probes:</b> rod and cable probes may be cut to length; update the probe length in the configuration.</li>
+        <li>Mount so the probe is not in a filling stream, and allow for probe removal headroom.</li>
+      </ul>
+      <p class="warnbox">The probe is part of the pressure boundary seal. Never loosen or remove the transmitter head from the process seal with the tank under pressure, and follow lockout and isolation procedures before pulling a probe.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reads full when not full</td><td>Nozzle echo (single rod in a tall or narrow nozzle); buildup at the top of the probe</td><td>Look at the waveform; set interference suppression or a larger upper dead zone; change to a coax probe or a wider nozzle</td></tr>
+          <tr><td class="sym">Interface offset, total level correct</td><td>Wrong upper εr in configuration</td><td>Compare with a sample or sight glass; correct εr</td></tr>
+          <tr><td class="sym">Interface reading equals total level</td><td>Upper layer too thin; echoes merged</td><td>Check minimum layer thickness for the probe type</td></tr>
+          <tr><td class="sym">Interface lost or jumping</td><td>Emulsion layer; upper εr too high; upper product conductive</td><td>Check the waveform; sample the tank; verify the application suits GWR interface</td></tr>
+          <tr><td class="sym">False echo partway down a coax probe</td><td>Product bridging inside the tube</td><td>Pull and clean; use single rod for sticky service; flush connection</td></tr>
+          <tr><td class="sym">Reading wrong after probe was cut</td><td>Probe length not updated</td><td>Enter actual probe length</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Tank, nozzle, housing</li>
+        <li><i style="background:#F07C1B"></i>Probe (sensing element)</li>
+        <li><i style="background:#C9963A"></i>Upper product (oil)</li>
+        <li><i style="background:#3E86C9"></i>Lower product (water)</li>
+        <li><i style="background:#F2C230"></i>Pulse</li>
+        <li><i style="background:#B4235A"></i>False echo source</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+      </ul>
+      <div class="pid">
+        <svg width="150" height="90" viewBox="0 0 150 90" aria-label="Guided wave radar level and interface transmitter LT 118 with LT 118B">
+          <rect x="10" y="40" width="60" height="46" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M14,58 H66 M14,72 H66" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2"/>
+          <line x1="40" y1="30" x2="40" y2="82" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="40" y1="30" x2="90" y2="30" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="110" cy="30" r="20" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="110" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">LT</text>
+          <text x="110" y="41" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">118</text>
+        </svg>
+        <p>Tagged <b>LT</b>; when it also measures interface, the interface signal often gets its own tag (for example <b>LT 118B</b> or <b>LIT</b> with an "interface" note). The line into the tank shows the probe.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic guided wave radar. Waveform amplitudes, attenuation, thresholds and dead zones are illustrative.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const U=15,TR=40,TH=90,REF=97.5,PX=-12,E=6.5,PEND=0.2,ZE=PEND*U;
+const cyl=(cx,cy,r,z0,z1,n=24)=>{const c0=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,n),c1=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,n);return {sil:hull(c0.concat(c1)),top:c1,bot:c0};};
+const OIL='#C9963A',OILL='#E2BC6E';
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FA7DA"/><stop offset="1" stop-color="#3E86C9"/></linearGradient>
+<pattern id="emulP" patternUnits="userSpaceOnUse" width="5" height="4"><circle cx="1.5" cy="1.5" r="1" fill="${OILL}"/><circle cx="4" cy="3" r=".8" fill="#6FA7DA"/></pattern></defs>`;
+// 10 tank back half
+{const half=z=>arc(a=>[TR*Math.cos(a),TR*Math.sin(a),z],180,360,36);
+ s+=part(10,poly(hull(half(-3).concat(half(TH+3))),`fill="${C.steel}" ${ES}`)+poly(half(TH+3),`fill="${C.steelL}" ${ES}`));
+ s+=part(10,poly([[-TR,0,0],[TR,0,0],[TR,0,TH],[-TR,0,TH]],`fill="#4B545D"`));
+ const a=P(0,-TR,0),b=P(0,-TR,TH);s+=`<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="#5E6873" stroke-width="1"/>`;}
+s+=`<g id="liq"></g>`;
+// tank cut faces
+s+=part(10,cut([[-TR-3,0,0],[-TR,0,0],[-TR,0,TH],[-TR-3,0,TH]])+cut([[TR,0,0],[TR+3,0,0],[TR+3,0,TH],[TR,0,TH]])+`<g id="roofcut"></g>`);
+s+=part(11,cut([[-TR-3,0,-3],[TR+3,0,-3],[TR+3,0,0],[-TR-3,0,0]]));
+s+=`<g id="nozzle" class="part" data-p="9"></g><g id="probe"></g><g id="pulse" class="part" data-p="12"></g>`;
+// 2 flange, 1 housing
+{const f=cyl(PX,0,9,REF-2,REF+0.5);s+=part(2,poly(f.sil,`fill="${C.steel}" ${ES}`)+poly(f.top,`fill="${C.steelL}" ${ES}`));
+ const nk=cyl(PX,0,3.2,REF+0.5,REF+5);s+=part(1,poly(nk.sil,`fill="${C.steelD}" ${ES}`)+box(PX-9,PX+9,-7,7,REF+5,REF+18,[C.steelL,C.steel,'#B9C1C9'])+poly([[PX-6,7,REF+8],[PX+6,7,REF+8],[PX+6,7,REF+15],[PX-6,7,REF+15]],`fill="#B7C79C" ${ES}`));
+ const q=P(PX,7,REF+11.5);s+=`<text id="lcd" x="${r1(q[0])}" y="${r1(q[1]+1.4)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="4" font-weight="600" fill="#1C2614" transform="rotate(30 ${r1(q[0])} ${r1(q[1])})">0</text>`;}
+s+=`<g id="dims"></g>`;
+
+const PARTS=[
+{n:1,name:'Transmitter housing',c:'#3E9B5C',side:'L',a:[PX-9,0,REF+12],does:'Generates the pulses, samples the returning waveform, finds the echoes and converts them to level and interface outputs.',fails:'Wrong probe length, εr or dead-zone settings cause most GWR errors, not hardware.',tip:'Download or view the waveform during commissioning and save it. A known-good waveform is the best reference later.',spec:'2-wire 4–20 mA HART with PV = level, SV = interface; display; often a remote housing option for hot service.'},
+{n:2,name:'Process connection (reference point)',c:'#A3ADB7',side:'L',a:[PX-9,0,REF-1],does:'Seals the probe into the tank and launches the pulse. Its face is the reference point for distance.',fails:'Seal leak, or a high-temperature seal outside its rating.',tip:'The reference point varies by manufacturer (flange face or thread end). Check the drawing before measuring E.',spec:'Flanged or threaded; PTFE, ceramic or glass seals for high T/P.'},
+{n:3,name:'Probe',c:'#F07C1B',side:'L',a:[PX,0,68],does:'Guides the pulse down into the product, like a cable whose insulation is the tank contents.',fails:'Bent, coated, bridged or touching metal; cut without updating length.',tip:'Single rod for sticky products; coax for clean, low-εr products and interface.',spec:'Rod 8–16 mm, coax tube ≈ 28–45 mm, cable 4–8 mm.'},
+{n:4,name:'Probe end / weight',c:'#F07C1B',side:'L',a:[PX-1.8,0,5],does:'Ends the probe and keeps it straight. The open end gives a positive echo in the waveform.',fails:'A swinging probe end can touch the tank wall or agitator and give false readings.',tip:'With a very low εr product the probe-end echo moves outward as level rises. Some transmitters use that shift to measure.',spec:'Lower dead zone ≈ 0.05–0.3 m above the end.'},
+{n:5,name:'Upper product (oil)',c:OIL,side:'R',a:[TR-8,0,43],does:'Low-dielectric layer floating on the water. The pulse passes through it, slowed by √εr.',fails:'Its εr changes with composition or temperature, which shifts the interface reading.',tip:'Get the upper product εr from a lab sample or calibrate it against a known interface.',spec:'Hydrocarbons εr ≈ 1.8–2.8.'},
+{n:6,name:'Lower product (water)',c:'#3E86C9',side:'R',a:[TR-8,0,13],does:'High-dielectric layer. Its boundary with the oil reflects strongly.',fails:'The pulse cannot pass through water, so nothing below the interface is seen.',tip:'Water and brine make an excellent interface under hydrocarbons.',spec:'εr ≈ 80.'},
+{n:7,name:'Interface',c:'#3E86C9',side:'R',a:[22,-14,27],does:'The boundary between oil and water. The second echo in the waveform.',fails:'Emulsion (rag) layers smear it; thin upper layers merge it with the surface echo.',tip:'If the interface reading equals the total level, the upper layer may be thinner than the probe can resolve.',spec:'Accuracy ≈ ±5–10 mm on a clean interface.'},
+{n:8,name:'Surface',c:OILL,side:'R',a:[22,-14,60],does:'Top of the liquid. The first downward echo after the dead zone.',fails:'Foam is usually tolerated by GWR far better than by non-contact radar; heavy buildup above the surface can be mistaken for it.',tip:'Surface echo strength tells you the product εr: weak echo, low εr.',spec:'Accuracy ≈ ±2–3 mm.'},
+{n:9,name:'Nozzle',c:'#A3ADB7',side:'L',a:[PX-6,0,93],does:'Tank opening that the probe passes through.',fails:'With a single rod, a tall or narrow nozzle puts metal close to the rod and makes a false echo.',tip:'Single rod rule of thumb: nozzle height not much more than its diameter. Otherwise use coax or a probe with an extended rigid section.',spec:'Follow the manufacturer’s nozzle rules.'},
+{n:10,name:'Tank wall',c:'#A3ADB7',side:'L',a:[-TR-1.5,0,75],does:'Contains the product.',fails:'Single rod probes too close to the wall or internals see them.',tip:'Keep single rod probes the manual’s minimum distance from walls and internals.',spec:'Steel shown; non-metallic tanks may need a metal launch plate.'},
+{n:11,name:'Tank bottom (zero)',c:'#A3ADB7',side:'R',a:[36,0,-1.5],does:'Level zero.',fails:'The probe does not reach the bottom, so very low levels are below the measuring range.',tip:'Know the gap between probe end and tank zero; nothing below the lower dead zone is measured.',spec:'Probe end here 0.2 m above zero.'},
+{n:12,name:'Pulse',c:'#F2C230',side:'L',a:[PX,0,80],does:'A short electromagnetic pulse travelling along the probe at nearly the speed of light.',fails:'Weakens in long probes, buildup and lossy products.',tip:'Low power, so it is safe and usually exempt from radio licensing.',spec:'Rise time ≈ 0.1–1 ns; repeated ≈ 1–4 million times per second.'}
+];
+const colX={L:-98,R:108};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+20,-132);prev=o.y;});
+  const over=list.length?list[list.length-1].y-24:0;if(over>0)list.forEach(o=>o.y-=over);
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" id="lead${o.p.n}" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}" data-bx="${bx}" data-by="${r1(by)}"/><circle class="dot" id="dot${o.p.n}" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=3;
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+function moveLead(n,pt){const ld=$('lead'+n),dt=$('dot'+n);if(!ld)return;const q=P(...pt),bx=+ld.dataset.bx,by=+ld.dataset.by,dx=q[0]-bx,dy=q[1]-by,L=Math.hypot(dx,dy)||1;
+  ld.setAttribute('x1',r1(bx+dx/L*8.5));ld.setAttribute('y1',r1(by+dy/L*8.5));ld.setAttribute('x2',r1(q[0]));ld.setAttribute('y2',r1(q[1]));dt.setAttribute('cx',r1(q[0]));dt.setAttribute('cy',r1(q[1]));}
+
+let probe='rod',st0=null;
+const W=0.06;
+function model(){
+  let Lt=+$('lvT').value,Li=+$('lvI').value;if(Li>Lt){Li=Lt;$('lvI').value=Li;}
+  const e1=+$('prod').value,e2=80,emul=$('emul').checked,bu=$('build').checked,nz=$('nozz').checked,ew=$('epsw').checked;
+  const g=probe==='coax'?1:0.6,dz=probe==='coax'?0.1:0.3,thr=0.06,thrI=0.03;
+  const r1e=Math.sqrt(e1),dS=E-Lt,t=Lt-Li;
+  const alpha=e1>10?1.6:0.05;
+  const ev=[];
+  ev.push({name:'reference',d:0,a:-0.9,w:0.05});
+  if(probe==='rod')ev.push({name:'nozzle',d:0.5,a:nz?-0.14:-0.025,w:0.06});
+  if(bu&&dS>2.05)ev.push({name:'buildup',d:2.0,a:probe==='coax'?-0.32:-0.035,w:0.07});
+  const top=Lt>PEND?(t>0.001?e1:e2):1;
+  let G1=t>0.001?(r1e-1)/(r1e+1):(Math.sqrt(e2)-1)/(Math.sqrt(e2)+1);
+  if(Lt>PEND)ev.push({name:'surface',d:dS,a:-g*G1,w:W,real:true});
+  const dI=dS+t*r1e;let G2=(Math.sqrt(e2)-r1e)/(Math.sqrt(e2)+r1e);
+  if(t>0.001&&Li>PEND){const aI=-g*G2*(1-G1*G1)*Math.exp(-alpha*t)*(emul?0.28:1);ev.push({name:'interface',d:dI,a:aI,w:emul?W*3:W,real:true});}
+  // probe end
+  const pl=E-PEND;let dEnd=null;
+  if(Lt<=PEND)dEnd=pl;else if(Li<=PEND)dEnd=dS+(Lt-PEND)*r1e;
+  if(dEnd!==null){const att=Lt<=PEND?1:(1-G1*G1)*Math.exp(-alpha*(Lt-PEND));ev.push({name:'probe end',d:dEnd,a:0.55*g*att,w:0.07});}
+  // pick
+  const neg=ev.filter(k=>k.a<0&&k.d>dz).sort((u,v)=>u.d-v.d);
+  // merging: echoes closer than 0.15 m combine
+  const groups=[];for(const k of neg){const gl=groups[groups.length-1];if(gl&&k.d-gl.d<0.15){gl.a+=k.a;gl.names.push(k.name);}else groups.push({d:k.d,a:k.a,names:[k.name]});}
+  const sPick=groups.find(k=>k.a<-thr)||null;
+  let iPick=null;if(sPick){iPick=groups.find(k=>k.d>sPick.d&&k.a<-thrI&&k.names.includes('interface'))||null;}
+  return {Lt,Li,t,e1,emul,bu,nz,ew,g,dz,thr,thrI,dS,dI,ev,sPick,iPick,groups,dEnd};
+}
+function drawScene(m){
+  const zt=m.Lt*U,zi=m.Li*U,half=z=>arc(a=>[TR*Math.cos(a),TR*Math.sin(a),z],180,360,36);
+  let g='';
+  if(zi>0.1)g+=`<g class="part" data-p="6">${poly([[-TR,0,0],[TR,0,0],[TR,0,zi],[-TR,0,zi]],`fill="url(#water)" opacity=".9"`)}</g>`;
+  if(zi>0.1)g+=`<g class="part" data-p="7">${poly(half(zi),`fill="#7FB4E6" opacity=".85" stroke="#E8F2FB" stroke-width=".5"`)}</g>`;
+  if(zt-zi>0.1){g+=`<g class="part" data-p="5">${poly([[-TR,0,zi],[TR,0,zi],[TR,0,zt],[-TR,0,zt]],`fill="${OIL}" opacity=".78"`)}`;
+    if(m.emul&&zi>0.1)g+=poly([[-TR,0,zi],[TR,0,zi],[TR,0,Math.min(zt,zi+4)],[-TR,0,Math.min(zt,zi+4)]],`fill="url(#emulP)"`);g+='</g>';}
+  if(zt>0.1)g+=`<g class="part" data-p="8">${poly(half(zt),`fill="${zt-zi>0.1?OILL:'#7FB4E6'}" opacity=".75" stroke="#FFF6E0" stroke-width=".5"`)}</g>`;
+  $('liq').innerHTML=g;
+  // nozzle and roof cut
+  const nr=m.nz?3.6:6.5,nt=m.nz?REF-2:94;
+  $('roofcut').innerHTML=cut([[-TR-3,0,TH],[PX-nr-1,0,TH],[PX-nr-1,0,TH+3],[-TR-3,0,TH+3]])+cut([[PX+nr+1,0,TH],[TR+3,0,TH],[TR+3,0,TH+3],[PX+nr+1,0,TH+3]]);
+  const nb=vHalf(nr+1,TH,nt);
+  let nzs=`<g transform="translate(${r1(P(PX,0,0)[0])},${r1(P(PX,0,0)[1])})">${poly(nb.sil,`fill="${C.steel}" ${ES}`)+cut([[-nr-1,0,TH],[-nr,0,TH],[-nr,0,nt],[-nr-1,0,nt]])+cut([[nr,0,TH],[nr+1,0,TH],[nr+1,0,nt],[nr,0,nt]])}</g>`;
+  if(!m.nz)nzs+=poly(cyl(PX,0,7.5,94,REF-2).sil,`fill="${C.steelD}" ${ES}`);
+  else nzs+=poly(cyl(PX,0,4.6,nt,REF-2).sil,`fill="${C.steelD}" ${ES}`);
+  $('nozzle').innerHTML=nzs;
+  // probe
+  let p='';
+  if(probe==='rod'){const r=cyl(PX,0,0.8,ZE+4,REF-2,12);p+=poly(r.sil,`fill="#F07C1B" ${ES}`);
+    const w=cyl(PX,0,1.9,ZE,ZE+5,16);p=`<g class="part" data-p="3">${p}</g><g class="part" data-p="4">${poly(w.sil,`fill="#D06A12" ${ES}`)+poly(w.top,`fill="#F49A4A" ${ES}`)}</g>`;
+    if(m.bu){const z0=(E-2.0)*U;const b=cyl(PX,0,1.5,z0-2,z0+2,12);p+=`<g class="part" data-p="3">${poly(b.sil,`fill="#5A4632" opacity=".85" ${ES}`)}</g>`;}}
+  else{const o=vHalf(2.6,ZE,REF-2),ox=r1(P(PX,0,0)[0]),oy=r1(P(PX,0,0)[1]);
+    let tube=poly(o.sil,`fill="#D9822F" ${ES}`);
+    const inner=cyl(0,0,0.7,ZE+1,REF-2,10);
+    tube+=poly(inner.sil,`fill="#F07C1B" ${ES}`)+cut([[-2.6,0,ZE],[-2.0,0,ZE],[-2.0,0,REF-2],[-2.6,0,REF-2]])+cut([[2.0,0,ZE],[2.6,0,ZE],[2.6,0,REF-2],[2.0,0,REF-2]]);
+    if(m.bu){const z0=(E-2.0)*U;tube+=poly([[-2.0,0,z0-2],[2.0,0,z0-2],[2.0,0,z0+2],[-2.0,0,z0+2]],`fill="#5A4632" ${ES}`);}
+    p=`<g class="part" data-p="3"><g transform="translate(${ox},${oy})">${tube}</g></g><g class="part" data-p="4"><g transform="translate(${ox},${oy})">${poly(cyl(0,0,2.6,ZE-0.5,ZE+0.5,16).sil,`fill="#B85A0F" ${ES}`)}</g></g>`;}
+  $('probe').innerHTML=p;
+  // dims
+  const x=TR+22,a=P(x,0,0),b=P(x,0,zi),c=P(x,0,zt),d=P(x,0,REF);
+  const tk=q=>`<line x1="${r1(q[0]-3)}" y1="${r1(q[1])}" x2="${r1(q[0]+3)}" y2="${r1(q[1])}" stroke="currentColor" stroke-width="1"/>`;
+  const lab=(q1,q2,t)=>`<text x="${r1((q1[0]+q2[0])/2+3)}" y="${r1((q1[1]+q2[1])/2+2)}" class="figlabel" style="font-size:5.2px">${t}</text>`;
+  $('dims').innerHTML=`<g style="color:var(--ink)"><line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="#3E86C9" stroke-width="1.6"/><line x1="${r1(b[0])}" y1="${r1(b[1])}" x2="${r1(c[0])}" y2="${r1(c[1])}" stroke="${OIL}" stroke-width="1.6"/><line x1="${r1(c[0])}" y1="${r1(c[1])}" x2="${r1(d[0])}" y2="${r1(d[1])}" stroke="#9AA4AE" stroke-width="1.2" stroke-dasharray="2 1.5"/>${[a,b,c,d].map(tk).join('')}${zi>8?lab(a,b,'L<tspan baseline-shift="sub" font-size="3.6">I</tspan>'):''}${zt-zi>8?lab(b,c,'t'):''}${lab(c,d,'d')}<text x="${r1(d[0]+4)}" y="${r1(d[1]-1)}" class="figlabel" style="font-size:5.2px">E = 6.5 m</text></g>`;
+  moveLead(8,[22,-14,Math.max(zt,0.5)]);moveLead(7,[22,-14,Math.max(zi,0.3)]);
+  moveLead(5,[TR-8,0,(zi+zt)/2]);moveLead(6,[TR-8,0,Math.max(0.5,zi/2)]);
+}
+let lastT=null,lastI=null;
+function update(){
+  const m=model();st0=m;
+  $('lvTV').textContent=m.Lt.toFixed(2)+' m';$('lvIV').textContent=m.Li.toFixed(2)+' m';
+  drawScene(m);
+  const st=$('status');
+  let Lt_ind=null,Li_ind=null,warn=[];
+  const e1c=m.e1*(m.ew?1.25:1);
+  if(m.sPick){Lt_ind=E-m.sPick.d;lastT=Lt_ind;}
+  if(m.sPick&&m.sPick.names.includes('interface')&&m.sPick.names.includes('surface'))Li_ind=Lt_ind;
+  else if(m.iPick&&m.sPick){Li_ind=Lt_ind-(m.iPick.d-m.sPick.d)/Math.sqrt(e1c);lastI=Li_ind;}
+  else if(m.Li<=PEND&&m.Lt>PEND&&m.sPick)Li_ind=null;
+  const tInd=(Lt_ind!==null&&Li_ind!==null)?Lt_ind-Li_ind:null;
+  $('roT').textContent=Lt_ind===null?'no echo':Lt_ind.toFixed(3)+' m';
+  $('roI').textContent=Li_ind===null?(m.Li<=PEND&&m.Lt>PEND?'below probe end':'not found'):Li_ind.toFixed(3)+' m';
+  $('roU').textContent=tInd===null?'—':tInd.toFixed(3)+' m';
+  const lt=Lt_ind===null?(lastT??m.Lt):Lt_ind;const mA=Math.max(3.8,Math.min(20.5,4+16*lt/6));$('roM').textContent=(Lt_ind===null?'hold ':'')+mA.toFixed(2)+' mA';
+  $('lcd').textContent=Lt_ind===null?'----':Lt_ind.toFixed(2)+' m';
+  const sp=m.sPick,eT=Lt_ind!==null?Lt_ind-m.Lt:0,eI=(Li_ind!==null)?Li_ind-m.Li:0;
+  let cls='ok',msg='';
+  if(m.Lt<=PEND){msg=`Level is below the probe end (0.2 m). The waveform shows only the reference pulse and the probe-end echo at ${(E-PEND).toFixed(2)} m. Nothing below the probe can be measured.`;cls='warn';}
+  else if(E-m.Lt<=m.dz){cls='warn';msg=`The surface is inside the upper dead zone (${m.dz} m for ${probe==='coax'?'coax':'single rod'}). The echo merges with the reference pulse at the process connection, so the transmitter ${sp?'picks the next echo down ('+sp.names.join(' + ')+')':'finds no surface'}. Keep maximum level below the dead zone.`;}
+  else if(!sp){cls='warn';msg='No echo above the threshold. Output holds the last value.';}
+  else if(sp.names[0]==='nozzle'){cls='warn';msg=`Single rod in a narrow, tall nozzle: the rod sees the nozzle wall and returns an echo at 0.5 m. The transmitter takes it as the surface and reads ${Lt_ind.toFixed(2)} m (full). Use interference suppression, a coax probe, or a wider nozzle.`;}
+  else if(sp.names[0]==='buildup'){cls='warn';msg=`Product bridging inside the coax tube at 2.0 m makes a strong false echo above the surface. Reads ${Lt_ind.toFixed(2)} m. Coax probes need clean products; use a single rod for sticky service.`;}
+  else{
+    msg=`Surface echo at ${sp.d.toFixed(3)} m: total level = 6.5 − ${sp.d.toFixed(3)} = ${Lt_ind.toFixed(3)} m.`;
+    if(m.t>0.001&&m.Li>PEND){
+      if(sp.names.includes('interface')){cls='warn';msg+=` The upper layer (${m.t.toFixed(3)} m) is too thin: its apparent thickness ${(m.t*Math.sqrt(m.e1)).toFixed(3)} m is less than the ≈ 0.15 m the pulse can resolve, so surface and interface merge and interface reads the same as total level.`;}
+      else if(!m.iPick){cls='warn';msg+=m.e1>10?` No interface echo: methanol (εr 33) reflects ${(((Math.sqrt(m.e1)-1)/(Math.sqrt(m.e1)+1))*100).toFixed(0)} % at the surface and absorbs much of the rest, so too little reaches the water and the εr contrast is small. This is not a good GWR interface application.`:(m.emul?' The emulsion layer spreads the interface echo until it falls below the threshold. Interface lost.':' Interface echo is below the threshold.');}
+      else{const ti=(m.iPick.d-sp.d)/Math.sqrt(e1c);msg+=` Interface echo at ${m.iPick.d.toFixed(3)} m apparent. Upper thickness = (${m.iPick.d.toFixed(3)} − ${sp.d.toFixed(3)}) / √${e1c.toFixed(2)} = ${ti.toFixed(3)} m, so interface = ${Li_ind.toFixed(3)} m.`;
+        if(m.ew){cls='warn';msg+=` Configured εr is 25 % high, so the interface reads ${(eI*1000).toFixed(0)} mm off while total level is still correct.`;}
+        if(m.emul){cls='warn';msg+=' The emulsion layer makes the interface echo weak and wide; the reading is noisy and may drop out.';}}
+    }
+    if(m.bu&&probe==='rod'&&m.Lt<4.45)msg+=' Single rod with buildup: only a small echo at 2.0 m, below the threshold. Single rods tolerate coating well.';
+    if(m.nz&&probe==='coax')msg+=' Coax probe: the narrow nozzle has no effect.';
+  }
+  st.className='status '+cls;st.textContent=msg;
+  chart(m);reSel();
+}
+function chart(m){
+  const x0=44,x1=550,y0=14,y1=180,XM=8,X=d=>x0+d/XM*(x1-x0),amax=0.6,amin=-1,Y=a=>y0+(amax-a)/(amax-amin)*(y1-y0);
+  const sig=x=>{let v=0.004*Math.sin(x*41)+0.003*Math.sin(x*97);for(const k of m.ev){v+=k.a*Math.exp(-Math.pow((x-k.d)/k.w,2));}return v;};
+  let d='';for(let i=0;i<=560;i++){const x=i/560*XM;d+=(i?'L':'M')+X(x).toFixed(1)+','+Y(Math.max(amin,Math.min(amax,sig(x)))).toFixed(1);}
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">
+  <rect x="${X(0)}" y="${y0}" width="${X(m.dz)-X(0)}" height="${y1-y0}" fill="#B4235A" opacity=".12"/>
+  <line x1="${x0}" y1="${Y(0)}" x2="${x1}" y2="${Y(0)}" stroke="currentColor" opacity=".35"/>
+  <line x1="${X(m.dz)}" y1="${Y(-m.thr)}" x2="${x1}" y2="${Y(-m.thr)}" stroke="#E0A100" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <line x1="${X(E-PEND)}" y1="${y0}" x2="${X(E-PEND)}" y2="${y1}" stroke="currentColor" stroke-dasharray="2 3" opacity=".45"/><text x="${X(E-PEND)+3}" y="${y0+9}" opacity=".7">probe length</text>
+  <path d="${d}" fill="none" stroke="#3E86C9" stroke-width="1.6"/>
+  ${[0,1,2,3,4,5,6,7,8].map(v=>`<text x="${X(v)}" y="${y1+13}" text-anchor="middle">${v}</text>`).join('')}
+  <text x="${x1}" y="${y1+26}" text-anchor="end" opacity=".7">apparent distance from reference point, m</text>
+  ${[0.5,0,-0.5,-1].map(v=>`<text x="${x0-4}" y="${Y(v)+3}" text-anchor="end">${v}</text>`).join('')}`;
+  const shown=[];for(const k of m.ev){if(Math.abs(k.a)<0.05&&!k.real)continue;let ly=k.a<0?Math.min(y1-3,Y(k.a)+12):Math.max(y0+18,Y(k.a)-5);let lx=X(k.d);if(k.name==='reference')lx+=26;
+    for(const s0 of shown)if(Math.abs(s0[0]-lx)<44&&Math.abs(s0[1]-ly)<10)ly+=10;shown.push([lx,ly]);g+=`<text x="${lx}" y="${ly}" text-anchor="middle" font-size="8" opacity=".85">${k.name}</text>`;}
+  if(m.sPick)g+=`<path d="M${X(m.sPick.d)},${Y(0)-6} l-5,-8 h10 z" fill="#B4235A"/>`;
+  if(m.iPick)g+=`<path d="M${X(m.iPick.d)},${Y(0)-6} l-5,-8 h10 z" fill="#3E86C9"/>`;
+  g+=`</g>`;$('echo').innerHTML=g;
+}
+// pulse animation along the probe
+let ph=0,lastTs=performance.now();
+function drawPulse(){
+  if(!st0)return;const top=REF-3,zs=st0.Lt>PEND?st0.Lt*U:ZE;const run=top-zs;const f=ph<0.5?ph*2:2-ph*2;const z=top-run*f;
+  const r=probe==='coax'?3.6:3;const ring=arc(a=>[PX+r*Math.cos(a),r*Math.sin(a),z],0,360,20);
+  $('pulse').innerHTML=poly(ring,`fill="#F2C230" opacity="${ph<0.5?0.75:0.45}" stroke="#B88A00" stroke-width=".5"`);
+}
+function tick(ts){const dt=(ts-lastTs)/1000;lastTs=ts;ph=(ph+dt*0.55)%1;drawPulse();requestAnimationFrame(tick);}
+document.querySelectorAll('[data-pr]').forEach(b=>b.addEventListener('click',()=>{probe=b.dataset.pr;document.querySelectorAll('[data-pr]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));update();}));
+['lvT','lvI','prod','emul','build','nozz','epsw'].forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update);});
+$('lvT').addEventListener('input',()=>{if(+$('lvI').value>+$('lvT').value){$('lvI').value=$('lvT').value;update();}});
+update();
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){ph=0.25;drawPulse();}else requestAnimationFrame(tick);
+select(3,false);
+})();
+</script>
+</body>
+</html>

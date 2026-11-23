@@ -1,0 +1,188 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · PLC programming and operations · Page 41</div>
+    <h1>Troubleshooting with a PLC: Online Monitoring, Forces and I/O Status</h1>
+    <p class="lede">"Conveyor 3 won't start." A fault-finding job: go online, find the false instruction on the rung, follow it to the I/O point, check the LED, measure the terminal, and decide where the problem is: field device, wiring, I/O card, program or an operator setting. Each new job hides one of six real faults. Use the tools in the order a good tech would, pick the repair, and see how many steps it took.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#method">The method</a><a href="#online">Going online</a><a href="#forces">Forces</a><a href="#io">Reading I/O</a><a href="#halfsplit">Divide and conquer</a><a href="#std">Standards</a><a href="#trouble">Fault table</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Conveyor and PLC drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-76 -52 152 104" role="img" aria-label="Isometric view of conveyor 3 and its control: PLC rack with input and output LEDs and a force indicator, a programming laptop connected online, a terminal strip with multimeter probes, start and stop station, guard door with interlock switch, jam photo-eye, contactor and overload relay with an output fuse, and the conveyor motor."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New job</button>
+          <button class="btn" type="button" id="bStart">Operator presses START</button>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="tOn">1 · Go online (ladder)</button>
+          <button class="btn" type="button" id="tLed">2 · Look at I/O LEDs</button>
+          <button class="btn" type="button" id="tXr">3 · Cross-reference tags</button>
+          <button class="btn" type="button" id="tFrc">4 · Check forces</button>
+          <button class="btn" type="button" id="tVin">5 · Meter: input terminals</button>
+          <button class="btn" type="button" id="tVout">6 · Meter: output terminal</button>
+          <button class="btn" type="button" id="tFld">7 · Look at the field devices</button>
+        </div>
+        <div class="cfg">
+          <label for="dg">Diagnosis</label>
+          <select id="dg">
+            <option value="">— choose —</option>
+            <option value="F1">Broken wire on the guard switch circuit</option>
+            <option value="F2">Jam photo-eye blocked or misaligned</option>
+            <option value="F3">Stop input forced off</option>
+            <option value="F4">Output fuse blown</option>
+            <option value="F5">Motor overload tripped</option>
+            <option value="F6">Guard tag aliased to the wrong input</option>
+            <option value="X">Replace the PLC input card</option>
+          </select>
+          <button class="btn" type="button" id="bFix">Make the repair</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Conveyor</span><b id="roC">—</b></div>
+          <div class="ro"><span>Tools used</span><b id="roT">—</b></div>
+          <div class="ro"><span>Online</span><b id="roO">—</b></div>
+          <div class="ro"><span>Job</span><b id="roJ">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 310" width="100%" role="img" aria-label="Online view of the conveyor run rung with live instruction values and force flags, the input and output table with tags, addresses and LED states, and the troubleshooting log of findings"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="method">
+      <h2>The method</h2>
+      <ol class="steps">
+        <li><p><b>Talk to the operator.</b> What happened, what alarms, what changed?</p></li>
+        <li><p><b>Find the output that should be on</b> and its rung. Use cross-reference from the output address.</p></li>
+        <li><p><b>Find the false instruction</b> on that rung, online.</p></li>
+        <li><p><b>Follow it to the real world:</b> tag → address → I/O LED → terminal voltage → wire → device.</p></li>
+        <li><p><b>Fix the cause</b>, test, and record what you found.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="online">
+      <h2>Going online</h2>
+      <ul class="tight">
+        <li>Online, true instructions are highlighted and values show live. Remember it's a snapshot of the scan, and fast signals can be missed.</li>
+        <li>Use <b>cross-reference</b> to find everywhere a tag is used, especially other OTEs writing the same bit.</li>
+        <li>Check <b>aliases</b>: a tag name can point to the wrong physical address.</li>
+        <li>Make sure the project you have open matches the controller. Upload rather than trusting an old file on the laptop.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="forces">
+      <h2>Forces</h2>
+      <ul class="tight">
+        <li>A force overrides an input or output regardless of the field or the program. It's a test tool, not a fix.</li>
+        <li>A <b>FORCE</b> LED on the CPU (or a banner in the software) means forces are installed and enabled.</li>
+        <li>Forcing an output can start equipment, and forcing an input can defeat an interlock. Get permission and clear the area first.</li>
+        <li>Remove all forces when you're done and record that you did.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="io">
+      <h2>Reading I/O</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Input LED</th><th>Terminal voltage</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td>Off</td><td>0 V</td><td>Field side: device open, wire broken, field power</td></tr>
+          <tr><td>Off</td><td>24 V</td><td>Input card or common problem</td></tr>
+          <tr><td>On</td><td>24 V</td><td>Field is fine; the problem is in the program, alias or force</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Output bit / LED</th><th>Terminal voltage</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td>On / on</td><td>0 V</td><td>Fuse, output circuit, field supply</td></tr>
+          <tr><td>On / on</td><td>24 V</td><td>Load side: wiring, coil, contactor, overload</td></tr>
+          <tr><td>Off / off</td><td>0 V</td><td>Program: find the false instruction</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="halfsplit">
+      <h2>Divide and conquer</h2>
+      <ul class="tight">
+        <li>The I/O terminal is the natural midpoint: on one side, the program; on the other, the field.</li>
+        <li>One reading at the terminal tells you which half the fault is in, and halves the work.</li>
+        <li>Don't swap parts until you've measured. Replacing an I/O card for a broken wire wastes time and money.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards and practice</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>NFPA 70E</td><td>Measuring in energised panels: PPE, rated meters</td></tr>
+          <tr><td>OSHA 1910.147</td><td>Lockout for repairs (page 31)</td></tr>
+          <tr><td>ISA-62443</td><td>Controlled access for online edits and forces</td></tr>
+          <tr><td>Site MOC procedure</td><td>Program changes, forces, bypasses</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>The six faults in this exercise</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Fault</th><th>Online</th><th>LED</th><th>Meter</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Guard circuit wire broken</td><td>Guard_Closed false</td><td>Off</td><td>0 V at terminal, guard shut</td></tr>
+          <tr><td class="sym">Jam eye blocked</td><td>Jam_Detect true</td><td>On</td><td>24 V; sensor sees "blocked"</td></tr>
+          <tr><td class="sym">Stop forced off</td><td>Stop_PB false, F flag</td><td>On</td><td>24 V; FORCE LED on</td></tr>
+          <tr><td class="sym">Output fuse blown</td><td>Rung true</td><td>Output on</td><td>0 V at output terminal</td></tr>
+          <tr><td class="sym">Overload tripped</td><td>OL_OK false</td><td>Off</td><td>0 V; OL flag tripped</td></tr>
+          <tr><td class="sym">Wrong alias</td><td>Guard_Closed false</td><td>I:1/2 on</td><td>24 V at I:1/2; tag points at I:1/6</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Measuring in a live panel is energised work: use a CAT III-rated meter, the right PPE and an energised work permit where required. Never force outputs or inputs to "see if it runs" with people near the machine. Lock out before touching wiring or replacing fuses, and get the conveyor area clear before the operator tests.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#2F9E5B"></i>True / LED on</li>
+        <li><i style="background:#8E99A4"></i>False / off</li>
+        <li><i style="background:#E2C25A"></i>Forced (F)</li>
+        <li><i style="background:#E0533A"></i>Fault found</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="60" viewBox="0 0 200 60" aria-label="Forced contact">
+          <g stroke="currentColor" stroke-width="2" fill="none"><line x1="10" y1="30" x2="80" y2="30"/><line x1="80" y1="16" x2="80" y2="44"/><line x1="94" y1="16" x2="94" y2="44"/><line x1="94" y1="30" x2="190" y2="30"/></g>
+          <rect x="99" y="8" width="16" height="14" fill="#E2C25A"/><text x="107" y="19" font-size="10" text-anchor="middle" fill="#1E2A22">F</text>
+        </svg>
+        <p>Programming software marks forced instructions with an F (or a coloured highlight), and the controller status bar shows "Forces enabled".</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">An exercise, simplified to one rung and five inputs. The steps match common PLC software, but menus and names vary by vendor.</p>
+</div>

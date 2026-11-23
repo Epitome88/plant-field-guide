@@ -1,0 +1,162 @@
+<body>
+<style>select{font:inherit;font-family:var(--mono);font-size:15px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%}.tin{font:inherit;width:6em;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Shop skills · Page 73</div>
+    <h1>Fasteners, Hoses and Fittings</h1>
+    <p class="lede">Bolts and hydraulic fittings fail far more often from being the wrong one, or put on wrong, than from wearing out. Read a bolt's head markings and thread, then torque it to the right value for dry or oiled threads. Then identify a hydraulic fitting, its dash size, and whether it gets sealant. Put tape on the wrong one and you get leaks, or a shred of tape that jams a valve downstream.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#bolt">Bolt grades</a><a href="#tq">Torque and preload</a><a href="#fit">Hydraulic fittings</a><a href="#hose">Hose</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Bolted joint and hydraulic manifold">
+      <div class="figure">
+        <svg id="rig" viewBox="-70 -48 140 88" role="img" aria-label="Isometric view of a bolted bracket on a base plate with a hex bolt whose head markings show its grade, a washer and a nut, a torque wrench on the bolt and a thread pitch gauge; beside it a hydraulic manifold block with a port, a fitting of the current type and a hose with its layline."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Task</span>
+          <div class="seg" role="group" aria-label="Task"><button type="button" data-md="bolt" aria-pressed="true">Torque a bolt</button><button type="button" data-md="hose" aria-pressed="false">Replace a fitting</button></div>
+          <button class="btn" type="button" id="bNew">Next</button>
+        </div>
+        <div class="note" id="job" style="font-size:15px"></div>
+        <div class="stack" id="cBolt">
+          <div class="cfg"><label for="gr">Grade</label><select id="gr"><option value="2">SAE Grade 2</option><option value="5">SAE Grade 5</option><option value="8">SAE Grade 8</option><option value="8.8">Metric 8.8</option><option value="10.9">Metric 10.9</option></select>
+            <label for="tq">Torque</label><input id="tq" class="tin" type="text" inputmode="numeric"><span class="note">lb-ft</span></div>
+        </div>
+        <div class="stack" id="cHose" hidden>
+          <div class="cfg"><label for="ft">Fitting</label><select id="ft"><option value="jic">JIC 37° flare</option><option value="orfs">ORFS (O-ring face seal)</option><option value="npt">NPT / NPTF (tapered pipe)</option><option value="orb">SAE O-ring boss (straight thread)</option></select></div>
+          <div class="cfg"><label for="ds">Dash size</label><select id="ds"><option>-4</option><option>-6</option><option>-8</option><option>-10</option><option>-12</option><option>-16</option></select>
+            <label for="sl">Sealant</label><select id="sl"><option value="no">None</option><option value="paste">Pipe paste, skip the first 2 threads</option><option value="tape">PTFE tape</option></select></div>
+        </div>
+        <div class="cfg"><button class="btn pri" type="button" id="bChk">Check it</button></div>
+        <div class="readouts four">
+          <div class="ro"><span id="roL1">Size</span><b id="ro1">—</b></div>
+          <div class="ro"><span id="roL2">Threads</span><b id="ro2">—</b></div>
+          <div class="ro"><span>Last call</span><b id="ro3">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">0 / 0</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 200" width="100%" role="img" aria-label="Bolt head markings and a torque chart for dry and oiled threads with this bolt highlighted, or the four common hydraulic fitting types and how each one seals"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="bolt">
+      <h2>Bolt grades</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Marking</th><th>Grade</th><th>Tensile, min</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Plain head</td><td>SAE Grade 2</td><td>74 ksi (≤ 3/4 in)</td><td>Light duty; covers</td></tr>
+          <tr><td>3 radial lines</td><td>SAE Grade 5</td><td>120 ksi (≤ 1 in)</td><td>General machinery</td></tr>
+          <tr><td>6 radial lines</td><td>SAE Grade 8</td><td>150 ksi</td><td>High load, vibration</td></tr>
+          <tr><td>8.8</td><td>Metric property class 8.8</td><td>about 116 ksi (800 MPa)</td><td>Close to Grade 5</td></tr>
+          <tr><td>10.9</td><td>Metric property class 10.9</td><td>about 150 ksi (1040 MPa)</td><td>Close to Grade 8</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Nuts are graded too: use a nut at least as strong as the bolt. Coarse (UNC) threads for general use; fine (UNF) for thin walls and fine adjustment. Engage at least one diameter of thread in steel.</p>
+    </section>
+
+    <section class="card stack" id="tq">
+      <h2>Torque and preload</h2>
+      <ul class="tight">
+        <li>Torque is just a way to get <b>preload</b> (clamp force). A joint stays tight because the bolt is stretched like a spring.</li>
+        <li><b>T = K × D × F</b>: torque = nut factor × diameter × clamp force. Typical targets are 75% of proof load.</li>
+        <li>K is about 0.20 for dry steel and about 0.15 oiled. Oil the threads and use the dry number and you over-stretch the bolt by about a third.</li>
+        <li>Tighten in a cross pattern, in steps (30%, 60%, 100%), then a final pass round.</li>
+        <li>Most of the torque is lost in friction under the head and in the threads; only about 10% stretches the bolt. Clean threads matter.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="fit">
+      <h2>Hydraulic fittings</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Seals on</th><th>Sealant</th></tr></thead>
+        <tbody>
+          <tr><td>JIC 37° flare</td><td>Metal-to-metal 37° cone</td><td>None</td></tr>
+          <tr><td>ORFS</td><td>O-ring in the flat face</td><td>None; lube the O-ring</td></tr>
+          <tr><td>SAE O-ring boss</td><td>O-ring in the port chamfer</td><td>None; lube the O-ring</td></tr>
+          <tr><td>NPT / NPTF</td><td>Tapered threads squeeze together</td><td>Pipe paste; skip the first 2 threads</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Dash size is the size in sixteenths of an inch: -8 is 8/16 = 1/2 in (hose inside diameter, or tube outside diameter).</p>
+    </section>
+
+    <section class="card stack" id="hose">
+      <h2>Hose</h2>
+      <ul class="tight">
+        <li>Match pressure, size, temperature and fluid. The layline printed on the hose gives the type (SAE 100R2, 100R12...), size and maximum working pressure.</li>
+        <li>Don't twist it on install: follow the layline straight. Keep the minimum bend radius and leave slack for it to shorten under pressure.</li>
+        <li>Crimp new ends with the right die set and check the crimp diameter.</li>
+        <li><b>Never</b> feel for a leak with your hand: a pinhole jet can inject oil under the skin. That's a surgical emergency. Use cardboard.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>SAE J429 / ISO 898-1</td><td>Inch bolt grades; metric property classes</td></tr>
+          <tr><td>ASME B1.1 / B1.20.1</td><td>Unified inch threads; NPT pipe threads</td></tr>
+          <tr><td>SAE J514 / J1453</td><td>Hydraulic tube fittings (JIC, ORB); O-ring face seal</td></tr>
+          <tr><td>SAE J517</td><td>Hydraulic hose (100R series)</td></tr>
+          <tr><td>SAE J1273</td><td>Hose selection, routing and safety</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Grade 2 bolt from the bin in a Grade 8 hole</td><td>Stretches and fails under load</td><td>Match the marking you took out</td></tr>
+          <tr><td class="sym">Dry torque on oiled threads</td><td>Bolt over-stretched or snapped</td><td>Use the oiled value, or follow the spec's lube condition</td></tr>
+          <tr><td class="sym">PTFE tape on a JIC or ORFS fitting</td><td>Leaks, and shreds of tape jam valves</td><td>Nothing on flare or O-ring seals</td></tr>
+          <tr><td class="sym">Cranking a leaking JIC tighter</td><td>Cracked flare</td><td>Check flare and seat; replace</td></tr>
+          <tr><td class="sym">Reusing a lock nut or flattened lock washer</td><td>Loosens under vibration</td><td>New lock nut; or a thread locker</td></tr>
+          <tr><td class="sym">Twisted hose</td><td>Fails early at the fitting</td><td>Keep the layline straight</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Torque values here are worked examples for coarse-thread steel bolts at 75% of proof load. Follow the equipment maker's torque spec where one is given.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Steel</li>
+        <li><i style="background:#C9A227"></i>Brass or plated fitting</li>
+        <li><i style="background:#2A3036"></i>Hose</li>
+        <li><i style="background:#C8362A"></i>O-ring or problem</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model. The equipment maker's torque and fitting specs govern.</p>
+</div>

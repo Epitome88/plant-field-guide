@@ -1,0 +1,160 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Maintenance strategy · Page 59</div>
+    <h1>Vibration Analysis: Reading the Spectrum</h1>
+    <p class="lede">An overall vibration number tells you something is wrong. The spectrum tells you what. Walk the route on a motor-driven pump: put the accelerometer on each bearing in the horizontal, vertical and axial directions, read the spectrum and waveform, and name the fault. Each machine hides a different problem: unbalance, misalignment, looseness, a bearing defect, cavitation, or nothing at all.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#read">Reading a spectrum</a><a href="#faults">Fault signatures</a><a href="#freq">Bearing frequencies</a><a href="#levels">Alarm levels</a><a href="#data">Taking good data</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Motor and pump with measurement points">
+      <div class="figure">
+        <svg id="rig" viewBox="-76 -58 152 100" role="img" aria-label="Isometric view of a motor driving an end-suction pump through a flexible coupling on a baseplate. Measurement points at the motor outboard and inboard bearings and the pump inboard and outboard bearings, an accelerometer on the selected point and direction, and a data collector."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Point</span>
+          <div class="seg" role="group" aria-label="Measurement point"><button type="button" data-pt="MOB" aria-pressed="false">MOB</button><button type="button" data-pt="MIB" aria-pressed="false">MIB</button><button type="button" data-pt="PIB" aria-pressed="true">PIB</button><button type="button" data-pt="POB" aria-pressed="false">POB</button></div>
+          <div class="seg" role="group" aria-label="Direction"><button type="button" data-dr="H" aria-pressed="true">H</button><button type="button" data-dr="V" aria-pressed="false">V</button><button type="button" data-dr="A" aria-pressed="false">A</button></div>
+          <button class="btn" type="button" id="bMeas">Measure</button>
+        </div>
+        <div class="cfg">
+          <label for="dg">Diagnosis</label>
+          <select id="dg"><option value="">— choose —</option><option value="ok">No significant fault</option><option value="unb">Unbalance</option><option value="mis">Misalignment</option><option value="loose">Mechanical looseness</option><option value="brg">Rolling bearing defect (outer race)</option><option value="cav">Cavitation</option></select>
+          <button class="btn" type="button" id="bDx">Submit</button>
+          <button class="btn" type="button" id="bNew">Next machine</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Point</span><b id="roPt">—</b></div>
+          <div class="ro"><span>Overall</span><b id="roO">—</b></div>
+          <div class="ro"><span>ISO zone</span><b id="roZ">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 330" width="100%" role="img" aria-label="Velocity spectrum from 0 to 600 Hz with markers at 1x, 2x, the bearing outer race frequency and vane pass; time waveform; and the table of readings taken"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="read">
+      <h2>Reading a spectrum</h2>
+      <ul class="tight">
+        <li>The spectrum (FFT) splits the vibration into frequencies. The tallest peaks tell you what's shaking the machine.</li>
+        <li>Everything is judged against <b>running speed (1x)</b>. This pump runs at 1780 rpm: 1x = 29.7 Hz.</li>
+        <li>Peaks at whole multiples (2x, 3x…) are <b>harmonics</b>. Peaks that aren't multiples of 1x often come from bearings.</li>
+        <li><b>Direction matters</b>: radial (H, V) versus axial (A) separates unbalance from misalignment.</li>
+        <li>The <b>waveform</b> shows what the spectrum hides: impacts from a bearing defect, randomness from cavitation, truncation from looseness.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="faults">
+      <h2>Fault signatures</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Fault</th><th>Spectrum</th><th>Where</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>Unbalance</td><td>High 1x, little else</td><td>Radial, H usually &gt; V; low axial</td><td>Clean or balance the rotor</td></tr>
+          <tr><td>Misalignment</td><td>High 1x and 2x</td><td>Axial at the coupling-end bearings</td><td>Laser align (page 09)</td></tr>
+          <tr><td>Looseness</td><td>Many harmonics, often ½x steps</td><td>Strongest vertical at the loose part</td><td>Tighten, fix soft foot, grout</td></tr>
+          <tr><td>Bearing defect</td><td>Non-synchronous peaks (BPFO) and harmonics</td><td>Radial at that bearing</td><td>Plan replacement (page 55)</td></tr>
+          <tr><td>Cavitation</td><td>Broadband noise, vane pass</td><td>Pump end, varies with flow</td><td>Check NPSH, suction (page 01)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="freq">
+      <h2>Bearing frequencies</h2>
+      <ul class="tight">
+        <li>Each bearing has defect frequencies set by its geometry: outer race (BPFO), inner race (BPFI), ball spin (BSF) and cage (FTF).</li>
+        <li>BPFO = (n/2) × RPM/60 × (1 − d/D·cos θ), with n balls of diameter d on pitch diameter D.</li>
+        <li>For this pump's 6311: BPFO ≈ 3.08x = 91.4 Hz; BPFI ≈ 4.92x = 146 Hz.</li>
+        <li>Early bearing damage shows first at high frequency (ultrasound, enveloping/demodulation) long before the overall velocity rises.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="levels">
+      <h2>Alarm levels</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Zone</th><th>mm/s RMS</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>≤ 1.4</td><td>Newly commissioned machines</td></tr>
+          <tr><td>B</td><td>1.4–2.8</td><td>Acceptable for long-term running</td></tr>
+          <tr><td>C</td><td>2.8–4.5</td><td>Not for long-term running: plan action</td></tr>
+          <tr><td>D</td><td>&gt; 4.5</td><td>Damage likely</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">ISO 10816-3 / 20816-3, group 2 machines (15–300 kW) on rigid foundations. Trends against the machine's own baseline matter more than any one number.</p>
+    </section>
+
+    <section class="card stack" id="data">
+      <h2>Taking good data</h2>
+      <ul class="tight">
+        <li>Same point, same direction, same mounting every time: mark the spot or fit a target pad.</li>
+        <li>Magnet on a clean, flat, bare-metal spot, as close to the bearing load zone as possible.</li>
+        <li>Note the operating condition (flow, load, speed). Cavitation and some faults change with flow.</li>
+        <li>Velocity for general machine health (10–1000 Hz); acceleration and enveloping for bearings and gears.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Judging by overall only</td><td>Bearing defects missed until late</td><td>Look at the spectrum and waveform</td></tr>
+          <tr><td class="sym">Skipping the axial reading</td><td>Misalignment called unbalance</td><td>H, V and A at the coupling-end bearings</td></tr>
+          <tr><td class="sym">Measuring on a guard or cover</td><td>Cover resonance, not the bearing</td><td>Bare metal on the bearing housing</td></tr>
+          <tr><td class="sym">Balancing a misaligned machine</td><td>Weights fix nothing; it comes back</td><td>Diagnose first, then act</td></tr>
+          <tr><td class="sym">One reading, no trend</td><td>No idea if it's getting worse</td><td>Trend against the baseline</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Keep cables and hands clear of rotating couplings and shafts: measure with guards in place, on the bearing housings only.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#3E86C9"></i>Spectrum</li>
+        <li><i style="background:#E08A2A"></i>1x and harmonics markers</li>
+        <li><i style="background:#B4235A"></i>Bearing defect markers (BPFO)</li>
+        <li><i style="background:#2F9E5B"></i>Vane pass</li>
+        <li><i style="background:#F2C230"></i>Accelerometer</li>
+      </ul>
+      <div class="pid">
+        <svg width="120" height="80" viewBox="0 0 120 80" aria-label="ISA symbol for a vibration transmitter VT">
+          <circle cx="60" cy="40" r="24" fill="none" stroke="currentColor" stroke-width="2"/>
+          <text x="60" y="37" text-anchor="middle" font-size="13" font-family="IBM Plex Mono, monospace" fill="currentColor">VT</text>
+          <text x="60" y="53" text-anchor="middle" font-size="12" font-family="IBM Plex Mono, monospace" fill="currentColor">210</text>
+        </svg>
+        <p>Permanently mounted vibration transmitters (VT) send a 4–20 mA overall to the DCS. Route-based data collection gives the full spectrum.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model with simplified signatures. Real spectra mix faults, and a diagnosis is confirmed by trend, phase and inspection.</p>
+</div>

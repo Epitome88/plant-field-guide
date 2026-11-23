@@ -1,0 +1,183 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Millwright skills · Page 54</div>
+    <h1>Confined Space Entry: Isolate, Test, Ventilate, Monitor</h1>
+    <p class="lede">A tank needs a new mixer seal. Before anyone goes through the manway, the space must be isolated from every line that could fill it, tested for oxygen, flammables and toxics at the top, middle and bottom, ventilated with clean air, and set up with an attendant and a way to get the entrant out. This page cuts the tank open so you can see the gas layers your meter can't. Each job hides a different hazard. Do the steps in order, read the meter, and decide when it's safe to enter.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#what">What makes it a permit space</a><a href="#test">Atmospheric testing</a><a href="#limits">Limits</a><a href="#vent">Ventilation</a><a href="#people">Roles and rescue</a><a href="#trouble">Hazards in this exercise</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Tank drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-70 -58 144 104" role="img" aria-label="Isometric half-section of a vertical process tank with top and side manways, sludge in the bottom, gas layers shaded inside, the inlet line with a spectacle blind, a nitrogen line with its valve and blind, the mixer motor with a lockout, a ventilation blower with its duct into the manway and its intake hose, a vacuum truck with its exhaust, a four-gas monitor with a probe hose lowered to the selected height, a rescue tripod and winch, and the permit board."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New job</button>
+          <span class="note">1 · Isolate:</span>
+          <button class="btn" type="button" id="iIn" aria-pressed="false">Blind the inlet line</button>
+          <button class="btn" type="button" id="iN2" aria-pressed="false">Blind the nitrogen line</button>
+          <button class="btn" type="button" id="iMx" aria-pressed="false">Lock out the mixer</button>
+        </div>
+        <div class="cfg">
+          <span class="note">2 · Test:</span>
+          <button class="btn" type="button" id="bBump">Bump test the meter</button>
+          <div class="seg" role="group" aria-label="Probe height"><button type="button" data-lv="0" aria-pressed="true">Top</button><button type="button" data-lv="1" aria-pressed="false">Middle</button><button type="button" data-lv="2" aria-pressed="false">Bottom</button></div>
+          <button class="btn" type="button" id="bRead">Read the meter</button>
+        </div>
+        <div class="cfg">
+          <span class="note">3 · Ventilate:</span>
+          <button class="btn" type="button" id="bFan" aria-pressed="false">Blower on</button>
+          <label for="intk">Blower intake</label>
+          <select id="intk"><option value="clean">Upwind, clear area</option><option value="truck">Beside the vac truck</option></select>
+        </div>
+        <div class="cfg">
+          <span class="note">4 · Set up:</span>
+          <button class="btn" type="button" id="pAtt" aria-pressed="false">Attendant posted</button>
+          <button class="btn" type="button" id="pRes" aria-pressed="false">Tripod and retrieval rigged</button>
+          <button class="btn" type="button" id="bEnter">Sign the permit and enter</button>
+          <button class="btn" type="button" id="bExit">Order everyone out</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>O₂</span><b id="roO">—</b></div>
+          <div class="ro"><span>LEL</span><b id="roL">—</b></div>
+          <div class="ro"><span>H₂S / CO</span><b id="roT">—</b></div>
+          <div class="ro"><span>Job</span><b id="roJ">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Permit checklist, the table of your meter readings at each height with limits, a trend of the entrant's monitor during entry, and the log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="what">
+      <h2>What makes it a permit space</h2>
+      <ul class="tight">
+        <li>A confined space is big enough to enter, has limited means of entry or exit, and isn't designed for continuous occupancy.</li>
+        <li>It's a <b>permit-required</b> space if it has (or could have) a hazardous atmosphere, an engulfment hazard, an inwardly converging or trapping shape, or any other serious hazard such as moving parts.</li>
+        <li>Tanks, vessels, pits, silos, baghouses and large ducts are typical.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="test">
+      <h2>Atmospheric testing</h2>
+      <ol class="steps">
+        <li><p>Bump test the meter before use: expose it to a known gas and confirm every sensor alarms.</p></li>
+        <li><p>Test from outside, before entry, with a probe and hose. Allow time for the sample to travel up the hose.</p></li>
+        <li><p>Test in order: <b>oxygen</b> first (low O₂ makes the LEL sensor read wrong), then <b>flammables</b>, then <b>toxics</b>.</p></li>
+        <li><p>Test at the <b>top, middle and bottom</b>. Gases layer: hydrogen sulphide and solvent vapours are heavier than air and pool low; methane rises.</p></li>
+        <li><p>Monitor continuously while people are inside.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="limits">
+      <h2>Limits (typical)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reading</th><th>Acceptable for entry</th></tr></thead>
+        <tbody>
+          <tr><td>Oxygen</td><td>19.5 % to 23.5 %</td></tr>
+          <tr><td>Flammable gas</td><td>Below 10 % of the LEL</td></tr>
+          <tr><td>Hydrogen sulphide</td><td>Below 10 ppm (common alarm setpoint)</td></tr>
+          <tr><td>Carbon monoxide</td><td>Below 35 ppm (common alarm setpoint)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Use the limits in your site's confined space programme and on your meter's alarm settings; they may be lower.</p>
+    </section>
+
+    <section class="card stack" id="vent">
+      <h2>Ventilation</h2>
+      <ul class="tight">
+        <li>Continuous forced-air ventilation dilutes and removes contaminants. Blow clean air in rather than relying on natural draft.</li>
+        <li>Put the blower intake where the air is clean: away from engine exhausts, vents and process releases. A blower beside a running truck pumps carbon monoxide into the space.</li>
+        <li>Ventilation doesn't replace testing. Retest after ventilating, and keep monitoring: sludge and residues keep giving off gas.</li>
+        <li>Never ventilate with oxygen.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="people">
+      <h2>Roles and rescue</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Role</th><th>Duty</th></tr></thead>
+        <tbody>
+          <tr><td>Entry supervisor</td><td>Checks conditions, signs and cancels the permit</td></tr>
+          <tr><td>Attendant</td><td>Stays outside, keeps count, monitors, orders evacuation, calls rescue; never enters</td></tr>
+          <tr><td>Entrant</td><td>Knows the hazards, uses the equipment, leaves when told or when the alarm sounds</td></tr>
+          <tr><td>Rescue</td><td>Non-entry retrieval (tripod, winch, harness) where possible; trained team on call</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Most confined space deaths are would-be rescuers who went in without protection.</p>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>OSHA 1910.146</td><td>Permit-required confined spaces (general industry)</td></tr>
+          <tr><td>OSHA 1926 Subpart AA</td><td>Confined spaces in construction</td></tr>
+          <tr><td>ANSI/ASSP Z117.1</td><td>Safety requirements for confined spaces</td></tr>
+          <tr><td>OSHA 1910.147</td><td>Lockout of mechanical and process energy</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Hazards in this exercise</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Hazard</th><th>How you find it</th><th>Control</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">H₂S from sludge</td><td>High at the bottom, lower at the top</td><td>Ventilate, retest at the bottom, monitor continuously</td></tr>
+          <tr><td class="sym">Oxygen deficiency from an earlier nitrogen purge</td><td>Low O₂ at every level</td><td>Ventilate until O₂ is normal; blind the N₂ line</td></tr>
+          <tr><td class="sym">Solvent vapour</td><td>High LEL near the bottom</td><td>Ventilate (intrinsically safe blower), remove residue, retest</td></tr>
+          <tr><td class="sym">Nitrogen valve passing</td><td>O₂ falls again after it was good, if the line isn't blinded</td><td>Blind or disconnect; a closed valve isn't isolation</td></tr>
+          <tr><td class="sym">CO from the blower intake</td><td>CO appears after ventilation starts</td><td>Move the intake to clean air</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">This is a training simulation, not a substitute for your site's confined space programme, permits and training. Never enter a space, or reach into one, without a permit, testing and an attendant. If someone collapses inside, don't go in after them: call rescue and use the retrieval system.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#9FD3B0"></i>Safe air</li>
+        <li><i style="background:#E2C25A"></i>Flammable vapour</li>
+        <li><i style="background:#B4235A"></i>Toxic (H₂S, CO)</li>
+        <li><i style="background:#6E9BC9"></i>Oxygen deficient</li>
+      </ul>
+      <div class="pid">
+        <svg width="240" height="70" viewBox="0 0 240 70" aria-label="Confined space danger sign">
+          <rect x="10" y="8" width="220" height="54" rx="4" fill="#FFFFFF" stroke="currentColor" stroke-width="2"/><rect x="10" y="8" width="220" height="18" rx="4" fill="#C8362A"/><text x="120" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">DANGER</text><text x="120" y="40" text-anchor="middle" font-size="9" fill="#15202B">PERMIT-REQUIRED CONFINED SPACE</text><text x="120" y="53" text-anchor="middle" font-size="9" fill="#15202B">DO NOT ENTER</text>
+        </svg>
+        <p>Permit spaces are posted with a danger sign at every entry point.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Gas behaviour and timings are simplified and sped up for teaching.</p>
+</div>

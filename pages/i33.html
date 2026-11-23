@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conductivity Measurement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Analytical · Page 33</div>
+    <h1>Conductivity Measurement</h1>
+    <p class="lede">Two sensors in one pipe, both cut in half: a contacting (2-electrode) cell on the left and a toroidal (inductive) sensor on the right. Set the conductivity and temperature, choose the cell constant and the temperature compensation, check against a standard, and see where each sensor works and what coating, bubbles, long cables or a toroid too close to the pipe wall do to the reading.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#phys">Cell constant</a><a href="#select">Choosing a sensor</a><a href="#tc">Temperature compensation</a><a href="#cal">Calibration</a><a href="#conc">Concentration</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Conductivity sensors drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-80 -84 194 152" role="img" aria-label="Isometric half-section of a pipe with a contacting conductivity cell and a toroidal conductivity sensor, plus transmitter, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="kap">Conductivity of the process (at 25 °C)</label>
+        <div class="ctl-row"><input id="kap" type="range" min="0" max="1000" step="1" value="600"><b class="result" id="kapV">—</b></div>
+        <label for="tc">Process temperature</label>
+        <div class="ctl-row"><input id="tc" type="range" min="0" max="100" step="1" value="25"><b class="result" id="tcV">—</b></div>
+        <div class="cfg">
+          <label for="sens">Transmitter reads <select id="sens">
+            <option value="c" selected>Contacting cell (left)</option>
+            <option value="t">Toroidal sensor (right)</option>
+          </select></label>
+          <label for="kc">Cell constant <select id="kc">
+            <option value="0.01">K = 0.01 /cm</option>
+            <option value="0.1">K = 0.1 /cm</option>
+            <option value="1" selected>K = 1 /cm</option>
+            <option value="10">K = 10 /cm</option>
+          </select></label>
+        </div>
+        <div class="cfg">
+          <label for="proc">Process <select id="proc">
+            <option value="nacl" selected>Salt (NaCl) solution, 2.1 %/°C</option>
+            <option value="hcl">Acid (HCl), 1.5 %/°C</option>
+            <option value="naoh">Caustic (NaOH), 1.8 %/°C</option>
+            <option value="upw">Ultrapure water</option>
+          </select></label>
+          <label for="comp">Compensation <select id="comp">
+            <option value="2.0" selected>Linear 2.0 %/°C</option>
+            <option value="1.5">Linear 1.5 %/°C</option>
+            <option value="upw">Ultrapure water (non-linear)</option>
+            <option value="none">None (raw)</option>
+          </select></label>
+        </div>
+        <div class="cfg">
+          <label for="coat"><input id="coat" type="checkbox"> Coated electrodes</label>
+          <label for="bub"><input id="bub" type="checkbox"> Air bubbles</label>
+          <label for="cable"><input id="cable" type="checkbox"> Long sensor cable (100 m)</label>
+          <label for="wall"><input id="wall" type="checkbox"> Toroid close to metal pipe wall, no install factor</label>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="ver">Check in 1413 µS/cm standard</button>
+          <button class="btn" type="button" id="adj">Adjust cell constant to standard</button>
+          <button class="btn" type="button" id="clr">Clear adjustment</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Raw signal</span><b id="roR">—</b></div>
+          <div class="ro"><span>Uncompensated, at process T</span><b id="roK">—</b></div>
+          <div class="ro"><span>Reading (25 °C) · error</span><b id="roC">—</b></div>
+          <div class="ro"><span>Sensor range check</span><b id="roG">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 240" width="100%" role="img" aria-label="Measurement error against conductivity for each cell constant and the toroidal sensor, with the current operating point"></svg>
+        <div class="status ok" id="calres" role="status">No standard check yet. Cell constant correction 1.000.</div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1 of 12</div>
+          <h2 id="dName">Outer electrode</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Ions carry current.</b> Dissolved salts, acids and bases split into ions. The more ions (and the faster they move), the more current a voltage drives through the liquid. Conductivity is the inverse of resistivity.</p></li>
+        <li><p><b>Contacting cell.</b> The transmitter applies a small AC voltage between the outer <button class="ref" data-p="1" type="button">1</button> and inner <button class="ref" data-p="2" type="button">2</button> electrodes and measures the current through the liquid in the cell <button class="ref" data-p="5" type="button">5</button>. AC avoids electrolysis and polarisation.</p></li>
+        <li><p><b>Toroidal sensor.</b> The drive coil <button class="ref" data-p="7" type="button">7</button> induces a voltage in the closed loop of liquid through the hole <button class="ref" data-p="9" type="button">9</button>. The current in that loop is proportional to conductivity; the receive coil <button class="ref" data-p="8" type="button">8</button> measures it. No metal touches the process.</p></li>
+        <li><p><b>Cell constant.</b> Conductance (siemens) times the cell constant K (1/cm) gives conductivity (S/cm). K depends on electrode geometry, or for toroids on the hole and the space around it.</p></li>
+        <li><p><b>Compensate.</b> Conductivity rises about 2 % per °C. The temperature element <button class="ref" data-p="4" type="button">4</button> lets the transmitter refer the reading to 25 °C, then it outputs 4–20 mA / HART, often as concentration.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="phys">
+      <h2>Cell constant and units</h2>
+      <div class="eq">κ = G · K &nbsp;&nbsp; G = 1/R &nbsp;&nbsp; K = d / A (cm⁻¹) for two parallel plates</div>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Liquid</th><th>Typical conductivity at 25 °C</th></tr></thead>
+        <tbody>
+          <tr><td>Ultrapure water</td><td class="m">0.055 µS/cm (18.2 MΩ·cm)</td></tr>
+          <tr><td>Boiler feed / condensate</td><td class="m">0.1–10 µS/cm</td></tr>
+          <tr><td>Drinking water</td><td class="m">50–1 000 µS/cm</td></tr>
+          <tr><td>Cooling tower water</td><td class="m">1–5 mS/cm</td></tr>
+          <tr><td>Seawater</td><td class="m">about 53 mS/cm</td></tr>
+          <tr><td>10 % NaOH, 5 % HCl</td><td class="m">300–400 mS/cm</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li>1 S/cm = 1 000 mS/cm = 1 000 000 µS/cm. Resistivity (MΩ·cm) = 1 / conductivity (µS/cm).</li>
+        <li>A smaller K (electrodes close together, large area) suits low conductivity; a larger K suits high conductivity. Aim for a cell resistance the transmitter measures well.</li>
+        <li>TDS is often estimated as 0.5–0.7 × µS/cm (in mg/L), but the factor depends on which salts are present.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="select">
+      <h2>Choosing a sensor</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Typical range</th><th>Strengths</th><th>Limits</th></tr></thead>
+        <tbody>
+          <tr><td>2-electrode, K 0.01</td><td class="m">0.055–20 µS/cm</td><td>Pure water, very accurate</td><td>Polarisation at higher conductivity</td></tr>
+          <tr><td>2-electrode, K 1</td><td class="m">10 µS/cm–20 mS/cm</td><td>Simple, cheap</td><td>Coating and polarisation errors</td></tr>
+          <tr><td>4-electrode</td><td class="m">1 µS/cm–500 mS/cm</td><td>Two electrodes drive current, two sense voltage: wide range, tolerant of some coating</td><td>Still contacts the process</td></tr>
+          <tr><td>Toroidal</td><td class="m">50 µS/cm–2 000 mS/cm</td><td>No electrodes: handles coating, corrosive and dirty liquids</td><td>Poor at low conductivity; needs wall clearance or an install factor</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Use the chart beside the simulation: each curve shows where that sensor stays within a few percent. Ranges vary by manufacturer.</p>
+    </section>
+
+    <section class="card stack" id="tc">
+      <h2>Temperature compensation</h2>
+      <div class="eq">κ<sub>25</sub> = κ<sub>T</sub> / [1 + α · (T − 25)]</div>
+      <ul class="tight">
+        <li>α is the solution's own coefficient: about 2.0–2.1 %/°C for neutral salts, 1.5 %/°C or less for strong acids, about 1.7–1.9 %/°C for caustic.</li>
+        <li>Using the wrong α gives an error that grows with distance from 25 °C. Try "Acid" with "Linear 2.0 %/°C" at 80 °C.</li>
+        <li><b>Ultrapure water</b> is strongly non-linear: the water's own ions rise steeply with temperature. Use the transmitter's pure-water algorithm.</li>
+        <li>Some applications report raw (uncompensated) conductivity on purpose, for example pharmaceutical water tests (USP &lt;645&gt; stage 1).</li>
+        <li>Determine α in the lab: measure the same sample at 25 °C and at process temperature, α = (κ<sub>T</sub>/κ<sub>25</sub> − 1)/(T − 25).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Calibration</h2>
+      <ul class="tight">
+        <li><b>Cell constant check:</b> compare against a traceable KCl standard (84, 1 413 or 12 880 µS/cm at 25 °C) near the process range, or against a calibrated reference sensor in the process.</li>
+        <li>Rinse the sensor with the standard first; don't reuse standards; low-µS standards absorb CO₂ and are hard to trust, so use a reference sensor in a flow cell for pure water.</li>
+        <li><b>Toroid zero:</b> zero the sensor dry in air with the cable connected, then calibrate in a standard in a large container (or apply the install factor).</li>
+        <li><b>Install factor:</b> near a wall the field is squeezed (plastic pipe: reads low) or shorted (metal pipe: reads high). Calibrate in place or enter the manufacturer's factor.</li>
+        <li><b>Don't calibrate out a dirty sensor.</b> If a standard reads low, clean first. A coating error is not a constant factor, so adjusting the cell constant only hides it at one point.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="conc">
+      <h2>Conductivity as concentration</h2>
+      <svg id="concChart" viewBox="0 0 520 210" width="100%" role="img" aria-label="Conductivity of sodium hydroxide against concentration, rising to a peak and then falling"></svg>
+      <ul class="tight">
+        <li>Transmitters convert to % concentration with a curve for the chemical (NaOH, HCl, H₂SO₄, NaCl…).</li>
+        <li>Conductivity rises with concentration, peaks, then falls. One reading can mean two concentrations; the application must stay on one side of the peak.</li>
+        <li>The curve also shifts with temperature, so the transmitter uses a concentration-temperature table, not a single α.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Keep the cell full and free of air: mount in a pipe side or a vertical line with upward flow, not at the top of a horizontal run.</li>
+        <li>Contacting cells: flow through the cell openings keeps the sample fresh. Avoid places where solids settle in the cell.</li>
+        <li>Toroids: keep the hole in line with the flow and at least the manufacturer's clearance from the wall (often about 25 mm), or calibrate in place.</li>
+        <li>Mount close to the temperature equilibrium point; the built-in temperature element must see process temperature.</li>
+        <li>Keep cables short for low-conductivity contacting cells; long cable capacitance reads high. Use the specified cable.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reads low, worse at high conductivity</td><td>Electrode coating or polarisation; cell constant too small</td><td>Clean and check in a standard; review the cell constant</td></tr>
+          <tr><td class="sym">Reads low and noisy</td><td>Air bubbles in the cell; partly empty line</td><td>Mounting position; vent; flow direction</td></tr>
+          <tr><td class="sym">Reads high at low conductivity</td><td>Cable capacitance; toroid zero offset; contamination of the sample line</td><td>Shorten cable; zero the toroid; compare a grab sample</td></tr>
+          <tr><td class="sym">Toroid reads 10–20 % off in the pipe but fine in a beaker</td><td>Wall effect, install factor not set</td><td>Clearance; enter install factor or calibrate in place</td></tr>
+          <tr><td class="sym">Error grows with process temperature</td><td>Wrong α, compensation off, or bad temperature element</td><td>Displayed temperature vs a reference; determine α in the lab</td></tr>
+          <tr><td class="sym">Concentration jumps between two values</td><td>Process near the peak of the concentration curve</td><td>Check concentration range and the curve chosen</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">High-conductivity processes are often strong acids or caustic. Wear the right PPE, depressurise and drain before removing an insertion sensor, and follow the SDS for standards and cleaning solutions.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, electrodes, fittings, pipe</li>
+        <li><i style="background:#E7DEC9"></i>Insulator / PEEK encapsulation</li>
+        <li><i style="background:#B87333"></i>Coils (copper)</li>
+        <li><i style="background:#F07C1B"></i>Temperature element</li>
+        <li><i style="background:#3E86C9"></i>Process liquid</li>
+        <li><i style="background:#E0A100"></i>Current path in liquid</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#BCC3CA"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="210" height="96" viewBox="0 0 210 96" aria-label="Conductivity transmitter AIT 150 with element AE 150">
+          <line x1="10" y1="80" x2="200" y2="80" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="60" cy="44" r="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="60" y="42" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">AE</text>
+          <text x="60" y="53" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">150</text>
+          <line x1="60" y1="60" x2="60" y2="80" stroke="currentColor"/>
+          <circle cx="140" cy="44" r="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="140" y="42" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">AIT</text>
+          <text x="140" y="53" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">150</text>
+          <line x1="76" y1="44" x2="124" y2="44" stroke="currentColor" stroke-dasharray="5 2"/>
+          <text x="162" y="26" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">COND</text>
+        </svg>
+        <p>Analysis loop, with the property written beside the bubble (COND, µS/cm, or the chemical when used as concentration). Some sites use CE / CIT for conductivity.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The simulation models cell resistance with a fixed electrode polarisation resistance (raised by coating), cable leakage of about 1 nS per metre, a toroid zero offset and noise of a few µS/cm, linear solution temperature coefficients, and an approximate pure-water curve. Ranges and magnitudes are illustrative. The NaOH curve shows the typical shape, not design data.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x,y,z);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="600" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>pts.map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const rY=(x0,x1,z0,z1,at)=>poly([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const cutY=(x0,x1,z0,z1)=>cut([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const vH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,28).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,28)));
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),cz+r*Math.cos(a)],0,180,24).concat(arc(a=>[x1,-r*Math.sin(a),cz+r*Math.cos(a)],0,180,24)));
+const PZ=-24,PR=30,PX=46,CX=-24,TX=24,TZ=-24;
+const INS='#E7DEC9',CU='#B87333',CUR='#E0A100';
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+s+=part(11,poly(xH(-PX,PX,PR,PZ),`fill="${C.steel}" ${ES}`)+poly(xH(-PX,PX,PR-1.5,PZ),`fill="#3E86C9" opacity=".55"`));
+s+=`<g id="flow"></g>`;
+s+=part(11,rY(-PX,PX,PZ-PR+1.5,PZ+PR-1.5,`fill="#3E86C9" opacity=".3"`));
+// transmitter
+s+=part(12,box(42,68,-14,-2,52,78,['#5DB57A','#2E7A47','#3E9B5C'])+poly([[45,-1.9,62],[65,-1.9,62],[65,-1.9,75],[45,-1.9,75]],`fill="#0E1A24"`)+`<g id="lcd"></g>`+tYp(55,-1.9,55,'AIT-150',2.4,'#F4F4F2'));
+// fittings back halves (both)
+for(const x of [CX,TX])s+=part(10,poly(vH(x,10,5,20),`fill="${C.steel}" ${ES}`)+poly(vH(x,10,20,25),`fill="${C.steelD}" ${ES}`));
+// ---- contacting cell (left) ----
+s+=part(3,poly(vH(CX,6,-2,44),`fill="${INS}" ${ES}`)+poly(arc(a=>[CX+6*Math.cos(a),6*Math.sin(a),44],0,360,24),`fill="#F1EADB" ${ES}`));
+s+=part(1,poly(vH(CX,5,-24,-2),`fill="${C.steelD}" ${ES}`));
+s+=`<g id="cellLiq"></g>`;
+s+=part(3,cutY(CX-6,CX+6,-2,44));
+s+=part(1,cutY(CX-5,CX-4.2,-24,-2)+cutY(CX+4.2,CX+5,-24,-2));
+s+=part(2,rY(CX-1.6,CX+1.6,-20,-2,`fill="${C.steelL}" ${ES}`));
+s+=part(4,rY(CX-0.6,CX+0.6,-14,40,`fill="#D9DDE1"`)+rY(CX-0.8,CX+0.8,-18,-13,`fill="${C.sense}" ${ES}`));
+s+=`<g id="coatC"></g><g id="cellArr"></g><g id="bubC"></g>`;
+// ---- toroid (right) ----
+const RO=12,RIh=5.5,TL0=TX-8,TL1=TX+8;
+s+=part(6,poly(vH(TX,4.5,TZ+RO,44),`fill="${INS}" ${ES}`)+poly(arc(a=>[TX+4.5*Math.cos(a),4.5*Math.sin(a),44],0,360,24),`fill="#F1EADB" ${ES}`));
+s+=part(6,poly(xH(TL0,TL1,RO,TZ),`fill="${INS}" ${ES}`)+poly(arc(a=>[TL1,-RO*Math.sin(a),TZ+RO*Math.cos(a)],0,180,24).concat(arc(a=>[TL1,-RIh*Math.sin(a),TZ+RIh*Math.cos(a)],180,0,24)),`fill="#F1EADB" ${ES}`));
+s+=part(9,poly(xH(TL0,TL1,RIh,TZ),`fill="#2F6EA8" opacity=".75"`)+`<g id="loop"></g>`);
+// toroid cut faces: top and bottom sections with two cores each
+const sec=(z0,z1)=>cutY(TL0,TL1,z0,z1);
+s+=part(6,sec(TZ+RIh,TZ+RO)+sec(TZ-RO,TZ-RIh)+cutY(TX-4.5,TX+4.5,TZ+RO,44));
+const core=(x0,x1,z0,z1,n)=>part(n,rY(x0,x1,z0,z1,`fill="${CU}" ${ES}`)+rY(x0+0.8,x1-0.8,z0+0.8,z1-0.8,`fill="#4B545D"`));
+s+=core(TL0+1,TX-0.6,TZ+RIh+0.8,TZ+RO-0.8,7)+core(TL0+1,TX-0.6,TZ-RO+0.8,TZ-RIh-0.8,7)+core(TX+0.6,TL1-1,TZ+RIh+0.8,TZ+RO-0.8,8)+core(TX+0.6,TL1-1,TZ-RO+0.8,TZ-RIh-0.8,8);
+s+=part(4,rY(TX-0.6,TX+0.6,TZ+RO+1,40,`fill="#D9DDE1"`)+rY(TX-0.8,TX+0.8,TZ+RO+1,TZ+RO+5,`fill="${C.sense}" ${ES}`));
+s+=part(7,`<path d="${path3([[TX-2,0,40],[TX-2,0,TZ+RO-0.5]])}" stroke="${CU}" stroke-width=".7" fill="none"/>`)+part(8,`<path d="${path3([[TX+2,0,40],[TX+2,0,TZ+RO-0.5]])}" stroke="${CU}" stroke-width=".7" fill="none"/>`);
+s+=`<g id="bubT"></g>`;
+// fittings cut and pipe cut walls
+for(const x of [CX,TX])s+=part(10,cutY(x-10,x-(x===CX?6:4.5),5,25)+cutY(x+(x===CX?6:4.5),x+10,5,25));
+{const zt=PZ+PR,zb=PZ-PR;
+ s+=part(11,cutY(-PX,CX-10,zt-1.5,zt)+cutY(CX+10,TX-10,zt-1.5,zt)+cutY(TX+10,PX,zt-1.5,zt)+cutY(-PX,PX,zb,zb+1.5)+cut(arc(a=>[PX,-(PR-1.5)*Math.sin(a),PZ+(PR-1.5)*Math.cos(a)],0,180,20).concat(arc(a=>[PX,-PR*Math.sin(a),PZ+PR*Math.cos(a)],180,0,20))));}
+// cables
+s+=part(12,`<path d="${path3([[CX,0,44],[CX,0,50],[0,-4,56],[20,-6,60],[42,-8,64]])}" fill="none" stroke="#2A2F35" stroke-width="2" stroke-linejoin="round"/><path d="${path3([[TX,0,44],[TX,0,48],[42,-8,56]])}" fill="none" stroke="#2A2F35" stroke-width="2" stroke-linejoin="round"/>`);
+const PARTS=[
+{n:1,name:'Outer electrode (tube)',c:'#7E8893',side:'L',a:[CX-5,0,-12],does:'One electrode of the contacting cell; with the inner rod it defines the cell constant.',fails:'Coating adds resistance (reads low); corrosion changes the geometry.',tip:'Clean with the right chemical, never sand it: that changes K.',spec:'316 SS, titanium or graphite.'},
+{n:2,name:'Inner electrode (rod)',c:'#C8D0D7',side:'L',a:[CX-1.6,0,-17],does:'Second electrode; the AC current flows radially between rod and tube through the liquid.',fails:'Coating, polarisation at high conductivity.',tip:'Platinised (platinum black) electrodes reduce polarisation in high-conductivity service.',spec:'Same material as outer; K 0.01–10 /cm.'},
+{n:3,name:'Insulating body',c:'#E7DEC9',side:'L',a:[CX-6,0,30],does:'Holds the electrodes apart and seals the cable entry.',fails:'Cracks or leaks let liquid short the electrodes (reads high).',tip:'Check temperature and pressure rating against the process.',spec:'PEEK, PVDF, epoxy or glass.'},
+{n:4,name:'Temperature element',c:'#F07C1B',side:'L',a:[CX-0.8,0,8],does:'Pt1000 inside each sensor, used for temperature compensation to 25 °C.',fails:'Wrong type configured or open: big compensation errors.',tip:'Compare displayed temperature with a reference thermometer.',spec:'Pt1000, Pt100 or NTC.'},
+{n:5,name:'Measuring cell (sample)',c:'#3E86C9',side:'L',a:[CX+3,0,-6],does:'The liquid between the electrodes. Arrows show the current path; their brightness follows the cell current.',fails:'Air bubbles or settled solids change the effective volume (reads low).',tip:'Install where the cell stays full and flushed.',spec:'—'},
+{n:6,name:'Toroidal sensor body',c:'#E7DEC9',side:'R',a:[TL1,0,TZ+RO-1],does:'PEEK or PFA encapsulation around two toroidal coils; only plastic touches the process.',fails:'Cracked encapsulation lets liquid reach the coils.',tip:'Coatings don\'t matter much unless they plug the hole.',spec:'Hole about 15–25 mm; 0–2 000 mS/cm.'},
+{n:7,name:'Drive coil (primary)',c:'#B87333',side:'R',a:[TX-3,0,TZ+RO-2],does:'AC current in this toroid induces a voltage around the liquid loop through the hole.',fails:'Open winding (no reading).',tip:'The pair works like a transformer with a one-turn liquid winding.',spec:'—'},
+{n:8,name:'Receive coil (secondary)',c:'#B87333',side:'R',a:[TL1-1,0,TZ-RO+2.5],does:'Picks up the current flowing in the liquid loop; its signal is proportional to conductivity.',fails:'Cross-talk from the drive coil sets a zero offset: low-conductivity limit.',tip:'Zero the sensor in air with its cable before calibrating.',spec:'—'},
+{n:9,name:'Liquid loop (induced current)',c:'#E0A100',side:'R',a:[TL1+2,0,TZ+RIh+3],does:'Closed path of liquid through the hole and around the outside of the toroid. Its resistance sets the signal.',fails:'Nearby walls change the loop: metal shortens it (reads high), plastic squeezes it (reads low).',tip:'Keep about 25 mm clearance or enter the install factor.',spec:'—'},
+{n:10,name:'Insertion fittings',c:'#A3ADB7',side:'L',a:[CX-10,0,12],does:'Weld bosses and nuts hold each sensor at the right depth.',fails:'Leaks; wrong depth leaves the cell partly in a dead zone.',tip:'Align the toroid hole with the flow.',spec:'—'},
+{n:11,name:'Process pipe and liquid',c:'#3E86C9',side:'R',a:[30,0,-44],does:'Carries the process. Particles show flow.',fails:'Air at the top of horizontal pipes; partly full lines.',tip:'Mount sensors on the side of the pipe or in a vertical upflow.',spec:'—'},
+{n:12,name:'Cables and transmitter AIT-150',c:'#3E9B5C',side:'R',a:[68,-8,70],does:'Drives the sensor, measures, compensates for temperature, converts to concentration and outputs 4–20 mA / HART.',fails:'Wrong cell constant or compensation configured; long cable on low-conductivity cells.',tip:'Write the cell constant from the sensor certificate into the transmitter.',spec:'Accuracy about ±1 % of reading within the sensor range.'}
+];
+const colX={L:-66,R:102};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+20,-76);prev=o.y;});
+  const over=list.length?list[list.length-1].y-58:0;if(over>0)list.forEach(o=>o.y-=over);
+  if(list.length&&list[0].y<-76){const n=list.length;list.forEach((o,i)=>o.y=-76+i*(134/(n-1)));}
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.4"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.4"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.2px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=1;
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// ---------- model (µS/cm) ----------
+const KMIN=Math.log10(0.055),KMAX=6;
+const sl2k=v=>Math.pow(10,KMIN+(KMAX-KMIN)*v/1000);
+const ALPHA={nacl:.021,hcl:.015,naoh:.018,upw:.021};
+const WT=[[0,.0116],[10,.0230],[20,.0418],[25,.0550],[30,.0715],[40,.1146],[50,.1708],[60,.2402],[70,.3218],[80,.4134],[90,.5125],[100,.6157]];
+const kw=T=>{for(let i=1;i<WT.length;i++)if(T<=WT[i][0]){const [t0,k0]=WT[i-1],[t1,k1]=WT[i];return k0+(k1-k0)*(T-t0)/(t1-t0);}return WT[WT.length-1][1];};
+const trueT=(k25,T,proc)=>proc==='upw'?kw(T)+Math.max(0,k25-0.055)*(1+0.021*(T-25)):k25*(1+ALPHA[proc]*(T-25));
+const fmt=k=>k>=1000?(k/1000>=100?(k/1000).toFixed(0):(k/1000).toPrecision(3))+' mS/cm':(k>=100?k.toFixed(0):k.toPrecision(3))+' µS/cm';
+function sensor(kT,c,opt){ // returns {km, raw, note, noisePct}
+  const o=Object.assign({coat:c.coat,bub:c.bub,cable:c.cable,wall:c.wall},opt||{});
+  if(c.sens==='c'){
+    const K=c.K,R=K/(kT*1e-6)/(o.bub?0.8:1),Rp=o.coat?60:1.5,Gl=(o.cable?100:5)*1e-9;
+    const Gm=1/(R+Rp)+Gl,km=Gm*K*1e6;
+    const nz=0.001+(R>1e6?R/1e6*0.004:0)+(o.bub?0.03:0);
+    return {km,raw:R+Rp,nz};
+  }else{
+    const km=kT*(o.bub?0.93:1)*(o.wall?1.12:1)+1.5;
+    return {km,raw:null,nz:3/Math.max(km,1)+(o.bub?0.02:0)};
+  }
+}
+function compensate(km,T,c){
+  if(c.comp==='none')return km;
+  if(c.comp==='upw')return Math.max(0.0,km-kw(T))/(1+0.021*(T-25))+0.055;
+  return km/(1+(+c.comp)/100*(T-25));
+}
+function cfg(){return {k25:sl2k(+$('kap').value),T:+$('tc').value,sens:$('sens').value,K:+$('kc').value,proc:$('proc').value,comp:$('comp').value,coat:$('coat').checked,bub:$('bub').checked,cable:$('cable').checked,wall:$('wall').checked};}
+let CF=1,lastPt=null;
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+// error of a given sensor config at k25 (25 °C, no faults unless given)
+function errAt(k,c,faults,noCF){const m=sensor(k,c,faults);return (m.km*(noCF?1:CF)/k-1)*100;}
+function chart(c){
+  const x0=48,x1=540,y0=12,y1=190,lx0=-2,lx1=6.3,X=k=>x0+(Math.log10(k)-lx0)/(lx1-lx0)*(x1-x0),Y=e=>y0+(25-Math.max(-25,Math.min(25,e)))/50*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  g+=`<rect x="${x0}" y="${Y(2)}" width="${x1-x0}" height="${Y(-2)-Y(2)}" fill="#3E9B5C" opacity=".1"/>`;
+  for(const e of [-20,-10,0,10,20])g+=`<line x1="${x0}" y1="${Y(e)}" x2="${x1}" y2="${Y(e)}" stroke="currentColor" opacity="${e?0.08:0.25}"/><text x="${x0-4}" y="${Y(e)+3}" text-anchor="end">${e>0?'+':''}${e} %</text>`;
+  const labs=[[0.01,'0.01 µS'],[1,'1 µS'],[100,'100 µS'],[1e4,'10 mS'],[1e6,'1 S/cm']];
+  for(const [k,l] of labs)g+=`<line x1="${X(k)}" y1="${y0}" x2="${X(k)}" y2="${y1}" stroke="currentColor" opacity=".06"/><text x="${X(k)}" y="${y1+12}" text-anchor="middle">${l}</text>`;
+  const curve=(cc,col,w,da,f,nc)=>{let d='',first=true;for(let l=Math.max(lx0,KMIN);l<=lx1;l+=0.04){const k=Math.pow(10,l);const e=errAt(k,cc,f,nc);d+=(first?'M':'L')+X(k).toFixed(1)+','+Y(e).toFixed(1);first=false;}return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" ${da||''}/>`;};
+  const none={coat:false,bub:false,cable:false,wall:false};
+  const cols={'0.01':'#8E6CC9','0.1':'#3E86C9','1':'#2E7A47','10':'#B87333'};
+  for(const K of [0.01,0.1,1,10])g+=curve({sens:'c',K},cols[K],1,'opacity=".45"',none,true);
+  g+=curve({sens:'t',K:1},'#B4235A',1,'opacity=".45" stroke-dasharray="4 3"',none,true);
+  const live={sens:c.sens,K:c.K};g+=curve(live,c.sens==='t'?'#B4235A':cols[c.K],2.4,'',{coat:c.coat,bub:c.bub,cable:c.cable,wall:c.wall});
+  if(lastPt)g+=`<circle cx="${X(c.k25)}" cy="${Y(lastPt)}" r="4.5" fill="#E0A100" stroke="#fff"/>`;
+  g+=`<g transform="translate(${x0+6},${y1+26})">`;let xx=0;
+  for(const K of [0.01,0.1,1,10]){g+=`<line x1="${xx}" y1="0" x2="${xx+12}" y2="0" stroke="${cols[K]}" stroke-width="2"/><text x="${xx+15}" y="3">K ${K}</text>`;xx+=68;}
+  g+=`<line x1="${xx}" y1="0" x2="${xx+12}" y2="0" stroke="#B4235A" stroke-width="2" stroke-dasharray="4 3"/><text x="${xx+15}" y="3">toroidal</text><circle cx="${xx+90}" cy="0" r="4" fill="#E0A100"/><text x="${xx+97}" y="3">now (25 °C basis)</text></g>`;
+  g+=`<text x="${x1}" y="${y0+9}" text-anchor="end" opacity=".7">error vs conductivity, green band ±2 %; thick line = selected sensor with active faults</text>`;
+  $('chart').innerHTML=g+'</g>';
+}
+let lastUI=0,ph=0,curRead=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function ui(){
+  const c=cfg(),kT=trueT(c.k25,c.T,c.proc),m=sensor(kT,c);
+  const kmN=m.km*CF*(1+m.nz*gauss()*0.5),rd=compensate(kmN,c.T,c),err=(rd/c.k25-1)*100;
+  const rdSS=compensate(m.km*CF,c.T,c),errSS=(rdSS/c.k25-1)*100;
+  lastPt=errAt(c.k25,c,{coat:c.coat,bub:c.bub,cable:c.cable,wall:c.wall});
+  curRead=rd;
+  $('kapV').textContent=fmt(c.k25);$('tcV').textContent=c.T+' °C';
+  $('kc').disabled=c.sens==='t';$('coat').disabled=false;
+  $('roR').textContent=c.sens==='c'?(m.raw>=1e6?(m.raw/1e6).toFixed(2)+' MΩ':m.raw>=1e3?(m.raw/1e3).toFixed(2)+' kΩ':m.raw.toFixed(1)+' Ω')+' cell':'induced '+fmt(m.km);
+  $('roK').textContent=fmt(kmN);
+  $('roC').textContent=fmt(rd)+' · '+(err>=0?'+':'')+err.toFixed(1)+' %';
+  const rangeOK=Math.abs(errAt(c.k25,{sens:c.sens,K:c.K},{coat:false,bub:false,cable:false,wall:false},true))<=2;
+  $('roG').textContent=rangeOK?'in range':'outside sensor range';
+  chart(c);
+  const n=[];let cls='ok';
+  n.push(`Process ${fmt(c.k25)} at 25 °C is ${fmt(kT)} at ${c.T} °C. Reading ${fmt(rd)} (${errSS>=0?'+':''}${errSS.toFixed(1)} % steady).`);
+  if(!rangeOK){cls='warn';
+    if(c.sens==='c'){const R=c.K/(kT*1e-6);n.push(R<200?`Cell resistance only ${R.toFixed(0)} Ω: electrode polarisation makes it read low. Use a larger cell constant, a 4-electrode or a toroidal sensor.`:`Cell resistance ${(R/1e6).toFixed(1)} MΩ: too high for this cell constant, cable leakage and noise dominate. Use a smaller cell constant.`);}
+    else n.push('Too low for a toroid: coil cross-talk (zero offset) and noise are a big fraction of the signal. Use a contacting cell below about 50 µS/cm.');}
+  if(c.coat&&c.sens==='c'){cls='warn';n.push('Coating adds resistance in series with the liquid: the reading is low, and much worse at high conductivity. Clean, don\'t recalibrate.');}
+  if(c.coat&&c.sens==='t')n.push('The toroid is not affected by a thin coating; only plugging the hole matters.');
+  if(c.bub){cls='warn';n.push(`Bubbles displace liquid from the measuring volume: reads low and noisy (${c.sens==='c'?'contacting cells suffer most':'toroids less'}).`);}
+  if(c.cable&&c.sens==='c'&&kT<20){cls='warn';n.push('Long cable: its capacitance leaks current that looks like conductivity, so low readings are high.');}
+  if(c.wall&&c.sens==='t'){cls='warn';n.push('Metal wall too close to the toroid gives the induced current an easier path: reads about 12 % high. Enter the install factor or calibrate in place.');}
+  const Tchk=Math.abs(c.T-25)>5;
+  if(Tchk){const a=c.comp==='none'?0:c.comp==='upw'?null:+c.comp;
+    if(c.comp==='none'){cls='warn';n.push('Compensation off: the reading is raw conductivity at process temperature.');}
+    else if(c.proc==='upw'&&c.comp!=='upw'){cls='warn';n.push('Ultrapure water with linear compensation: the water\'s own ions rise steeply with temperature, so the reading is far off. Use the pure-water algorithm.');}
+    else if(c.proc!=='upw'&&c.comp==='upw'){cls='warn';n.push('Pure-water compensation used on a process solution.');}
+    else if(a!==null&&Math.abs(a/100-ALPHA[c.proc])>0.002&&Math.abs(errSS)>1){cls='warn';n.push(`Compensation ${a} %/°C but the solution's coefficient is ${(ALPHA[c.proc]*100).toFixed(1)} %/°C: error grows away from 25 °C.`);}}
+  if(CF!==1)n.push(`Cell constant correction ${CF.toFixed(3)} applied.`);
+  if(cls==='ok'&&Math.abs(errSS)<=2)n.push('Measurement good.');
+  else if(Math.abs(errSS)>2)cls='warn';
+  $('status').className='status '+cls;$('status').textContent=n.join(' ');reSel();
+}
+function draw(c,dt){
+  if(!RM)ph=(ph+dt*0.25)%1;
+  let d='';for(let k=0;k<16;k++){const u=(ph+k/16)%1,x=-PX+u*2*PX,z=PZ+((k*37)%44-22)*1;if(Math.abs(x-CX)<7&&z>-26)continue;if(Math.abs(x-TX)<9&&Math.abs(z-TZ)<12)continue;const q=P(x,0,z);d+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r=".8" fill="#fff" opacity=".7"/>`;}
+  $('flow').innerHTML=d;
+  const kT=trueT(c.k25,c.T,c.proc),lvl=Math.max(0.15,Math.min(1,(Math.log10(kT)+1.5)/7));
+  $('cellLiq').innerHTML=part(5,rY(CX-4.2,CX-1.6,-24,-2,`fill="#3E86C9" opacity=".55"`)+rY(CX+1.6,CX+4.2,-24,-2,`fill="#3E86C9" opacity=".55"`));
+  let a='';const show=c.sens==='c';
+  for(let i=0;i<5;i++){const z=-21+i*4.2,off=RM?0.5:((S_t*0.6+i*0.37)%1);for(const sgn of [-1,1]){const xa=CX+sgn*1.8,xb=CX+sgn*4.0,xm=xa+(xb-xa)*off;const q1=P(xa,0,z),q2=P(xb,0,z),qm=P(xm,0,z);a+=`<line x1="${r1(q1[0])}" y1="${r1(q1[1])}" x2="${r1(q2[0])}" y2="${r1(q2[1])}" stroke="${CUR}" stroke-width=".5" opacity="${(show?lvl:0.15).toFixed(2)}"/><circle cx="${r1(qm[0])}" cy="${r1(qm[1])}" r=".7" fill="${CUR}" opacity="${(show?lvl:0.15).toFixed(2)}"/>`;}}
+  $('cellArr').innerHTML=part(5,a);
+  $('coatC').innerHTML=c.coat?part(1,rY(CX-4.2,CX-3.5,-24,-2,`fill="#6B4E2E" opacity=".85"`)+rY(CX+3.5,CX+4.2,-24,-2,`fill="#6B4E2E" opacity=".85"`)+rY(CX-2.3,CX-1.6,-20,-2,`fill="#6B4E2E" opacity=".85"`)+rY(CX+1.6,CX+2.3,-20,-2,`fill="#6B4E2E" opacity=".85"`)):'';
+  let b='',bt='';if(c.bub){for(let i=0;i<5;i++){const z=-22+((i*7.3+S_t*3)%20);const q=P(CX+(i%2?3:-3),0,z);b+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${(0.8+0.3*(i%3)).toFixed(1)}" fill="#fff" stroke="#9AA4AE" stroke-width=".3"/>`;}
+    for(let i=0;i<4;i++){const x=TL0-6+((i*9+S_t*12)%26);const q=P(x,0,TZ+(i%2?2:-2));bt+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="1" fill="#fff" stroke="#9AA4AE" stroke-width=".3"/>`;}}
+  $('bubC').innerHTML=b;$('bubT').innerHTML=bt;
+  // toroid induced loop: through hole along x, return outside (below the toroid in the cut plane)
+  const lt=c.sens==='t'?lvl:0.2;
+  const loopPts=[[TL0-8,0,TZ],[TL1+8,0,TZ],[TL1+10,0,TZ-RO-4],[TL0-10,0,TZ-RO-4],[TL0-8,0,TZ]];
+  let L=`<path d="${path3(loopPts)}" fill="none" stroke="${CUR}" stroke-width="1" stroke-dasharray="3 2" opacity="${lt.toFixed(2)}"/>`;
+  for(let i=0;i<6;i++){const u=RM?i/6:((S_t*0.15+i/6)%1);const seg=u*4,j=Math.floor(seg),f=seg-j,p0=loopPts[j],p1=loopPts[j+1];const q=P(p0[0]+(p1[0]-p0[0])*f,0,p0[2]+(p1[2]-p0[2])*f);L+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r=".9" fill="${CUR}" opacity="${lt.toFixed(2)}"/>`;}
+  $('loop').innerHTML=part(9,L);
+  const t=curRead;$('lcd').innerHTML=tYp(55,-1.85,69,t>=1000?(t/1000).toPrecision(4):t.toPrecision(4),4.4,'#7CFC9A')+tYp(55,-1.85,64.5,(t>=1000?'mS/cm':'µS/cm')+' · '+(c.sens==='c'?'CELL':'TOR'),2.1,'#C8D0D7');
+}
+let S_t=0,last=performance.now();
+function frame(ts){const dt=Math.max(0,Math.min(0.1,(ts-last)/1000));last=ts;S_t+=dt;const c=cfg();draw(c,dt);if(S_t-lastUI>0.35){lastUI=S_t;ui();}requestAnimationFrame(frame);}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',()=>{lastUI=-1;}));
+document.querySelectorAll('select').forEach(el=>el.addEventListener('change',()=>{lastUI=-1;}));
+let stdRead=null;
+$('ver').addEventListener('click',()=>{const c=cfg();const m=sensor(1413,c,{bub:false,wall:false});stdRead=m.km*CF;const e=(stdRead/1413-1)*100;const r=$('calres');
+  r.className='status '+(Math.abs(e)<=2?'ok':'warn');
+  r.textContent=`1413 µS/cm KCl standard at 25 °C (in a beaker, so no bubbles or wall effect): reads ${stdRead.toFixed(0)} µS/cm, ${e>=0?'+':''}${e.toFixed(1)} % → ${Math.abs(e)<=2?'pass (±2 %)':'fail (±2 %). Find the cause before adjusting'+(c.coat&&c.sens==='c'?': the electrodes are coated, clean them first.':'.')}`;});
+$('adj').addEventListener('click',()=>{const c=cfg();const m=sensor(1413,c,{bub:false,wall:false});const rd=m.km*CF;CF=CF*1413/rd;const r=$('calres');
+  r.className='status '+(Math.abs(CF-1)<0.05?'ok':'warn');
+  r.textContent=`Cell constant adjusted: correction factor ${CF.toFixed(3)} (effective K ${(c.sens==='c'?c.K*CF:CF).toFixed(4)}).`+(c.coat&&c.sens==='c'?' This calibrates the coating out at 1413 µS/cm only; at other conductivities the error is different, as the chart shows.':'')+(Math.abs(CF-1)>0.05&&!c.coat?' Large correction: check the sensor and the configured cell constant.':'');lastUI=-1;});
+$('clr').addEventListener('click',()=>{CF=1;const r=$('calres');r.className='status ok';r.textContent='Correction cleared: factor 1.000.';lastUI=-1;});
+// NaOH concentration curve (approximate shape)
+(function(){
+  const D=[[0,0],[2,95],[5,215],[10,350],[15,410],[20,400],[25,370],[30,320],[35,265],[40,210],[45,160],[50,120]];
+  const x0=48,x1=505,y0=10,y1=170,X=w=>x0+w/50*(x1-x0),Y=k=>y1-k/450*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let k=0;k<=400;k+=100)g+=`<line x1="${x0}" y1="${Y(k)}" x2="${x1}" y2="${Y(k)}" stroke="currentColor" opacity=".08"/><text x="${x0-4}" y="${Y(k)+3}" text-anchor="end">${k}</text>`;
+  for(let w=0;w<=50;w+=10)g+=`<text x="${X(w)}" y="${y1+12}" text-anchor="middle">${w} %</text>`;
+  g+=`<text x="${x0}" y="${y0-1}" opacity=".7">mS/cm</text><text x="${x1}" y="${y1+26}" text-anchor="end" opacity=".7">NaOH concentration, wt % (25 °C, approximate)</text>`;
+  let d='';for(let i=0;i<D.length;i++)d+=(i?'L':'M')+X(D[i][0]).toFixed(1)+','+Y(D[i][1]).toFixed(1);
+  g+=`<path d="${d}" fill="none" stroke="#3E86C9" stroke-width="2.2" stroke-linejoin="round"/>`;
+  g+=`<line x1="${x0}" y1="${Y(350)}" x2="${x1}" y2="${Y(350)}" stroke="#B4235A" stroke-dasharray="4 3"/><circle cx="${X(10)}" cy="${Y(350)}" r="4" fill="#B4235A"/><circle cx="${X(27)}" cy="${Y(350)}" r="4" fill="#B4235A"/><text x="${X(28.5)}" y="${Y(350)-6}" fill="#B4235A">350 mS/cm = 10 % or about 27 %</text>`;
+  $('concChart').innerHTML=g+'</g>';
+})();
+requestAnimationFrame(frame);
+select(1,false);
+})();
+</script>
+</body>
+</html>

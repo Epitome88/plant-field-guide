@@ -1,0 +1,219 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Level · Page 20</div>
+    <h1>Displacer Level Transmitter</h1>
+    <p class="lede">A displacer in an external cage beside a vessel, with the cage cut in half. As liquid rises around the displacer it gets lighter, and a torque tube turns that change in weight into a small rotation the transmitter measures. Switch between level and interface, change the liquid, and see why buildup, leaks and density changes all look like level.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#phys">Buoyancy</a><a href="#tube">Torque tube</a><a href="#iface">Interface</a><a href="#size">Sizing</a><a href="#cal">Calibration</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-104 -152 226 172" role="img" aria-label="Isometric half-section of a displacer cage with torque tube and transmitter head, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Measurement">
+          <button type="button" data-mode="level" aria-pressed="true">Level</button>
+          <button type="button" data-mode="iface" aria-pressed="false">Interface</button>
+        </div>
+        <label for="lv" id="lvLab">Vessel level above displacer bottom (displacer 0.80 m long)</label>
+        <div class="ctl-row"><input id="lv" type="range" min="-0.1" max="1.0" step="0.005" value="0.4"><b class="result" id="lvV">—</b></div>
+        <div class="cfg">
+          <label for="sg" id="sgLab">Liquid <select id="sg">
+            <option value="1.0" selected>Water (SG 1.00)</option>
+            <option value="0.8">Light oil (SG 0.80)</option>
+            <option value="0.5">Propane (SG 0.50)</option>
+          </select></label>
+          <label for="sgch"><input id="sgch" type="checkbox"> Process SG 10 % below calibration</label>
+        </div>
+        <div class="cfg">
+          <label for="build"><input id="build" type="checkbox"> Buildup on displacer (0.25 kg)</label>
+          <label for="leak"><input id="leak" type="checkbox"> Leaking displacer (filled)</label>
+          <label for="plug"><input id="plug" type="checkbox"> Upper connection plugged</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Buoyant force</span><b id="roB">—</b></div>
+          <div class="ro"><span>Net load on torque tube</span><b id="roF">—</b></div>
+          <div class="ro"><span>Torque tube rotation</span><b id="roA">—</b></div>
+          <div class="ro"><span>Output</span><b id="roM">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Net load on the torque tube against level: actual line and calibrated line"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 5 of 12</div>
+          <h2 id="dName">Displacer</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A heavy float that does not float.</b> The displacer <button class="ref" data-p="5" type="button">5</button> is heavier than the liquid it displaces, so it hangs from the torque arm <button class="ref" data-p="3" type="button">3</button> instead of floating.</p></li>
+        <li><p><b>Liquid makes it lighter.</b> As level rises in the cage <button class="ref" data-p="6" type="button">6</button>, more of the displacer is submerged and the buoyant force grows (Archimedes).</p></li>
+        <li><p><b>The torque tube twists less.</b> The net weight pulls down on the arm, twisting the torque tube <button class="ref" data-p="2" type="button">2</button>. Less net weight means less twist. Full travel is only about 4–5°.</p></li>
+        <li><p><b>Rotation becomes a signal.</b> A rod inside the torque tube brings the rotation out through the pressure boundary to the transmitter <button class="ref" data-p="1" type="button">1</button>, which senses it magnetically or with a Hall sensor.</p></li>
+        <li><p><b>Range = displacer length.</b> 0 % is the displacer bottom, 100 % is its top. Nothing outside that band is measured.</p></li>
+      </ol>
+      <p class="note">The displacer barely moves (a few millimetres), so it does not need room to travel. It measures buoyancy, which means it really measures level × density.</p>
+    </section>
+
+    <section class="card stack" id="phys">
+      <h2>Buoyancy</h2>
+      <div class="eq">F<sub>b</sub> = ρ · g · A · s &nbsp;&nbsp; (s = submerged length)<br>
+      Net load = W − F<sub>b</sub><br>
+      Span (level) = ρ · g · V</div>
+      <ul class="tight">
+        <li>Displacer here: 63.5 mm (2.5 in) diameter, 0.80 m long, V = 2.53 L, mass 3.6 kg, W = 35.3 N.</li>
+        <li>Fully submerged in water it gains 24.8 N of buoyancy, so the net load falls from 35.3 N to 10.5 N.</li>
+        <li>In light oil (SG 0.8) the same level gives only 80 % of that buoyancy: a displacer ranged for water reads 20 % low.</li>
+        <li>The displacer must always be heavier than its maximum buoyancy, or it would float and lose the measurement.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="tube">
+      <h2>Torque tube</h2>
+      <ul class="tight">
+        <li>A thin-walled tube, closed at the arm end and sealed to the head flange. It is the pressure boundary: there is no packing or gland.</li>
+        <li>The arm twists the closed end; a rod welded inside it carries the twist out to the instrument. The tube acts as a precise torsion spring.</li>
+        <li>Rotation is proportional to net load, typically ≈ 4.4° from dry to fully submerged at the rated SG.</li>
+        <li>Tube material and wall thickness are chosen for the load and temperature: thin-wall for low SG spans, heavy-wall for high pressure. Spring rate drops at high temperature, and the instrument must be compensated or calibrated at temperature.</li>
+        <li>Travel stops limit arm movement so an empty cage or overload does not over-twist the tube.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="iface">
+      <h2>Interface measurement</h2>
+      <div class="eq">0 %: displacer fully in upper liquid, F<sub>b</sub> = ρ<sub>1</sub>·g·V<br>
+      100 %: fully in lower liquid, F<sub>b</sub> = ρ<sub>2</sub>·g·V<br>
+      Span = (ρ<sub>2</sub> − ρ<sub>1</sub>) · g · V</div>
+      <ul class="tight">
+        <li>The cage must always be full: the displacer must be fully submerged in liquid for interface.</li>
+        <li>Span depends on the density difference. Oil SG 0.85 over water gives only 15 % of the water-level span: 3.7 N here.</li>
+        <li>Small density differences need larger displacers and thin-wall torque tubes. Below about 0.1 SG difference, interface by displacer gets difficult.</li>
+        <li>Any change in either density shifts the reading. Emulsions read somewhere between the two.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="size">
+      <h2>Sizing</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Displacer length</th><th>Range</th><th>Typical volume</th></tr></thead>
+        <tbody>
+          <tr><td>14 in (356 mm)</td><td>0–356 mm</td><td class="m">≈ 1.6 L (3 in dia)</td></tr>
+          <tr><td>32 in (813 mm)</td><td>0–813 mm</td><td class="m">≈ 2.5–3.7 L</td></tr>
+          <tr><td>48 in (1219 mm)</td><td>0–1219 mm</td><td class="m">≈ 3.9–5.6 L</td></tr>
+          <tr><td>60–120 in</td><td>up to ≈ 3 m</td><td class="m">long, heavy; needs tall cages</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Rule of thumb: buoyancy span at the lowest SG should use most of the torque tube's rated range. Choose diameter for span, length for range.</p>
+    </section>
+
+    <section class="card stack full" id="cal">
+      <h2>Calibration</h2>
+      <ul class="tight">
+        <li><b>Wet calibration:</b> fill the isolated cage with the actual liquid (or water, with SG correction) to the displacer bottom and top. Most accurate, but needs a safe way to fill and drain.</li>
+        <li><b>Dry (weight) calibration:</b> hang weights on the arm in place of the displacer to simulate each level. Weight to hang = displacer mass − ρ · V · fraction submerged.</li>
+        <li><b>Calibrate at temperature</b> or apply the manufacturer's temperature correction to the torque tube rate.</li>
+      </ul>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Level</th><th>Buoyancy (N)</th><th>Weight to hang (kg)</th><th>Output (mA)</th></tr></thead>
+        <tbody id="calBody"></tbody>
+      </table></div>
+      <p class="note">This table follows the selected mode and liquid (calibration SG). Values use V = 2.53 L and mass = 3.6 kg.</p>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Accuracy</td><td class="m">±0.5 % of span (smart), ±1 % (pneumatic)</td></tr>
+          <tr><td>Range</td><td class="m">displacer length, ≈ 0.3–3 m</td></tr>
+          <tr><td>Min. SG (level)</td><td class="m">≈ 0.25–0.4 with suitable displacer</td></tr>
+          <tr><td>Min. SG difference (interface)</td><td class="m">≈ 0.1</td></tr>
+          <tr><td>Pressure</td><td class="m">to ANSI class 2500</td></tr>
+          <tr><td>Temperature</td><td class="m">−200 to +450 °C with heat insulator</td></tr>
+          <tr><td>Outputs</td><td class="m">4–20 mA HART; pneumatic controllers</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Cage plumb:</b> a tilted cage lets the displacer rub on the wall and stick.</li>
+        <li><b>Connections:</b> upper connection in the vapor space, lower in the liquid, both with block valves so the cage can be isolated, drained and vented.</li>
+        <li><b>Equalizing lines must be open and clear:</b> a plugged upper line traps pressure and the cage stops following the vessel.</li>
+        <li><b>Range location:</b> mount so the normal operating band and alarm points fall inside the displacer length.</li>
+        <li><b>Hot service:</b> use a heat insulator extension between head and torque tube flange.</li>
+        <li>Many sites replace displacers with guided wave radar in the same cage. GWR is not affected by density, but check the cage diameter, nozzle and probe length rules.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reading reads low and drifts lower over months</td><td>Buildup adding weight to the displacer</td><td>Isolate, drain and inspect; clean; consider steam-out or a GWR replacement</td></tr>
+          <tr><td class="sym">Stuck at 0 % or below, does not respond</td><td>Leaking displacer filled with liquid; displacer resting on the cage bottom</td><td>Pull and weigh the displacer against the nameplate mass</td></tr>
+          <tr><td class="sym">Reading frozen while vessel level changes</td><td>Displacer rubbing or wedged; plugged connection; closed block valve</td><td>Check cage valves; check cage is plumb; blow down connections</td></tr>
+          <tr><td class="sym">Constant percentage error</td><td>Process SG different from calibration SG; temperature</td><td>Sample SG at temperature; recalibrate</td></tr>
+          <tr><td class="sym">Noisy or swinging output</td><td>Turbulence in the cage; boiling liquid</td><td>Increase damping; check lower connection location</td></tr>
+          <tr><td class="sym">Disagrees with gauge glass</td><td>Glass and cage on different connections or temperatures; density difference</td><td>Compare elevations; SG in a cooler glass is higher than in the vessel</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Cages are at vessel pressure and temperature. Isolate both block valves, vent and drain to a safe location, and confirm zero energy before removing the head or pulling a displacer. Displacers are heavy and long: plan the lift.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Cage, vessel, valves</li>
+        <li><i style="background:#F07C1B"></i>Displacer (sensing element)</li>
+        <li><i style="background:#C9A227"></i>Torque arm and tube (mechanical)</li>
+        <li><i style="background:#3E86C9"></i>Water / lower liquid</li>
+        <li><i style="background:#C9963A"></i>Oil / upper liquid</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+      </ul>
+      <div class="pid">
+        <svg width="160" height="96" viewBox="0 0 160 96" aria-label="Displacer level transmitter LT 120 on external cage">
+          <rect x="6" y="6" width="44" height="84" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M50,18 H70 M50,78 H70" stroke="currentColor" stroke-width="1.2"/>
+          <rect x="70" y="12" width="14" height="72" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <rect x="74" y="28" width="6" height="40" fill="currentColor" opacity=".35"/>
+          <line x1="84" y1="20" x2="104" y2="20" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="124" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="124" y="19" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">LT</text>
+          <text x="124" y="30" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">120</text>
+        </svg>
+        <p>Tagged <b>LT</b>, or <b>LC</b> when it is a local pneumatic controller. The cage is drawn beside the vessel with the displacer inside.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic cage-mounted torque-tube displacer. The arm rotation is exaggerated in the drawing; the 4.4° full-travel figure and fault magnitudes are typical or illustrative.</p>
+</div>

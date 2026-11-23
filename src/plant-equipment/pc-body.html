@@ -1,0 +1,185 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Pumps · Page 05</div>
+    <h1>Progressive Cavity Pump</h1>
+    <p class="lede">A single-helix steel rotor turns inside a double-helix rubber stator. The gaps between them form sealed cavities that travel steadily from suction to discharge, so the pump moves sludge, pastes and shear-sensitive liquids gently and without pulses. Cut it open along its length, change the speed, the liquid and the discharge, and see slip across the stages, a worn or swollen stator, dry running, a blocked discharge and reverse rotation.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#stage">Stages and pressure</a><a href="#stat">Stator materials</a><a href="#use">Where it fits</a><a href="#inst">Installation</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Progressive cavity pump drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-107 -64 233 150" role="img" aria-label="Isometric half-section along a progressive cavity pump: elastomer stator in its tube, helical rotor, travelling cavities, suction housing and inlet, connecting rod with joints, shaft seal, bearing housing, gearmotor drive, discharge end, tie rods, stator temperature sensor, discharge pressure switch and base frame"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Start pump</button>
+          <div class="seg" role="group" aria-label="Liquid">
+            <button type="button" data-fl="1" aria-pressed="false">Water</button>
+            <button type="button" data-fl="1000" aria-pressed="true">Sludge (solids)</button>
+            <button type="button" data-fl="50000" aria-pressed="false">Paste 50,000 cP</button>
+          </div>
+        </div>
+        <label for="rpm">Speed</label>
+        <div class="ctl-row"><input id="rpm" type="range" min="40" max="500" step="10" value="250"><b class="result" id="rpmV">—</b></div>
+        <label for="dv">Discharge valve opening</label>
+        <div class="ctl-row"><input id="dv" type="range" min="0" max="100" step="1" value="60"><b class="result" id="dvV">—</b></div>
+        <div class="cfg">
+          <label for="psw"><input id="psw" type="checkbox" checked> Pressure switch and dry-run sensor in service</label>
+          <label for="worn"><input id="worn" type="checkbox"> Stator and rotor worn</label>
+          <label for="swl"><input id="swl" type="checkbox"> Stator swollen (wrong elastomer)</label>
+          <label for="dry"><input id="dry" type="checkbox"> Suction runs empty</label>
+          <label for="rev"><input id="rev" type="checkbox"> Reverse rotation</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Flow · slip</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Discharge · per stage</span><b id="roP">—</b></div>
+          <div class="ro"><span>Torque · power</span><b id="roT">—</b></div>
+          <div class="ro"><span>Stator temperature</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 240" width="100%" role="img" aria-label="Flow against discharge pressure at several speeds, with slip, the pressure rating, the system curve and the operating point"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Rotor in stator.</b> The rotor <button class="ref" data-p="2" type="button">2</button> is a single helix; the stator <button class="ref" data-p="1" type="button">1</button> is a double helix with twice the pitch. They touch along sealing lines, leaving a chain of separate cavities <button class="ref" data-p="3" type="button">3</button>.</p></li>
+        <li><p><b>Cavities travel.</b> As the rotor turns, it also rolls around inside the stator, and the cavities move steadily from suction to discharge without changing size: no pulses, no squeezing.</p></li>
+        <li><p><b>The wobble.</b> Because the rotor's centre orbits the stator's axis, the drive goes through a connecting rod with two joints <button class="ref" data-p="5" type="button">5</button> (or a flexible shaft).</p></li>
+        <li><p><b>Flow ∝ speed.</b> Each turn moves a fixed volume; slip back across the sealing lines grows with pressure per stage and with wear.</p></li>
+        <li><p><b>Reversible.</b> Turn it the other way and it pumps the other way.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="stage">
+      <h2>Stages and pressure</h2>
+      <ul class="tight">
+        <li>One stage is one stator pitch: one complete sealed cavity. Each stage holds about 75–90 psi (5–6 bar).</li>
+        <li>More pressure needs more stages, so a longer pump. This one has three stages: about 225 psi.</li>
+        <li>Over-pressure forces liquid past the sealing lines (slip) and can tear or lift the elastomer.</li>
+        <li>A PC pump is positive displacement: a closed discharge will push pressure up until something fails, so it needs a pressure switch or relief.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="stat">
+      <h2>Stator materials</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Elastomer</th><th>Suits</th><th>Avoid</th></tr></thead>
+        <tbody>
+          <tr><td>Natural rubber</td><td>Abrasive water-based slurries</td><td>Oils, heat</td></tr>
+          <tr><td>Nitrile (NBR)</td><td>Oils, sludge with grease, general use</td><td>Ozone, strong oxidisers</td></tr>
+          <tr><td>EPDM</td><td>Hot water, acids, alkalis</td><td>Oils, hydrocarbons</td></tr>
+          <tr><td>FKM (Viton)</td><td>Solvents, hydrocarbons, heat</td><td>Ketones; costly</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">A swollen stator grips the rotor too hard: high starting torque, heat and early failure. Check compatibility at the real temperature.</p>
+    </section>
+
+    <section class="card stack" id="use">
+      <h2>Where it fits</h2>
+      <ul class="tight">
+        <li>Wastewater sludge, biosolids, polymer dosing, food (fruit, dough, cream), adhesives, drilling mud, oil wells.</li>
+        <li>Low shear and no pulses: polymer solutions and emulsions don't break down.</li>
+        <li>Handles solids up to a fraction of the cavity size and high viscosity.</li>
+        <li>Downsides: long, wearing stator; must never run dry.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="inst">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Fit dry-run protection (stator temperature sensor or flow switch) and a discharge pressure switch, wired to stop the pump.</li>
+        <li>Leave room to pull the stator off the rotor: about the stator length plus some.</li>
+        <li>Prime the pump before first start; even a few seconds dry can burn the stator.</li>
+        <li>Use a speed reducer or VFD to keep speed down on abrasive or viscous duties.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 676</td><td>Rotary positive displacement pumps</td></tr>
+          <tr><td>ANSI/HI 3.1–3.5</td><td>Rotary pumps, including progressing cavity</td></tr>
+          <tr><td>3-A / EHEDG</td><td>Hygienic designs for food service</td></tr>
+          <tr><td>ATEX / IECEx</td><td>Pumps in explosive atmospheres</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Track flow at a set speed and pressure: rising slip means a worn stator or rotor.</li>
+        <li>Grease or check the joint seals on the connecting rod; a failed joint seal lets grit in.</li>
+        <li>When replacing the stator, inspect the rotor's chrome: scored or worn rotors destroy new stators.</li>
+        <li>Flush before long stops so solids don't set in the cavities.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Low flow</td><td>Worn stator or rotor; speed too high for a viscous liquid; suction starved; pressure above rating</td><td>Flow vs speed at known pressure</td></tr>
+          <tr><td class="sym">Won't start, trips on torque</td><td>Swollen stator; solids set in the cavities; new tight stator</td><td>Elastomer compatibility; flush</td></tr>
+          <tr><td class="sym">Rubber pieces in the discharge</td><td>Dry running; over-pressure; abrasive at high speed</td><td>Dry-run sensor; discharge pressure</td></tr>
+          <tr><td class="sym">Knocking at the suction end</td><td>Worn connecting-rod joints</td><td>Joint play</td></tr>
+          <tr><td class="sym">Seal leaking</td><td>Seal sees discharge pressure when run in reverse; worn sleeve</td><td>Rotation direction</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out the drive and release pressure on both sides before opening the pump. Stator replacement involves heavy parts and a rotor that can shift suddenly; support both. Never bypass the dry-run or pressure protection.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#2A2D30"></i>Elastomer stator</li>
+        <li><i style="background:#C8D0D7"></i>Chrome rotor</li>
+        <li><i style="background:#A3ADB7"></i>Housings, tube</li>
+        <li><i style="background:#4E7DB0"></i>Gearmotor</li>
+        <li><i style="background:#8B6B3E"></i>Sludge (dark = higher pressure)</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="100" viewBox="0 0 220 100" aria-label="Progressive cavity pump symbol">
+          <line x1="10" y1="50" x2="62" y2="50" stroke="currentColor" stroke-width="2"/><circle cx="90" cy="50" r="28" fill="none" stroke="currentColor" stroke-width="2"/><line x1="118" y1="50" x2="200" y2="50" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,50 C76,38 82,38 88,50 S100,62 106,50 S112,38 112,44" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <p>A pump circle with a helix inside, or a plain PD pump symbol with "PC" noted; tagged P-xxx.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 3-stage pump: 0.06 gal/rev (18 gpm at 300 rpm), rated 225 psi, 5 hp gearmotor. Stator heating on dry running is sped up. Numbers are illustrative.</p>
+</div>

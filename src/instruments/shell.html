@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Industrial Instrumentation Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF0F3;--panel:#FFFFFF;--paper:#E2E7EC;--ink:#15202B;--muted:#586573;--line:#D2D9E0;--accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;--body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#10151A;--panel:#182027;--paper:#131A20;--ink:#E5EBF0;--muted:#9AA7B3;--line:#2B3640;--accent:#F0679A;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+a{color:var(--accent)}
+.bar{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar-top{display:flex;align-items:center;gap:10px;padding:8px 14px}
+.brand{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.2px;white-space:nowrap;cursor:pointer;background:none;border:0;color:inherit;padding:0}
+.brand small{font-family:var(--mono);font-weight:600;font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-left:8px}
+.bs{display:none}.spacer{flex:1}@media(max-width:640px){.bl{display:none}.bs{display:inline}.brand small{display:none}.jump{max-width:38vw}.bar-top{gap:6px;padding:8px 10px}}
+.jump{font:14px var(--body);padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;max-width:46vw}
+.nb{font:600 14px var(--body);padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;cursor:pointer}
+.nb:disabled{opacity:.35;cursor:default}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:0 10px;scrollbar-width:thin;scroll-behavior:smooth}
+.tabs .grp{display:flex;flex-direction:column;flex:none;padding-left:8px;margin-left:4px;border-left:1px solid var(--line)}.tabs .row{display:flex;gap:2px}
+.tabs .grp:first-child{border-left:0;margin-left:0;padding-left:0}
+.tabs .gl{font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 0 0 11px;white-space:nowrap;height:18px}
+.tab{flex:none;font:500 13px var(--body);padding:8px 11px 9px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab b{font-family:var(--mono);font-weight:600;margin-right:5px;color:inherit}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.tab:focus-visible,.nb:focus-visible,.toc a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#frame{display:block;width:100%;border:0;min-height:80vh;background:var(--bg)}
+.cover{max-width:1120px;margin:0 auto;padding:28px 18px 60px}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,6vw,56px);line-height:1.02;margin:6px 0 14px}
+h2{font-family:var(--display);font-weight:700;font-size:24px;margin:0 0 10px}
+h3{font-family:var(--display);font-weight:600;font-size:18px;margin:0 0 6px}
+.lede{font-size:19px;max-width:760px;color:var(--ink)}
+.hero{display:grid;gap:24px;align-items:center;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.hero svg{width:100%;height:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid3{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin:22px 0}
+@media(min-width:760px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin:22px 0}
+@media(min-width:760px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card p{margin:0 0 8px}
+.card ul,.card ol{margin:6px 0 0;padding-left:20px}
+.card li{margin:3px 0}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;list-style:none;padding:0;margin:8px 0 0}
+.keys li{display:flex;align-items:center;gap:7px;font-size:14px}
+.keys i{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.2);display:inline-block}
+.cta{display:inline-block;margin-top:14px;font:600 15px var(--body);padding:10px 16px;border-radius:8px;background:var(--accent);color:#fff;border:0;cursor:pointer}
+.toc{margin-top:8px}
+.toc h3{margin:22px 0 8px}
+.toc .row{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:620px){.toc .row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:980px){.toc .row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.toc a{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px}
+.toc a:hover{border-color:var(--accent)}
+.toc .n{font:600 12px var(--mono);color:var(--accent)}
+.toc .t{display:block;font-weight:600;margin:1px 0 3px}
+.toc .d{display:block;font-size:13.5px;color:var(--muted)}
+.note{font-size:13.5px;color:var(--muted)}
+.warn{border-left:4px solid #E0A100;padding:10px 14px;background:var(--paper);border-radius:6px;font-size:14.5px}
+.foot{display:flex;justify-content:space-between;gap:10px;max-width:1120px;margin:0 auto;padding:14px 18px 40px}
+@media (prefers-reduced-motion: reduce){.tabs{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar">
+  <div class="bar-top">
+    <button class="brand" type="button" id="home" aria-label="Instrumentation Guide: back to cover"><span class="bl">Instrumentation Guide</span><span class="bs">Guide</span><small id="where">Cover</small></button>
+    <span class="spacer"></span>
+    <label for="jump" class="note" style="position:absolute;left:-9999px">Go to page</label>
+    <select id="jump" class="jump" aria-label="Go to page"></select>
+    <button class="nb" id="prevB" type="button" aria-label="Previous page">←</button>
+    <button class="nb" id="nextB" type="button" aria-label="Next page">→</button>
+  </div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Guide pages"></div>
+</div>
+
+<main id="cover" class="cover" role="tabpanel" aria-label="Cover">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Training reference · 36 interactive pages</div>
+      <h1>Industrial Instrumentation:<br>a visual guide</h1>
+      <p class="lede">How the instruments in a process plant actually work, seen from the inside. Every page cuts an instrument open in true isometric view, numbers its parts, and lets you run it: change the process, introduce real field faults, and watch the reading, the signal and the alarms respond.</p>
+      <button class="cta" type="button" id="start">Start with page 01 →</button>
+    </div>
+    <svg id="heroArt" viewBox="-70 -70 150 112" role="img" aria-label="Isometric drawing of a pressure transmitter cut open with numbered callouts"></svg>
+  </div>
+
+  <div class="grid3">
+    <section class="card">
+      <h3>Who it's for</h3>
+      <p>Instrument technicians and apprentices, and anyone who maintains, calibrates or troubleshoots field instruments and control loops. It assumes trade experience, not an engineering degree, and goes deep on the technical side.</p>
+    </section>
+    <section class="card">
+      <h3>What's covered</h3>
+      <p>Pressure, temperature, flow and level measurement; control valves, actuators, positioners and I/P converters; 4–20 mA, HART, PLC/DCS I/O and PID control; pH, conductivity, dissolved oxygen and gas detection; and how it all appears on a P&amp;ID.</p>
+    </section>
+    <section class="card">
+      <h3>How to use it</h3>
+      <p>Pick a tab, or work through in order. Each page stands on its own. Tap any number on a drawing to see what that part does, what goes wrong with it, a tech tip and typical specs.</p>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>What's on every page</h2>
+      <ol>
+        <li><b>Isometric cutaway</b> with numbered callouts. Numbering restarts on each page.</li>
+        <li><b>Part details:</b> what it does, what goes wrong, tech tip, typical specs.</li>
+        <li><b>Live simulation</b> with sliders and fault toggles taken from real field problems.</li>
+        <li><b>How it works</b> in five steps, linked to the numbered parts.</li>
+        <li><b>Technical sections:</b> principle and formulas, specifications, calculators and charts, calibration, installation and a troubleshooting table.</li>
+        <li><b>Safety notes, colour key and P&amp;ID symbol.</b></li>
+      </ol>
+    </section>
+    <section class="card">
+      <h2>Suggested paths</h2>
+      <ul>
+        <li><b>New to instrumentation:</b> 28 4–20 mA Loop → 01 DP Transmitter → 06 RTD → 11 Magmeter → 23 Globe Valve → 31 Control Loop → 36 P&amp;ID Crosswalk.</li>
+        <li><b>Calibration focus:</b> 01, 02, 05, 06, 08, 19, 27, 32, 33, 34, 35.</li>
+        <li><b>Valve shop:</b> 23 → 24 → 25 → 26 → 27 → 31.</li>
+        <li><b>Signals and systems:</b> 28 → 29 → 30 → 31 → 36.</li>
+      </ul>
+      <h3 style="margin-top:14px">Colour code used in the drawings</h3>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body / housing</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+        <li><i style="background:#E9B949"></i>Fill fluid</li>
+        <li><i style="background:#F07C1B"></i>Sensing element</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#F2C230"></i>Signal wiring</li>
+        <li><i style="background:#1B1D1F"></i>Seals</li>
+        <li><i style="background:#C9A227"></i>Moving parts</li>
+        <li><i style="background:#BCC3CA"></i>Cut surface (hatched)</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="toc" id="toc" aria-label="Contents"><h2>Contents</h2></section>
+
+  <div class="grid2">
+    <section class="card">
+      <h3>Standards referenced</h3>
+      <p class="note">ANSI/ISA-5.1 (symbols and tags), NAMUR NE43 (4–20 mA signal levels), IEC 60751 (RTDs), ASTM E230 / IEC 60584 (thermocouples), ASME PTC 19.3 TW (thermowells), ASME B40.100 / B40.200 (gauges and thermometers), ISO 5167 (orifice flow), IEC 60534 and ANSI/FCI 70-2 (control valves), HART, Standard Methods 4500-O (dissolved oxygen), IEC 60079-29 (gas detection).</p>
+    </section>
+    <section class="card">
+      <h3>Read this first</h3>
+      <p class="warn">These are generic designs drawn for teaching. Simulation models are simplified and many fault sizes are illustrative (each page says which). For real work, follow the manufacturer's manual, your site's procedures and the applicable standards, including lockout/tagout, permits and hazardous-area rules.</p>
+    </section>
+  </div>
+  <p class="note">Glossary: 112 terms, linked to the pages that explain them, in the last tab.</p>
+</main>
+
+<iframe id="frame" title="Guide page" hidden></iframe>
+<div class="foot" id="foot" hidden>
+  <button class="nb" id="prevF" type="button"></button>
+  <button class="nb" id="nextF" type="button"></button>
+</div>
+
+<script>
+(function(){
+const TABS=__TABS__;
+const $=id=>document.getElementById(id);
+const order=['cover',...TABS.map(t=>t.key)];
+const byId={};TABS.forEach(t=>byId[t.id]=t.key);
+const short=t=>t.title.replace(/ \(.*\)$/,'').replace('Measurement','').replace('Transmitter','Tx').replace('Converter','').trim();
+const label=k=>k==='cover'?'Cover':(()=>{const t=TABS.find(x=>x.key===k);return (t.num==='—'?'':t.num+' ')+t.title;})();
+// tabs
+let html=`<div class="grp"><span class="gl">Start</span><div class="row"><button class="tab" role="tab" data-k="cover" aria-selected="true">Cover</button></div></div>`;let cur='';
+TABS.forEach(t=>{if(t.sec!==cur){if(cur)html+='</div></div>';cur=t.sec;html+=`<div class="grp"><span class="gl">${t.sec}</span><div class="row">`;}
+  html+=`<button class="tab" role="tab" data-k="${t.key}" aria-selected="false" title="${t.title}">${t.num==='—'?'':'<b>'+t.num+'</b>'}${short(t)}</button>`;});
+$('tabs').innerHTML=html+'</div></div>';
+// jump select
+let opt='<option value="cover">Cover</option>';cur='';
+TABS.forEach(t=>{if(t.sec!==cur){if(cur)opt+='</optgroup>';cur=t.sec;opt+=`<optgroup label="${t.sec}">`;}opt+=`<option value="${t.key}">${label(t.key)}</option>`;});
+$('jump').innerHTML=opt+'</optgroup>';
+// contents on cover
+let toc='<h2>Contents</h2>';cur='';
+TABS.forEach(t=>{if(t.sec!==cur){if(cur)toc+='</div>';cur=t.sec;toc+=`<h3>${t.sec}</h3><div class="row">`;}
+  toc+=`<a href="#${t.key}" data-k="${t.key}"><span class="n">${t.num==='—'?'REF':t.num}</span><span class="t">${t.title}</span><span class="d">${t.desc}</span></a>`;});
+$('toc').innerHTML=toc+'</div>';
+// hero art: small isometric transmitter with callouts
+(function(){const K=0.8660254,P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z],S=a=>a.map(p=>{const q=P(...p);return q[0].toFixed(1)+','+q[1].toFixed(1)}).join(' ');
+  const box=(x0,x1,y0,y1,z0,z1,c)=>`<polygon points="${S([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]])}" fill="${c[0]}" stroke="#2a2f35" stroke-width=".4"/><polygon points="${S([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]])}" fill="${c[1]}" stroke="#2a2f35" stroke-width=".4"/><polygon points="${S([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]])}" fill="${c[2]}" stroke="#2a2f35" stroke-width=".4"/>`;
+  const cyl=(cx,cy,r,z0,z1,c)=>{let a=[],b=[];for(let i=0;i<=24;i++){const t=i/24*2*Math.PI;a.push([cx+r*Math.cos(t),cy+r*Math.sin(t),z0]);b.push([cx+r*Math.cos(t),cy+r*Math.sin(t),z1]);}
+    const pts=a.concat(b).map(p=>P(...p));pts.sort((u,v)=>u[0]-v[0]||u[1]-v[1]);const cr=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]);const lo=[],up=[];for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}lo.pop();up.pop();
+    return `<polygon points="${lo.concat(up).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${c}" stroke="#2a2f35" stroke-width=".4"/><polygon points="${S(b)}" fill="#E2E7EB" stroke="#2a2f35" stroke-width=".4"/>`;};
+  let s='<defs><pattern id="hh" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.45)" stroke-width=".9"/></pattern></defs>';
+  s+=box(-22,22,-10,0,-14,0,['#C8D0D7','#7E8893','#A3ADB7']);
+  s+=`<polygon points="${S([[-22,0.05,-14],[22,0.05,-14],[22,0.05,0],[-22,0.05,0]])}" fill="url(#hh)" opacity=".7"/>`;
+  s+=`<polygon points="${S([[-14,0.1,-11],[-4,0.1,-11],[-4,0.1,-3],[-14,0.1,-3]])}" fill="#E9B949"/><polygon points="${S([[4,0.1,-11],[14,0.1,-11],[14,0.1,-3],[4,0.1,-3]])}" fill="#E9B949"/>`;
+  s+=`<polygon points="${S([[-1.2,0.12,-12],[1.2,0.12,-12],[1.2,0.12,-2],[-1.2,0.12,-2]])}" fill="#F07C1B"/>`;
+  s+=cyl(0,-5,3,0,10,'#A3ADB7')+cyl(0,-5,9,10,24,'#3E9B5C');
+  s+=`<path d="M${P(9,-5,17).join(',')} L${P(30,-5,17).join(',')}" stroke="#F2C230" stroke-width="1.4" fill="none"/>`;
+  const call=(n,ax,ay,bx,by)=>`<line x1="${bx}" y1="${by}" x2="${ax}" y2="${ay}" stroke="currentColor" stroke-width=".5" opacity=".6"/><circle cx="${ax}" cy="${ay}" r="1.2" fill="currentColor"/><circle cx="${bx}" cy="${by}" r="6.5" fill="var(--ink)"/><text x="${bx}" y="${by+2.4}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="7" font-weight="700" fill="var(--panel)">${n}</text>`;
+  const q=(x,y,z)=>P(x,y,z).map(v=>+v.toFixed(1));
+  let a;a=q(-9,0,-7);s+=call(1,a[0],a[1],-58,-6);a=q(0,0,-7);s+=call(2,a[0],a[1],-58,16);a=q(0,-5,24);s+=call(3,a[0],a[1],-50,-50);a=q(26,-5,17);s+=call(4,a[0],a[1],56,-44);a=q(22,-5,-7);s+=call(5,a[0],a[1],62,18);
+  $('heroArt').innerHTML=s;})();
+// navigation
+const frame=$('frame');let current='cover';
+function setTab(k,push){
+  if(!order.includes(k))k='cover';current=k;
+  document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.k===k;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;if(on)b.scrollIntoView({block:'nearest',inline:'center'});});
+  $('jump').value=k;$('where').textContent=k==='cover'?'Cover':label(k);
+  const i=order.indexOf(k);$('prevB').disabled=i===0;$('nextB').disabled=i===order.length-1;
+  $('prevF').textContent=i>0?'← '+label(order[i-1]):'';$('prevF').hidden=i===0;
+  $('nextF').textContent=i<order.length-1?label(order[i+1])+' →':'';$('nextF').hidden=i===order.length-1;
+  if(k==='cover'){$('cover').hidden=false;frame.hidden=true;$('foot').hidden=true;frame.removeAttribute('src');document.title='Industrial Instrumentation Guide';}
+  else{$('cover').hidden=true;frame.hidden=false;$('foot').hidden=false;frame.style.height='80vh';frame.src='pages/'+k+'.html';document.title=label(k)+' · Instrumentation Guide';}
+  if(push!==false){try{history.replaceState(null,'','#'+k);}catch(e){}}
+  window.scrollTo(0,0);
+}
+const go=d=>{const i=order.indexOf(current)+d;if(i>=0&&i<order.length)setTab(order[i]);};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(b.dataset.k);});
+$('tabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(e.key==='ArrowRight'?1:-1);document.querySelector('.tab[aria-selected="true"]').focus();}});
+$('jump').addEventListener('change',e=>setTab(e.target.value));
+$('prevB').addEventListener('click',()=>go(-1));$('nextB').addEventListener('click',()=>go(1));
+$('prevF').addEventListener('click',()=>go(-1));$('nextF').addEventListener('click',()=>go(1));
+$('home').addEventListener('click',()=>setTab('cover'));$('start').addEventListener('click',()=>setTab(TABS[0].key));
+$('toc').addEventListener('click',e=>{const a=e.target.closest('a[data-k]');if(a){e.preventDefault();setTab(a.dataset.k);}});
+// iframe: auto height, in-guide links, in-page anchors
+let ro=null;
+frame.addEventListener('load',()=>{let doc;try{doc=frame.contentDocument;}catch(e){return;}if(!doc||!doc.body)return;
+  const fit=()=>{const h=Math.max(doc.documentElement.scrollHeight,doc.body.scrollHeight);frame.style.height=h+'px';};
+  fit();if(ro)ro.disconnect();try{ro=new ResizeObserver(fit);ro.observe(doc.body);}catch(e){}
+  setTimeout(fit,400);setTimeout(fit,1500);
+  doc.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const href=a.getAttribute('href');
+    const m=href.match(/claude\.ai\/artifact\/([A-Za-z0-9]+)/);
+    if(m&&byId[m[1]]){e.preventDefault();setTab(byId[m[1]]);return;}
+    if(href.startsWith('#')&&href.length>1){const t=doc.getElementById(href.slice(1));if(t){e.preventDefault();const y=frame.getBoundingClientRect().top+window.scrollY+t.getBoundingClientRect().top-$('bar').offsetHeight-8;window.scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}
+  },true);
+});
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(k&&k!==current)setTab(k,false);});
+setTab((location.hash||'#cover').slice(1),false);
+})();
+</script>
+</body>
+</html>

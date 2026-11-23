@@ -1,0 +1,208 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Pumps · Page 01</div>
+    <h1>Centrifugal Pump</h1>
+    <p class="lede">An end-suction process pump (ASME B73.1 style) cut in half along the shaft: liquid enters the eye of the spinning impeller, is flung outwards, and the volute turns that speed into pressure. Start it, change the speed, throttle the discharge, lower the suction tank or heat the water, and watch the operating point move along the pump curve. Faults include cavitation, worn wear rings, wrong rotation, an air leak on the suction, a clogged impeller, a plugged strainer and running against a closed valve.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#curve">Pump curve</a><a href="#npsh">NPSH and cavitation</a><a href="#por">Where to run it</a><a href="#types">Types</a><a href="#inst">Installation</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Centrifugal pump drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-86 -70 200 140" role="img" aria-label="Isometric half-section of an end-suction centrifugal pump: casing and volute, suction and discharge nozzles, impeller, wear rings, casing cover, mechanical seal, seal gland, shaft and sleeve, inboard and thrust bearings, bearing frame and oil sump, coupling, with suction and discharge gauges"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Start pump</button>
+        </div>
+        <label for="spd">Speed (VFD)</label>
+        <div class="ctl-row"><input id="spd" type="range" min="40" max="100" step="1" value="100"><b class="result" id="spdV">—</b></div>
+        <label for="dv">Discharge valve opening</label>
+        <div class="ctl-row"><input id="dv" type="range" min="0" max="100" step="1" value="60"><b class="result" id="dvV">—</b></div>
+        <label for="zs">Suction tank level relative to the pump centreline</label>
+        <div class="ctl-row"><input id="zs" type="range" min="-20" max="20" step="1" value="6"><b class="result" id="zsV">—</b></div>
+        <label for="tw">Water temperature</label>
+        <div class="ctl-row"><input id="tw" type="range" min="60" max="200" step="5" value="70"><b class="result" id="twV">—</b></div>
+        <div class="cfg">
+          <label for="wr"><input id="wr" type="checkbox"> Wear rings worn</label>
+          <label for="rot"><input id="rot" type="checkbox"> Running backwards</label>
+          <label for="air"><input id="air" type="checkbox"> Air leak on suction</label>
+          <label for="clog"><input id="clog" type="checkbox"> Impeller partly clogged</label>
+          <label for="str"><input id="str" type="checkbox"> Suction strainer plugged</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Flow · head</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Suction · discharge</span><b id="roP">—</b></div>
+          <div class="ro"><span>Power · efficiency</span><b id="roW">—</b></div>
+          <div class="ro"><span>NPSH available · required</span><b id="roN">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Pump curve at the current speed with the system curve, best efficiency point and operating point, and below it NPSH required against NPSH available"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Into the eye.</b> Liquid flows through the suction nozzle <button class="ref" data-p="2" type="button">2</button> into the eye of the impeller <button class="ref" data-p="4" type="button">4</button>, the lowest-pressure point in the pump.</p></li>
+        <li><p><b>Flung outwards.</b> The vanes spin the liquid and throw it outward, raising its velocity and pressure.</p></li>
+        <li><p><b>Speed to pressure.</b> The volute in the casing <button class="ref" data-p="1" type="button">1</button> widens around the impeller, slowing the liquid and converting velocity into pressure (head) before the discharge nozzle <button class="ref" data-p="3" type="button">3</button>.</p></li>
+        <li><p><b>Sealing it in.</b> Close-clearance wear rings <button class="ref" data-p="5" type="button">5</button> limit leakage back from discharge to suction; the mechanical seal <button class="ref" data-p="7" type="button">7</button> stops liquid escaping along the shaft.</p></li>
+        <li><p><b>Holding the shaft.</b> The inboard bearing <button class="ref" data-p="10" type="button">10</button> takes the radial load; the thrust bearings <button class="ref" data-p="11" type="button">11</button> take the axial push towards the suction.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="curve">
+      <h2>The pump curve</h2>
+      <ul class="tight">
+        <li>A centrifugal pump makes <b>head</b> (feet of liquid), not a fixed flow. Head is highest at shutoff (no flow) and falls as flow rises.</li>
+        <li>The <b>system curve</b> is the head the piping needs: static lift plus friction, which rises with flow squared. The pump runs where the two curves cross.</li>
+        <li>Closing the discharge valve steepens the system curve, moving the point left. A VFD shifts the whole pump curve down instead.</li>
+        <li><b>Affinity laws:</b> flow ∝ speed, head ∝ speed², power ∝ speed³. At 80% speed you get 80% flow, 64% head and about 51% power.</li>
+        <li>Head is the same for any liquid; pressure isn't. Pressure (psi) = head (ft) × specific gravity ÷ 2.31.</li>
+        <li>Brake horsepower = flow (gpm) × head (ft) × SG ÷ (3960 × efficiency).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="npsh">
+      <h2>NPSH and cavitation</h2>
+      <ul class="tight">
+        <li><b>NPSH available</b> is how far the pressure at the suction is above the liquid's vapour pressure, in feet: atmosphere + suction tank height − suction friction − vapour pressure.</li>
+        <li><b>NPSH required</b> is what the pump needs to stop the liquid boiling in the eye. It comes from the maker's curve and rises with flow.</li>
+        <li>If NPSHa falls below NPSHr, vapour bubbles form in the eye and collapse further along the vanes. That's <b>cavitation</b>: a gravel-like noise, vibration, falling head and pitted vanes.</li>
+        <li>Allow margin: NPSHa at least 1.1–1.5× NPSHr, or 3–5 ft more (more on hot water and hydrocarbons).</li>
+        <li>Fixes: raise the suction level, cool the liquid, shorten or enlarge the suction line, clean the strainer, or slow the pump.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="por">
+      <h2>Where to run it</h2>
+      <ul class="tight">
+        <li><b>Best efficiency point (BEP):</b> lowest vibration, least radial load, longest seal and bearing life.</li>
+        <li>The preferred operating region is typically 70–120% of BEP flow; the allowable range is wider.</li>
+        <li><b>Too far left</b> (low flow): suction and discharge recirculation, radial load, heat. Dead-heading against a closed valve boils the water in the casing.</li>
+        <li><b>Too far right</b> (runout): high NPSHr, cavitation risk, motor overload.</li>
+        <li>For low-flow duty, fit a minimum-flow bypass back to the suction tank.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Typical use</th></tr></thead>
+        <tbody>
+          <tr><td>End-suction (ANSI / ISO)</td><td>General chemical and process duty; back pull-out for maintenance</td></tr>
+          <tr><td>API 610 overhung</td><td>Refinery and hot hydrocarbon service</td></tr>
+          <tr><td>Horizontal split case</td><td>Large water flows: municipal, cooling water, fire pumps</td></tr>
+          <tr><td>Multistage</td><td>High head: boiler feed, reverse osmosis, high-rise</td></tr>
+          <tr><td>Vertical turbine / submersible</td><td>Wells, sumps and cooling-tower basins</td></tr>
+          <tr><td>Inline</td><td>HVAC and utilities where floor space is tight</td></tr>
+          <tr><td>Self-priming</td><td>Lifting from below the pump; wastewater</td></tr>
+          <tr><td>Recessed-impeller (vortex)</td><td>Solids and stringy material</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="inst">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Keep the suction short and at least as big as the nozzle; use an eccentric reducer flat side up so air can't pocket.</li>
+        <li>Allow about 5–10 pipe diameters of straight pipe before the suction, and never an elbow in the horizontal plane right at the nozzle on a double-suction pump.</li>
+        <li>Support the pipe independently: the nozzles aren't anchors. Pipe strain throws out alignment.</li>
+        <li>Grout the baseplate, align the coupling (page 09), and check rotation before coupling up.</li>
+        <li>Prime it full of liquid before starting; never run it dry.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ASME B73.1 / ISO 2858</td><td>Chemical process end-suction pumps (dimensions interchangeable)</td></tr>
+          <tr><td>API 610 / ISO 13709</td><td>Pumps for petroleum, petrochemical and gas industries</td></tr>
+          <tr><td>ANSI/HI 9.6.3</td><td>Allowable operating region</td></tr>
+          <tr><td>ANSI/HI 9.6.1</td><td>NPSH margin</td></tr>
+          <tr><td>ANSI/HI 14.6 / ISO 9906</td><td>Pump performance testing</td></tr>
+          <tr><td>ANSI/HI 9.8</td><td>Pump intake design</td></tr>
+          <tr><td>NFPA 20</td><td>Fire pumps</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Trend vibration, bearing temperature, suction and discharge pressure, and motor amps: together they show where on the curve it runs and when it's wearing.</li>
+        <li>Change bearing oil on schedule and keep the level at the sight-glass mark.</li>
+        <li>Measure wear ring clearance at overhauls; replace when it's about twice the new clearance.</li>
+        <li>Adjust open impellers to restore their front clearance as they wear.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">No flow or low head</td><td>Not primed; air leak on suction; running backwards; clogged impeller; closed valve</td><td>Rotation arrow; vent the casing; suction gauge</td></tr>
+          <tr><td class="sym">Gravel noise, falling head</td><td>Cavitation: low suction level, plugged strainer, hot liquid, running too far right</td><td>Suction gauge vs NPSHr</td></tr>
+          <tr><td class="sym">Head and flow slowly falling over months</td><td>Wear rings or impeller clearance worn; impeller eroded</td><td>Shutoff head test vs curve</td></tr>
+          <tr><td class="sym">Motor overloads</td><td>Running out on the curve; heavier liquid; rubbing; wrong impeller trim</td><td>Discharge pressure and amps vs curve</td></tr>
+          <tr><td class="sym">High vibration</td><td>Misalignment; bearing failure; cavitation; running far from BEP; unbalanced or clogged impeller</td><td>Vibration spectrum; operating point</td></tr>
+          <tr><td class="sym">Seal leaks soon after repair</td><td>Running dry; misalignment; wrong flush; operating far from BEP</td><td>Seal flush plan and operating point</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out the motor and close and drain both suction and discharge valves before opening a pump. Hot liquid can flash to steam when the casing is opened. Never run a pump with both valves closed: the trapped liquid heats until it boils and can burst the casing. Keep guards on couplings.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Casing, frame</li>
+        <li><i style="background:#C9A227"></i>Impeller (bronze)</li>
+        <li><i style="background:#8F7518"></i>Wear rings</li>
+        <li><i style="background:#7E8893"></i>Shaft, bearings</li>
+        <li><i style="background:#2A2D30"></i>Seal faces, gaskets</li>
+        <li><i style="background:#D9A441"></i>Bearing oil</li>
+        <li><i style="background:#3E86C9"></i>Water (dark = higher pressure)</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="110" viewBox="0 0 200 110" aria-label="Centrifugal pump symbol">
+          <line x1="10" y1="64" x2="62" y2="64" stroke="currentColor" stroke-width="2"/><circle cx="90" cy="64" r="28" fill="none" stroke="currentColor" stroke-width="2"/><path d="M90,36 L170,36" stroke="currentColor" stroke-width="2"/><line x1="66" y1="92" x2="114" y2="92" stroke="currentColor" stroke-width="2"/><line x1="72" y1="86" x2="64" y2="98" stroke="currentColor" stroke-width="1.5"/><line x1="108" y1="86" x2="116" y2="98" stroke="currentColor" stroke-width="1.5"/>
+          <text x="90" y="69" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="currentColor">P</text>
+        </svg>
+        <p>A circle with the discharge leaving tangentially from the top; tagged P-101 (or by service). Spares are often shown as P-101A/B.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 3×2-10 class pump at 1,780 rpm: about 300 gpm at 100 ft at the best efficiency point (78%), 125 ft at shutoff, on a 15 hp motor. The system has 40 ft of static lift. NPSHr is about 13 ft at BEP. Dead-head heating is sped up about 10 times. Numbers are illustrative.</p>
+</div>

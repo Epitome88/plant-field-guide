@@ -1,0 +1,3512 @@
+[
+ [
+  "Best efficiency point (BEP)",
+  "Flow and head where a pump runs most efficiently, with the lowest vibration and radial load.",
+  [
+   "m01"
+  ]
+ ],
+ [
+  "Cavitation",
+  "Vapour bubbles forming in low-pressure zones and collapsing violently; pits impellers and valve trim.",
+  [
+   "m01",
+   "i23"
+  ]
+ ],
+ [
+  "Head",
+  "Energy per unit weight of liquid, in feet; pressure (psi) = head × SG ÷ 2.31.",
+  [
+   "m01"
+  ]
+ ],
+ [
+  "NPSH (available / required)",
+  "Net positive suction head: margin above vapour pressure at the pump suction (available) vs what the pump needs to avoid cavitation (required).",
+  [
+   "m01"
+  ]
+ ],
+ [
+  "Runout",
+  "Operating far right on a pump curve: high flow, low head, high NPSHr and power.",
+  [
+   "m01"
+  ]
+ ],
+ [
+  "Shutoff head",
+  "Head a centrifugal pump makes at zero flow.",
+  [
+   "m01"
+  ]
+ ],
+ [
+  "Volute",
+  "Spiral casing passage that converts the liquid's velocity into pressure.",
+  [
+   "m01"
+  ]
+ ],
+ [
+  "Wear ring",
+  "Close-clearance ring between impeller and casing that limits internal leakage.",
+  [
+   "m01"
+  ]
+ ],
+ [
+  "Parallel pumps",
+  "Pumps feeding a common header; flows add at the same head.",
+  [
+   "m02"
+  ]
+ ],
+ [
+  "Series pumps",
+  "One pump feeding the next; heads add at the same flow.",
+  [
+   "m02"
+  ]
+ ],
+ [
+  "Static head",
+  "Elevation (and pressure) difference the pump must overcome even at zero flow.",
+  [
+   "m02"
+  ]
+ ],
+ [
+  "Throttling",
+  "Controlling flow by closing a valve; wastes the extra head the pump makes.",
+  [
+   "m02",
+   "v02"
+  ]
+ ],
+ [
+  "Positive displacement pump",
+  "Pump that moves a fixed volume per revolution; flow barely changes with pressure.",
+  [
+   "m03"
+  ]
+ ],
+ [
+  "Displacement",
+  "Volume a PD pump moves per revolution.",
+  [
+   "m03"
+  ]
+ ],
+ [
+  "Relief valve (pump)",
+  "Valve that returns a PD pump's flow to suction when pressure reaches its setting.",
+  [
+   "m03",
+   "v13"
+  ]
+ ],
+ [
+  "Viscosity",
+  "A liquid's resistance to flow, in centipoise (cP); water is about 1 cP.",
+  [
+   "m03"
+  ]
+ ],
+ [
+  "AODD pump",
+  "Air-operated double-diaphragm pump: compressed air flexes two diaphragms joined by a shaft.",
+  [
+   "m04"
+  ]
+ ],
+ [
+  "Metering pump",
+  "Motor-driven positive displacement pump that doses a precise, adjustable flow.",
+  [
+   "m04"
+  ]
+ ],
+ [
+  "Backpressure valve",
+  "Valve that holds a minimum pressure on a metering pump discharge to stop siphoning.",
+  [
+   "m04"
+  ]
+ ],
+ [
+  "Pulsation dampener",
+  "Gas-cushioned vessel that smooths the pulsing flow from a reciprocating or diaphragm pump.",
+  [
+   "m04"
+  ]
+ ],
+ [
+  "Siphoning",
+  "Liquid flowing through a pump's check valves on its own because suction pressure exceeds discharge.",
+  [
+   "m04"
+  ]
+ ],
+ [
+  "Stroke length",
+  "Adjustable travel of a metering pump diaphragm; sets the volume per stroke.",
+  [
+   "m04"
+  ]
+ ],
+ [
+  "Progressive cavity pump",
+  "PD pump in which a single-helix rotor turns inside a double-helix elastomer stator, carrying sealed cavities from suction to discharge.",
+  [
+   "m05"
+  ]
+ ],
+ [
+  "Stator (PC pump)",
+  "The elastomer-lined tube of a progressive cavity pump; the main wear part, and destroyed in seconds by dry running.",
+  [
+   "m05"
+  ]
+ ],
+ [
+  "Rotor (PC pump)",
+  "Hard-chromed single-helix steel rotor that orbits inside the stator.",
+  [
+   "m05"
+  ]
+ ],
+ [
+  "Stage",
+  "One full stator pitch of a PC pump; each stage holds roughly 75–90 psi.",
+  [
+   "m05"
+  ]
+ ],
+ [
+  "Dry-run protection",
+  "Sensor (stator temperature, flow or suction pressure) that stops a PC pump before the stator burns.",
+  [
+   "m05"
+  ]
+ ],
+ [
+  "Compression packing",
+  "Braided rings squeezed around a shaft sleeve by a gland; must leak a little to stay cool.",
+  [
+   "m06"
+  ]
+ ],
+ [
+  "Lantern ring",
+  "Spacer in a packing set that lines up with a flush port to feed clean water to the packing.",
+  [
+   "m06"
+  ]
+ ],
+ [
+  "Gland follower",
+  "The part that the gland nuts push against to compress packing.",
+  [
+   "m06"
+  ]
+ ],
+ [
+  "Mechanical seal",
+  "Shaft seal made of a rotating face and a stationary seat running on a thin liquid film.",
+  [
+   "m06"
+  ]
+ ],
+ [
+  "Seal faces",
+  "The lapped rotating and stationary rings of a mechanical seal; silicon carbide, carbon or tungsten carbide.",
+  [
+   "m06"
+  ]
+ ],
+ [
+  "Flush plan",
+  "API 682 numbered arrangement of piping that cools, cleans or pressurises the seal chamber (Plan 11, 23, 32, 53A and others).",
+  [
+   "m06"
+  ]
+ ],
+ [
+  "Barrier fluid",
+  "Clean liquid held between two seals at a pressure above the seal chamber (Plan 53), so product can't escape.",
+  [
+   "m06"
+  ]
+ ],
+ [
+  "Vapour margin",
+  "How far the seal face temperature is below the liquid's boiling point at chamber pressure; at least 30 °F is the usual aim.",
+  [
+   "m06"
+  ]
+ ],
+ [
+  "Seal chamber",
+  "The bore around a mechanical seal, behind the impeller.",
+  [
+   "m06"
+  ]
+ ],
+ [
+  "L10 life",
+  "Bearing life that 90% of a group of identical bearings will reach: (C/P)³ × 10⁶ / (60n) hours for ball bearings.",
+  [
+   "m07"
+  ]
+ ],
+ [
+  "Pillow block",
+  "Bearing housing bolted to a flat base, also called a plummer block.",
+  [
+   "m07"
+  ]
+ ],
+ [
+  "Relubrication interval",
+  "How often a grease-lubricated bearing needs fresh grease; shortens with speed, size, temperature and contamination.",
+  [
+   "m07"
+  ]
+ ],
+ [
+  "BPFI",
+  "Ball pass frequency, inner race: vibration frequency of an inner-raceway defect, usually with 1× sidebands.",
+  [
+   "m07"
+  ]
+ ],
+ [
+  "Electrical fluting",
+  "Washboard pattern etched into bearing raceways by current discharging from a VFD-driven shaft.",
+  [
+   "m07"
+  ]
+ ],
+ [
+  "Over-greasing",
+  "Packing a housing too full of grease; it churns, overheats and pushes out seals.",
+  [
+   "m07"
+  ]
+ ],
+ [
+  "Grease compatibility",
+  "Whether two greases with different thickeners can be mixed without softening or hardening.",
+  [
+   "m07"
+  ]
+ ],
+ [
+  "Constant-level oiler",
+  "Glass reservoir that keeps an oil-bath bearing housing at a set level.",
+  [
+   "m07"
+  ]
+ ],
+ [
+  "Flexible coupling",
+  "Joins two shafts and passes torque while allowing a little misalignment, end float and shock.",
+  [
+   "m08"
+  ]
+ ],
+ [
+  "Jaw coupling",
+  "Two jawed hubs with an elastomer spider between them; fail-safe if the spider breaks.",
+  [
+   "m08"
+  ]
+ ],
+ [
+  "Gear coupling",
+  "Crowned hub teeth meshing inside toothed sleeves; needs grease.",
+  [
+   "m08"
+  ]
+ ],
+ [
+  "Disc coupling",
+  "Coupling that flexes thin steel disc packs; no lubrication, but not fail-safe.",
+  [
+   "m08"
+  ]
+ ],
+ [
+  "Spacer coupling",
+  "Coupling with a removable centre section so the pump can be serviced without moving the motor.",
+  [
+   "m08"
+  ]
+ ],
+ [
+  "Parallel offset",
+  "Misalignment where shaft centrelines are parallel but displaced, in mils at the coupling.",
+  [
+   "m08"
+  ]
+ ],
+ [
+  "Angularity",
+  "Misalignment where shaft centrelines meet at an angle, in mils per inch.",
+  [
+   "m08"
+  ]
+ ],
+ [
+  "Thermal growth",
+  "How far a machine grows as it heats up; allowed for with a cold alignment offset.",
+  [
+   "m08"
+  ]
+ ],
+ [
+  "BSE",
+  "Between shaft ends: the gap between the two shaft ends at a coupling.",
+  [
+   "m08"
+  ]
+ ],
+ [
+  "Reverse-rim method",
+  "Alignment method with two dial indicators, each mounted on one shaft and reading the other shaft's rim.",
+  [
+   "m09"
+  ]
+ ],
+ [
+  "Rim-and-face method",
+  "Alignment method with one indicator on the rim (offset) and one on the face (angularity).",
+  [
+   "m09"
+  ]
+ ],
+ [
+  "Bracket sag",
+  "Droop of an indicator bracket that makes 6 o'clock readings read low; measured and added back.",
+  [
+   "m09"
+  ]
+ ],
+ [
+  "Soft foot",
+  "A machine foot that doesn't sit flat; tightening it springs the frame.",
+  [
+   "m09"
+  ]
+ ],
+ [
+  "Bolt bound",
+  "When hold-down bolts hit the side of their holes and the machine can't be moved further.",
+  [
+   "m09"
+  ]
+ ],
+ [
+  "Validity rule",
+  "For a set of rim readings, 12 + 6 should equal 3 + 9 within a mil or two.",
+  [
+   "m09"
+  ]
+ ],
+ [
+  "Rotary screw compressor",
+  "Positive-displacement compressor with two meshing helical rotors.",
+  [
+   "m10"
+  ]
+ ],
+ [
+  "Load/unload control",
+  "Compressor runs at full output to the unload pressure, then idles with the inlet closed until pressure falls to the load setting.",
+  [
+   "m10"
+  ]
+ ],
+ [
+  "Modulation",
+  "Capacity control by throttling the inlet valve; poor efficiency at part load.",
+  [
+   "m10"
+  ]
+ ],
+ [
+  "Specific power",
+  "Compressor input power per unit of output, usually kW per 100 cfm.",
+  [
+   "m10"
+  ]
+ ],
+ [
+  "Separator element",
+  "Coalescing filter in an oil-flooded compressor that removes oil mist from the air.",
+  [
+   "m10"
+  ]
+ ],
+ [
+  "Minimum pressure valve",
+  "Holds sump pressure at start-up and prevents back-flow from the plant.",
+  [
+   "m10"
+  ]
+ ],
+ [
+  "Thermostatic valve (compressor)",
+  "Bypasses the oil cooler until the oil is warm enough to stay above the dew point.",
+  [
+   "m10"
+  ]
+ ],
+ [
+  "Free air delivery (FAD)",
+  "Compressor output expressed at inlet conditions (ISO 1217).",
+  [
+   "m10"
+  ]
+ ],
+ [
+  "Reciprocating compressor",
+  "Piston compressor with suction and discharge valves in the cylinder head.",
+  [
+   "m11"
+  ]
+ ],
+ [
+  "Intercooler",
+  "Heat exchanger that cools air between compressor stages.",
+  [
+   "m11"
+  ]
+ ],
+ [
+  "Interstage pressure",
+  "Pressure between the first and second stage; abnormal values point to which stage is faulty.",
+  [
+   "m11"
+  ]
+ ],
+ [
+  "Unloader valve",
+  "Vents the pump head and line at shutdown so the motor can restart unloaded.",
+  [
+   "m11"
+  ]
+ ],
+ [
+  "Cut-in / cut-out",
+  "Pressures at which a pressure switch starts and stops a compressor.",
+  [
+   "m11"
+  ]
+ ],
+ [
+  "Duty cycle",
+  "Percentage of time a compressor runs; small air-cooled units are limited to 50–75%.",
+  [
+   "m11"
+  ]
+ ],
+ [
+  "P-V diagram",
+  "Plot of cylinder pressure against volume over one revolution; its area is the work done.",
+  [
+   "m11"
+  ]
+ ],
+ [
+  "Clearance volume",
+  "Space left in a cylinder at top dead centre; its air re-expands each stroke.",
+  [
+   "m11"
+  ]
+ ],
+ [
+  "Pressure dew point (PDP)",
+  "Temperature at which water vapour in compressed air condenses at line pressure.",
+  [
+   "m12"
+  ]
+ ],
+ [
+  "Refrigerated dryer",
+  "Chills compressed air to about 35–40 °F to condense out water, then re-warms it.",
+  [
+   "m12"
+  ]
+ ],
+ [
+  "Desiccant dryer",
+  "Twin towers of adsorbent that dry air to −40 °F PDP; one dries while the other regenerates.",
+  [
+   "m12"
+  ]
+ ],
+ [
+  "Purge air",
+  "Dry air used to regenerate a desiccant tower; often 15–20% of rated flow for heatless dryers.",
+  [
+   "m12"
+  ]
+ ],
+ [
+  "Coalescing filter",
+  "Filter that merges fine oil and water aerosols into droplets that drain away.",
+  [
+   "m12"
+  ]
+ ],
+ [
+  "Drip leg",
+  "Low-point trap with a drain at the end of a header or branch.",
+  [
+   "m12"
+  ]
+ ],
+ [
+  "ISO 8573-1",
+  "Standard that classes compressed air purity for particles, water and oil.",
+  [
+   "m12"
+  ]
+ ],
+ [
+  "Steam trap",
+  "Automatic valve that discharges condensate and air while holding steam in.",
+  [
+   "m13"
+  ]
+ ],
+ [
+  "Inverted bucket trap",
+  "Mechanical trap whose upside-down bucket floats on steam to close and sinks in condensate to open.",
+  [
+   "m13"
+  ]
+ ],
+ [
+  "F&T trap",
+  "Float and thermostatic trap: a float modulates condensate discharge and a thermostatic element vents air.",
+  [
+   "m13"
+  ]
+ ],
+ [
+  "Thermodynamic disc trap",
+  "Trap whose disc is snapped shut by flash steam pressure above it; cycles open and closed.",
+  [
+   "m13"
+  ]
+ ],
+ [
+  "Thermostatic trap",
+  "Trap that closes on steam temperature and opens when condensate subcools.",
+  [
+   "m13"
+  ]
+ ],
+ [
+  "Drip pocket",
+  "Full-size collecting leg on a steam main where condensate drains to a trap.",
+  [
+   "m13"
+  ]
+ ],
+ [
+  "Water hammer",
+  "Slugs of condensate driven by steam slamming into fittings; can rupture pipe.",
+  [
+   "m13"
+  ]
+ ],
+ [
+  "Air binding",
+  "Air trapped in a trap or heat exchanger preventing condensate discharge or heat transfer.",
+  [
+   "m13"
+  ]
+ ],
+ [
+  "Flash steam",
+  "Steam formed when hot condensate drops to a lower pressure.",
+  [
+   "m13"
+  ]
+ ],
+ [
+  "Shell-and-tube heat exchanger",
+  "Heat exchanger with one fluid in a tube bundle and the other in the surrounding shell.",
+  [
+   "m14"
+  ]
+ ],
+ [
+  "Baffle",
+  "Plate in a shell that directs flow across the tubes and supports them.",
+  [
+   "m14"
+  ]
+ ],
+ [
+  "Tube pass",
+  "One trip of the tube-side fluid through the bundle; pass partitions in the heads create multiple passes.",
+  [
+   "m14"
+  ]
+ ],
+ [
+  "Overall heat transfer coefficient (U)",
+  "Combined conductance of both films, the wall and fouling, in Btu/h·ft²·°F.",
+  [
+   "m14"
+  ]
+ ],
+ [
+  "LMTD",
+  "Log mean temperature difference: the effective temperature driving force in an exchanger.",
+  [
+   "m14"
+  ]
+ ],
+ [
+  "Fouling factor",
+  "Extra thermal resistance allowed for deposits on heat transfer surfaces.",
+  [
+   "m14"
+  ]
+ ],
+ [
+  "Approach temperature",
+  "Difference between a stream's outlet and the other stream's inlet temperature.",
+  [
+   "m14"
+  ]
+ ],
+ [
+  "TEMA",
+  "Tubular Exchanger Manufacturers Association; its three-letter code describes front head, shell and rear head.",
+  [
+   "m14"
+  ]
+ ],
+ [
+  "Plate heat exchanger",
+  "Pack of corrugated plates clamped in a frame with hot and cold fluids in alternate gaps.",
+  [
+   "m15"
+  ]
+ ],
+ [
+  "Tightening dimension (A)",
+  "Specified length of a compressed plate pack; too short crushes plates, too long leaks.",
+  [
+   "m15"
+  ]
+ ],
+ [
+  "Leak telltale",
+  "Vented gap between double port gaskets so a gasket leak drips outside instead of mixing fluids.",
+  [
+   "m15"
+  ]
+ ],
+ [
+  "Chevron plate",
+  "Plate pressed with a herringbone corrugation that creates turbulence and supports adjacent plates.",
+  [
+   "m15"
+  ]
+ ],
+ [
+  "Brazed plate heat exchanger",
+  "Non-openable plate exchanger with plates brazed together.",
+  [
+   "m15"
+  ]
+ ],
+ [
+  "Clean in place (CIP)",
+  "Cleaning by circulating chemicals without dismantling the equipment.",
+  [
+   "m15"
+  ]
+ ],
+ [
+  "Firetube boiler",
+  "Boiler in which hot gases pass through tubes surrounded by water.",
+  [
+   "m16"
+  ]
+ ],
+ [
+  "Scotch marine boiler",
+  "Horizontal firetube boiler with a large furnace tube and two or three gas passes.",
+  [
+   "m16"
+  ]
+ ],
+ [
+  "Dry fire",
+  "Firing a boiler with the water below the heating surfaces; can destroy the boiler.",
+  [
+   "m16"
+  ]
+ ],
+ [
+  "Shrink and swell",
+  "Temporary fall or rise in drum water level caused by pressure changes.",
+  [
+   "m16"
+  ]
+ ],
+ [
+  "TDS",
+  "Total dissolved solids in boiler water, controlled by blowdown.",
+  [
+   "m16"
+  ]
+ ],
+ [
+  "Wetback",
+  "Water-cooled rear turnaround chamber in a firetube boiler.",
+  [
+   "m16"
+  ]
+ ],
+ [
+  "Hydraulic power unit (HPU)",
+  "Reservoir, motor, pump, relief valve, filters and cooler that supply pressurised oil.",
+  [
+   "m17"
+  ]
+ ],
+ [
+  "Relief valve (hydraulic)",
+  "Valve that limits system pressure by dumping flow to tank.",
+  [
+   "m17"
+  ]
+ ],
+ [
+  "Pressure-compensated pump",
+  "Variable pump that reduces its displacement to hold a set pressure, supplying only the flow needed.",
+  [
+   "m17"
+  ]
+ ],
+ [
+  "Load sensing",
+  "Pump control that supplies a fixed margin above the highest load pressure.",
+  [
+   "m17"
+  ]
+ ],
+ [
+  "Cavitation (hydraulic)",
+  "Vapour bubbles forming at a starved pump inlet and collapsing, eroding the pump.",
+  [
+   "m17"
+  ]
+ ],
+ [
+  "Aeration",
+  "Air drawn into hydraulic oil, causing foam, noise and spongy actuators.",
+  [
+   "m17"
+  ]
+ ],
+ [
+  "Case drain",
+  "Leakage line from a piston pump or motor case back to tank; its flow indicates wear.",
+  [
+   "m17"
+  ]
+ ],
+ [
+  "Directional control valve",
+  "Valve that routes flow between pump, tank and actuator ports; described by ways and positions (e.g. 4/3).",
+  [
+   "m18"
+  ]
+ ],
+ [
+  "Spool centre",
+  "Port connections of a valve's centre position: closed, tandem, float, open.",
+  [
+   "m18"
+  ]
+ ],
+ [
+  "Pressure intensification",
+  "Pressure multiplied by an area ratio when a cylinder is driven against a restriction.",
+  [
+   "m18"
+  ]
+ ],
+ [
+  "Pilot-operated check valve",
+  "Check valve that holds a load and is opened by pilot pressure from the other line.",
+  [
+   "m18"
+  ]
+ ],
+ [
+  "Counterbalance valve",
+  "Pilot-assisted relief that holds a load and meters it down smoothly.",
+  [
+   "m18"
+  ]
+ ],
+ [
+  "Piston seal bypass",
+  "Leakage across a cylinder piston, causing drift and slow motion.",
+  [
+   "m18"
+  ]
+ ],
+ [
+  "Manual override",
+  "Pin on a solenoid valve to shift the spool by hand for testing.",
+  [
+   "m18"
+  ]
+ ],
+ [
+  "Accumulator",
+  "Pressure vessel that stores hydraulic oil against compressed gas.",
+  [
+   "m19"
+  ]
+ ],
+ [
+  "Precharge",
+  "Nitrogen pressure in an accumulator with no oil pressure; about 90% of minimum working pressure.",
+  [
+   "m19"
+  ]
+ ],
+ [
+  "Bladder accumulator",
+  "Accumulator with a rubber bag holding the gas inside a steel shell.",
+  [
+   "m19"
+  ]
+ ],
+ [
+  "Piston accumulator",
+  "Accumulator with a free piston separating gas and oil.",
+  [
+   "m19"
+  ]
+ ],
+ [
+  "Dump valve",
+  "Normally open valve that drains an accumulator to tank when the system stops.",
+  [
+   "m19"
+  ]
+ ],
+ [
+  "Unloading valve",
+  "Valve that sends pump flow to tank at low pressure once a set system pressure is reached.",
+  [
+   "m19"
+  ]
+ ],
+ [
+  "Boyle's law",
+  "P×V is constant for a gas at constant temperature (use absolute pressure).",
+  [
+   "m19"
+  ]
+ ],
+ [
+  "Gear ratio",
+  "Teeth on the driven gear divided by teeth on the driving gear; stages multiply.",
+  [
+   "m20"
+  ]
+ ],
+ [
+  "Helical gear",
+  "Gear with teeth cut at an angle to the axis: smooth and quiet, with axial thrust.",
+  [
+   "m20"
+  ]
+ ],
+ [
+  "Worm gear",
+  "Screw-like worm driving a wheel at right angles; high ratio, lower efficiency.",
+  [
+   "m20"
+  ]
+ ],
+ [
+  "Service factor (gearing)",
+  "Multiplier on load torque to allow for shock and duty when selecting a gear drive.",
+  [
+   "m20"
+  ]
+ ],
+ [
+  "Thermal rating",
+  "Power a gear drive can transmit continuously without overheating.",
+  [
+   "m20"
+  ]
+ ],
+ [
+  "Gear mesh frequency (GMF)",
+  "Shaft speed × number of teeth; the main vibration frequency of a gear pair.",
+  [
+   "m20"
+  ]
+ ],
+ [
+  "Sidebands",
+  "Spectral peaks spaced at a shaft speed either side of a gear mesh frequency, indicating damage.",
+  [
+   "m20"
+  ]
+ ],
+ [
+  "Breather",
+  "Vent that lets a gearbox breathe as it heats and cools.",
+  [
+   "m20"
+  ]
+ ],
+ [
+  "V-belt",
+  "Trapezoidal belt that wedges into sheave grooves to transmit power by friction.",
+  [
+   "m21"
+  ]
+ ],
+ [
+  "Sheave",
+  "Grooved pulley for V-belts.",
+  [
+   "m21"
+  ]
+ ],
+ [
+  "Tight side / slack side",
+  "The belt or chain strand carrying high tension (pulling) and the returning low-tension strand.",
+  [
+   "m21"
+  ]
+ ],
+ [
+  "Effective pull",
+  "Difference between tight-side and slack-side tensions; what actually transmits power.",
+  [
+   "m21"
+  ]
+ ],
+ [
+  "Belt slip",
+  "Belt sliding on the sheave when the required pull exceeds the friction limit; causes heat and glazing.",
+  [
+   "m21"
+  ]
+ ],
+ [
+  "Force-deflection method",
+  "Tensioning by measuring the force needed to deflect a belt span a set distance.",
+  [
+   "m21"
+  ]
+ ],
+ [
+  "Chain elongation",
+  "Lengthening of a roller chain from pin and bushing wear; replace at about 3%.",
+  [
+   "m21"
+  ]
+ ],
+ [
+  "Synchronous belt",
+  "Toothed belt that drives without slip.",
+  [
+   "m21"
+  ]
+ ],
+ [
+  "Troughing idler",
+  "Three-roll idler set that forms the carrying belt into a trough.",
+  [
+   "m22"
+  ]
+ ],
+ [
+  "Take-up",
+  "Device (gravity or screw) that maintains slack-side belt tension and absorbs stretch.",
+  [
+   "m22"
+  ]
+ ],
+ [
+  "Belt tracking",
+  "Keeping the belt running centred on the idlers and pulleys.",
+  [
+   "m22"
+  ]
+ ],
+ [
+  "Carryback",
+  "Material that sticks to the belt after discharge and drops along the return.",
+  [
+   "m22"
+  ]
+ ],
+ [
+  "Lagging",
+  "Rubber or ceramic covering on a drive pulley to improve grip.",
+  [
+   "m22"
+  ]
+ ],
+ [
+  "Pull-cord switch",
+  "Emergency stop operated by a cable running along the conveyor.",
+  [
+   "m22"
+  ]
+ ],
+ [
+  "Zero-speed switch",
+  "Motion sensor that trips a conveyor if the belt slows or stops.",
+  [
+   "m22"
+  ]
+ ],
+ [
+  "Euler's belt equation",
+  "T1/T2 ≤ e^(μθ): limit of tension ratio a pulley can grip.",
+  [
+   "m22"
+  ]
+ ],
+ [
+  "Synchronous speed",
+  "Speed of the rotating field: 120 × f / poles (1800 rpm for a 4-pole 60 Hz motor).",
+  [
+   "m23"
+  ]
+ ],
+ [
+  "Slip",
+  "How far the rotor runs below synchronous speed, as a percent. Slip is what induces rotor current and torque.",
+  [
+   "m23"
+  ]
+ ],
+ [
+  "Locked-rotor current",
+  "Current drawn at standstill on full voltage, typically 6 to 8 times full-load amps.",
+  [
+   "m23"
+  ]
+ ],
+ [
+  "Breakdown torque",
+  "Peak torque on the speed-torque curve; overload past it and the motor stalls.",
+  [
+   "m23"
+  ]
+ ],
+ [
+  "Service factor",
+  "Allowed continuous overload multiplier on the nameplate, such as 1.15.",
+  [
+   "m23"
+  ]
+ ],
+ [
+  "Insulation class",
+  "Winding temperature rating: B 130 °C, F 155 °C, H 180 °C.",
+  [
+   "m23"
+  ]
+ ],
+ [
+  "Single phasing",
+  "Loss of one supply phase; a running motor keeps turning on high current, a stopped one will not start.",
+  [
+   "m23"
+  ]
+ ],
+ [
+  "Voltage unbalance",
+  "Difference between phase voltages; 1% unbalance gives roughly 6 to 10% current unbalance.",
+  [
+   "m23"
+  ]
+ ],
+ [
+  "Overload relay class",
+  "Trip time at 6× current: class 10 trips within 10 s, class 20 within 20 s.",
+  [
+   "m23"
+  ]
+ ],
+ [
+  "Combination starter",
+  "Disconnect, short-circuit protection, contactor and overload relay in one listed enclosure.",
+  [
+   "m24"
+  ]
+ ],
+ [
+  "Contactor",
+  "Electrically operated switch with power poles closed by a coil-driven armature.",
+  [
+   "m24"
+  ]
+ ],
+ [
+  "Seal-in contact",
+  "Auxiliary contact on the contactor wired around the Start button so the coil stays energised after Start is released.",
+  [
+   "m24"
+  ]
+ ],
+ [
+  "Three-wire control",
+  "Start/Stop pushbutton control with seal-in, giving low-voltage protection (no automatic restart).",
+  [
+   "m24"
+  ]
+ ],
+ [
+  "Overload relay trip class",
+  "Maximum trip time at 600% current: class 10, 20 or 30 seconds.",
+  [
+   "m24"
+  ]
+ ],
+ [
+  "Motor circuit protector",
+  "Instantaneous-only breaker used for short-circuit protection in a listed combination starter.",
+  [
+   "m24"
+  ]
+ ],
+ [
+  "Soft starter",
+  "SCR controller that ramps motor voltage to limit starting current and torque.",
+  [
+   "m24"
+  ]
+ ],
+ [
+  "Bypass contactor",
+  "Contactor that shorts out a soft starter's SCRs once the motor is up to speed.",
+  [
+   "m24"
+  ]
+ ],
+ [
+  "Chatter",
+  "Rapid opening and closing of a contactor caused by low coil voltage.",
+  [
+   "m24"
+  ]
+ ],
+ [
+  "PWM",
+  "Pulse-width modulation: switching the DC bus on and off at the carrier frequency with varying widths to build a sine-wave output.",
+  [
+   "m25"
+  ]
+ ],
+ [
+  "Carrier frequency",
+  "IGBT switching frequency, typically 2–16 kHz; higher is quieter but hotter.",
+  [
+   "m25"
+  ]
+ ],
+ [
+  "Volts per hertz",
+  "Ratio of output voltage to frequency (7.67 V/Hz for 460 V, 60 Hz) kept constant to hold motor flux.",
+  [
+   "m25"
+  ]
+ ],
+ [
+  "DC bus",
+  "Rectified, capacitor-smoothed DC (about 650 V on 480 V) that feeds the inverter.",
+  [
+   "m25"
+  ]
+ ],
+ [
+  "IGBT",
+  "Insulated-gate bipolar transistor: the fast power switch in a drive's inverter.",
+  [
+   "m25"
+  ]
+ ],
+ [
+  "Regeneration",
+  "Energy flowing back from an overhauling load into the DC bus, raising its voltage.",
+  [
+   "m25"
+  ]
+ ],
+ [
+  "Brake chopper",
+  "Transistor that switches a resistor across the DC bus to burn regenerated energy.",
+  [
+   "m25"
+  ]
+ ],
+ [
+  "Reflected wave",
+  "Voltage overshoot at the motor caused by fast pulse edges on long cables.",
+  [
+   "m25"
+  ]
+ ],
+ [
+  "Safe Torque Off (STO)",
+  "Drive safety function that removes gate signals so the motor can't make torque; not an isolation.",
+  [
+   "m25"
+  ]
+ ],
+ [
+  "Affinity laws",
+  "For fans and pumps, flow ∝ speed, pressure ∝ speed², power ∝ speed³.",
+  [
+   "m25"
+  ]
+ ],
+ [
+  "Gasket seating stress (y)",
+  "Minimum stress the gasket must reach once to conform to the flange faces.",
+  [
+   "m26"
+  ]
+ ],
+ [
+  "Gasket factor (m)",
+  "Multiple of internal pressure the remaining gasket stress must exceed in service.",
+  [
+   "m26"
+  ]
+ ],
+ [
+  "Hydrostatic end force",
+  "Pressure times gasket area, pushing the flanges apart.",
+  [
+   "m26"
+  ]
+ ],
+ [
+  "Elastic interaction",
+  "Loss of load in already-tightened bolts as neighbouring bolts are tightened.",
+  [
+   "m26"
+  ]
+ ],
+ [
+  "Star pattern",
+  "Cross-pattern tightening sequence that keeps the flanges parallel.",
+  [
+   "m26"
+  ]
+ ],
+ [
+  "Spiral-wound gasket",
+  "Metal windings with graphite or PTFE filler, with outer centring and inner rings.",
+  [
+   "m26"
+  ]
+ ],
+ [
+  "ASME PCC-1",
+  "Guidelines for assembling bolted flange joints.",
+  [
+   "m26"
+  ]
+ ],
+ [
+  "Raised face",
+  "Raised ring on the flange face that concentrates bolt load on the gasket.",
+  [
+   "m26"
+  ]
+ ],
+ [
+  "Basket strainer",
+  "Strainer with a removable perforated basket in a vertical body, for liquid lines with more debris.",
+  [
+   "m27"
+  ]
+ ],
+ [
+  "Strainer dP",
+  "Pressure drop across the strainer; it rises as the screen fills.",
+  [
+   "m27"
+  ]
+ ],
+ [
+  "Bellows expansion joint",
+  "Convoluted metal or rubber section that absorbs pipe movement.",
+  [
+   "m27"
+  ]
+ ],
+ [
+  "Pressure thrust",
+  "Line pressure times the bellows' effective area, pushing the joint ends apart.",
+  [
+   "m27"
+  ]
+ ],
+ [
+  "Main anchor",
+  "Support that fixes the pipe and takes pressure thrust and spring forces.",
+  [
+   "m27"
+  ]
+ ],
+ [
+  "Pipe guide",
+  "Support that allows axial sliding but prevents lateral movement.",
+  [
+   "m27"
+  ]
+ ],
+ [
+  "Squirm",
+  "Sideways bowing of a bellows under internal pressure when it's not guided.",
+  [
+   "m27"
+  ]
+ ],
+ [
+  "Tie rods",
+  "Rods across a joint that contain pressure thrust; the joint can then take only lateral movement.",
+  [
+   "m27"
+  ]
+ ],
+ [
+  "Nozzle load",
+  "Force and moment the piping puts on equipment connections; limited by standards like API 610.",
+  [
+   "m27"
+  ]
+ ],
+ [
+  "Variable spring hanger",
+  "Coil-spring support whose load changes with travel (spring rate × movement).",
+  [
+   "m28"
+  ]
+ ],
+ [
+  "Constant spring hanger",
+  "Spring-and-lever support that holds nearly constant load over its travel.",
+  [
+   "m28"
+  ]
+ ],
+ [
+  "Variability",
+  "Load change of a variable spring between cold and hot, as a percent of hot load; usually kept under 25%.",
+  [
+   "m28"
+  ]
+ ],
+ [
+  "Cold load / hot load",
+  "Spring setting at installation and the load it carries at operating temperature.",
+  [
+   "m28"
+  ]
+ ],
+ [
+  "Travel stop",
+  "Pin or plate locking a spring hanger for erection and hydrotest.",
+  [
+   "m28"
+  ]
+ ],
+ [
+  "Pipe shoe",
+  "Welded member under a pipe that slides on supporting steel.",
+  [
+   "m28"
+  ]
+ ],
+ [
+  "Slide plate",
+  "Low-friction pad (PTFE or graphite) between a shoe and its support.",
+  [
+   "m28"
+  ]
+ ],
+ [
+  "Cold set",
+  "Offsetting a support or shoe at installation so it's centred when the line is hot.",
+  [
+   "m28"
+  ]
+ ],
+ [
+  "Hot and cold walkdown",
+  "Inspection recording support positions at ambient and operating temperature.",
+  [
+   "m28"
+  ]
+ ],
+ [
+  "Rupture disc",
+  "Non-reclosing pressure relief device: a membrane that bursts at a set differential pressure.",
+  [
+   "m29"
+  ]
+ ],
+ [
+  "Marked burst pressure",
+  "Burst pressure stamped on the disc tag at its coincident temperature.",
+  [
+   "m29"
+  ]
+ ],
+ [
+  "Operating ratio",
+  "Normal operating pressure divided by marked burst pressure.",
+  [
+   "m29"
+  ]
+ ],
+ [
+  "Forward-acting disc",
+  "Disc loaded on its concave side; bursts in tension.",
+  [
+   "m29"
+  ]
+ ],
+ [
+  "Reverse-acting disc",
+  "Disc loaded on its convex side; snaps through and opens on scores or a knife.",
+  [
+   "m29"
+  ]
+ ],
+ [
+  "Telltale",
+  "Gauge, try-cock or vent monitoring the space between a disc and a relief valve.",
+  [
+   "m29"
+  ]
+ ],
+ [
+  "MAWP",
+  "Maximum allowable working pressure of a vessel at a stated temperature.",
+  [
+   "m29"
+  ]
+ ],
+ [
+  "Burst sensor",
+  "Wire or membrane that breaks when the disc opens and signals an alarm.",
+  [
+   "m29"
+  ]
+ ],
+ [
+  "PSE",
+  "P&ID tag for a pressure safety element, such as a rupture disc.",
+  [
+   "m29"
+  ]
+ ],
+ [
+  "PVRV",
+  "Pressure/vacuum relief valve (conservation vent): weighted pallets that let a tank breathe out and in.",
+  [
+   "m30"
+  ]
+ ],
+ [
+  "In WC",
+  "Inches of water column: 27.7 in WC = 1 psi; tank design pressures are a few inches.",
+  [
+   "m30"
+  ]
+ ],
+ [
+  "Out-breathing / in-breathing",
+  "Vapour leaving or air entering a tank as it fills, empties, warms or cools.",
+  [
+   "m30"
+  ]
+ ],
+ [
+  "Flame arrester",
+  "Device with narrow passages that quench a flame front and stop it entering a vessel or pipe.",
+  [
+   "m30"
+  ]
+ ],
+ [
+  "MESG",
+  "Maximum experimental safe gap: the gap that stops a flame for a given gas group.",
+  [
+   "m30"
+  ]
+ ],
+ [
+  "Stabilized burning",
+  "A flame sitting on the arrester face fed by continuing vapour flow.",
+  [
+   "m30"
+  ]
+ ],
+ [
+  "Endurance burn rating",
+  "Arrester tested to withstand stabilized burning indefinitely.",
+  [
+   "m30"
+  ]
+ ],
+ [
+  "Nitrogen blanket",
+  "Inert gas supplied to hold slight positive pressure so air never enters the vapour space.",
+  [
+   "m30"
+  ]
+ ],
+ [
+  "Emergency vent",
+  "Large hinged cover that relieves fire-case or excess pressure from a tank.",
+  [
+   "m30"
+  ]
+ ],
+ [
+  "Lockout/tagout (LOTO)",
+  "Isolating energy sources and applying personal locks and tags so equipment can't be energised during work.",
+  [
+   "m31"
+  ]
+ ],
+ [
+  "Energy-isolating device",
+  "Mechanical device that physically prevents transmission of energy, such as a breaker, disconnect or block valve; not a pushbutton or control valve.",
+  [
+   "m31"
+  ]
+ ],
+ [
+  "Try-start",
+  "Attempting a normal start after isolation to verify the right source was isolated.",
+  [
+   "m31"
+  ]
+ ],
+ [
+  "Absence of voltage test",
+  "Live-dead-live meter test on all conductors before touching electrical parts.",
+  [
+   "m31"
+  ]
+ ],
+ [
+  "Stored energy",
+  "Energy remaining after isolation: pressure, heat, springs, capacitors, rotation, gravity.",
+  [
+   "m31"
+  ]
+ ],
+ [
+  "Double block and bleed",
+  "Two closed valves with a vent or drain open between them.",
+  [
+   "m31"
+  ]
+ ],
+ [
+  "Passing valve",
+  "Valve that leaks through its seat when closed.",
+  [
+   "m31"
+  ]
+ ],
+ [
+  "Group lockbox",
+  "Box holding isolation keys, locked by each worker's personal lock.",
+  [
+   "m31"
+  ]
+ ],
+ [
+  "Static pressure (in WG)",
+  "Pressure a fan develops against system resistance, in inches of water gauge.",
+  [
+   "m32"
+  ]
+ ],
+ [
+  "Fan curve",
+  "Static pressure a fan makes at each airflow and speed.",
+  [
+   "m32"
+  ]
+ ],
+ [
+  "System curve",
+  "Pressure drop of ducts, coils and filters; rises with the square of airflow.",
+  [
+   "m32"
+  ]
+ ],
+ [
+  "Backward-inclined wheel",
+  "Efficient wheel with blades leaning against rotation; non-overloading power curve.",
+  [
+   "m32"
+  ]
+ ],
+ [
+  "Inlet vanes (VIV)",
+  "Adjustable vanes that pre-swirl air into the wheel to reduce its output.",
+  [
+   "m32"
+  ]
+ ],
+ [
+  "Opposed-blade damper",
+  "Damper whose adjacent blades rotate in opposite directions, for control.",
+  [
+   "m32"
+  ]
+ ],
+ [
+  "System effect",
+  "Loss of fan performance from poor inlet or outlet duct conditions.",
+  [
+   "m32"
+  ]
+ ],
+ [
+  "Cutoff",
+  "The scroll tongue near the outlet that separates discharged from recirculating air.",
+  [
+   "m32"
+  ]
+ ],
+ [
+  "Superheat",
+  "Vapour temperature above its saturation temperature; measured at the evaporator outlet.",
+  [
+   "m33"
+  ]
+ ],
+ [
+  "Subcooling",
+  "Liquid temperature below its saturation temperature; measured at the condenser outlet.",
+  [
+   "m33"
+  ]
+ ],
+ [
+  "Saturation temperature",
+  "Boiling or condensing temperature corresponding to a refrigerant's pressure.",
+  [
+   "m33"
+  ]
+ ],
+ [
+  "TXV",
+  "Thermostatic expansion valve: meters refrigerant to hold evaporator superheat.",
+  [
+   "m33"
+  ]
+ ],
+ [
+  "P-h diagram",
+  "Pressure-enthalpy chart showing the refrigeration cycle against the saturation dome.",
+  [
+   "m33"
+  ]
+ ],
+ [
+  "COP",
+  "Coefficient of performance: cooling delivered ÷ compressor work.",
+  [
+   "m33"
+  ]
+ ],
+ [
+  "Flash gas",
+  "Vapour bubbles in the liquid line from low charge or a restriction.",
+  [
+   "m33"
+  ]
+ ],
+ [
+  "Non-condensables",
+  "Air or nitrogen in the system, raising head pressure above saturation.",
+  [
+   "m33"
+  ]
+ ],
+ [
+  "Floodback",
+  "Liquid refrigerant returning to the compressor.",
+  [
+   "m33"
+  ]
+ ],
+ [
+  "Wet-bulb temperature",
+  "Lowest temperature air can cool water to by evaporation; the tower's limit.",
+  [
+   "m34"
+  ]
+ ],
+ [
+  "Range",
+  "Hot water temperature minus cold water temperature; set by heat load and flow.",
+  [
+   "m34"
+  ]
+ ],
+ [
+  "Approach",
+  "Cold water temperature minus wet bulb; the measure of tower performance.",
+  [
+   "m34"
+  ]
+ ],
+ [
+  "Cycles of concentration",
+  "Ratio of dissolved solids in the basin to those in the makeup water.",
+  [
+   "m34"
+  ]
+ ],
+ [
+  "Drift",
+  "Water droplets carried out of the tower by the air.",
+  [
+   "m34"
+  ]
+ ],
+ [
+  "Fill",
+  "Media that spreads water into films or drops for air contact.",
+  [
+   "m34"
+  ]
+ ],
+ [
+  "Drift eliminator",
+  "Chevron blades that catch entrained droplets.",
+  [
+   "m34"
+  ]
+ ],
+ [
+  "Legionella",
+  "Bacteria that can grow in poorly treated cooling water and spread in drift.",
+  [
+   "m34"
+  ]
+ ],
+ [
+  "Scan cycle",
+  "PLC loop: read inputs, solve logic, write outputs, housekeeping.",
+  [
+   "m35"
+  ]
+ ],
+ [
+  "Input image table",
+  "Snapshot of input states the program reads during a scan.",
+  [
+   "m35"
+  ]
+ ],
+ [
+  "Watchdog",
+  "Timer that faults the CPU if a scan takes too long.",
+  [
+   "m35"
+  ]
+ ],
+ [
+  "Input filter",
+  "Delay that rejects input changes shorter than a set time.",
+  [
+   "m35"
+  ]
+ ],
+ [
+  "Sinking / sourcing",
+  "Direction of current flow in DC I/O; sensor and card types must be complementary.",
+  [
+   "m35"
+  ]
+ ],
+ [
+  "Optocoupler",
+  "LED and phototransistor that isolates field wiring from PLC logic.",
+  [
+   "m35"
+  ]
+ ],
+ [
+  "Keyswitch",
+  "CPU mode switch: RUN, PROG or REM(ote).",
+  [
+   "m35"
+  ]
+ ],
+ [
+  "High-speed counter",
+  "Dedicated input that counts pulses independently of the scan.",
+  [
+   "m35"
+  ]
+ ],
+ [
+  "Major fault",
+  "CPU fault that stops the program and turns outputs off.",
+  [
+   "m35"
+  ]
+ ],
+ [
+  "Ladder diagram",
+  "IEC 61131-3 graphical language modelled on relay wiring: rails, rungs, contacts and coils.",
+  [
+   "m36"
+  ]
+ ],
+ [
+  "XIC",
+  "Examine if closed: true when the bit is 1.",
+  [
+   "m36"
+  ]
+ ],
+ [
+  "XIO",
+  "Examine if open: true when the bit is 0.",
+  [
+   "m36"
+  ]
+ ],
+ [
+  "OTE",
+  "Output energize: writes the rung result to a bit every scan.",
+  [
+   "m36"
+  ]
+ ],
+ [
+  "Seal-in",
+  "Parallel contact of an output's own bit that holds the rung true after Start is released.",
+  [
+   "m36"
+  ]
+ ],
+ [
+  "Interlock",
+  "Logic or hardware that prevents conflicting outputs, such as both motor directions.",
+  [
+   "m36"
+  ]
+ ],
+ [
+  "Fail-safe wiring",
+  "Wiring stop and safety devices normally closed so a broken wire stops the machine.",
+  [
+   "m36"
+  ]
+ ],
+ [
+  "Duplicate coil",
+  "The same output written by two OTEs; the last rung solved wins.",
+  [
+   "m36"
+  ]
+ ],
+ [
+  "TON",
+  "On-delay timer: done after its rung has been true for the preset; resets when the rung goes false.",
+  [
+   "m37"
+  ]
+ ],
+ [
+  "TOF",
+  "Off-delay timer: stays done for the preset after its rung goes false.",
+  [
+   "m37"
+  ]
+ ],
+ [
+  "RTO",
+  "Retentive timer: accumulates across interruptions until reset.",
+  [
+   "m37"
+  ]
+ ],
+ [
+  "CTU",
+  "Count-up counter: adds one on each false-to-true transition.",
+  [
+   "m37"
+  ]
+ ],
+ [
+  "One-shot (ONS)",
+  "Instruction that passes power for one scan on a rising edge.",
+  [
+   "m37"
+  ]
+ ],
+ [
+  "Step sequence",
+  "Program structure with one active step, step actions and transition conditions.",
+  [
+   "m37"
+  ]
+ ],
+ [
+  "SFC",
+  "Sequential function chart: IEC 61131-3 graphical language for sequences.",
+  [
+   "m37"
+  ]
+ ],
+ [
+  "Step fault timer",
+  "Watchdog that alarms if a step's transition doesn't come in time.",
+  [
+   "m37"
+  ]
+ ],
+ [
+  "Raw counts",
+  "Integer value an analog input card produces from the measured current.",
+  [
+   "m38"
+  ]
+ ],
+ [
+  "Engineering units (EU)",
+  "The scaled value in real units, such as inches or psi.",
+  [
+   "m38"
+  ]
+ ],
+ [
+  "LRV / URV",
+  "Lower and upper range values of a transmitter, mapped to 4 and 20 mA.",
+  [
+   "m38"
+  ]
+ ],
+ [
+  "NAMUR NE 43",
+  "Signal levels for transmitter failure: under 3.6 mA or over 21 mA.",
+  [
+   "m38"
+  ]
+ ],
+ [
+  "Bad quality",
+  "Flag that a measurement is invalid, so it isn't trusted for display, alarms or control.",
+  [
+   "m38"
+  ]
+ ],
+ [
+  "Alarm deadband",
+  "Amount the value must return past a limit before an alarm clears.",
+  [
+   "m38"
+  ]
+ ],
+ [
+  "Alarm on-delay",
+  "Time a value must stay past a limit before the alarm activates.",
+  [
+   "m38"
+  ]
+ ],
+ [
+  "Chattering alarm",
+  "Alarm that repeatedly activates and clears in a short time.",
+  [
+   "m38"
+  ]
+ ],
+ [
+  "First-order filter",
+  "Smoothing with a time constant; reaches 63% of a step in one time constant.",
+  [
+   "m38"
+  ]
+ ],
+ [
+  "High-performance HMI",
+  "ISA-101 display style: grey normal, colour only for abnormal, analog indicators and trends.",
+  [
+   "m39"
+  ]
+ ],
+ [
+  "Alarm rationalisation",
+  "Reviewing each alarm for cause, consequence, operator action, response time and priority.",
+  [
+   "m39"
+  ]
+ ],
+ [
+  "Alarm flood",
+  "More alarms than an operator can handle; over 10 in 10 minutes per operator.",
+  [
+   "m39"
+  ]
+ ],
+ [
+  "Standing alarm",
+  "Alarm active for a long time, often from a failed instrument or wrong limit.",
+  [
+   "m39"
+  ]
+ ],
+ [
+  "State-based suppression",
+  "Suppressing alarms that are expected consequences of a known equipment state.",
+  [
+   "m39"
+  ]
+ ],
+ [
+  "Shelving",
+  "Temporarily removing a nuisance alarm from the display under control and with a time limit.",
+  [
+   "m39"
+  ]
+ ],
+ [
+  "Alarm priority",
+  "Ranking (high, medium, low) by consequence and time to respond.",
+  [
+   "m39"
+  ]
+ ],
+ [
+  "Display hierarchy",
+  "Levels 1–4 from overview to diagnostic detail.",
+  [
+   "m39"
+  ]
+ ],
+ [
+  "RPI",
+  "Requested packet interval: how often cyclic I/O data is exchanged.",
+  [
+   "m40"
+  ]
+ ],
+ [
+  "Connection timeout",
+  "Fault declared when no cyclic packet arrives within (typically) 4 × RPI.",
+  [
+   "m40"
+  ]
+ ],
+ [
+  "Implicit vs explicit messaging",
+  "Cyclic UDP I/O data vs request/response TCP messages.",
+  [
+   "m40"
+  ]
+ ],
+ [
+  "DLR / MRP",
+  "Device Level Ring and Media Redundancy Protocol: rings that recover from a single break in milliseconds.",
+  [
+   "m40"
+  ]
+ ],
+ [
+  "IGMP snooping",
+  "Switch feature that sends multicast traffic only to ports that asked for it.",
+  [
+   "m40"
+  ]
+ ],
+ [
+  "Modbus RTU",
+  "Serial master/slave protocol on RS-485: address, function code, data, CRC.",
+  [
+   "m40"
+  ]
+ ],
+ [
+  "RS-485 termination",
+  "120 Ω resistors at both ends of the bus to stop reflections.",
+  [
+   "m40"
+  ]
+ ],
+ [
+  "Word order",
+  "Which 16-bit register holds the high half of a 32-bit value; varies by vendor.",
+  [
+   "m40"
+  ]
+ ],
+ [
+  "Zones and conduits",
+  "ISA/IEC 62443 approach to segmenting networks by security level.",
+  [
+   "m40"
+  ]
+ ],
+ [
+  "Online monitoring",
+  "Viewing the running program with live instruction states and values.",
+  [
+   "m41"
+  ]
+ ],
+ [
+  "Force",
+  "An override that sets an input or output regardless of field or program; a test tool, never a fix.",
+  [
+   "m41"
+  ]
+ ],
+ [
+  "Cross-reference",
+  "A list of every place a tag or address is used in the program.",
+  [
+   "m41"
+  ]
+ ],
+ [
+  "Alias",
+  "A tag name that points to a physical I/O address.",
+  [
+   "m41"
+  ]
+ ],
+ [
+  "Half-splitting",
+  "Measuring at a midpoint (the I/O terminal) to find which half of the circuit holds the fault.",
+  [
+   "m41"
+  ]
+ ],
+ [
+  "Root cause",
+  "The underlying fault that, once fixed, removes the symptoms. Distinct from the symptom the operator sees on the screen.",
+  [
+   "m42"
+  ]
+ ],
+ [
+  "Independent reading",
+  "A measurement from a separate instrument or method (local gauge, sight glass, clamp meter) used to confirm or disprove a transmitter.",
+  [
+   "m42"
+  ]
+ ],
+ [
+  "Off-spec",
+  "Product or process outside its quality limits.",
+  [
+   "m42"
+  ]
+ ],
+ [
+  "Wire number",
+  "A label for one electrical node in a control circuit. Every wire carrying the same number is the same point.",
+  [
+   "m43"
+  ]
+ ],
+ [
+  "Cross-reference (schematic)",
+  "Numbers beside a coil listing the lines where its contacts appear; underlined numbers are normally closed contacts.",
+  [
+   "m43"
+  ]
+ ],
+ [
+  "Shelf state",
+  "The de-energised, unactuated condition in which devices are drawn on a schematic.",
+  [
+   "m43"
+  ]
+ ],
+ [
+  "CPT",
+  "Control power transformer: steps line voltage down to 120 V control power (X1 hot, X2 common).",
+  [
+   "m43"
+  ]
+ ],
+ [
+  "Wiring diagram",
+  "A drawing showing physical device locations and where each wire lands, as opposed to a schematic that shows function.",
+  [
+   "m43"
+  ]
+ ],
+ [
+  "Live-dead-live",
+  "Prove the meter on a known live source, test for absence of voltage on every combination, then prove the meter again.",
+  [
+   "m44"
+  ]
+ ],
+ [
+  "LoZ (low impedance) mode",
+  "A meter voltage function with a low input impedance that collapses capacitively coupled ghost voltages.",
+  [
+   "m44"
+  ]
+ ],
+ [
+  "Ghost voltage",
+  "A voltage read on an unconnected conductor by a high-impedance meter, caused by coupling to nearby live wires.",
+  [
+   "m44"
+  ]
+ ],
+ [
+  "Measurement category (CAT)",
+  "IEC 61010 rating of how much transient energy a meter can survive: CAT II outlets, CAT III distribution, CAT IV service entrance.",
+  [
+   "m44"
+  ]
+ ],
+ [
+  "HRC fuse",
+  "High-rupture-capacity fuse able to safely interrupt very high fault currents; required in meter current inputs.",
+  [
+   "m44"
+  ]
+ ],
+ [
+  "Backfeed",
+  "Energy reaching a circuit from an unexpected source, such as a control transformer or generator, after the main disconnect is opened.",
+  [
+   "m44"
+  ]
+ ],
+ [
+  "Insulation resistance (IR)",
+  "Resistance of winding insulation to ground measured with a DC test voltage, in megohms.",
+  [
+   "m45"
+  ]
+ ],
+ [
+  "Polarization index (PI)",
+  "Ratio of insulation resistance at 10 minutes to that at 1 minute; low values (under 2) suggest moisture or contamination.",
+  [
+   "m45"
+  ]
+ ],
+ [
+  "Dielectric absorption ratio (DAR)",
+  "Ratio of insulation resistance at 60 seconds to that at 30 seconds.",
+  [
+   "m45"
+  ]
+ ],
+ [
+  "Megohmmeter",
+  "Insulation resistance tester that applies a high DC voltage and reads leakage as megohms (often called a Megger).",
+  [
+   "m45"
+  ]
+ ],
+ [
+  "Temperature correction (IR)",
+  "Adjusting insulation resistance to a reference of 40 °C; IR roughly halves for each 10 °C rise.",
+  [
+   "m45"
+  ]
+ ],
+ [
+  "Phasor",
+  "An arrow representing a sine wave's magnitude and phase angle; three-phase voltages are three phasors 120° apart.",
+  [
+   "m46"
+  ]
+ ],
+ [
+  "Wye (star) connection",
+  "Three windings joined at a common neutral point; line-to-line voltage is √3 times line-to-neutral.",
+  [
+   "m46"
+  ]
+ ],
+ [
+  "Delta connection",
+  "Three windings connected end to end in a triangle; no neutral unless one winding is centre-tapped.",
+  [
+   "m46"
+  ]
+ ],
+ [
+  "High leg (wild leg)",
+  "In a 240 V centre-tapped delta, the phase about 208 V to neutral; marked orange.",
+  [
+   "m46"
+  ]
+ ],
+ [
+  "Transformer tap",
+  "A connection selecting more or fewer primary turns to adjust secondary voltage, typically in 2.5 % steps.",
+  [
+   "m46"
+  ]
+ ],
+ [
+  "Open (floating) neutral",
+  "Loss of the neutral connection on a wye system, letting phase-to-neutral voltages shift with load imbalance.",
+  [
+   "m46"
+  ]
+ ],
+ [
+  "Separately derived system",
+  "A system such as a transformer secondary with no direct connection to the supply conductors; its neutral is bonded to ground at one point.",
+  [
+   "m46"
+  ]
+ ],
+ [
+  "Equipment grounding conductor (EGC)",
+  "The green or bare conductor, or qualifying raceway, bonding equipment frames back to the source to carry fault current.",
+  [
+   "m47"
+  ]
+ ],
+ [
+  "Main bonding jumper",
+  "The single connection between the neutral and the grounding system at the service or transformer.",
+  [
+   "m47"
+  ]
+ ],
+ [
+  "Effective ground-fault current path",
+  "A low-impedance path from the point of a fault back to the source that lets enough current flow to trip the protective device.",
+  [
+   "m47"
+  ]
+ ],
+ [
+  "Touch voltage",
+  "The voltage a person would be exposed to between a faulted frame and the ground they stand on.",
+  [
+   "m47"
+  ]
+ ],
+ [
+  "Loop impedance (fault loop)",
+  "The total impedance of the phase conductor plus the return path; determines prospective fault current.",
+  [
+   "m47"
+  ]
+ ],
+ [
+  "Objectionable current",
+  "Normal neutral current flowing on grounding conductors and metal parts because of an extra neutral-to-ground bond.",
+  [
+   "m47"
+  ]
+ ],
+ [
+  "Grounding electrode",
+  "A rod, plate, building steel or water pipe connecting the system to earth.",
+  [
+   "m47"
+  ]
+ ],
+ [
+  "Incident energy",
+  "Heat energy at the working distance from an arc flash, in cal/cm²; sets the arc rating of PPE needed.",
+  [
+   "m48"
+  ]
+ ],
+ [
+  "Arc flash boundary",
+  "Distance from an arc source where incident energy falls to 1.2 cal/cm².",
+  [
+   "m48"
+  ]
+ ],
+ [
+  "Limited approach boundary",
+  "Shock boundary that unqualified people may not cross unless escorted by a qualified person (3 ft 6 in at 480 V for fixed parts).",
+  [
+   "m48"
+  ]
+ ],
+ [
+  "Restricted approach boundary",
+  "Shock boundary that requires shock protection to cross (1 ft at 480 V).",
+  [
+   "m48"
+  ]
+ ],
+ [
+  "Maintenance mode switch",
+  "An energy-reducing setting that temporarily lowers a breaker's instantaneous pickup while people work downstream.",
+  [
+   "m48"
+  ]
+ ],
+ [
+  "Arc rating",
+  "The incident energy a PPE garment is tested to withstand, in cal/cm².",
+  [
+   "m48"
+  ]
+ ],
+ [
+  "Electrically safe work condition",
+  "A state in which conductors are disconnected, locked out, tested for absence of voltage and grounded where needed.",
+  [
+   "m48"
+  ]
+ ],
+ [
+  "P&ID",
+  "Piping and instrumentation diagram: a schematic of process connections, equipment, valves and instrumentation, not to scale.",
+  [
+   "m49"
+  ]
+ ],
+ [
+  "Piping isometric",
+  "A single-line 3D drawing of one pipe line with dimensions, elevations, welds and a bill of materials, used for fabrication and installation.",
+  [
+   "m49"
+  ]
+ ],
+ [
+  "Loop sheet",
+  "A drawing of one instrument loop showing every wire, terminal, cable pair and I/O channel from field device to controller.",
+  [
+   "m49"
+  ]
+ ],
+ [
+  "Line number",
+  "An identifier for a pipe run encoding size, service, sequence number, piping spec and insulation.",
+  [
+   "m49"
+  ]
+ ],
+ [
+  "Bill of materials (BOM)",
+  "The itemised list of pipe, fittings, flanges, gaskets, bolts and valves on an isometric.",
+  [
+   "m49"
+  ]
+ ],
+ [
+  "Fail closed (FC)",
+  "A valve that goes fully closed on loss of air or signal.",
+  [
+   "m49"
+  ]
+ ],
+ [
+  "Sling angle",
+  "Angle of a sling leg from horizontal; leg tension rises as 1/sin(angle), doubling at 30°.",
+  [
+   "m50"
+  ]
+ ],
+ [
+  "Working load limit (WLL)",
+  "The maximum load a sling or hardware component is rated to carry in a given configuration.",
+  [
+   "m50"
+  ]
+ ],
+ [
+  "Choker hitch",
+  "A sling wrapped around the load and through its own eye; rated at about 75–80 % of vertical capacity.",
+  [
+   "m50"
+  ]
+ ],
+ [
+  "Basket hitch",
+  "A sling passing under the load with both eyes on the hook; up to twice the vertical rating when the legs are vertical.",
+  [
+   "m50"
+  ]
+ ],
+ [
+  "Spreader bar",
+  "A rigid beam that keeps lower sling legs vertical and spreads the pick points.",
+  [
+   "m50"
+  ]
+ ],
+ [
+  "Tag line",
+  "A rope attached to a load to control swing from a safe distance.",
+  [
+   "m50"
+  ]
+ ],
+ [
+  "Micrometer thimble",
+  "The rotating sleeve of a micrometer graduated in 25 divisions of 0.001 in.",
+  [
+   "m51"
+  ]
+ ],
+ [
+  "Vernier scale (micrometer)",
+  "Ten lines on the sleeve spanning nine thimble divisions; the aligned line gives ten-thousandths.",
+  [
+   "m51"
+  ]
+ ],
+ [
+  "Setting standard",
+  "A rod of certified length used to check and set a micrometer's zero.",
+  [
+   "m51"
+  ]
+ ],
+ [
+  "Taper",
+  "A diameter that changes along the length of a shaft or bore.",
+  [
+   "m51"
+  ]
+ ],
+ [
+  "Out of round (ovality)",
+  "A diameter that differs when measured at different angles.",
+  [
+   "m51"
+  ]
+ ],
+ [
+  "Reference temperature",
+  "20 °C (68 °F), the temperature at which dimensions are defined.",
+  [
+   "m51"
+  ]
+ ],
+ [
+  "5/2 valve",
+  "A directional valve with five ports and two positions, used to drive a double-acting cylinder.",
+  [
+   "m52"
+  ]
+ ],
+ [
+  "Meter-out",
+  "Speed control that throttles air leaving a cylinder, giving smooth motion; the usual choice.",
+  [
+   "m52"
+  ]
+ ],
+ [
+  "Meter-in",
+  "Speed control that throttles air entering a cylinder; prone to stick-slip with light or overrunning loads.",
+  [
+   "m52"
+  ]
+ ],
+ [
+  "Reed switch",
+  "A magnetic position sensor on a cylinder barrel that detects the magnet in the piston.",
+  [
+   "m52"
+  ]
+ ],
+ [
+  "FRL",
+  "Filter, regulator and lubricator unit conditioning compressed air for a machine.",
+  [
+   "m52"
+  ]
+ ],
+ [
+  "Double-acting cylinder",
+  "A cylinder powered by air in both directions.",
+  [
+   "m52"
+  ]
+ ],
+ [
+  "Baghouse",
+  "A fabric filter dust collector in which dust-laden air passes through filter bags.",
+  [
+   "m53"
+  ]
+ ],
+ [
+  "Pulse-jet cleaning",
+  "Short blasts of compressed air down each row of bags that knock the dust cake off.",
+  [
+   "m53"
+  ]
+ ],
+ [
+  "Differential pressure (dust collector)",
+  "Pressure drop across the filter bags, in inches of water; the main indicator of bag condition.",
+  [
+   "m53"
+  ]
+ ],
+ [
+  "Blinding",
+  "Bags plugged with damp or sticky dust so cleaning can no longer restore airflow.",
+  [
+   "m53"
+  ]
+ ],
+ [
+  "Rotary airlock",
+  "A rotating valve that discharges dust from a hopper while sealing against air leakage.",
+  [
+   "m53"
+  ]
+ ],
+ [
+  "Capture velocity",
+  "The air velocity at a hood needed to draw dust in from its source.",
+  [
+   "m53"
+  ]
+ ],
+ [
+  "Combustible dust",
+  "Fine particles that can burn or explode when suspended in air.",
+  [
+   "m53"
+  ]
+ ],
+ [
+  "Permit-required confined space",
+  "A confined space with a hazardous atmosphere, engulfment, entrapment or other serious hazard, requiring a written entry permit.",
+  [
+   "m54"
+  ]
+ ],
+ [
+  "Bump test",
+  "A brief exposure of a gas monitor to a known gas to confirm its sensors and alarms respond.",
+  [
+   "m54"
+  ]
+ ],
+ [
+  "LEL",
+  "Lower explosive limit: the lowest concentration of a flammable gas in air that can ignite; meters read % of LEL.",
+  [
+   "m54"
+  ]
+ ],
+ [
+  "Attendant",
+  "The person stationed outside a permit space who monitors entrants and summons rescue, and never enters.",
+  [
+   "m54"
+  ]
+ ],
+ [
+  "Spectacle blind",
+  "A figure-eight plate in a flange joint; turned to the solid side it positively isolates a line.",
+  [
+   "m54"
+  ]
+ ],
+ [
+  "Non-entry rescue",
+  "Retrieving an entrant with a harness, line and winch from outside the space.",
+  [
+   "m54"
+  ]
+ ],
+ [
+  "Interference fit",
+  "A fit where the shaft is slightly bigger than the bore, so the part must be heated or pressed on; used for rotating inner rings.",
+  [
+   "m55"
+  ]
+ ],
+ [
+  "Brinelling",
+  "Dents in a bearing raceway made by the rolling elements under impact or overload, such as hammering a bearing on.",
+  [
+   "m55"
+  ]
+ ],
+ [
+  "Induction bearing heater",
+  "A heater that induces current in a bearing to warm it evenly to a set temperature, then demagnetizes it.",
+  [
+   "m55"
+  ]
+ ],
+ [
+  "C3 clearance",
+  "Bearing internal clearance greater than normal (CN), for shafts that run hotter than their housings.",
+  [
+   "m55"
+  ]
+ ],
+ [
+  "Bearing separator",
+  "A split collar fitted behind a bearing's inner ring so a puller can push on that ring.",
+  [
+   "m55"
+  ]
+ ],
+ [
+  "Fretting",
+  "Wear and brown oxide on fitted surfaces that move slightly against each other, such as a creeping inner ring.",
+  [
+   "m55"
+  ]
+ ],
+ [
+  "Cartridge seal",
+  "A mechanical seal supplied pre-assembled on its own sleeve and gland, set to working length at the factory.",
+  [
+   "m56"
+  ]
+ ],
+ [
+  "Setting clips",
+  "Clips that hold a cartridge seal's sleeve to its gland at working length until the drive collar is locked; removed before start-up.",
+  [
+   "m56"
+  ]
+ ],
+ [
+  "TIR",
+  "Total indicator reading: the full swing of a dial indicator as a part is rotated, used for runout.",
+  [
+   "m56"
+  ]
+ ],
+ [
+  "Endplay",
+  "Axial movement of a shaft between its bearings, measured with a dial indicator by pushing and pulling the shaft.",
+  [
+   "m56"
+  ]
+ ],
+ [
+  "API Plan 11",
+  "Seal flush from the pump discharge through an orifice into the seal chamber.",
+  [
+   "m56"
+  ]
+ ],
+ [
+  "As-found",
+  "The readings of an instrument as received, recorded before any adjustment.",
+  [
+   "m57"
+  ]
+ ],
+ [
+  "As-left",
+  "The readings of an instrument after calibration, as it is returned to service.",
+  [
+   "m57"
+  ]
+ ],
+ [
+  "Sensor trim",
+  "A digital adjustment that corrects how a smart transmitter reads its input, against a reference.",
+  [
+   "m57"
+  ]
+ ],
+ [
+  "Three-valve manifold",
+  "High- and low-side block valves plus an equalizing valve, used to isolate and zero a DP transmitter.",
+  [
+   "m57"
+  ]
+ ],
+ [
+  "Test accuracy ratio",
+  "The accuracy of the reference compared with the tolerance being checked; 4:1 is the common minimum.",
+  [
+   "m57"
+  ]
+ ],
+ [
+  "Trim",
+  "The parts of a control valve in the flow path that set the flow: plug, seat ring, cage and stem.",
+  [
+   "m58"
+  ]
+ ],
+ [
+  "Wire drawing",
+  "Thin grooves cut across a valve seat by high-velocity leakage through a small gap.",
+  [
+   "m58"
+  ]
+ ],
+ [
+  "Chevron packing",
+  "V-shaped packing rings (often PTFE) fitted with the open side toward the pressure.",
+  [
+   "m58"
+  ]
+ ],
+ [
+  "Live loading",
+  "Belleville spring washers on packing gland studs that keep the load on as packing consolidates.",
+  [
+   "m58"
+  ]
+ ],
+ [
+  "Bench set",
+  "The air pressure range over which a spring-diaphragm actuator strokes with no process load.",
+  [
+   "m58"
+  ]
+ ],
+ [
+  "Spectrum (FFT)",
+  "A plot of vibration amplitude against frequency, used to tell which forces are shaking a machine.",
+  [
+   "m59"
+  ]
+ ],
+ [
+  "1x",
+  "Vibration at running speed, the reference for reading a spectrum.",
+  [
+   "m59"
+  ]
+ ],
+ [
+  "BPFO",
+  "Ball pass frequency, outer race: the rate at which rolling elements pass a defect on the outer race.",
+  [
+   "m59"
+  ]
+ ],
+ [
+  "Vane pass",
+  "Blade or vane count times running speed; raised by cavitation, recirculation or tight cutwater clearance.",
+  [
+   "m59"
+  ]
+ ],
+ [
+  "Mechanical looseness",
+  "Loose bolts, soft foot or cracked grout, showing as many harmonics of running speed and half-order peaks.",
+  [
+   "m59"
+  ]
+ ],
+ [
+  "ISO 10816 zones",
+  "Vibration severity bands A–D for machine classes, based on overall velocity.",
+  [
+   "m59"
+  ]
+ ],
+ [
+  "ISO 4406",
+  "A particle-count code giving the number of particles per mL above 4, 6 and 14 µm as three range numbers, e.g. 17/15/12.",
+  [
+   "m60"
+  ]
+ ],
+ [
+  "Karl Fischer",
+  "A lab titration that measures water in oil in ppm.",
+  [
+   "m60"
+  ]
+ ],
+ [
+  "Acid number (AN)",
+  "A measure of acidic oxidation products in oil, in mg KOH per gram.",
+  [
+   "m60"
+  ]
+ ],
+ [
+  "PQ index",
+  "A magnetic measure of the mass of large ferrous wear particles in an oil sample.",
+  [
+   "m60"
+  ]
+ ],
+ [
+  "Desiccant breather",
+  "A vent filter with silica gel that keeps dirt and moisture out of a reservoir as it breathes.",
+  [
+   "m60"
+  ]
+ ],
+ [
+  "Root cause analysis (RCA)",
+  "A structured investigation that finds the physical, human and system causes of a failure so it doesn't recur.",
+  [
+   "m61"
+  ]
+ ],
+ [
+  "Latent cause",
+  "A weakness in the system (procedure, standard, design, review) that allowed a failure to happen.",
+  [
+   "m61"
+  ]
+ ],
+ [
+  "5 Whys",
+  "Asking why repeatedly, with evidence at each step, to move from a symptom to a system cause.",
+  [
+   "m61"
+  ]
+ ],
+ [
+  "Pipe strain",
+  "Force from piping on a pump or compressor nozzle that distorts the casing and pulls it out of alignment.",
+  [
+   "m61"
+  ]
+ ],
+ [
+  "Dead-heading",
+  "Running a pump with no flow (discharge closed), turning its power into heat in the liquid.",
+  [
+   "m61"
+  ]
+ ],
+ [
+  "P-F interval",
+  "The time between when a failure can first be detected (P) and when the equipment fails (F).",
+  [
+   "m62"
+  ]
+ ],
+ [
+  "Condition-based maintenance",
+  "Maintenance done when monitoring shows a coming failure, rather than on a fixed schedule.",
+  [
+   "m62"
+  ]
+ ],
+ [
+  "Run to failure",
+  "A deliberate choice to let an item fail and then replace it, used where failure is cheap and safe.",
+  [
+   "m62"
+  ]
+ ],
+ [
+  "RCM",
+  "Reliability-centered maintenance: choosing tasks for each failure mode based on its pattern and consequences.",
+  [
+   "m62"
+  ]
+ ],
+ [
+  "Planned work %",
+  "The share of maintenance labor spent on planned jobs rather than emergencies.",
+  [
+   "m62"
+  ]
+ ],
+ [
+  "MTBF",
+  "Mean time between failures.",
+  [
+   "m62"
+  ]
+ ],
+ [
+  "Pressure dew point",
+  "The temperature at which water condenses out of compressed air at its working pressure.",
+  [
+   "m63"
+  ]
+ ],
+ [
+  "Sequencer",
+  "A controller that starts, loads and unloads several compressors to hold header pressure efficiently.",
+  [
+   "m63"
+  ]
+ ],
+ [
+  "Trim compressor",
+  "The compressor that loads and unloads to follow demand while others run at full (base) load.",
+  [
+   "m63"
+  ]
+ ],
+ [
+  "Zero-loss drain",
+  "A condensate drain that opens only when liquid is present, so no compressed air is wasted.",
+  [
+   "m63"
+  ]
+ ],
+ [
+  "Deaerator",
+  "A vessel where feedwater is heated with steam to its saturation temperature so dissolved oxygen and CO₂ are vented off.",
+  [
+   "m64"
+  ]
+ ],
+ [
+  "Blowdown",
+  "Removing some boiler water to keep dissolved solids (TDS) below the limit that causes foaming and carryover.",
+  [
+   "m64"
+  ]
+ ],
+ [
+  "Carryover",
+  "Boiler water droplets carried out with the steam, often from high TDS or foaming.",
+  [
+   "m64"
+  ]
+ ],
+ [
+  "Low-water cutoff (LWCO)",
+  "A safety control that shuts the burner off if the boiler water level falls too low.",
+  [
+   "m64"
+  ]
+ ],
+ [
+  "Excess air",
+  "Combustion air above what's needed to burn the fuel; too much wastes heat up the stack.",
+  [
+   "m64"
+  ]
+ ],
+ [
+  "OEE",
+  "Overall equipment effectiveness: availability × performance × quality.",
+  [
+   "m65"
+  ]
+ ],
+ [
+  "Check-weigher",
+  "An in-line scale that weighs every package and rejects those outside the weight limits.",
+  [
+   "m65"
+  ]
+ ],
+ [
+  "Accumulation table",
+  "A buffer between machines that absorbs short stops so the pacing machine keeps running.",
+  [
+   "m65"
+  ]
+ ],
+ [
+  "Minor stop",
+  "A short stop, often under five minutes, usually from jams or sensor faults; many add up to large losses.",
+  [
+   "m65"
+  ]
+ ],
+ [
+  "Heat input",
+  "Arc energy per unit length of weld: volts × amps × 60 ÷ travel speed, usually in kJ/in.",
+  [
+   "m66"
+  ]
+ ],
+ [
+  "Undercut",
+  "A groove melted into the base metal at the weld toe and left unfilled.",
+  [
+   "m66"
+  ]
+ ],
+ [
+  "Lack of fusion",
+  "Weld metal that has not melted into the base metal or a previous pass.",
+  [
+   "m66"
+  ]
+ ],
+ [
+  "Short-circuit transfer",
+  "A low-heat GMAW mode where the wire touches the pool many times a second; prone to cold lap on thick plate.",
+  [
+   "m66"
+  ]
+ ],
+ [
+  "Spray transfer",
+  "A high-current GMAW mode with a fine, steady spray of droplets; deep penetration, flat and horizontal only.",
+  [
+   "m66"
+  ]
+ ],
+ [
+  "Contact-tip-to-work distance",
+  "The wire stickout from the contact tip to the work; longer drops the current and weakens gas coverage.",
+  [
+   "m66"
+  ]
+ ],
+ [
+  "Arrow side",
+  "The side of the joint the weld symbol's arrow touches; shown by a symbol below the reference line (AWS A2.4).",
+  [
+   "m67"
+  ]
+ ],
+ [
+  "Other side",
+  "The side of the joint opposite the arrow; shown by a symbol above the reference line.",
+  [
+   "m67"
+  ]
+ ],
+ [
+  "Reference line",
+  "The horizontal line of a weld symbol that carries the weld symbol and its dimensions.",
+  [
+   "m67"
+  ]
+ ],
+ [
+  "Field weld",
+  "A weld made at the site rather than in the shop; shown by a flag at the junction of the arrow and reference line.",
+  [
+   "m67"
+  ]
+ ],
+ [
+  "Intermittent weld",
+  "Short welds at a set spacing, shown as length-pitch (for example 2-6).",
+  [
+   "m67"
+  ]
+ ],
+ [
+  "Visual testing (VT)",
+  "Inspection of a weld by eye with gauges and good light; the first and most used weld inspection.",
+  [
+   "m68"
+  ]
+ ],
+ [
+  "Fillet weld gauge",
+  "A set of templates for checking fillet leg size and profile.",
+  [
+   "m68"
+  ]
+ ],
+ [
+  "Preheat",
+  "Heating the base metal before welding to slow cooling and let hydrogen escape, preventing cracking.",
+  [
+   "m68"
+  ]
+ ],
+ [
+  "Interpass temperature",
+  "The temperature of the weld area between passes, held between a minimum (usually the preheat) and any maximum in the WPS.",
+  [
+   "m68"
+  ]
+ ],
+ [
+  "Angular distortion",
+  "Rotation of the welded parts as the weld shrinks on cooling, for example a flange pulling up.",
+  [
+   "m68"
+  ]
+ ],
+ [
+  "Kerf",
+  "The slot a cutting process leaves.",
+  [
+   "m69"
+  ]
+ ],
+ [
+  "Drag lines",
+  "Lines on an oxy-fuel or plasma cut face; how far they sweep back shows travel speed.",
+  [
+   "m69"
+  ]
+ ],
+ [
+  "Dross",
+  "Resolidified metal stuck to the bottom of a plasma cut.",
+  [
+   "m69"
+  ]
+ ],
+ [
+  "Flashback arrestor",
+  "A device at the regulator that stops a flame running back into the hose and cylinder.",
+  [
+   "m69"
+  ]
+ ],
+ [
+  "4 to 1 rule",
+  "Set a ladder's feet one foot out for every four feet of working length.",
+  [
+   "m70"
+  ]
+ ],
+ [
+  "Free fall distance",
+  "How far a worker falls before the fall arrest system starts to slow them; limited to 6 ft.",
+  [
+   "m70"
+  ]
+ ],
+ [
+  "Self-retracting lifeline (SRL)",
+  "A spring drum lifeline that locks within inches when a fall starts.",
+  [
+   "m70"
+  ]
+ ],
+ [
+  "Fall clearance",
+  "The distance needed below the work surface for a fall arrest system to stop a worker before they hit anything.",
+  [
+   "m70"
+  ]
+ ],
+ [
+  "Duty rating",
+  "The maximum load a portable ladder may carry, including the worker, clothes, tools and materials.",
+  [
+   "m70"
+  ]
+ ],
+ [
+  "Upper limit switch",
+  "A switch that stops the hoist before the hook block hits the drum (two-blocking).",
+  [
+   "m71"
+  ]
+ ],
+ [
+  "Load center",
+  "The distance from a forklift's fork face to the load's center of gravity; capacity is rated at 24 in.",
+  [
+   "m71"
+  ]
+ ],
+ [
+  "Stability triangle",
+  "The area between a forklift's front wheels and rear axle pivot that the combined center of gravity must stay inside.",
+  [
+   "m71"
+  ]
+ ],
+ [
+  "Side pull",
+  "Pulling a load at an angle with a crane hoist instead of lifting straight up; not allowed.",
+  [
+   "m71"
+  ]
+ ],
+ [
+  "Hot work",
+  "Any work that makes flame or sparks: welding, cutting, grinding, brazing.",
+  [
+   "m72"
+  ]
+ ],
+ [
+  "Line break",
+  "Opening a line or vessel that held process material.",
+  [
+   "m72"
+  ]
+ ],
+ [
+  "Fire watch",
+  "A person who watches for fires during hot work and for at least 30 minutes after.",
+  [
+   "m72"
+  ]
+ ],
+ [
+  "Energized electrical work permit",
+  "Written authorization, with a justification, for work on exposed live parts when shutdown isn't feasible.",
+  [
+   "m72"
+  ]
+ ],
+ [
+  "Critical lift",
+  "A crane lift needing a written plan: near capacity, over live equipment, tandem, or over occupied areas.",
+  [
+   "m72"
+  ]
+ ],
+ [
+  "Preload",
+  "The clamping force a tightened bolt exerts by being stretched.",
+  [
+   "m73"
+  ]
+ ],
+ [
+  "Nut factor (K)",
+  "The friction factor in T = K × D × F; about 0.20 dry and 0.15 oiled.",
+  [
+   "m73"
+  ]
+ ],
+ [
+  "Dash size",
+  "Hydraulic hose or tube size in sixteenths of an inch: -8 = 1/2 in.",
+  [
+   "m73"
+  ]
+ ],
+ [
+  "JIC 37° flare",
+  "A hydraulic fitting that seals metal to metal on a 37° cone; no sealant.",
+  [
+   "m73"
+  ]
+ ],
+ [
+  "O-ring face seal (ORFS)",
+  "A hydraulic fitting that seals on an O-ring in a flat face.",
+  [
+   "m73"
+  ]
+ ],
+ [
+  "Surface feet per minute (SFM)",
+  "Cutting speed: how fast the cutting edge moves through the material.",
+  [
+   "m74"
+  ]
+ ],
+ [
+  "Tap drill",
+  "The drill size that leaves the right amount of metal (about 75%) for a tapped thread.",
+  [
+   "m74"
+  ]
+ ],
+ [
+  "Work hardening",
+  "Stainless and some alloys harden when a tool rubs instead of cutting.",
+  [
+   "m74"
+  ]
+ ],
+ [
+  "Quill",
+  "The sleeve that carries a drill press spindle up and down.",
+  [
+   "m74"
+  ]
+ ],
+ [
+  "Datum",
+  "A theoretically exact plane, axis or point that measurements are taken from; A, B and C in order.",
+  [
+   "m75"
+  ]
+ ],
+ [
+  "Basic dimension",
+  "An exact boxed dimension; its tolerance comes from a feature control frame.",
+  [
+   "m75"
+  ]
+ ],
+ [
+  "True position",
+  "GD&T control: the feature's axis must lie inside a cylinder of the stated diameter at the basic location.",
+  [
+   "m75"
+  ]
+ ],
+ [
+  "Maximum material condition (MMC)",
+  "The size with the most material: the smallest hole or largest pin.",
+  [
+   "m75"
+  ]
+ ],
+ [
+  "Bonus tolerance",
+  "Extra position tolerance as a feature departs from MMC.",
+  [
+   "m75"
+  ]
+ ],
+ [
+  "Offset multiplier",
+  "The factor that turns a pipe offset into travel along the angled piece: 1.414 for 45°.",
+  [
+   "m76"
+  ]
+ ],
+ [
+  "Bolt circle",
+  "The circle a flange's bolt hole centers lie on.",
+  [
+   "m76"
+  ]
+ ],
+ [
+  "Fan laws",
+  "Flow changes with speed, pressure with speed squared, and power with speed cubed.",
+  [
+   "m76"
+  ]
+ ]
+]

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Industrial Valve Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF0F3;--panel:#FFFFFF;--paper:#E2E7EC;--ink:#15202B;--muted:#586573;--line:#D2D9E0;--accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;--body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#10151A;--panel:#182027;--paper:#131A20;--ink:#E5EBF0;--muted:#9AA7B3;--line:#2B3640;--accent:#F0679A;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+a{color:var(--accent)}
+.bar{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar-top{display:flex;align-items:center;gap:10px;padding:8px 14px}
+.brand{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.2px;white-space:nowrap;cursor:pointer;background:none;border:0;color:inherit;padding:0}
+.brand small{font-family:var(--mono);font-weight:600;font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-left:8px}
+.bs{display:none}.spacer{flex:1}@media(max-width:640px){.bl{display:none}.bs{display:inline}.brand small{display:none}.jump{max-width:38vw}.bar-top{gap:6px;padding:8px 10px}}
+.jump{font:14px var(--body);padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;max-width:46vw}
+.nb{font:600 14px var(--body);padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;cursor:pointer}
+.nb:disabled{opacity:.35;cursor:default}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:0 10px;scrollbar-width:thin;scroll-behavior:smooth}
+.tabs .grp{display:flex;flex-direction:column;flex:none;padding-left:8px;margin-left:4px;border-left:1px solid var(--line)}.tabs .row{display:flex;gap:2px}
+.tabs .grp:first-child{border-left:0;margin-left:0;padding-left:0}
+.tabs .gl{font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 0 0 11px;white-space:nowrap;height:18px}
+.tab{flex:none;font:500 13px var(--body);padding:8px 11px 9px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab b{font-family:var(--mono);font-weight:600;margin-right:5px;color:inherit}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.tab:focus-visible,.nb:focus-visible,.toc a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#frame{display:block;width:100%;border:0;min-height:80vh;background:var(--bg)}
+.cover{max-width:1120px;margin:0 auto;padding:28px 18px 60px}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,6vw,56px);line-height:1.02;margin:6px 0 14px}
+h2{font-family:var(--display);font-weight:700;font-size:24px;margin:0 0 10px}
+h3{font-family:var(--display);font-weight:600;font-size:18px;margin:0 0 6px}
+.lede{font-size:19px;max-width:760px;color:var(--ink)}
+.hero{display:grid;gap:24px;align-items:center;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.hero svg{width:100%;height:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid3{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin:22px 0}
+@media(min-width:760px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin:22px 0}
+@media(min-width:760px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card p{margin:0 0 8px}
+.card ul,.card ol{margin:6px 0 0;padding-left:20px}
+.card li{margin:3px 0}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;list-style:none;padding:0;margin:8px 0 0}
+.keys li{display:flex;align-items:center;gap:7px;font-size:14px}
+.keys i{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.2);display:inline-block}
+.cta{display:inline-block;margin-top:14px;font:600 15px var(--body);padding:10px 16px;border-radius:8px;background:var(--accent);color:#fff;border:0;cursor:pointer}
+.toc{margin-top:8px}
+.toc h3{margin:22px 0 8px}
+.toc .row{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:620px){.toc .row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:980px){.toc .row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.toc a{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px}
+.toc a:hover{border-color:var(--accent)}
+.toc .n{font:600 12px var(--mono);color:var(--accent)}
+.toc .t{display:block;font-weight:600;margin:1px 0 3px}
+.toc .d{display:block;font-size:13.5px;color:var(--muted)}
+.note{font-size:13.5px;color:var(--muted)}
+.warn{border-left:4px solid #E0A100;padding:10px 14px;background:var(--paper);border-radius:6px;font-size:14.5px}
+.foot{display:flex;justify-content:space-between;gap:10px;max-width:1120px;margin:0 auto;padding:14px 18px 40px}
+@media (prefers-reduced-motion: reduce){.tabs{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar">
+  <div class="bar-top">
+    <button class="brand" type="button" id="home" aria-label="Valve Guide: back to cover"><span class="bl">Valve Guide</span><span class="bs">Guide</span><small id="where">Cover</small></button>
+    <span class="spacer"></span>
+    <label for="jump" class="note" style="position:absolute;left:-9999px">Go to page</label>
+    <select id="jump" class="jump" aria-label="Go to page"></select>
+    <button class="nb" id="prevB" type="button" aria-label="Previous page">←</button>
+    <button class="nb" id="nextB" type="button" aria-label="Next page">→</button>
+  </div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Guide pages"></div>
+</div>
+
+<main id="cover" class="cover" role="tabpanel" aria-label="Cover">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Training reference · 20 interactive pages</div>
+      <h1>Industrial Valves:<br>a visual guide</h1>
+      <p class="lede">How the valves and actuators in a plant actually work, seen from the inside. Every page cuts a valve open in true isometric view, numbers its parts, and lets you run it: stroke it, change the pressure, introduce real field faults, and watch flow, torque and leakage respond.</p>
+      <button class="cta" type="button" id="start">Start with page 01 →</button>
+    </div>
+    <svg id="heroArt" viewBox="-72 -62 150 104" role="img" aria-label="Isometric drawing of a gate valve cut open with numbered callouts"></svg>
+  </div>
+
+  <div class="grid3">
+    <section class="card">
+      <h3>Who it's for</h3>
+      <p>Millwrights, pipefitters, mechanics, instrument techs and apprentices, and anyone who installs, operates, repairs or specifies valves. It assumes trade experience, not an engineering degree, and goes deep on the technical side.</p>
+    </section>
+    <section class="card">
+      <h3>What's covered</h3>
+      <p>Isolation and throttling valves, special-service valves for slurry, corrosive and sanitary duty, check valves, safety valves and regulators, solenoid and three-way valves, manual operators, electric and pneumatic actuators, and how to choose between them. Control valves and positioners are in the <a href="https://claude.ai/artifact/D3axcRDmR1CiT5hnu8YW47" target="_blank" rel="noopener">Instrumentation Guide</a>.</p>
+    </section>
+    <section class="card">
+      <h3>How to use it</h3>
+      <p>Pick a tab, or work through in order. Each page stands on its own. Tap any number on a drawing to see what that part does, what goes wrong with it, a tech tip and typical specs.</p>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>What's on every page</h2>
+      <ol>
+        <li><b>Isometric cutaway</b> with numbered callouts. Numbering restarts on each page.</li>
+        <li><b>Part details:</b> what it does, what goes wrong, tech tip, typical specs.</li>
+        <li><b>Live simulation</b> with sliders and fault toggles taken from real field problems.</li>
+        <li><b>How it works</b> in five steps, linked to the numbered parts.</li>
+        <li><b>Technical sections:</b> types and variants, sizing, installation, standards, maintenance and a troubleshooting table.</li>
+        <li><b>Safety notes, colour key and P&amp;ID symbol.</b></li>
+      </ol>
+    </section>
+    <section class="card">
+      <h2>Suggested paths</h2>
+      <ul>
+        <li><b>New to valves:</b> 01 Gate → 02 Globe → 03 Ball → 04 Butterfly → 10 Swing Check → 20 Selection.</li>
+        <li><b>Shutdown and safety:</b> 13 → 19 → 18 → 03 → 12.</li>
+        <li><b>Dirty and difficult service:</b> 06 → 09 → 05 → 08.</li>
+        <li><b>Actuation:</b> 17 → 18 → 19 → 15.</li>
+        <li><b>Water hammer and pumps:</b> 10 → 11 → 12 → 04.</li></ul>
+      <h3 style="margin-top:14px">Colour code used in the drawings</h3>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body / bonnet</li>
+        <li><i style="background:#3E86C9"></i>Process fluid (darker = higher pressure)</li>
+        <li><i style="background:#C9A227"></i>Trim and moving parts</li>
+        <li><i style="background:#8F7518"></i>Seats and hard-facing</li>
+        <li><i style="background:#2A2D30"></i>Packing and seals</li>
+        <li><i style="background:#E07B39"></i>Springs</li>
+        <li><i style="background:#B4235A"></i>Handwheels and levers</li>
+        <li><i style="background:#BCC3CA"></i>Cut surface (hatched)</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="toc" id="toc" aria-label="Contents"><h2>Contents</h2></section>
+
+  <div class="grid2">
+    <section class="card">
+      <h3>Standards referenced</h3>
+      <p class="note">ASME B16.34 and B16.5 (ratings), API 600/602/608/609/6D (valve design), API 594 (check), API 598 / ISO 5208 (testing), API 520/526/527 and ASME VIII/XIII (relief), MSS SP-series, ISO 5211/5210 and VDI/VDE 3845 (actuator mounting), ISO 22153 and EN 15714-3 (actuators), IEC 60534 and ANSI/FCI 70-2 (leakage), API 607 (fire-safe), ISO 15848 (emissions).</p>
+    </section>
+    <section class="card">
+      <h3>Read this first</h3>
+      <p class="warn">These are generic designs drawn for teaching. Simulation models are simplified and many fault sizes are illustrative (each page says which). For real work, follow the manufacturer's manual, your site's procedures and the applicable standards, including lockout/tagout, permits and hazardous-area rules.</p>
+    </section>
+  </div>
+  <p class="note">Companion guide: the <a href="https://claude.ai/artifact/D3axcRDmR1CiT5hnu8YW47" target="_blank" rel="noopener">Industrial Instrumentation Guide</a> covers transmitters, control valves, positioners and loops.</p>
+</main>
+
+<iframe id="frame" title="Guide page" hidden></iframe>
+<div class="foot" id="foot" hidden>
+  <button class="nb" id="prevF" type="button"></button>
+  <button class="nb" id="nextF" type="button"></button>
+</div>
+
+<script>
+(function(){
+const TABS=[{"key": "01", "id": "8iE1LYHbXcVxaAbyMLy49k", "num": "01", "title": "Gate Valve", "desc": "Wedge, rising stem, OS&Y; binding and pressure locking.", "sim": "Simulation: turns, line pressure, rim force", "sec": "Isolation & throttling"}, {"key": "02", "id": "9CS3gJy3JHk1RFXfVkZeRQ", "num": "02", "title": "Globe Valve", "desc": "Z, Y and angle patterns; flow under vs over the seat.", "sim": "Simulation: lift, pattern, pressure drop", "sec": "Isolation & throttling"}, {"key": "03", "id": "JRbyYRv3wdJzxLtocKWYD8", "num": "03", "title": "Ball Valve", "desc": "Floating vs trunnion, full vs reduced port, double block and bleed.", "sim": "Simulation: angle, torque, cavity bleed", "sec": "Isolation & throttling"}, {"key": "04", "id": "4Cb3iiKj3hX7VxVJTWgYMW", "num": "04", "title": "Butterfly Valve", "desc": "Concentric, double and triple offset; flow torque.", "sim": "Simulation: lever notches, flow torque", "sec": "Isolation & throttling"}, {"key": "05", "id": "81J59Spp9mweAJghpUxrca", "num": "05", "title": "Plug Valve", "desc": "Lubricated and sleeved; sealant injection.", "sim": "Simulation: turning torque, sealant", "sec": "Isolation & throttling"}, {"key": "06", "id": "7JPWWRm7izKaPhmEVF3zsD", "num": "06", "title": "Knife Gate Valve", "desc": "Slurry service, seats, flushing.", "sim": "Simulation: slurry packing, flush", "sec": "Special service"}, {"key": "07", "id": "6ESwaHns5SBBnM3J9tCvfr", "num": "07", "title": "Needle Valves and Manifolds", "desc": "Fine control, 3- and 5-valve manifolds.", "sim": "Simulation: manifold sequences", "sec": "Special service"}, {"key": "08", "id": "ArnAEgaQJPHC3qqgeATrNM", "num": "08", "title": "Diaphragm Valve", "desc": "Weir and straight-through; hygienic and lined.", "sim": "Simulation: closing force, rupture", "sec": "Special service"}, {"key": "09", "id": "G9pbUGLwTK1YqY8B7oi9BL", "num": "09", "title": "Pinch Valve", "desc": "Sleeve valves for slurries and powders.", "sim": "Simulation: pinch pressure, vacuum", "sec": "Special service"}, {"key": "10", "id": "6jirVTRgC8rsUaN4EqVrD1", "num": "10", "title": "Swing Check Valve", "desc": "Slam, minimum velocity, water hammer.", "sim": "Simulation: pump trip, surge", "sec": "Check valves"}, {"key": "11", "id": "Wg6NTCnHX9JsX4rsMK8ge3", "num": "11", "title": "Lift and Piston Check Valves", "desc": "Guided discs, dashpots, steam service.", "sim": "Simulation: pump trip, chatter", "sec": "Check valves"}, {"key": "12", "id": "BbgS9oFvxUr1SVoLMnxaTb", "num": "12", "title": "Dual-Plate Check Valve", "desc": "Spring-assisted non-slam wafer check.", "sim": "Simulation: springs, upstream elbow", "sec": "Check valves"}, {"key": "13", "id": "URZkXa6QYJyTEeRFvZTWcu", "num": "13", "title": "Pressure Safety Valve", "desc": "Set, overpressure, blowdown, backpressure.", "sim": "Simulation: vessel upset, chatter", "sec": "Pressure control"}, {"key": "14", "id": "JUa9H6ZbzvcQFuDi4AJjUy", "num": "14", "title": "Pressure Regulator", "desc": "Self-operated; droop, lockup, registration.", "sim": "Simulation: setpoint, demand, faults", "sec": "Pressure control"}, {"key": "15", "id": "5KqGqdjwjdNTiBeW4YAzaW", "num": "15", "title": "Solenoid Valve", "desc": "Direct and pilot operated; coils and MOPD.", "sim": "Simulation: coil, MOPD, plugged orifices", "sec": "Automated"}, {"key": "16", "id": "LvA7X1eo7BiRdctZuwW32R", "num": "16", "title": "Three-Way Valves", "desc": "Mixing and diverting; port characteristics.", "sim": "Simulation: signal, flows, temperature", "sec": "Automated"}, {"key": "17", "id": "8Ahp1x4EGcmvtDksyyqjYX", "num": "17", "title": "Manual Operators and Gearboxes", "desc": "Levers, worm gears, rim force, stops.", "sim": "Simulation: ratio, handwheel, stops", "sec": "Actuation"}, {"key": "18", "id": "XWY69xp7aCxQC9ek8C5QjD", "num": "18", "title": "Electric Motor Actuator", "desc": "Multi-turn MOV, torque and limit switches.", "sim": "Simulation: open/close, torque, phases", "sec": "Actuation"}, {"key": "19", "id": "2YKZv6mu7dNXk6hnfSpnq5", "num": "19", "title": "Pneumatic Quarter-Turn Actuators", "desc": "Rack-and-pinion and scotch yoke; fail-safe.", "sim": "Simulation: air supply, springs, torque", "sec": "Actuation"}, {"key": "20", "id": "PUWCMosGBxXDLhJHtvxKnQ", "num": "20", "title": "Valve Selection Guide", "desc": "Selector, comparison, P–T ratings, ends, testing.", "sim": "Tool: rank valves for a job", "sec": "Selection"}];
+const $=id=>document.getElementById(id);
+const order=['cover',...TABS.map(t=>t.key)];
+const byId={};TABS.forEach(t=>byId[t.id]=t.key);
+const short=t=>t.title.replace(/ \(.*\)$/,'').replace(' Valves and Manifolds','').replace('Pneumatic Quarter-Turn Actuators','Pneumatic Actuators').replace('Manual Operators and Gearboxes','Gearboxes').replace('Electric Motor Actuator','Electric Actuator').replace(' and Piston','/Piston').replace('Pressure Safety Valve','Safety Valve').replace('Valve Selection Guide','Selection').replace(/ Valves?$/,'').trim();
+const label=k=>k==='cover'?'Cover':(()=>{const t=TABS.find(x=>x.key===k);return (t.num==='—'?'':t.num+' ')+t.title;})();
+// tabs
+let html=`<div class="grp"><span class="gl">Start</span><div class="row"><button class="tab" role="tab" data-k="cover" aria-selected="true">Cover</button></div></div>`;let cur='';
+TABS.forEach(t=>{if(t.sec!==cur){if(cur)html+='</div></div>';cur=t.sec;html+=`<div class="grp"><span class="gl">${t.sec}</span><div class="row">`;}
+  html+=`<button class="tab" role="tab" data-k="${t.key}" aria-selected="false" title="${t.title}">${t.num==='—'?'':'<b>'+t.num+'</b>'}${short(t)}</button>`;});
+$('tabs').innerHTML=html+'</div></div>';
+// jump select
+let opt='<option value="cover">Cover</option>';cur='';
+TABS.forEach(t=>{if(t.sec!==cur){if(cur)opt+='</optgroup>';cur=t.sec;opt+=`<optgroup label="${t.sec}">`;}opt+=`<option value="${t.key}">${label(t.key)}</option>`;});
+$('jump').innerHTML=opt+'</optgroup>';
+// contents on cover
+let toc='<h2>Contents</h2>';cur='';
+TABS.forEach(t=>{if(t.sec!==cur){if(cur)toc+='</div>';cur=t.sec;toc+=`<h3>${t.sec}</h3><div class="row">`;}
+  toc+=`<a href="#${t.key}" data-k="${t.key}"><span class="n">${t.num==='—'?'REF':t.num}</span><span class="t">${t.title}</span><span class="d">${t.desc}</span></a>`;});
+$('toc').innerHTML=toc+'</div>';
+// hero art: small isometric transmitter with callouts
+(function(){const K=0.8660254,P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z],S=a=>a.map(p=>{const q=P(...p);return q[0].toFixed(1)+','+q[1].toFixed(1)}).join(' ');
+  const box=(x0,x1,y0,y1,z0,z1,c)=>`<polygon points="${S([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]])}" fill="${c[0]}" stroke="#2a2f35" stroke-width=".4"/><polygon points="${S([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]])}" fill="${c[1]}" stroke="#2a2f35" stroke-width=".4"/><polygon points="${S([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]])}" fill="${c[2]}" stroke="#2a2f35" stroke-width=".4"/>`;
+  const cyl=(cx,cy,r,z0,z1,c)=>{let a=[],b=[];for(let i=0;i<=24;i++){const t=i/24*2*Math.PI;a.push([cx+r*Math.cos(t),cy+r*Math.sin(t),z0]);b.push([cx+r*Math.cos(t),cy+r*Math.sin(t),z1]);}
+    const pts=a.concat(b).map(p=>P(...p));pts.sort((u,v)=>u[0]-v[0]||u[1]-v[1]);const cr=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]);const lo=[],up=[];for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}lo.pop();up.pop();
+    return `<polygon points="${lo.concat(up).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${c}" stroke="#2a2f35" stroke-width=".4"/><polygon points="${S(b)}" fill="#E2E7EB" stroke="#2a2f35" stroke-width=".4"/>`;};
+  let s='<defs><pattern id="hh" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.45)" stroke-width=".9"/></pattern></defs>';
+  const F=(pts,c,extra)=>`<polygon points="${S(pts)}" fill="${c}" stroke="#2a2f35" stroke-width=".4" ${extra||''}/>`,R=(x0,x1,z0,z1,c)=>F([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],c);
+  s+=box(-24,24,-10,0,-16,-6,['#C8D0D7','#7E8893','#A3ADB7'])+box(-9,9,-8,0,-6,6,['#C8D0D7','#7E8893','#A3ADB7']);
+  s+=R(-24,24,-16,-6,'#BCC3CA')+R(-24,24,-16,-6,'url(#hh)')+R(-9,9,-6,6,'#BCC3CA')+R(-9,9,-6,6,'url(#hh)');
+  s+=R(-24,-3,-14,-8,'#2E6FA8')+R(3,24,-14,-8,'#9CC3E6')+R(-3,3,-15,4,'#6E9CC8');
+  s+=F([[-2.4,0.05,-15],[2.4,0.05,-15],[2.9,0.05,-6],[-2.9,0.05,-6]],'#C9A227')+R(-0.8,0.8,-6,22,'#7E8893');
+  s+=R(-4.4,-3,-15,-7,'#8F7518')+R(3,4.4,-15,-7,'#8F7518')+R(-2.6,-0.8,3,6,'#2A2D30')+R(0.8,2.6,3,6,'#2A2D30');
+  s+=box(-7,-5.5,-1.5,1.5,6,18,['#C8D0D7','#7E8893','#A3ADB7'])+box(5.5,7,-1.5,1.5,6,18,['#C8D0D7','#7E8893','#A3ADB7'])+box(-7,7,-2,2,18,20,['#C8D0D7','#7E8893','#A3ADB7']);
+  {let r='';for(let i=0;i<=36;i++){const t=i/36*2*Math.PI;r+=(i?'L':'M')+P(11*Math.cos(t),11*Math.sin(t),22).map(v=>v.toFixed(1)).join(',');}s+=`<path d="${r}Z" fill="none" stroke="#B4235A" stroke-width="2.2"/>`;for(let k=0;k<4;k++){const t=k*Math.PI/2+0.4;s+=`<path d="M${P(0,0,22).join(',')} L${P(11*Math.cos(t),11*Math.sin(t),22).join(',')}" stroke="#B4235A" stroke-width="1.2"/>`;}}
+  const call=(n,ax,ay,bx,by)=>`<line x1="${bx}" y1="${by}" x2="${ax}" y2="${ay}" stroke="currentColor" stroke-width=".5" opacity=".6"/><circle cx="${ax}" cy="${ay}" r="1.2" fill="currentColor"/><circle cx="${bx}" cy="${by}" r="6.5" fill="var(--ink)"/><text x="${bx}" y="${by+2.4}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="7" font-weight="700" fill="var(--panel)">${n}</text>`;
+  const q=(x,y,z)=>P(x,y,z).map(v=>+v.toFixed(1));
+  let a;a=q(-18,0,-15);s+=call(1,a[0],a[1],-62,12);a=q(0,0,-11);s+=call(2,a[0],a[1],-62,-12);a=q(-3.6,0,-11);s+=call(3,a[0],a[1],-50,30);a=q(0,0,12);s+=call(4,a[0],a[1],-56,-40);a=q(1.7,0,4.5);s+=call(5,a[0],a[1],60,-10);a=q(8,8,22);s+=call(6,a[0],a[1],60,-46);
+  $('heroArt').innerHTML=s;})();
+// navigation
+const frame=$('frame');let current='cover';
+function setTab(k,push){
+  if(!order.includes(k))k='cover';current=k;
+  document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.k===k;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;if(on)b.scrollIntoView({block:'nearest',inline:'center'});});
+  $('jump').value=k;$('where').textContent=k==='cover'?'Cover':label(k);
+  const i=order.indexOf(k);$('prevB').disabled=i===0;$('nextB').disabled=i===order.length-1;
+  $('prevF').textContent=i>0?'← '+label(order[i-1]):'';$('prevF').hidden=i===0;
+  $('nextF').textContent=i<order.length-1?label(order[i+1])+' →':'';$('nextF').hidden=i===order.length-1;
+  if(k==='cover'){$('cover').hidden=false;frame.hidden=true;$('foot').hidden=true;frame.removeAttribute('src');document.title='Industrial Valve Guide';}
+  else{$('cover').hidden=true;frame.hidden=false;$('foot').hidden=false;frame.style.height='80vh';frame.src='pages/'+k+'.html';document.title=label(k)+' · Valve Guide';}
+  if(push!==false){try{history.replaceState(null,'','#'+k);}catch(e){}}
+  window.scrollTo(0,0);
+}
+const go=d=>{const i=order.indexOf(current)+d;if(i>=0&&i<order.length)setTab(order[i]);};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(b.dataset.k);});
+$('tabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(e.key==='ArrowRight'?1:-1);document.querySelector('.tab[aria-selected="true"]').focus();}});
+$('jump').addEventListener('change',e=>setTab(e.target.value));
+$('prevB').addEventListener('click',()=>go(-1));$('nextB').addEventListener('click',()=>go(1));
+$('prevF').addEventListener('click',()=>go(-1));$('nextF').addEventListener('click',()=>go(1));
+$('home').addEventListener('click',()=>setTab('cover'));$('start').addEventListener('click',()=>setTab(TABS[0].key));
+$('toc').addEventListener('click',e=>{const a=e.target.closest('a[data-k]');if(a){e.preventDefault();setTab(a.dataset.k);}});
+// iframe: auto height, in-guide links, in-page anchors
+let ro=null;
+frame.addEventListener('load',()=>{let doc;try{doc=frame.contentDocument;}catch(e){return;}if(!doc||!doc.body)return;
+  const fit=()=>{const h=Math.max(doc.documentElement.scrollHeight,doc.body.scrollHeight);frame.style.height=h+'px';};
+  fit();if(ro)ro.disconnect();try{ro=new ResizeObserver(fit);ro.observe(doc.body);}catch(e){}
+  setTimeout(fit,400);setTimeout(fit,1500);
+  doc.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const href=a.getAttribute('href');
+    const m=href.match(/claude\.ai\/artifact\/([A-Za-z0-9]+)/);
+    if(m&&byId[m[1]]){e.preventDefault();setTab(byId[m[1]]);return;}
+    if(href.startsWith('#')&&href.length>1){const t=doc.getElementById(href.slice(1));if(t){e.preventDefault();const y=frame.getBoundingClientRect().top+window.scrollY+t.getBoundingClientRect().top-$('bar').offsetHeight-8;window.scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}
+  },true);
+});
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(k&&k!==current)setTab(k,false);});
+setTab((location.hash||'#cover').slice(1),false);
+})();
+</script>
+</body>
+</html>

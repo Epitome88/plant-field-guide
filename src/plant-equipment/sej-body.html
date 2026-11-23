@@ -1,0 +1,187 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Piping components · Page 27</div>
+    <h1>Strainers and Expansion Joints</h1>
+    <p class="lede">Two small parts that protect a pump. A basket strainer catches the debris before it reaches the impeller, but a clogged basket starves the pump of NPSH. A bellows expansion joint absorbs the pipe's thermal growth, but if it isn't anchored right, it pushes on the pump nozzle with full pressure thrust. Run hot pipe at pressure, load up the basket, and try the anchoring mistakes that wreck pumps.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#str">Strainers</a><a href="#ej">Expansion joints</a><a href="#thrust">Pressure thrust</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Pump suction line drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-114 -56 216 112" role="img" aria-label="Isometric half-section of a 6 inch pump suction line: main anchor, pipe guide, metal bellows expansion joint with tie rods, intermediate anchor, basket strainer with removable cover, basket, differential pressure gauge and drain, and the pump suction nozzle. The pipe moves with temperature, the bellows compresses or stretches, debris builds in the basket, and an arrow shows the load on the pump nozzle."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Stop pump</button>
+          <button class="btn" type="button" id="bCln">Clean basket</button>
+        </div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Anchoring">
+            <button type="button" data-an="anch" aria-pressed="true">Anchor both sides of the joint</button>
+            <button type="button" data-an="none" aria-pressed="false">No anchor at the pump side</button>
+            <button type="button" data-an="tie" aria-pressed="false">Tie rods fitted</button>
+          </div>
+          <div class="seg" role="group" aria-label="Debris">
+            <button type="button" data-db="cl" aria-pressed="false">Clean service</button>
+            <button type="button" data-db="nm" aria-pressed="true">Normal</button>
+            <button type="button" data-db="su" aria-pressed="false">Startup (construction debris)</button>
+          </div>
+        </div>
+        <label for="q">Flow</label>
+        <div class="ctl-row"><input id="q" type="range" min="100" max="1000" step="25" value="600"><b class="result" id="qV">—</b></div>
+        <label for="tp">Line temperature</label>
+        <div class="ctl-row"><input id="tp" type="range" min="40" max="400" step="10" value="70"><b class="result" id="tpV">—</b></div>
+        <label for="pr">Line pressure</label>
+        <div class="ctl-row"><input id="pr" type="range" min="0" max="300" step="5" value="5"><b class="result" id="prV">—</b></div>
+        <div class="cfg">
+          <label for="fm"><input id="fm" type="checkbox"> Fine mesh liner (40 mesh)</label>
+          <label for="gd"><input id="gd" type="checkbox" checked> Pipe guide installed</label>
+          <label for="ship"><input id="ship" type="checkbox"> Shipping bars left on the joint</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Strainer dP · basket full</span><b id="roS">—</b></div>
+          <div class="ro"><span>NPSH available / required</span><b id="roN">—</b></div>
+          <div class="ro"><span>Bellows movement · rated</span><b id="roE">—</b></div>
+          <div class="ro"><span>Pump nozzle load / allowed</span><b id="roF">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Trend of strainer differential pressure and NPSH margin, and bars showing the forces on the pump nozzle: pressure thrust, bellows spring force and thermal growth force against the allowable nozzle load"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Strain.</b> Liquid enters the <button class="ref" data-p="7" type="button">strainer body</button>, passes through the <button class="ref" data-p="8" type="button">basket</button> and leaves clean. The <button class="ref" data-p="10" type="button">dP gauge</button> tells you when to clean it.</p></li>
+        <li><p><b>Grow.</b> Steel grows about 0.8 in per 100 ft for every 100 °F. A <button class="ref" data-p="3" type="button">bellows</button> takes that up by compressing its convolutions.</p></li>
+        <li><p><b>Thrust.</b> Pressure acting on the bellows' effective area pushes the ends apart. <button class="ref" data-p="1" type="button">Main anchors</button> on both sides must take that thrust; the pump nozzle can't.</p></li>
+        <li><p><b>Guide.</b> <button class="ref" data-p="2" type="button">Guides</button> keep the bellows straight so it compresses instead of bowing sideways (squirm).</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="str">
+      <h2>Strainers</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Use it for</th></tr></thead>
+        <tbody>
+          <tr><td>Y-strainer</td><td>Small lines, steam, gas; low dirt load; blow down through the cap</td></tr>
+          <tr><td>Basket (simplex)</td><td>Liquids with more dirt; big screen area; low dP</td></tr>
+          <tr><td>Duplex basket</td><td>Can't stop flow: switch baskets online</td></tr>
+          <tr><td>Temporary cone / witch's hat</td><td>Startup only: remove after flushing</td></tr>
+          <tr><td>Automatic self-cleaning</td><td>High dirt load, raw water</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li>Clean at a set dP, often 5 psi over clean, before the basket collapses. Baskets are rated for a maximum dP.</li>
+        <li>The open area should be 2–4 times the pipe area.</li>
+        <li>On pump suction, every psi of dP is 2.3 ft of NPSH lost.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ej">
+      <h2>Expansion joints</h2>
+      <ul class="tight">
+        <li><b>Metal bellows:</b> thin stainless convolutions; take high temperature; finite cycle life (fatigue).</li>
+        <li><b>Rubber (elastomer):</b> absorb vibration and misalignment; limited temperature; check for cracking and bulging.</li>
+        <li><b>Untied axial joint:</b> absorbs axial growth, but needs main anchors to take pressure thrust and guides to stop squirm.</li>
+        <li><b>Tied joint (tie rods):</b> rods take the thrust, so it can only absorb <b>lateral</b> movement. It won't take axial growth.</li>
+        <li><b>Limit rods</b> stop over-extension if an anchor fails.</li>
+        <li>Remove the <b>shipping bars</b> (painted yellow) after installation and before testing.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="thrust">
+      <h2>Pressure thrust and guide spacing</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>6 in bellows</th><th>Value</th><th>So…</th></tr></thead>
+        <tbody>
+          <tr><td>Effective area</td><td>About 36 in²</td><td>At 150 psig, thrust ≈ 5,400 lbf</td></tr>
+          <tr><td>Axial spring rate</td><td>About 1,500 lbf/in</td><td>1 in compression ≈ 1,500 lbf</td></tr>
+          <tr><td>Pump suction nozzle allowable (API 610, axial)</td><td>About 1,500 lbf</td><td>Far below the pressure thrust</td></tr>
+          <tr><td>First guide</td><td>Within 4 pipe diameters of the joint</td><td>About 2 ft</td></tr>
+          <tr><td>Second guide</td><td>14 diameters from the first</td><td>About 7 ft</td></tr>
+        </tbody>
+      </table></div>
+      <p>Guide spacing per EJMA. Without anchors and guides, a bellows behaves like a hydraulic cylinder pushing on whatever is at its ends.</p>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>EJMA</td><td>Metal bellows expansion joints: design, anchors and guides</td></tr>
+          <tr><td>FSA (Fluid Sealing Association)</td><td>Rubber expansion joints</td></tr>
+          <tr><td>ASME B31.3 Appendix X</td><td>Metal bellows in process piping</td></tr>
+          <tr><td>API 610</td><td>Allowable pump nozzle loads</td></tr>
+          <tr><td>MSS SP-58 / SP-69</td><td>Pipe supports, anchors and guides</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Pump cavitates after startup</td><td>Temporary strainer clogged; basket dP</td></tr>
+          <tr><td class="sym">Debris in the impeller</td><td>Collapsed or holed basket; bypass left open</td></tr>
+          <tr><td class="sym">Pump misaligns when hot</td><td>Pipe loads: anchors, tie rods, supports</td></tr>
+          <tr><td class="sym">Bellows bowed sideways</td><td>Missing guide; pressure over squirm limit</td></tr>
+          <tr><td class="sym">Bellows cracked</td><td>Cycles, over-travel, vibration, chlorides</td></tr>
+          <tr><td class="sym">Joint won't move</td><td>Shipping bars left on</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Safety, color code and P&amp;ID symbols</h2>
+      <p class="warnbox">Before opening a strainer, isolate it, drain it and vent it to zero pressure; trapped liquid behind a clogged basket can still be under pressure. Loosen the cover slowly, with bolts still engaged. Never remove an anchor or tie rod from a pressurised line: the bellows can extend violently. A failed bellows releases the full line contents, so don't stand in line with one when it's being pressurised for the first time.</p>
+      <ul class="keys">
+        <li><i style="background:#3E86C9"></i>Process liquid</li>
+        <li><i style="background:#8A6A3A"></i>Debris in the basket</li>
+        <li><i style="background:#C8D0D7"></i>Stainless bellows</li>
+        <li><i style="background:#E2C25A"></i>Shipping bars</li>
+        <li><i style="background:#E0533A"></i>Nozzle load over the limit</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="80" viewBox="0 0 200 80" aria-label="Strainer and expansion joint symbols">
+          <g stroke="currentColor" stroke-width="2" fill="none"><line x1="5" y1="40" x2="30" y2="40"/><path d="M30 40 L50 40 L60 60 M50 40 L70 40"/><line x1="70" y1="40" x2="90" y2="40"/>
+          <line x1="110" y1="40" x2="125" y2="40"/><path d="M125 30 v20 M130 30 q4 10 0 20 M136 30 q4 10 0 20 M142 30 q4 10 0 20 M148 30 v20"/><line x1="148" y1="40" x2="190" y2="40"/></g>
+          <g font-size="10" fill="currentColor" text-anchor="middle"><text x="50" y="76">Y-strainer</text><text x="137" y="76">expansion joint</text></g>
+        </svg>
+        <p>Strainers are drawn as a Y or a basket symbol, tagged with the mesh size. Expansion joints are drawn as a bellows, with anchors (X on a support) and guides marked on the isometric.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 6 in pump suction line; the main anchor is about 20 ft from the bellows. Movements and pump displacement are exaggerated in the drawing. Figures are illustrative.</p>
+</div>

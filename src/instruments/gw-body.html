@@ -1,0 +1,211 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Level · Page 18</div>
+    <h1>Guided Wave Radar Level Transmitter</h1>
+    <p class="lede">A guided wave radar (GWR) on a tank holding oil floating on water, with the tank cut in half. A low-power pulse runs down a metal probe, and every change in dielectric constant sends part of it back. Move the total level and the oil/water interface, switch probe types, and watch the reflection waveform show both levels at once.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#tdr">TDR physics</a><a href="#iface">Interface</a><a href="#probes">Probe types</a><a href="#config">Configuration</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-112 -142 236 176" role="img" aria-label="Isometric half-section of a tank with a guided wave radar probe, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="lvT">Total level (tank 6.0 m, reference point 6.5 m above bottom)</label>
+        <div class="ctl-row"><input id="lvT" type="range" min="0" max="6.2" step="0.01" value="4.0"><b class="result" id="lvTV">—</b></div>
+        <label for="lvI">Interface level (water under the upper product)</label>
+        <div class="ctl-row"><input id="lvI" type="range" min="0" max="6.2" step="0.01" value="1.8"><b class="result" id="lvIV">—</b></div>
+        <div class="cfg">
+          <label for="prod">Upper product <select id="prod">
+            <option value="2.1" selected>Oil (εr ≈ 2.1)</option>
+            <option value="2.4">Toluene (εr ≈ 2.4)</option>
+            <option value="33">Methanol (εr ≈ 33)</option>
+          </select></label>
+          <div class="seg" role="group" aria-label="Probe type">
+            <button type="button" data-pr="rod" aria-pressed="true">Single rod</button>
+            <button type="button" data-pr="coax" aria-pressed="false">Coaxial</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <label for="emul"><input id="emul" type="checkbox"> Emulsion layer</label>
+          <label for="build"><input id="build" type="checkbox"> Sticky buildup</label>
+          <label for="nozz"><input id="nozz" type="checkbox"> Narrow, tall nozzle</label>
+          <label for="epsw"><input id="epsw" type="checkbox"> Upper εr set wrong (+25 %)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Indicated total level</span><b id="roT">—</b></div>
+          <div class="ro"><span>Indicated interface</span><b id="roI">—</b></div>
+          <div class="ro"><span>Upper layer thickness</span><b id="roU">—</b></div>
+          <div class="ro"><span>Output (PV = total)</span><b id="roM">—</b></div>
+        </div>
+        <svg id="echo" viewBox="0 0 560 210" width="100%" role="img" aria-label="Reflection waveform: signal against apparent distance"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 3 of 12</div>
+          <h2 id="dName">Probe</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A pulse is launched.</b> The electronics <button class="ref" data-p="1" type="button">1</button> send a fast, low-power pulse <button class="ref" data-p="12" type="button">12</button> into the probe <button class="ref" data-p="3" type="button">3</button> at the process connection <button class="ref" data-p="2" type="button">2</button>.</p></li>
+        <li><p><b>The probe guides it.</b> The pulse travels along the probe as a field wrapped around the rod. It does not spread out like a free beam, so tank internals and nozzle shapes matter far less.</p></li>
+        <li><p><b>The surface reflects part of it.</b> At the surface <button class="ref" data-p="8" type="button">8</button> the impedance along the probe drops and part of the pulse returns. The rest carries on into the product, slower.</p></li>
+        <li><p><b>The interface reflects again.</b> If the upper product <button class="ref" data-p="5" type="button">5</button> has a low dielectric constant, enough pulse reaches the water <button class="ref" data-p="6" type="button">6</button> to send a second, strong echo from the interface <button class="ref" data-p="7" type="button">7</button>.</p></li>
+        <li><p><b>Times become levels.</b> Surface: L = E − d. Interface: the extra time in the upper layer is divided by √εr of that layer to give its real thickness.</p></li>
+      </ol>
+      <p class="note">GWR is time domain reflectometry (TDR), the same technique used to find faults in cables. The tank is essentially a cable whose insulation changes at the surface.</p>
+    </section>
+
+    <section class="card stack" id="tdr">
+      <h2>TDR physics</h2>
+      <div class="eq">d = c · t / 2 &nbsp;&nbsp; L = E − d<br>
+      Speed in a layer: v = c / √εr<br>
+      Reflection at a boundary: Γ = (√ε₁ − √ε₂) / (√ε₁ + √ε₂)</div>
+      <ul class="tight">
+        <li>Above the surface the pulse travels at nearly c in vapor (εr ≈ 1).</li>
+        <li>At the surface Γ is negative: the waveform dips. Water (εr 80) returns about 80 % of the amplitude; oil (εr 2.1) about 18 %.</li>
+        <li>Inside the upper layer the pulse slows by √εr, so the interface appears farther away than it really is. In oil, 1 m of layer looks like 1.45 m.</li>
+        <li>At an open probe end the impedance rises, so the end-of-probe echo has the opposite sign (a positive peak).</li>
+        <li>Pulse width sets resolution: two boundaries closer than about 0.1–0.15 m of apparent distance merge into one echo.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="iface">
+      <h2>Interface measurement</h2>
+      <div class="eq">Upper thickness t = (d<sub>I</sub> − d<sub>S</sub>) / √ε<sub>upper</sub><br>
+      Interface level L<sub>I</sub> = L<sub>total</sub> − t</div>
+      <ul class="tight">
+        <li><b>Upper εr low:</b> usually below about 10, so most of the pulse gets through to the interface.</li>
+        <li><b>Big εr difference:</b> lower product εr should be at least about 10 higher. Water under hydrocarbon is the classic case.</li>
+        <li><b>Upper εr must be known:</b> it is entered in the configuration. A 25 % error in εr gives about an 11 % error in upper layer thickness, all of it in the interface reading.</li>
+        <li><b>Minimum thickness:</b> the upper layer must be thick enough for the two echoes to separate (about 0.05–0.1 m with coax, more with single rod).</li>
+        <li><b>Clean interface:</b> an emulsion (rag) layer spreads and weakens the interface echo, sometimes until it is lost.</li>
+        <li><b>Coaxial or twin probes</b> are preferred for interface, because they concentrate the signal.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="probes">
+      <h2>Probe types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Probe</th><th>Strengths</th><th>Limits</th></tr></thead>
+        <tbody>
+          <tr><td>Single rod / cable</td><td>Tolerates coating and viscous or sticky products; easy to clean; cable versions go to ≈ 50 m</td><td>Weakest signal; largest upper dead zone; affected by nearby metal and tall nozzles</td></tr>
+          <tr><td>Twin rod / cable</td><td>Stronger signal than single; not affected by nozzle</td><td>Can bridge with buildup between rods</td></tr>
+          <tr><td>Coaxial</td><td>Strongest signal; lowest εr (≈ 1.4); immune to nozzles and internals; small dead zone; best for interface</td><td>Clogs and bridges with sticky, dirty or crystallizing products; length limited (≈ 6 m)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Switch probe type in the simulation: coax gives a stronger signal and ignores the narrow nozzle, but sticky buildup bridges the gap inside the tube and creates a false echo.</p>
+    </section>
+
+    <section class="card stack" id="config">
+      <h2>Configuration</h2>
+      <ul class="tight">
+        <li><b>Probe type and length:</b> after a probe is cut to length in the field, enter the new length.</li>
+        <li><b>Reference height (E):</b> process connection to tank zero.</li>
+        <li><b>Measurement mode:</b> level only, or level and interface (interface and total level as PV and SV over HART).</li>
+        <li><b>Upper product εr:</b> needed for interface. Verify it with a known interface (sample or sight glass) and adjust.</li>
+        <li><b>Upper and lower dead zones (transition zones):</b> no accurate measurement near the process connection and near the probe end.</li>
+        <li><b>Threshold and interference suppression:</b> mask known disturbances such as a nozzle echo.</li>
+        <li><b>End-of-probe projection</b> (some transmitters): uses the apparent shift of the probe-end echo to track very low εr products.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Accuracy (level)</td><td class="m">±2–3 mm</td></tr>
+          <tr><td>Accuracy (interface)</td><td class="m">±5–10 mm (clean interface)</td></tr>
+          <tr><td>Probe length</td><td class="m">rod ≈ 0.3–6 m, cable to ≈ 50 m</td></tr>
+          <tr><td>Min. εr</td><td class="m">≈ 1.4 (coax) to ≈ 1.6–2 (single rod)</td></tr>
+          <tr><td>Upper dead zone</td><td class="m">≈ 0.1–0.5 m depending on probe</td></tr>
+          <tr><td>Process temperature</td><td class="m">to ≈ 200 °C, special seals to ≈ 400 °C</td></tr>
+          <tr><td>Process pressure</td><td class="m">to ≈ 40 bar, special to ≈ 400 bar</td></tr>
+          <tr><td>Outputs</td><td class="m">4–20 mA HART (PV/SV), fieldbus</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Clearance:</b> keep a single rod probe away from walls, ladders, heating coils and inlets (typically 100–300 mm or more, see the manual). The field around a single rod reaches out from it.</li>
+        <li><b>Nozzles:</b> single rod probes want a short, wide nozzle; in tall or narrow nozzles the rod sees the nozzle wall and makes a false echo. Coaxial probes are not affected.</li>
+        <li><b>Anchoring:</b> fix or weight the probe end so it cannot swing into the wall or touch the agitator. Long cables use a centering weight <button class="ref" data-p="4" type="button">4</button>.</li>
+        <li><b>Bypass chambers (cages):</b> GWR is the common replacement for displacers. The chamber acts like the outer tube of a coaxial probe. Keep the probe centered and size the chamber per the manual.</li>
+        <li><b>Cutting probes:</b> rod and cable probes may be cut to length; update the probe length in the configuration.</li>
+        <li>Mount so the probe is not in a filling stream, and allow for probe removal headroom.</li>
+      </ul>
+      <p class="warnbox">The probe is part of the pressure boundary seal. Never loosen or remove the transmitter head from the process seal with the tank under pressure, and follow lockout and isolation procedures before pulling a probe.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reads full when not full</td><td>Nozzle echo (single rod in a tall or narrow nozzle); buildup at the top of the probe</td><td>Look at the waveform; set interference suppression or a larger upper dead zone; change to a coax probe or a wider nozzle</td></tr>
+          <tr><td class="sym">Interface offset, total level correct</td><td>Wrong upper εr in configuration</td><td>Compare with a sample or sight glass; correct εr</td></tr>
+          <tr><td class="sym">Interface reading equals total level</td><td>Upper layer too thin; echoes merged</td><td>Check minimum layer thickness for the probe type</td></tr>
+          <tr><td class="sym">Interface lost or jumping</td><td>Emulsion layer; upper εr too high; upper product conductive</td><td>Check the waveform; sample the tank; verify the application suits GWR interface</td></tr>
+          <tr><td class="sym">False echo partway down a coax probe</td><td>Product bridging inside the tube</td><td>Pull and clean; use single rod for sticky service; flush connection</td></tr>
+          <tr><td class="sym">Reading wrong after probe was cut</td><td>Probe length not updated</td><td>Enter actual probe length</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Tank, nozzle, housing</li>
+        <li><i style="background:#F07C1B"></i>Probe (sensing element)</li>
+        <li><i style="background:#C9963A"></i>Upper product (oil)</li>
+        <li><i style="background:#3E86C9"></i>Lower product (water)</li>
+        <li><i style="background:#F2C230"></i>Pulse</li>
+        <li><i style="background:#B4235A"></i>False echo source</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+      </ul>
+      <div class="pid">
+        <svg width="150" height="90" viewBox="0 0 150 90" aria-label="Guided wave radar level and interface transmitter LT 118 with LT 118B">
+          <rect x="10" y="40" width="60" height="46" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M14,58 H66 M14,72 H66" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2"/>
+          <line x1="40" y1="30" x2="40" y2="82" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="40" y1="30" x2="90" y2="30" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="110" cy="30" r="20" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="110" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">LT</text>
+          <text x="110" y="41" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">118</text>
+        </svg>
+        <p>Tagged <b>LT</b>; when it also measures interface, the interface signal often gets its own tag (for example <b>LT 118B</b> or <b>LIT</b> with an "interface" note). The line into the tank shows the probe.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic guided wave radar. Waveform amplitudes, attenuation, thresholds and dead zones are illustrative.</p>
+</div>

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Butterfly and Ball Control Valves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Final control elements · Page 24</div>
+    <h1>Butterfly and Ball Control Valves</h1>
+    <p class="lede">Rotary control valves cut in half along the pipe: a high-performance butterfly and a ball valve. A quarter turn of the shaft takes them from shut to wide open. Rotate the closure, switch valve types, and compare their capacity, characteristic, cavitation resistance and shaft torque with the globe valve on page 23.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#types">Types</a><a href="#char">Characteristics</a><a href="#cav">Pressure recovery</a><a href="#torque">Torque</a><a href="#vsglobe">Rotary vs globe</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-104 -80 216 142" role="img" aria-label="Isometric half-section of a rotary control valve in a pipe, 11 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Valve type">
+          <button type="button" data-vt="bfv" aria-pressed="true">Butterfly (high performance)</button>
+          <button type="button" data-vt="ball" aria-pressed="false">Ball, full port</button>
+          <button type="button" data-vt="vball" aria-pressed="false">Ball, V-port</button>
+        </div>
+        <label for="ang">Rotation command (0° shut, 90° open)</label>
+        <div class="ctl-row"><input id="ang" type="range" min="0" max="90" step="0.5" value="45"><b class="result" id="angV">—</b></div>
+        <label for="dp">Pressure drop across valve (P1 = 40 psig)</label>
+        <div class="ctl-row"><input id="dp" type="range" min="1" max="40" step="0.5" value="10"><b class="result" id="dpV">—</b></div>
+        <div class="cfg">
+          <label for="tw">Water temperature <select id="tw">
+            <option value="0.34" selected>20 °C (Pv 0.34 psia)</option>
+            <option value="6.87">80 °C (Pv 6.9 psia)</option>
+            <option value="14.7">100 °C (Pv 14.7 psia)</option>
+          </select></label>
+          <label for="seat"><input id="seat" type="checkbox"> Damaged seat</label>
+          <label for="lost"><input id="lost" type="checkbox"> Lost motion in shaft (6°)</label>
+          <label for="brk"><input id="brk" type="checkbox"> High breakaway torque</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Actual angle · Cv</span><b id="roC">—</b></div>
+          <div class="ro"><span>Flow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>F<sub>L</sub> · regime</span><b id="roR">—</b></div>
+          <div class="ro"><span>Shaft torque (% of actuator)</span><b id="roT">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Cv against rotation for the three valve types"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 2 of 11</div>
+          <h2 id="dName">Disc</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A quarter turn.</b> The actuator turns the shaft <button class="ref" data-p="3" type="button">3</button> 90°, from shut to fully open.</p></li>
+        <li><p><b>The closure member turns with it.</b> A disc <button class="ref" data-p="2" type="button">2</button> swings edge-on to the flow, or a ball turns its bore into line with the pipe.</p></li>
+        <li><p><b>The seat seals when shut.</b> The closure member presses into a soft or metal seat <button class="ref" data-p="4" type="button">4</button>. Most of the shaft torque is needed to break it free.</p></li>
+        <li><p><b>Flow passes in a straight line.</b> Rotary valves have a much more direct flow path than globe valves, so they pass more flow for their size (high Cv) and recover more pressure downstream.</p></li>
+        <li><p><b>The indicator shows the angle.</b> The position indicator <button class="ref" data-p="8" type="button">8</button> on the shaft end shows actual rotation, which can differ from the actuator if the shaft connection has play.</p></li>
+      </ol>
+      <p class="note">The shaft is shown horizontal here so the disc and ball rotate in the cut plane. In the field, butterfly shafts are often horizontal in slurry service and vertical elsewhere.</p>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Types</h2>
+      <ul class="tight">
+        <li><b>High-performance butterfly (double offset):</b> shaft offset behind the seat and to one side, so the disc swings clear of the seat as it opens. Less seat wear; Class VI with PTFE seat, metal seats for fire-safe.</li>
+        <li><b>Triple-offset butterfly:</b> conical metal seat, zero-friction seating, tight shutoff at high temperature.</li>
+        <li><b>Concentric (resilient-seated) butterfly:</b> shaft through the disc centre and a rubber liner. Cheap, for water and HVAC; poor throttling.</li>
+        <li><b>Full-port ball:</b> bore equal to pipe. Huge capacity, good on/off; quick-opening-like characteristic and low F<sub>L</sub> wide open.</li>
+        <li><b>V-port (segmented) ball:</b> a V-notch in the ball edge gives an equal-% characteristic and a shearing action, good for slurries and fibrous stocks (pulp).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="char">
+      <h2>Characteristics</h2>
+      <ul class="tight">
+        <li>Butterfly: modified equal % up to about 60–70°, then flattens. Most of the useful control is between 20° and 70°.</li>
+        <li>Full-port ball: almost no flow below 10–15°, then rises steeply. Rangeability is limited.</li>
+        <li>V-port ball: close to equal % over most of the stroke; rangeability 100:1 or more.</li>
+        <li>Rotary valves have large Cv for their size. An oversized butterfly ends up controlling at 10–20°, where it is least stable and the seat wears fastest.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="cav">
+      <h2>Pressure recovery and cavitation</h2>
+      <div class="eq">ΔP<sub>choked</sub> = F<sub>L</sub>² · (P1 − F<sub>F</sub> · Pv)<br>
+      High recovery = low F<sub>L</sub></div>
+      <ul class="tight">
+        <li>Streamlined paths let pressure recover more after the vena contracta. That means the vena contracta pressure is lower for the same ΔP: cavitation starts earlier.</li>
+        <li>F<sub>L</sub> falls as a rotary valve opens: butterfly ≈ 0.86 at 30° down to ≈ 0.55 at 90°; globe stays ≈ 0.9.</li>
+        <li>At 90° and F<sub>L</sub> 0.55, water at 40 psig chokes at only ≈ 16 psi ΔP.</li>
+        <li>Anti-cavitation butterfly discs and attenuator plates in ball valves raise F<sub>L</sub>.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="torque">
+      <h2>Shaft torque</h2>
+      <ul class="tight">
+        <li><b>Breakaway (seating) torque:</b> highest at shut, from seat friction. Soft seats that swell, buildup, or long periods shut increase it.</li>
+        <li><b>Dynamic torque (butterfly):</b> flow pushes on the disc and tries to close it. It peaks around 70–80° and rises with ΔP; a butterfly is unstable if the actuator is too weak there.</li>
+        <li><b>Bearing torque:</b> friction from the pressure load on the shaft bearings.</li>
+        <li>Actuators are sized on the highest of these with a safety factor. The readout shows torque as a % of a typical actuator rating for this valve.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="vsglobe">
+      <h2>Rotary vs globe</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Butterfly / ball</th><th>Globe (page 23)</th></tr></thead>
+        <tbody>
+          <tr><td>Capacity for size</td><td>High (Cv ≈ 2–6 × globe)</td><td>Moderate</td></tr>
+          <tr><td>Cost and weight (large sizes)</td><td>Low</td><td>High</td></tr>
+          <tr><td>F<sub>L</sub> (cavitation resistance)</td><td>0.55–0.9, falls with opening</td><td>≈ 0.9</td></tr>
+          <tr><td>High ΔP / severe service</td><td>Limited</td><td>Good, with special trims</td></tr>
+          <tr><td>Slurries, fibrous stock</td><td>Good (V-ball)</td><td>Poor</td></tr>
+          <tr><td>Fugitive emissions</td><td>Good (rotary shaft seals well)</td><td>Rising stem is harder to seal</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications (4 in shown)</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Cv at 90°</td><td class="m">butterfly ≈ 480, full ball ≈ 1300, V-ball ≈ 400</td></tr>
+          <tr><td>Rangeability</td><td class="m">≈ 20:1 butterfly to ≈ 100:1+ V-ball</td></tr>
+          <tr><td>Shutoff</td><td class="m">Class VI (soft), IV–V (metal)</td></tr>
+          <tr><td>Rotation</td><td class="m">90°; usable throttling ≈ 10–70° (butterfly)</td></tr>
+          <tr><td>Mounting</td><td class="m">ISO 5211 actuator pad</td></tr>
+          <tr><td>Body styles</td><td class="m">wafer, lug, flanged</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Disc clearance:</b> a butterfly disc swings out past the body faces. Check it clears pipe ID, lined pipe and adjacent fittings before bolting up.</li>
+        <li><b>Flow direction:</b> high-performance butterflies have a preferred direction (shaft downstream) for best shutoff and torque.</li>
+        <li><b>Shaft orientation:</b> horizontal shaft in slurries and liquids with solids, so solids do not collect in the lower bearing.</li>
+        <li><b>Straight run:</b> keep elbows and pumps a few diameters away; uneven flow raises dynamic torque and vibration.</li>
+        <li><b>Centre wafer bodies</b> on the bolts so the disc does not hit the gasket or flange.</li>
+        <li>Never use the valve or actuator to pull pipes into alignment.</li>
+      </ul>
+      <p class="warnbox">Rotary valves can slam shut under flow if an actuator or linkage fails. Before working on a valve, isolate and depressurize the line, and lock the actuator in position or remove it with the valve closed. Keep hands out of the disc swing path in an open pipe.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Passes when closed</td><td>Damaged or worn seat; actuator stop set short of seat</td><td>Check closed stop and travel; inspect seat</td></tr>
+          <tr><td class="sym">Loop hunting; valve position differs from indicator</td><td>Lost motion between actuator, shaft and disc (worn keys, splines, pins)</td><td>Reverse the signal in small steps and watch disc vs actuator</td></tr>
+          <tr><td class="sym">Will not open from shut, then jumps</td><td>Breakaway torque above actuator capacity; seat swelling; buildup</td><td>Check supply pressure and actuator size; inspect seat</td></tr>
+          <tr><td class="sym">Butterfly flutters near full open</td><td>Dynamic torque peak; actuator stiffness too low</td><td>Limit travel to ≈ 70°, resize actuator, or change disc</td></tr>
+          <tr><td class="sym">Noise and damage at moderate ΔP</td><td>Low F<sub>L</sub>, cavitation</td><td>Compare ΔP with ΔP choked at the operating angle</td></tr>
+          <tr><td class="sym">Poor control, always near shut</td><td>Oversized valve</td><td>Recalculate Cv; reduce valve size or change to V-ball</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, flanges, pad</li>
+        <li><i style="background:#C9A227"></i>Disc, ball, shaft (moving parts)</li>
+        <li><i style="background:#1B1D1F"></i>Seat, packing, gaskets</li>
+        <li><i style="background:#3E86C9"></i>Process liquid</li>
+        <li><i style="background:#BCC3CA"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="210" height="70" viewBox="0 0 210 70" aria-label="Butterfly valve and ball valve P&amp;ID symbols">
+          <line x1="6" y1="36" x2="30" y2="36" stroke="currentColor" stroke-width="1.4"/><line x1="70" y1="36" x2="94" y2="36" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M30,22 L30,50 L70,22 L70,50 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="40" y1="44" x2="60" y2="28" stroke="currentColor" stroke-width="2.4"/><circle cx="50" cy="36" r="2.4" fill="currentColor"/>
+          <line x1="110" y1="36" x2="134" y2="36" stroke="currentColor" stroke-width="1.4"/><line x1="174" y1="36" x2="200" y2="36" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M134,22 L134,50 L174,22 L174,50 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="154" cy="36" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="50" y="64" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">butterfly</text><text x="154" y="64" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">ball</text>
+        </svg>
+        <p>Rotary control valves use the bow-tie body with a disc line (butterfly) or a circle (ball), plus the actuator symbol on top and the loop tag (FV, PV, LV …).</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown are generic 4 in rotary valves. Cv and F<sub>L</sub> curves are typical shapes, not a specific product; torque values and fault magnitudes are illustrative.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const P1=54.7,PC=3206,RI=18,BR='#C9A227',PROC='#3E86C9';
+const VT={
+ bfv:{name:'Butterfly',cvmax:480,curve:[0,0.01,0.04,0.09,0.17,0.29,0.45,0.65,0.85,1],fl30:0.86,fl90:0.55,seatT:55,dynT:70,leak:0.0},
+ ball:{name:'Full-port ball',cvmax:1300,curve:[0,0.005,0.03,0.07,0.13,0.22,0.36,0.55,0.78,1],fl30:0.80,fl90:0.55,seatT:70,dynT:12,leak:0.0},
+ vball:{name:'V-port ball',cvmax:400,curve:[0,0.02,0.04,0.07,0.12,0.19,0.30,0.46,0.68,1],fl30:0.90,fl90:0.60,seatT:70,dynT:15,leak:0.0}
+};
+const cvFrac=(t,a)=>{const c=VT[t].curve,i=Math.max(0,Math.min(8.999,a/10)),k=Math.floor(i);return c[k]+(c[k+1]-c[k])*(i-k);};
+const flOf=(t,a)=>{const v=VT[t];return a<=30?v.fl30:v.fl30+(v.fl90-v.fl30)*(a-30)/60;};
+const halfX=(x0,x1,r)=>{const c=x=>arc(a=>[x,r*Math.cos(a),r*Math.sin(a)],90,270,16);return hull(c(x0).concat(c(x1)));};
+const yCyl=(cx,cz,r,y0,y1)=>{const c=y=>arc(a=>[cx+r*Math.cos(a),y,cz+r*Math.sin(a)],0,360,18);return {sil:hull(c(y0).concat(c(y1))),cap:c(y1)};};
+const DEFS=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<linearGradient id="fluid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FA7DA"/><stop offset="1" stop-color="#3E86C9"/></linearGradient>
+<radialGradient id="ballG" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#F1DE98"/><stop offset=".6" stop-color="#C9A227"/><stop offset="1" stop-color="#8C6E12"/></radialGradient></defs>`;
+let vt='bfv',PARTS=[],sel=2;
+function partsFor(t){
+  const b=t==='bfv',bl=t!=='bfv',L=b?8:16;
+  return [
+  {n:1,name:b?'Wafer body':'Body',c:'#A3ADB7',side:'L',a:b?[-8,0,24]:[-12,0,22],does:b?'Thin ring clamped between the pipe flanges. Holds the seat and the shaft bearings.':'Holds the ball, seats and shaft; bolted between pipe flanges.',fails:'Corrosion or erosion at the seat area; cracked lugs from pipe strain.',tip:b?'Lug bodies allow dead-end service; wafer bodies need both flanges in place.':'Split-body designs allow seat replacement; check torque on body bolts.',spec:b?'Wafer or lug, ASME 150/300.':'Flanged, ASME 150–600.'},
+  {n:2,name:b?'Disc':'Ball',c:BR,side:'R',a:[0,0,0],does:b?'Rotates on the shaft. Edge-on (90°) it barely restricts flow; square to the flow (0°) it shuts.':'Rotates its bore into line with the pipe. Shut, the solid side faces the flow.',fails:'Erosion at the edge (butterfly) or across the port (ball); cavitation pitting.',tip:b?'Check disc-to-pipe clearance; the disc swings beyond the body faces.':'V-port balls shear solids. Keep the notch facing upstream as marked.',spec:b?'Double-offset, 316 SS.':(t==='vball'?'Segmented ball with 60° V-notch.':'Full bore, chrome-plated.')},
+  {n:3,name:'Shaft',c:BR,side:'R',a:[6,-30,0],does:'Transmits the actuator torque to the closure member.',fails:'Worn keys, splines or pins cause lost motion; shaft blowout risk is prevented by blowout-proof design.',tip:'Mark shaft-to-disc alignment; a loose pin lets the disc lag the indicator.',spec:'17-4PH or Nitronic; splined or keyed end.'},
+  {n:4,name:'Seat',c:'#1B1D1F',side:'R',a:b?[0,0,17.8]:[14,0,15],does:'Ring that the disc or ball presses against for shutoff.',fails:'Damage passes flow when shut; swelling raises breakaway torque.',tip:'Most leakage complaints are travel stops set wrong, not the seat. Check the closed stop first.',spec:'PTFE (Class VI) or metal (Class IV–V).'},
+  {n:5,name:'Shaft bearings',c:'#C9B26A',side:'L',a:[-6,-22,0],does:'Support the shaft against the pressure load on the closure member.',fails:'Worn bearings let the disc drift off centre and leak.',tip:'High bearing friction shows as breakaway torque that grows with ΔP.',spec:'PTFE-lined or hardened sleeve bearings.'},
+  {n:6,name:'Shaft packing',c:'#1B1D1F',side:'L',a:[-6,-32,0],does:'Seals the rotating shaft where it leaves the body.',fails:'Leaks if loose; friction if too tight.',tip:'Rotary shafts seal better than rising stems; still adjust in small steps.',spec:'PTFE or graphite; live-loaded options.'},
+  {n:7,name:'Actuator mounting pad',c:'#A3ADB7',side:'R',a:[14,-40,10],does:'Flat pad and bolt pattern for the actuator bracket.',fails:'Misalignment bends the shaft and wears bearings.',tip:'ISO 5211 pad sizes (F07, F10…) match actuator brackets.',spec:'ISO 5211.'},
+  {n:8,name:'Position indicator',c:'#B4235A',side:'R',a:[11,-40,-8],does:'Pointer on the shaft showing actual angle on a shut/open scale.',fails:'Can show the actuator angle while a loose disc sits elsewhere.',tip:'Compare actuator travel, indicator and actual flow when diagnosing lost motion.',spec:'0–90°.'},
+  {n:9,name:'Pipe flanges',c:'#A3ADB7',side:'L',a:[-(L+4),-20,-18],does:'Pipe ends bolted to the valve.',fails:'Misaligned flanges pinch wafer bodies and seats.',tip:'Centre wafer valves on the studs before tightening.',spec:'ASME B16.5.'},
+  {n:10,name:'Gaskets',c:'#1B1D1F',side:'L',a:[-L,0,-22],does:'Seal between valve and flanges.',fails:'A gasket intruding into the bore can jam a butterfly disc.',tip:'Use gaskets with the right ID; resilient-seated butterflies often need none.',spec:'Spiral-wound or sheet.'},
+  {n:11,name:'Process flow',c:PROC,side:'L',a:[-45,0,8],does:'Liquid flows left to right through the valve.',fails:'Cavitation bubbles collapse just downstream of the closure member.',tip:'Listen 2–5 diameters downstream for gravel noise.',spec:'Water shown.'}
+  ];
+}
+function ballSection(phi,rb,rbore){ // returns two polygons (x,z) of ball cut minus bore; bore dir d=(sin,cos)
+  const d=[Math.sin(phi),Math.cos(phi)],n=[Math.cos(phi),-Math.sin(phi)];const out=[[],[]];
+  for(let i=0;i<=180;i++){const t=i/180*2*Math.PI,p=[rb*Math.cos(t),rb*Math.sin(t)],s=p[0]*n[0]+p[1]*n[1];if(s>=rbore)out[0].push([t,p]);else if(s<=-rbore)out[1].push([t,p]);}
+  return out.map(a=>{a.sort((u,v)=>u[0]-v[0]);
+    // handle wrap-around: rotate start to largest gap
+    let pts=a.map(q=>q[1]);if(pts.length<3)return [];let gap=0,gi=0;for(let i=0;i<a.length;i++){const g=(a[(i+1)%a.length][0]-a[i][0]+2*Math.PI)%(2*Math.PI);if(g>gap){gap=g;gi=i;}}
+    pts=pts.slice(gi+1).concat(pts.slice(0,gi+1));return pts.map(p=>[p[0],0,p[1]]);});
+}
+function build(){
+  const b=vt==='bfv',L=b?8:16,FO=b?14:22;
+  let s=DEFS.replace('</defs>','<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1B1D1F"/></marker></defs>');
+  // pipes back halves and flanges
+  s+=part(9,poly(halfX(-74,-FO,20),`fill="${C.steelD}" ${ES}`)+poly(halfX(FO,74,20),`fill="${C.steelD}" ${ES}`)+poly(halfX(-FO,-L,30),`fill="${C.steel}" ${ES}`)+poly(halfX(L,FO,30),`fill="${C.steel}" ${ES}`));
+  // body back
+  if(b)s+=part(1,poly(halfX(-L,L,28),`fill="${C.steel}" ${ES}`));
+  else{const sp=[];for(let a=0;a<360;a+=12)for(let bb=-90;bb<=0;bb+=15){const A=a*D,B=bb*D;sp.push([26*Math.cos(A)*Math.cos(B),26*Math.sin(B),26*Math.sin(A)*Math.cos(B)]);}
+    const c=x=>arc(a=>[x,24*Math.cos(a),24*Math.sin(a)],90,270,14);s+=part(1,poly(hull(sp.concat(c(-L),c(L))),`fill="${C.steel}" ${ES}`));}
+  // neck along -y, pad
+  s+=part(7,box(-14,14,-44,-40,-14,14,[C.steelL,C.steel,'#B9C1C9']));
+  // indicator on pad face y=-40
+  s+=`<g id="ind"></g>`;
+  {const n=yCyl(0,0,7,-40,-20);s+=part(1,poly(n.sil,`fill="${C.steel}" ${ES}`));}
+  // shaft back half visible inside neck region: bearings, packing
+  s+=part(5,box(-3.6,3.6,-24,-20,-3.6,3.6,['#DCC06A','#9C7C14','#C9B26A']));
+  s+=part(6,box(-4.2,4.2,-36,-28,-4.2,4.2,['#2A2F35','#1B1D1F','#2A2F35']));
+  {const sh=yCyl(0,0,2.6,-46,-1);s+=part(3,poly(sh.sil,`fill="${BR}" ${ES}`));}
+  // fluid in cut plane
+  s+=`<g id="clBack"></g>`;
+  s+=part(11,poly([[-74,0,-RI],[74,0,-RI],[74,0,RI],[-74,0,RI]],`fill="url(#fluid)" opacity=".82"`));
+  // pipe and flange cuts
+  const cs=(x0,x1,r0,r1)=>cut([[x0,0,r0],[x1,0,r0],[x1,0,r1],[x0,0,r1]])+cut([[x0,0,-r1],[x1,0,-r1],[x1,0,-r0],[x0,0,-r0]]);
+  s+=part(9,cs(-74,-FO,RI,20)+cs(FO,74,RI,20)+cs(-FO,-L-0.6,RI,30)+cs(L+0.6,FO,RI,30));
+  s+=part(10,poly([[-L-0.6,0,RI],[-L,0,RI],[-L,0,30],[-L-0.6,0,30]],`fill="#1B1D1F"`)+poly([[-L-0.6,0,-30],[-L,0,-30],[-L,0,-RI],[-L-0.6,0,-RI]],`fill="#1B1D1F"`)+poly([[L,0,RI],[L+0.6,0,RI],[L+0.6,0,30],[L,0,30]],`fill="#1B1D1F"`)+poly([[L,0,-30],[L+0.6,0,-30],[L+0.6,0,-RI],[L,0,-RI]],`fill="#1B1D1F"`));
+  // body cut
+  if(b){s+=part(1,cs(-L,L,RI,28));s+=part(4,poly([[-1.6,0,16.8],[1.6,0,16.8],[1.6,0,RI+0.4],[-1.6,0,RI+0.4]],`fill="#1B1D1F"`)+poly([[-1.6,0,-RI-0.4],[1.6,0,-RI-0.4],[1.6,0,-16.8],[-1.6,0,-16.8]],`fill="#1B1D1F"`));}
+  else{const up=[[-L,0,RI],[-L,0,19.6],...arc(a=>[26*Math.cos(a),0,26*Math.sin(a)],131,49,16),[L,0,19.6],[L,0,RI],[7.5,0,RI],...arc(a=>[19.5*Math.cos(a),0,19.5*Math.sin(a)],67.4,112.6,10),[-7.5,0,RI]];
+    s+=part(1,cut(up)+cut(up.map(p=>[p[0],0,-p[2]])));
+    s+=part(4,['L','R'].map(k=>{const sg=k==='L'?-1:1;return poly([[sg*13.2,0,12.5],[sg*15.4,0,12.5],[sg*15.4,0,RI],[sg*13.2,0,RI]],`fill="#1B1D1F"`)+poly([[sg*13.2,0,-RI],[sg*15.4,0,-RI],[sg*15.4,0,-12.5],[sg*13.2,0,-12.5]],`fill="#1B1D1F"`);}).join(''));}
+  s+=`<g id="cl"></g><g id="bub"></g><g id="pts"></g>`;
+  // flow arrow
+  {const a=P(-60,0,-24),c2=P(-44,0,-24);s+=part(11,`<path d="M${r1(a[0])},${r1(a[1])} L${r1(c2[0])},${r1(c2[1])}" stroke="#1B1D1F" stroke-width="1.2" marker-end="url(#arr)"/>`);}
+  PARTS=partsFor(vt);
+  const colX={L:-94,R:104};let co='';
+  for(const side of ['L','R']){
+    const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+20,-72);prev=o.y;});
+    const over=list.length?list[list.length-1].y-52:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length&&list[0].y<-72){const n=list.length;list.forEach((o,i)=>o.y=-72+i*(124/(n-1)));}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,Ln=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" id="lead${o.p.n}" x1="${r1(bx+dx/Ln*8.5)}" y1="${r1(by+dy/Ln*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}" data-bx="${bx}" data-by="${r1(by)}"/><circle class="dot" id="dot${o.p.n}" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+  }
+  s+=co;
+  svg.innerHTML=s;
+  leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+}
+const svg=document.getElementById('rig');
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+function moveLead(n,pt){const ld=$('lead'+n),dt=$('dot'+n);if(!ld)return;const q=P(...pt),bx=+ld.dataset.bx,by=+ld.dataset.by,dx=q[0]-bx,dy=q[1]-by,L=Math.hypot(dx,dy)||1;
+  ld.setAttribute('x1',r1(bx+dx/L*8.5));ld.setAttribute('y1',r1(by+dy/L*8.5));ld.setAttribute('x2',r1(q[0]));ld.setAttribute('y2',r1(q[1]));dt.setAttribute('cx',r1(q[0]));dt.setAttribute('cy',r1(q[1]));}
+
+// ---------- model ----------
+let act=45,stuck=false;
+function solve(t,a,o){o=o||{};const v=VT[t],pv=o.pv??+$('tw').value,dp=o.dp??+$('dp').value,seat=o.seat??$('seat').checked;
+  const leak=seat?0.012*v.cvmax:0.0;const Cv=v.cvmax*cvFrac(t,a)+leak*Math.max(0,1-a/8);
+  const FL=flOf(t,a),FF=0.96-0.28*Math.sqrt(pv/PC),dpCh=FL*FL*(P1-FF*pv),inc=0.68*FL*FL*(P1-pv);
+  const Q=Cv*Math.sqrt(Math.min(dp,dpCh)),P2=P1-dp;
+  let reg='normal';if(P2<pv)reg='flashing';else if(dp>=dpCh)reg='choked';else if(dp>inc)reg='cavitating';
+  return {Cv,FL,dpCh,inc,Q,P2,reg,pv,dp};
+}
+function torque(t,a,dp,brk){const v=VT[t];const seat=(a<6?v.seatT*(1-a/6):0)*(brk?1.9:1);const g=t==='bfv'?Math.pow(a/75,2)*Math.exp(1-Math.pow(a/75,2)):a/90;const dyn=v.dynT*g*dp/40;const bear=10*dp/40;return seat+dyn+bear+8;}
+// ---------- drawing ----------
+function drawClosure(a){
+  const phi=a*D,b=vt==='bfv';let g='',gb='';
+  if(b){const d=[Math.sin(phi),-Math.cos(phi)];
+    const back=[];for(let i=0;i<=24;i++){const t=Math.PI*i/24;const w=RI*0.985*Math.cos(t),v=-RI*0.985*Math.sin(t);back.push([w*d[0],v,w*d[1]]);}
+    g+=poly(back,`fill="#B89420" ${ES}`);
+    const th=1.3,nx=d[1],nz=-d[0];
+    const sec=[[-RI*d[0]-th*nx,0,-RI*d[1]-th*nz],[RI*d[0]-th*nx,0,RI*d[1]-th*nz],[RI*d[0]+th*nx,0,RI*d[1]+th*nz],[-RI*d[0]+th*nx,0,-RI*d[1]+th*nz]];
+    const hub=[[-6*d[0]-3.2*nx,0,-6*d[1]-3.2*nz],[6*d[0]-3.2*nx,0,6*d[1]-3.2*nz],[6*d[0]+3.2*nx,0,6*d[1]+3.2*nz],[-6*d[0]+3.2*nx,0,-6*d[1]+3.2*nz]];
+    g+=poly(sec,`fill="${BR}"`)+poly(sec,`fill="url(#hatch)" ${ES}`)+poly(hub,`fill="${BR}"`)+poly(hub,`fill="url(#hatch)" ${ES}`);
+  }else{const rb=16.6,rbore=vt==='vball'?9:10.5;
+    const c=P(0,0,0);gb=`<circle cx="${r1(c[0])}" cy="${r1(c[1])}" r="${r1(rb*1.2247)}" fill="url(#ballG)" stroke="#2a2f35" stroke-width=".5"/>`;
+    // bore channel band (back surface, darker)
+    const d=[Math.sin(phi),Math.cos(phi)],n=[Math.cos(phi),-Math.sin(phi)];
+    const band=[];const ext=Math.sqrt(rb*rb-rbore*rbore);
+    band.push([-ext*d[0]+rbore*n[0],0,-ext*d[1]+rbore*n[1]],[ext*d[0]+rbore*n[0],0,ext*d[1]+rbore*n[1]],[ext*d[0]-rbore*n[0],0,ext*d[1]-rbore*n[1]],[-ext*d[0]-rbore*n[0],0,-ext*d[1]-rbore*n[1]]);
+    g+=poly(band,`fill="#7A5F10" opacity=".85"`);
+    const open=Math.abs(Math.sin(phi))>0.15;if(open)g+=poly(band,`fill="url(#fluid)" opacity="${Math.min(.8,Math.abs(Math.sin(phi)))}"`);
+    if(vt==='vball'){const tip=[-ext*d[0],0,-ext*d[1]];
+      // V-notch edge: shade the solid wings of the leading edge
+      g+=poly([[tip[0]+rbore*n[0],0,tip[2]+rbore*n[1]],[tip[0]+rbore*n[0]+9*d[0],0,tip[2]+rbore*n[1]+9*d[1]],[tip[0]+1.5*n[0]+1*d[0],0,tip[2]+1.5*n[1]+1*d[1]]],`fill="${BR}" ${ES}`)+poly([[tip[0]-rbore*n[0],0,tip[2]-rbore*n[1]],[tip[0]-rbore*n[0]+9*d[0],0,tip[2]-rbore*n[1]+9*d[1]],[tip[0]-1.5*n[0]+1*d[0],0,tip[2]-1.5*n[1]+1*d[1]]],`fill="${BR}" ${ES}`);}
+    for(const sec of ballSection(phi,rb,rbore))if(sec.length>2)g+=poly(sec,`fill="${BR}"`)+poly(sec,`fill="url(#hatch)" ${ES}`);
+  }
+  $('cl').innerHTML=part(2,g);$('clBack').innerHTML=part(2,gb);
+  // indicator on pad face y=-40 : pointer at angle
+  const pc=[0,-40,0],len=12,sg=vt==='bfv'?-1:1;const tipP=[len*Math.sin(phi),-40,sg*len*Math.cos(phi)];
+  const q0=P(...pc),q1=P(...tipP);
+  let ig=`<line x1="${r1(q0[0])}" y1="${r1(q0[1])}" x2="${r1(q1[0])}" y2="${r1(q1[1])}" stroke="#B4235A" stroke-width="2.2" stroke-linecap="round"/>`;
+  const qs=P(-2,-40,(vt==='bfv'?-1:1)*14.5),qo=P(12.8,-40,0);
+  ig+=`<text x="${r1(qs[0])}" y="${r1(qs[1])}" font-family="IBM Plex Mono, monospace" font-size="3.4" fill="#1B1D1F" transform="matrix(${K},0.5,0,1,${r1(qs[0])},${r1(qs[1])}) translate(${-r1(qs[0])},${-r1(qs[1])})">SHUT</text>`;
+  ig+=`<text x="${r1(qo[0])}" y="${r1(qo[1])}" font-family="IBM Plex Mono, monospace" font-size="3.4" fill="#1B1D1F" transform="matrix(${K},0.5,0,1,${r1(qo[0])},${r1(qo[1])}) translate(${-r1(qo[0])},${-r1(qo[1])})">OPEN</text>`;
+  $('ind').innerHTML=part(8,ig);
+  moveLead(2,vt==='bfv'?[12*Math.sin(phi),0,-12*Math.cos(phi)]:[0,0,-12]);moveLead(8,[tipP[0],-40,tipP[2]]);
+}
+// particles
+const NP=34,pp=Array.from({length:NP},(_,i)=>({x:-74+i*148/NP,z:(Math.random()*2-1)*15,s:Math.random()<0.5?1:-1}));
+let cur=null,lastTs=performance.now();
+function lanePos(p,a){ // returns z at x for particle given opening
+  const phi=a*D;if(Math.abs(p.x)>24)return p.z;
+  if(vt==='bfv'){const tipx=p.s>0?-RI*Math.sin(phi):RI*Math.sin(phi),tipz=p.s>0?RI*Math.cos(phi):-RI*Math.cos(phi);const gz=(tipz+p.s*RI)/2;
+    const w=1-Math.abs(p.x-tipx)/24;return p.z+(gz-p.z)*Math.max(0,Math.min(1,w*1.4));}
+  const off=p.z*0.5;const t=Math.max(0,Math.min(1,1-Math.abs(p.x)/24));const along=p.x;const d=[Math.sin(phi),Math.cos(phi)];
+  const zb=along*(d[1]/Math.max(0.2,d[0]))*0+off*Math.sin(phi);return p.z+(zb-p.z)*Math.min(1,t*1.6);
+}
+function drawParticles(dt){
+  if(!cur)return;const sp=Math.min(3,cur.Q/600);let g='',bb='';
+  for(const p of pp){p.x+=dt*60*sp;if(p.x>74){p.x=-74;p.z=(Math.random()*2-1)*15;p.s=p.z>=0?1:-1;}
+    const z=lanePos(p,act);const q=P(p.x,1,z);if(sp>0.003)g+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="0.9" fill="#E8F2FB" opacity=".85"/>`;
+    if(cur.reg!=='normal'&&p.x>10&&p.x<56){const k=(p.x-10)/40;const rr=cur.reg==='flashing'?0.7+k*1.5:Math.max(0,1.9-k*2.4);
+      if(rr>0.2)bb+=`<circle cx="${r1(q[0]+1)}" cy="${r1(q[1]-1)}" r="${rr.toFixed(2)}" fill="#F4F4F2" stroke="#9AA4AE" stroke-width=".25"/>`;
+      else if(cur.reg!=='flashing')bb+=`<path d="M${r1(q[0]-1.5)},${r1(q[1])} h3 M${r1(q[0])},${r1(q[1]-1.5)} v3" stroke="#B4235A" stroke-width=".5"/>`;}}
+  $('pts').innerHTML=part(11,g);$('bub').innerHTML=bb;
+}
+function update(){
+  const cmd=+$('ang').value,lost=$('lost').checked,brk=$('brk').checked,dp=+$('dp').value;
+  const prev=act;
+  if(lost){if(cmd>act+3)act=cmd-3;else if(cmd<act-3)act=cmd+3;}else act=cmd;
+  if(brk&&prev<0.5&&cmd<9)act=0;
+  act=Math.max(0,Math.min(90,act));
+  const r=solve(vt,act);cur=r;
+  const T=torque(vt,act,dp,brk);
+  $('angV').textContent=cmd.toFixed(1)+'°';$('dpV').textContent=dp.toFixed(1)+' psi';
+  drawClosure(act);
+  $('roC').textContent=act.toFixed(1)+'° · Cv '+r.Cv.toFixed(1);
+  $('roQ').textContent=r.Q.toFixed(0)+' gpm ('+(r.Q*0.2271).toFixed(1)+' m³/h)';
+  const RN={normal:'normal',cavitating:'cavitating',choked:'choked',flashing:'flashing'};
+  $('roR').textContent=r.FL.toFixed(2)+' · '+RN[r.reg];
+  $('roT').textContent=T.toFixed(0)+' %';
+  const st=$('status'),notes=[];let cls='ok';
+  let msg=`${VT[vt].name} at ${act.toFixed(1)}°: Cv ${r.Cv.toFixed(1)} of ${VT[vt].cvmax} (${(cvFrac(vt,act)*100).toFixed(0)} %). Q = ${r.Cv.toFixed(1)} × √${Math.min(r.dp,r.dpCh).toFixed(1)} = ${r.Q.toFixed(0)} gpm. F_L ${r.FL.toFixed(2)}, ΔP choked ${r.dpCh.toFixed(1)} psi, incipient cavitation ≈ ${r.inc.toFixed(1)} psi.`;
+  if(r.reg==='cavitating'){cls='warn';notes.push('Cavitating: the low F_L at this opening means the vena contracta drops below vapor pressure even at this moderate ΔP.');}
+  if(r.reg==='choked'){cls='warn';notes.push('Choked: more ΔP gives no more flow, only more cavitation.');}
+  if(r.reg==='flashing'){cls='warn';notes.push('Flashing: P2 is below vapor pressure; vapor leaves the valve.');}
+  if(vt==='bfv'&&act>60&&act<90)notes.push('Butterfly above 60° adds little capacity for the extra rotation and is near its dynamic-torque peak.');
+  if(act<12&&act>0.5)notes.push(`Throttling very near shut (${act.toFixed(0)}°): poor resolution and seat wear. ${VT[vt].cvmax>450?'This valve may be oversized.':''}`);
+  if($('seat').checked&&act<1){cls='warn';notes.push(`Damaged seat: passes Cv ${r.Cv.toFixed(1)} when shut, ${r.Q.toFixed(0)} gpm.`);}
+  if(lost&&Math.abs(cmd-act)>0.1){cls='warn';notes.push(`Lost motion: actuator at ${cmd.toFixed(1)}° but the ${vt==='bfv'?'disc':'ball'} is at ${act.toFixed(1)}°. The difference flips with direction, which makes the loop hunt.`);}
+  if(brk&&act<0.5&&cmd>0.5){cls='warn';notes.push(`High breakaway torque: the actuator cannot unseat the ${vt==='bfv'?'disc':'ball'} until the command reaches about 9°, then it jumps open. Check seat condition and actuator sizing.`);}
+  if(T>100){cls='warn';notes.push(`Torque demand ${T.toFixed(0)} % exceeds the actuator rating.`);}
+  st.className='status '+cls;st.textContent=msg+(notes.length?' '+notes.join(' '):'');
+  chart();reSel();
+}
+function chart(){
+  const x0=48,x1=545,y0=20,y1=180,X=a=>x0+a/90*(x1-x0),YC=v=>y1-v/1300*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let v=0;v<=1300;v+=260)g+=`<line x1="${x0}" y1="${YC(v)}" x2="${x1}" y2="${YC(v)}" stroke="currentColor" opacity=".08"/><text x="${x0-4}" y="${YC(v)+3}" text-anchor="end">${v}</text>`;
+  for(let a=0;a<=90;a+=15)g+=`<text x="${X(a)}" y="${y1+13}" text-anchor="middle">${a}°</text>`;
+  g+=`<text x="${x1}" y="${y1+26}" text-anchor="end" opacity=".7">rotation</text><text x="4" y="${y0-6}" opacity=".7">Cv</text>`;
+  const cols={bfv:'#3E86C9',ball:'#3E9B5C',vball:'#B4235A'};
+  for(const t of ['bfv','ball','vball']){let d='';for(let a=0;a<=90;a+=1){d+=(a?'L':'M')+X(a).toFixed(1)+','+YC(VT[t].cvmax*cvFrac(t,a)).toFixed(1);}g+=`<path d="${d}" fill="none" stroke="${cols[t]}" stroke-width="${t===vt?2.4:1.1}" opacity="${t===vt?1:.45}"/>`;}
+  // FL line for current type, secondary scale 0.5..1
+  const YF=f=>y1-(f-0.5)/0.5*(y1-y0);let d='';for(let a=0;a<=90;a+=2)d+=(a?'L':'M')+X(a).toFixed(1)+','+YF(flOf(vt,a)).toFixed(1);
+  g+=`<path d="${d}" fill="none" stroke="#E0A100" stroke-width="1.4" stroke-dasharray="5 3"/><text x="${X(31)}" y="${YF(flOf(vt,30))-5}" fill="#B07D00">F_L (right scale 0.5–1.0)</text>`;
+  g+=`<circle cx="${X(act)}" cy="${YC(cur.Cv)}" r="4.5" fill="${cols[vt]}" stroke="#fff" stroke-width="1.5"/>`;
+  g+=`<g transform="translate(${x0+8},${y0+2})"><line x1="0" y1="4" x2="14" y2="4" stroke="${cols.bfv}" stroke-width="2"/><text x="18" y="7">butterfly</text><line x1="90" y1="4" x2="104" y2="4" stroke="${cols.ball}" stroke-width="2"/><text x="108" y="7">full ball</text><line x1="180" y1="4" x2="194" y2="4" stroke="${cols.vball}" stroke-width="2"/><text x="198" y="7">V-ball</text></g>`;
+  g+=`</g>`;$('chart').innerHTML=g;
+}
+document.querySelectorAll('[data-vt]').forEach(b=>b.addEventListener('click',()=>{vt=b.dataset.vt;document.querySelectorAll('[data-vt]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));build();update();select(sel,false);}));
+['ang','dp','tw','seat','lost','brk'].forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update);});
+function tick(ts){const dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;drawParticles(dt);requestAnimationFrame(tick);}
+build();update();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(tick);else drawParticles(0);
+select(2,false);
+})();
+</script>
+</body>
+</html>

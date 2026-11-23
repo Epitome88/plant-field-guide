@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motor Starters: Across-the-Line and Soft Start</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Motors and drives · Page 24</div>
+    <h1>Motor Starters: Across-the-Line and Soft Start</h1>
+    <p class="lede">A combination starter is the box between the bus and the motor. It holds a disconnect for isolation, a breaker for short circuits, a contactor to switch the motor, an overload relay to protect it, and a 120 V control circuit that ties it all together. This one also has a soft starter. Start the motor across the line or on a voltage ramp, then try the faults that show up on maintenance calls: low control voltage, a blown control fuse, a pitted contact, welded contacts and a mis-set overload.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#ctl">Control circuit</a><a href="#meth">Starting methods</a><a href="#ol">Overload relays</a><a href="#size">Sizing</a><a href="#maint">Maintenance</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Combination starter drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-88 -64 196 124" role="img" aria-label="Isometric cutaway of a combination motor starter with a soft starter. The enclosure has its front door removed and the right side wall ghosted. Inside are the incoming line lugs, motor circuit protector, control power transformer and fuses, main contactor with coil and auxiliary contact, soft starter with SCRs and an internal bypass contactor, overload relay, and terminal blocks with the motor leads. The disconnect handle, start and stop pushbuttons, run light and reset button are on the side wall."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bStart">Start</button>
+          <button class="btn" type="button" id="bStop">Stop</button>
+          <button class="btn" type="button" id="bRst">Reset overload</button>
+          <button class="btn" type="button" id="bBrk">Open disconnect</button>
+        </div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Starting method">
+            <button type="button" data-md="dol" aria-pressed="true">Across the line</button>
+            <button type="button" data-md="ss" aria-pressed="false">Soft start</button>
+          </div>
+          <div class="seg" role="group" aria-label="Driven load">
+            <button type="button" data-lt="pu" aria-pressed="true">Pump</button>
+            <button type="button" data-lt="cv" aria-pressed="false">Loaded conveyor</button>
+          </div>
+        </div>
+        <label for="ld">Load</label>
+        <div class="ctl-row"><input id="ld" type="range" min="20" max="130" step="5" value="80"><b class="result" id="ldV">—</b></div>
+        <label for="iv">Soft start: initial voltage</label>
+        <div class="ctl-row"><input id="iv" type="range" min="20" max="80" step="5" value="40"><b class="result" id="ivV">—</b></div>
+        <label for="rt">Soft start: ramp time</label>
+        <div class="ctl-row"><input id="rt" type="range" min="1" max="20" step="1" value="8"><b class="result" id="rtV">—</b></div>
+        <label for="cl">Soft start: current limit</label>
+        <div class="ctl-row"><input id="cl" type="range" min="150" max="500" step="25" value="350"><b class="result" id="clV">—</b></div>
+        <label for="os">Overload relay dial</label>
+        <div class="ctl-row"><input id="os" type="range" min="40" max="90" step="1" value="60"><b class="result" id="osV">—</b></div>
+        <label for="cv">Control voltage</label>
+        <div class="ctl-row"><input id="cv" type="range" min="60" max="110" step="1" value="100"><b class="result" id="cvV">—</b></div>
+        <div class="cfg">
+          <label for="cf"><input id="cf" type="checkbox"> Control fuse blown</label>
+          <label for="pc"><input id="pc" type="checkbox"> One contact badly pitted</label>
+          <label for="wd"><input id="wd" type="checkbox"> Two contacts welded shut</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Motor speed</span><b id="roS">—</b></div>
+          <div class="ro"><span>Line current (A, B, C)</span><b id="roI">—</b></div>
+          <div class="ro"><span>Voltage: bus · motor</span><b id="roV">—</b></div>
+          <div class="ro"><span>Contactor · coil V</span><b id="roC">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 260" width="100%" role="img" aria-label="Trend of motor current and speed over the last 20 seconds, and the three-wire control rung with live contacts highlighted when they pass power"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Isolate and protect.</b> The <button class="ref" data-p="3" type="button">motor circuit protector</button> isolates the starter and clears short circuits. Its <button class="ref" data-p="4" type="button">handle</button> is interlocked with the door.</p></li>
+        <li><p><b>Switch.</b> When the <button class="ref" data-p="8" type="button">coil</button> is energised it pulls in the <button class="ref" data-p="7" type="button">contactor</button>: three power poles close and the motor gets voltage.</p></li>
+        <li><p><b>Ramp (soft start).</b> The <button class="ref" data-p="10" type="button">soft starter's</button> back-to-back SCRs chop each half-cycle to raise voltage gradually. At full speed the <button class="ref" data-p="11" type="button">bypass contactor</button> closes so the SCRs don't make heat while the motor runs.</p></li>
+        <li><p><b>Protect the motor.</b> The <button class="ref" data-p="12" type="button">overload relay</button> models motor heating from current. When it trips, it opens a contact in the coil circuit. It doesn't interrupt the power itself.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="ctl">
+      <h2>Three-wire control</h2>
+      <ul class="tight">
+        <li><b>Stop</b> (normally closed) → <b>Start</b> (normally open) in parallel with the <b>M auxiliary contact</b> → <b>OL contact</b> → <b>M coil</b>.</li>
+        <li>Pressing Start energises the coil. The auxiliary contact then <b>seals in</b> around the Start button, so it keeps running after you let go.</li>
+        <li>If power is lost, the seal opens and the motor <b>stays off</b> when power returns. That's <b>low-voltage protection</b>. Two-wire control (a float or pressure switch) restarts on its own.</li>
+        <li>Stop buttons and OL contacts are normally closed, so a broken wire fails safe (stops the motor).</li>
+        <li>The control transformer is fused on the secondary, and one side is grounded so a ground fault blows the fuse instead of starting the motor.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="meth">
+      <h2>Starting methods compared</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Method</th><th>Starting current</th><th>Starting torque</th><th>Use it for</th><th>Watch out for</th></tr></thead>
+        <tbody>
+          <tr><td>Across the line (DOL)</td><td>600–700%</td><td>Full (150–250%)</td><td>Most motors on a stiff supply</td><td>Voltage dip, belt slip, water hammer</td></tr>
+          <tr><td>Wye-delta</td><td>About 33% of DOL</td><td>33%</td><td>Light starts (fans, centrifugal compressors)</td><td>Current spike at transition (open transition)</td></tr>
+          <tr><td>Autotransformer</td><td>42–64% of DOL</td><td>42–64%</td><td>Large pumps on a weak supply</td><td>Size, cost, taps</td></tr>
+          <tr><td>Soft starter</td><td>200–450% (set)</td><td>Falls with V²</td><td>Pumps (soft stop prevents water hammer), conveyors</td><td>Can't start heavy loads at low current; SCR heat; harmonics during ramp</td></tr>
+          <tr><td>VFD (page 25)</td><td>100–150%</td><td>Full torque at low speed</td><td>Variable speed, high-inertia or frequent starts</td><td>Cost, harmonics, bearing currents</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="ol">
+      <h2>Overload relays</h2>
+      <ul class="tight">
+        <li><b>Trip class</b> is the maximum trip time at 600% current: class 10 trips within 10 s, class 20 within 20 s (for high-inertia loads), and class 30 within 30 s.</li>
+        <li><b>Setting:</b> NEC 430.32 allows up to 125% of nameplate FLA for motors with a 1.15 service factor or 40 °C rise, and 115% for others. Most electronic relays are dialled to FLA, and the relay applies its own pickup.</li>
+        <li><b>Types:</b> bimetal (heater elements sized to FLA), eutectic alloy (melting pot) and electronic, which adds phase-loss and unbalance trips and keeps a thermal memory.</li>
+        <li>An overload relay won't clear a short circuit. That's the breaker's job.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="size">
+      <h2>Sizing a starter</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>NEMA size</th><th>Max hp at 460 V</th><th>Continuous A</th></tr></thead>
+        <tbody>
+          <tr><td>00</td><td>2</td><td>9</td></tr>
+          <tr><td>0</td><td>5</td><td>18</td></tr>
+          <tr><td>1</td><td>10</td><td>27</td></tr>
+          <tr><td>2</td><td>25</td><td>45</td></tr>
+          <tr><td>3</td><td>50</td><td>90</td></tr>
+          <tr><td>4</td><td>100</td><td>135</td></tr>
+          <tr><td>5</td><td>200</td><td>270</td></tr>
+        </tbody>
+      </table></div>
+      <p>IEC contactors are rated by utilisation category: <b>AC-3</b> for normal starting and stopping, <b>AC-4</b> for plugging and inching, which needs a much bigger contactor. Use IEC ratings to pick contactors for jogging duty.</p>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li><b>Infrared scan</b> under load: hot lugs and poles show before they fail. Compare phases to each other.</li>
+        <li><b>Contacts:</b> silver-alloy contacts look dark and rough in normal use, so don't file them. Replace them as a set when much of the silver is gone.</li>
+        <li><b>Retorque</b> power terminations to the maker's values. A loose lug is the most common cause of a burned starter.</li>
+        <li>Check coil voltage while the contactor is pulling in; it should be at least 85% of rated.</li>
+        <li>Test the overload trip with a test button or a primary injection set.</li>
+        <li>Clean soft starter heat-sink fans and filters.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>NEC Article 430</td><td>Motor circuits, controllers, overload and short-circuit protection</td></tr>
+          <tr><td>NEMA ICS 2</td><td>Controllers, contactors and overload relays</td></tr>
+          <tr><td>UL 508 / UL 60947-4-1</td><td>Industrial control equipment</td></tr>
+          <tr><td>IEC 60947-4-1/-4-2</td><td>Contactors, starters and semiconductor (soft) starters</td></tr>
+          <tr><td>NFPA 70E</td><td>Electrical safety, arc flash, energised work</td></tr>
+          <tr><td>NFPA 70B</td><td>Electrical equipment maintenance</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Nothing happens on Start</td><td>Control fuse; OL tripped; open Stop circuit; coil open</td><td>120 V at the coil (A1-A2) while pressing Start</td></tr>
+          <tr><td class="sym">Runs only while Start is held</td><td>Aux seal-in contact or wire</td><td>Aux contact (13-14) closing</td></tr>
+          <tr><td class="sym">Contactor chatters or buzzes</td><td>Low control voltage; dip on start; loose wire; dirty pole faces</td><td>Coil voltage during pull-in</td></tr>
+          <tr><td class="sym">Won't stop with Stop</td><td>Welded contacts; Start or Stop shorted; backfeed</td><td>Open the disconnect, then test each pole</td></tr>
+          <tr><td class="sym">One phase hot or high current</td><td>Pitted contact; loose lug</td><td>IR scan; voltage drop across each pole under load</td></tr>
+          <tr><td class="sym">Nuisance OL trips</td><td>Dial below FLA; wrong trip class; long acceleration</td><td>Dial setting vs nameplate; actual amps</td></tr>
+          <tr><td class="sym">Soft starter won't get the motor up to speed</td><td>Initial voltage or current limit set too low for the load</td><td>Starting torque needed vs V²</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">A starter bucket is an arc-flash hazard. Open the disconnect, lock it out and test for absence of voltage before you touch anything inside. The handle can fail, so test anyway. Control circuits can be fed from outside the bucket (interlocks, PLC outputs), so look for yellow wires and "foreign voltage" labels. Never cheat the door interlock to look at a running starter; use an IR window or test points. Welded contacts mean the Stop button won't stop the motor, so always isolate at the disconnect.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and one-line symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#7A4A2A"></i>Phase A (brown)</li>
+        <li><i style="background:#E08A2A"></i>Phase B (orange)</li>
+        <li><i style="background:#D8B830"></i>Phase C (yellow)</li>
+        <li><i style="background:#D24A3C"></i>120 V control wiring</li>
+        <li><i style="background:#2F9E5B"></i>Energised coil, live rung</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="96" viewBox="0 0 220 96" aria-label="Starter symbols: coil, normally open and normally closed contacts, and overload">
+          <g fill="none" stroke="currentColor" stroke-width="2"><circle cx="30" cy="40" r="14"/><line x1="70" y1="25" x2="70" y2="55"/><line x1="84" y1="25" x2="84" y2="55"/><line x1="120" y1="25" x2="120" y2="55"/><line x1="134" y1="25" x2="134" y2="55"/><line x1="116" y1="58" x2="138" y2="22"/><path d="M170 40 q6 -12 12 0 q6 12 12 0"/></g>
+          <g font-size="11" text-anchor="middle" fill="currentColor"><text x="30" y="44">M</text><text x="30" y="80">coil</text><text x="77" y="80">NO</text><text x="127" y="80">NC</text><text x="182" y="80">OL</text></g>
+        </svg>
+        <p>In ladder diagrams, a circle is a coil and parallel lines are contacts; a slash means normally closed. On one-lines, a combination starter is drawn as a breaker or fused disconnect, a contactor (M) and an overload relay feeding the motor circle.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 50 hp, 460 V motor on a size 3 combination starter: 60 A full load. The supply is fairly weak (about 9% dip at locked-rotor current) to show voltage dip. Times are compressed. Figures are illustrative.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=2.6;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+const PH=['#7A4A2A','#E08A2A','#D8B830'],CTL='#D24A3C',ON='#2F9E5B',GRY='#B9C1C9';
+initSvg(null);
+CO={L:-80,R:98,top:-58,bot:54,gap:14.5};
+const FLA=60,NS=1800;
+const S={lt:'pu',brk:true,arm:false,stopT:0,startT:0,s:1,t:0,ph:0,ol:0,olTrip:false,md:'dol',vss:0.4,byp:false,I:[0,0,0],Vb:1,Vm:0,Vc:1,chT:0,chat:false,arcs:0,trI:[],trN:[],trT:0,pole:40,cmd:false};
+const cfg=()=>({ld:+$('ld').value,iv:+$('iv').value/100,rt:+$('rt').value,cl:+$('cl').value,os:+$('os').value,cv:+$('cv').value/100,cf:$('cf').checked,pc:$('pc').checked,wd:$('wd').checked});
+PARTS=[
+{n:1,name:'Enclosure',c:'#C8CDD2',a:()=>[-13,-4,10],does:'Steel box that keeps out dust, water and fingers. Here the door is removed and the right wall is ghosted so you can see in.',fails:'Door left open or gaskets torn: dust and moisture get on contacts. Missing knockout plugs let in rodents.',tip:'In an MCC each starter is a withdrawable "bucket" stabbed onto the vertical bus.',spec:'NEMA 12 (indoor, dust-tight); NEMA 4X for washdown.'},
+{n:2,name:'Line terminals',c:PH[0],a:()=>[-6,-5,11],does:'Lugs where the incoming three-phase feeders land.',fails:'Loose or under-torqued lugs heat, oxidise and burn. This is the number-one starter failure.',tip:'Use the torque value on the label and an IR scan under load. Compare phases to each other.',spec:'Copper or Al-rated lugs, 75 °C.'},
+{n:3,name:'Motor circuit protector',c:'#3A4048',a:()=>[-6,-3,8],does:'Instantaneous-trip breaker sized to the starting current. It clears short circuits and ground faults, and also serves as the disconnect.',fails:'Set too low: trips on start inrush. Set too high: a fault isn\'t cleared fast enough.',tip:'An MCP is only listed as part of a tested combination with a specific starter and overload relay.',spec:'100 A frame, magnetic trip adjustable 7–13× FLA.'},
+{n:4,name:'Disconnect handle',c:'#E2C25A',a:()=>[13.6,-4.5,8.5],does:'Operates the breaker through the side wall. It interlocks with the door and has a padlock hasp.',fails:'Linkage bent or out of adjustment: the handle reads OFF while the breaker is still ON.',tip:'That is why you always test for absence of voltage after locking out.',spec:'Lockable with up to three padlocks.'},
+{n:5,name:'Control power transformer',c:'#6E7F90',a:()=>[4.5,-3.5,9],does:'Steps 480 V down to 120 V for the coil, pushbuttons and pilot light.',fails:'Undersized: voltage sags when the coil inrushes and the contactor chatters.',tip:'Size it for the coil\'s inrush VA, not its sealed VA.',spec:'150 VA, 480:120 V.'},
+{n:6,name:'Control fuses',c:'#C8D0D7',a:()=>[9.5,-3.5,8.8],does:'Protect the transformer primary and the 120 V control circuit.',fails:'A blown secondary fuse kills the whole control circuit: nothing happens on Start.',tip:'Measure across the fuse with power on: line voltage across a fuse means it\'s open.',spec:'Class CC, 2 A primary, 1.6 A secondary.'},
+{n:7,name:'Main contactor',c:'#4E7DB0',a:()=>[-6,-2.5,3.5],does:'Three spring-loaded power poles that close when the coil pulls the armature in and open by spring when the coil drops out.',fails:'Pitted or eroded contacts run hot on one phase. Contacts can also weld shut after a short circuit or heavy chatter.',tip:'Measure millivolt drop across each pole under load. One pole much higher than the others is a bad contact.',spec:'NEMA size 3, 90 A.'},
+{n:8,name:'Coil',c:'#2F9E5B',a:()=>[-8.5,-2.5,1.5],does:'Electromagnet that pulls in the armature. It has to see at least 85% of rated voltage to pull in reliably.',fails:'Low voltage: chatters or hums and burns out. An open coil does nothing.',tip:'Check volts at A1–A2 while someone presses Start, not just at the transformer.',spec:'120 V AC; about 200 VA inrush, 20 VA sealed.'},
+{n:9,name:'Auxiliary contact',c:'#C8D0D7',a:()=>[-1.3,-3,3],does:'A small normally open contact that moves with the armature. It seals in around the Start button and feeds the run light or a PLC input.',fails:'Bad aux contact: the motor runs only while you hold Start.',tip:'Terminals 13–14 are normally open, 21–22 normally closed.',spec:'10 A, 1 NO + 1 NC.'},
+{n:10,name:'Soft starter',c:'#3A4048',a:()=>[-6,-2,-3.5],does:'Back-to-back SCR pairs on each phase. They delay firing in each half-cycle to raise the motor voltage from an initial value to full, holding current under a set limit.',fails:'A shorted SCR causes single phasing or a "shorted SCR" fault. A clogged heat sink overheats it.',tip:'Torque falls with the square of voltage. At 40% voltage you get only 16% of full-voltage torque.',spec:'Starts at 20–80% voltage, 1–30 s ramp, 150–500% current limit.'},
+{n:11,name:'Bypass contactor',c:'#4E7DB0',a:()=>[1.5,-3,-3.8],does:'Closes when the motor reaches speed so the current skips the SCRs, which would otherwise dissipate about 1 W per amp per phase.',fails:'Bypass fails to close: the soft starter overheats and trips.',tip:'Many soft starters have the bypass built in. Watch for the bypass-closed indication.',spec:'AC-1 rated.'},
+{n:12,name:'Overload relay',c:'#C9A227',a:()=>[-6.5,-3,-8.5],does:'Models motor heating from current. When the model says the motor is too hot it opens its normally closed contact (95–96) in the coil circuit.',fails:'Dial set wrong: nuisance trips (too low) or no protection (too high). Bimetal heaters in the wrong size do the same.',tip:'Set it to nameplate FLA. Don\'t keep turning it up to stop trips; find out why it\'s tripping.',spec:'Electronic, class 10, 30–90 A, phase-loss trip.'},
+{n:13,name:'Terminal blocks and motor leads',c:'#8E99A4',a:()=>[-1,-4,-11],does:'Land the motor leads (T1, T2, T3) and the field control wiring.',fails:'Loose screws, wrong ferrules, wires nicked when stripping.',tip:'Swap any two motor leads to reverse rotation. Bump-test direction before coupling.',spec:'T1–T3 power, 1–20 control.'},
+{n:14,name:'Start and stop pushbuttons',c:'#2F9E5B',a:()=>[13.5,-3.5,2.7],does:'Stop is normally closed and Start is normally open. Together with the aux contact they make three-wire control.',fails:'A broken Stop wire stops the motor, which is fail-safe. A shorted Start runs it on its own, which is not.',tip:'An E-stop should drop a safety relay, not just the coil circuit, where risk assessment requires it.',spec:'22 mm, NEMA 4X.'},
+{n:15,name:'Run light and reset',c:'#5FBF85',a:()=>[13.5,-3.5,-2.3],does:'The green light shows the contactor is closed. The blue button resets the overload relay through the side wall.',fails:'Burnt-out lamp: the motor looks off when it isn\'t. Use LED lamps and a push-to-test.',tip:'A run light shows the coil is energised, not that the motor is turning.',spec:'120 V LED.'}
+];
+wireUI();legend();
+seg('data-md',v=>{S.md=v;});seg('data-lt',v=>{S.lt=v;});
+$('bStart').addEventListener('click',()=>{S.startT=0.6;});
+$('bStop').addEventListener('click',()=>{S.stopT=0.6;});
+$('bRst').addEventListener('click',()=>{if(S.ol<0.6){S.olTrip=false;}else S.rstMsg=2.5;});
+$('bBrk').addEventListener('click',()=>{S.brk=!S.brk;$('bBrk').textContent=S.brk?'Open disconnect':'Close disconnect';});
+function Tm(s,V){s=Math.max(1e-4,s);const sm=0.0665;return (2*2.5/(s/sm+sm/s)+1.6*s*s)*V*V;}
+function Ic(s,V){const a=0.0863;const Ir=V*350*s/Math.sqrt(s*s+a*a);const Im=0.33*FLA*V*V;return Math.sqrt(Ir*Ir+Im*Im);}
+function TL(s,c){const n=1-s;const L=c.ld/100;return S.lt==='cv'?L*(0.35+0.65*Math.min(1,n*5)):L*(0.08+0.92*n*n);}
+// ---------- model ----------
+function step(dt){const c=cfg();S.t+=dt;S.startT=Math.max(0,S.startT-dt);S.stopT=Math.max(0,S.stopT-dt);S.rstMsg=Math.max(0,(S.rstMsg||0)-dt);
+  // control circuit
+  const ctl=S.brk&&!c.cf;S.Vc=ctl?c.cv*(1-(1-S.Vb)*1.0):0;
+  const cmd=ctl&&S.stopT<=0&&!S.olTrip&&(S.startT>0||S.arm||S.chat);S.cmd=cmd;
+  S.chat=false;
+  if(cmd){if(S.Vc>=0.85)S.arm=true;else if(S.Vc>=0.6){S.chat=true;S.chT+=dt;if(S.chT>0.07){S.chT=0;S.arm=!S.arm;S.arcs++;}}else S.arm=false;}
+  else S.arm=false;
+  // power poles
+  if(!c.wd)S.wl=false;else if(S.arm)S.wl=true;const closed=S.arm;
+  let ph=[closed||S.wl,closed||S.wl,closed];
+  if(!S.brk)ph=[false,false,false];
+  const nClosed=ph.filter(x=>x).length;const live=nClosed===3,sp=nClosed===2;
+  // soft starter
+  if(S.md==='ss'&&live){if(!S.byp){const tgt=c.iv+(1-c.iv)*Math.min(1,(S.rampT||0)/c.rt);S.rampT=(S.rampT||0)+dt;
+      S.vss=Math.min(tgt,S.vss+dt*2);const Inow=Ic(S.s,Math.max(0.05,S.vss)*S.Vb);const lim=c.cl/100*FLA;if(Inow>lim)S.vss=Math.max(0.05,S.vss*lim/Inow);S.ilim=Inow>=lim*0.98;
+      if(S.vss>=0.985&&S.s<0.04)S.byp=true;}}
+  else{S.byp=false;S.rampT=0;S.vss=c.iv;}
+  const Vapp=(S.md==='ss'&&!S.byp)?S.vss:1;
+  // motor
+  const V=S.Vb*Vapp*(c.pc?0.985:1);S.Vm=(live||sp)?V:0;
+  let tm=0;if(live)tm=Tm(S.s,V);else if(sp)tm=Tm(S.s,V)*(S.s<0.5?0.58:0.03);
+  const tl=TL(S.s,c);
+  if(live||sp)S.s=Math.max(0.0005,Math.min(1,S.s-(tm-tl)*dt/0.6));else S.s=Math.min(1,S.s+dt*0.45);
+  let I=(live||sp)?Ic(S.s,V):0;let Ia=I,Ib=I,Icc=I;
+  if(sp){Ia=I*1.73;Ib=I*1.73;Icc=0;}else if(live&&c.pc){Ia=I*1.18;Ib=I*0.92;Icc=I*0.92;}
+  S.I=[Ia,Ib,Icc];const Imax=Math.max(Ia,Ib,Icc);
+  // supply dip (weak source)
+  const tgtVb=1-0.015*((Ia+Ib+Icc)/3)/FLA;S.Vb+=(tgtVb-S.Vb)*Math.min(1,dt*20);
+  // overload relay: electronic, class 10, pickup 115% of dial, phase loss
+  const ratio=Imax/(c.os*1.15);
+  if(ratio>1)S.ol=Math.min(1,S.ol+dt*(ratio*ratio-1)/(S.s>0.2?240:35));else S.ol=Math.max(0,S.ol-dt*0.02);
+  if(sp&&Imax>5)S.ol=Math.min(1,S.ol+dt*0.12);
+  if(S.ol>=1)S.olTrip=true;
+  // contact heating
+  S.pole+=((40+(c.pc?Math.pow(Ia/FLA,2)*70:Math.pow(Imax/FLA,2)*8))-S.pole)*dt*0.08;
+  if(!RM)S.ph+=dt*(1-S.s)*8;
+  if(S.t-S.trT>0.1){S.trT=S.t;S.trI.push(Imax);S.trN.push((1-S.s)*NS);if(S.trI.length>200){S.trI.shift();S.trN.shift();}}
+  S.live=live;S.sp=sp;S.Imax=Imax;}
+// ---------- chart ----------
+function chart(){const c=cfg();let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  const x0=40,x1=290,y0=16,y1=150;
+  for(const v of [0,100,200,300,400]){const y=y1-v/400*(y1-y0);g+=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="currentColor" opacity=".07"/><text x="${x0-4}" y="${y+3}" text-anchor="end">${v}</text>`;}
+  const yfl=y1-c.os*1.15/400*(y1-y0);g+=`<line x1="${x0}" y1="${yfl}" x2="${x1}" y2="${yfl}" stroke="#B4235A" stroke-dasharray="3 3"/><text x="${x1}" y="${yfl-3}" text-anchor="end" fill="#B4235A">OL pickup ${Math.round(c.os*1.15)} A</text>`;
+  if(S.md==='ss'){const yc=y1-c.cl/100*FLA/400*(y1-y0);g+=`<line x1="${x0}" y1="${yc}" x2="${x1}" y2="${yc}" stroke="#8E6FC1" stroke-dasharray="2 4"/><text x="${x0+2}" y="${yc-3}" fill="#8E6FC1">current limit</text>`;}
+  g=trend(g,S.trN.map(n=>n/1800*400),x0,x1,y0,y1,0,400,'#3E86C9',1.6);
+  g=trend(g,S.trI,x0,x1,y0,y1,0,400,'#E0533A',2);
+  g+=`<text x="${x0}" y="${y0-5}" fill="#E0533A">current, A</text><text x="${x0+80}" y="${y0-5}" fill="#3E86C9">speed (0–1800 rpm)</text><text x="${(x0+x1)/2}" y="${y1+14}" text-anchor="middle" opacity=".7">last 20 s</text>`;
+  g+=`<rect x="${x0}" y="${y1+24}" width="${(x1-x0)*S.ol}" height="7" fill="#B4235A"/><rect x="${x0}" y="${y1+24}" width="${x1-x0}" height="7" fill="none" stroke="currentColor" opacity=".4"/><text x="${x0}" y="${y1+42}">overload relay thermal model</text>`;
+  // ladder rung
+  const lx0=320,lx1=548,ry=50,ry2=124;const ctl=S.brk&&!c.cf;
+  const hot=(b,col)=>b?(col||ON):'currentColor';
+  const stopOK=S.stopT<=0,olOK=!S.olTrip,stA=S.startT>0;
+  const p1=ctl,p2=p1&&stopOK,p3=p2&&(stA||S.arm),p4=p3&&olOK;
+  g+=`<text x="${lx0}" y="${ry-34}" opacity=".8">120 V control rung</text>`;
+  g+=`<line x1="${lx0}" y1="${ry-22}" x2="${lx0}" y2="${ry2+40}" stroke="${hot(p1)}" stroke-width="2"/><line x1="${lx1}" y1="${ry-22}" x2="${lx1}" y2="${ry2+40}" stroke="currentColor" stroke-width="2"/>`;
+  g+=`<text x="${lx0}" y="${ry-26}" text-anchor="middle">X1${c.cf?' (fuse open)':''}</text><text x="${lx1}" y="${ry-26}" text-anchor="middle">X2</text>`;
+  const ct=(x,y,nc,closedNow,lab,live)=>{const col=live?ON:'currentColor';return `<line x1="${x}" y1="${y-8}" x2="${x}" y2="${y+8}" stroke="${col}" stroke-width="2"/><line x1="${x+8}" y1="${y-8}" x2="${x+8}" y2="${y+8}" stroke="${col}" stroke-width="2"/>${nc?`<line x1="${x-2}" y1="${y+9}" x2="${x+10}" y2="${y-9}" stroke="${col}" stroke-width="1.5"/>`:''}${closedNow?`<rect x="${x}" y="${y-2}" width="8" height="4" fill="${col}"/>`:''}<text x="${x+4}" y="${y+22}" text-anchor="middle">${lab}</text>`;};
+  g+=`<line x1="${lx0}" y1="${ry}" x2="${lx0+22}" y2="${ry}" stroke="${hot(p1)}" stroke-width="2"/>`+ct(lx0+22,ry,true,stopOK,'Stop',p1)+`<line x1="${lx0+30}" y1="${ry}" x2="${lx0+60}" y2="${ry}" stroke="${hot(p2)}" stroke-width="2"/>`;
+  g+=ct(lx0+60,ry,false,stA,'Start',p2)+`<line x1="${lx0+68}" y1="${ry}" x2="${lx0+100}" y2="${ry}" stroke="${hot(p2&&stA||p3)}" stroke-width="2"/>`;
+  g+=`<path d="M${lx0+50} ${ry} V${ry+42} H${lx0+60} M${lx0+68} ${ry+42} H${lx0+90} V${ry}" fill="none" stroke="${hot(p2&&S.arm)}" stroke-width="2"/>`+ct(lx0+60,ry+42,false,S.arm,'M aux',p2);
+  g+=ct(lx0+100,ry,true,olOK,'OL',p3)+`<line x1="${lx0+108}" y1="${ry}" x2="${lx0+150}" y2="${ry}" stroke="${hot(p4)}" stroke-width="2"/>`;
+  g+=`<circle cx="${lx0+162}" cy="${ry}" r="12" fill="${S.arm?'#5FBF85':'none'}" stroke="${hot(p4,S.chat?'#E08A2A':ON)}" stroke-width="2"/><text x="${lx0+162}" y="${ry+4}" text-anchor="middle" font-weight="700">M</text><line x1="${lx0+174}" y1="${ry}" x2="${lx1}" y2="${ry}" stroke="currentColor" stroke-width="2"/>`;
+  g+=`<line x1="${lx0}" y1="${ry2+20}" x2="${lx0+60}" y2="${ry2+20}" stroke="${hot(p1)}" stroke-width="2"/>`+ct(lx0+60,ry2+20,false,S.arm,'M',p1)+`<line x1="${lx0+68}" y1="${ry2+20}" x2="${lx0+150}" y2="${ry2+20}" stroke="${hot(p1&&S.arm)}" stroke-width="2"/><circle cx="${lx0+162}" cy="${ry2+20}" r="10" fill="${S.arm&&p1?'#5FBF85':'none'}" stroke="currentColor" stroke-width="2"/><text x="${lx0+162}" y="${ry2+44}" text-anchor="middle">run light</text><line x1="${lx0+172}" y1="${ry2+20}" x2="${lx1}" y2="${ry2+20}" stroke="currentColor" stroke-width="2"/>`;
+  g+=`<text x="${lx0}" y="${ry2+66}">coil ${Math.round(S.Vc*120)} V · pull-in 102 V</text>`;
+  $('chart').innerHTML=g+'</g>';}
+// ---------- drawing ----------
+const X0=-13,X1=13,YB=-7,Z0=-12,Z1=12;
+function draw(){const c=cfg();let g='';const fl=S.Imax>1&&!RM;const fp=S.t*30;
+  // enclosure: back wall, left wall interior, floor, top cut edge
+  g+=part(1,polyS([[X0,YB,Z0],[X1,YB,Z0],[X1,YB,Z1],[X0,YB,Z1]],`fill="#E3E6E9" ${ES}`)+polyS([[X0,YB,Z0],[X0,0,Z0],[X0,0,Z1],[X0,YB,Z1]],`fill="#C8CDD2" ${ES}`)+polyS([[X0,YB,Z0],[X1,YB,Z0],[X1,0,Z0],[X0,0,Z0]],`fill="#D5D9DD" ${ES}`)
+    +boxS(X0-0.6,X0,YB-0.6,0,Z0-0.6,Z1+0.6,['#B9C1C9','#9AA4AE','#A9B2BA'])+boxS(X0,X1+0.6,YB-0.6,YB,Z1,Z1+0.6,['#B9C1C9','#9AA4AE','#A9B2BA'])
+    +polyS([[X0+0.5,YB,Z0+0.5],[X1-0.5,YB,Z0+0.5],[X1-0.5,YB,Z1-0.5],[X0+0.5,YB,Z1-0.5]],`fill="#F2F0EA" stroke="#B9C1C9" stroke-width=".4"`));
+  // conduit hubs
+  g+=part(2,polyS(zCyl(-6,-4.5,1.1,Z1,Z1+3),`fill="#8E99A4" ${ES}`)+polyS(zEnd(-6,-4.5,Z1+3,1.1),`fill="#5B6670" ${ES}`));
+  // line wires from hub to lugs
+  const PX=[-8.6,-6,-3.4];
+  PX.forEach((x,i)=>{g+=pipe([[-6+(i-1)*0.5,-4.5,Z1+2],[-6+(i-1)*0.5,-4.5,Z1-0.3],[x,-4.6,11.6],[x,-4.6,10.9]],PH[i],1.3);});
+  // breaker
+  g+=part(3,boxS(-10,-2,YB+0.3,-3,6,10.6,['#5B6670','#3A4048','#4A525C'])+tYp(-6,-3,8.6,'MCP 100A',1.6,'#E3E6E9')+boxS(-6.8,-5.2,-3.6,-2.6,7.3,8.2,[S.brk?'#C9A227':'#8E99A4','#9C7C17','#B08D1C'])+tYp(-6,-2.6,6.6,S.brk?'ON':'OFF',1.4,S.brk?'#E2C25A':'#C8D0D7'));
+  g+=part(2,PX.map((x,i)=>boxS(x-0.7,x+0.7,-5.4,-3.6,10.6,11.2,['#DCC06A','#B08D1C','#C9A227'])).join(''));
+  // linkage to handle
+  g+=part(4,polyS(xCyl(-2,13,-4.5,8.5,0.3),`fill="#7E8893" ${ES}`));
+  // breaker → contactor wires
+  const live=S.brk;PX.forEach((x,i)=>{g+=pipe([[x,-4.6,6],[x,-4.6,5]],PH[i],1.3);});
+  // contactor
+  const armC=S.arm?'#2F9E5B':(S.chat?'#E08A2A':'#4E7DB0');
+  g+=part(7,boxS(-10,-2,YB+0.3,-2.5,0.6,5,['#6E9BC9','#3D6A99','#4E7DB0'])+PX.map((x,i)=>{const pit=c.pc&&i===0;return polyS([[x-0.8,-2.5,2.9],[x+0.8,-2.5,2.9],[x+0.8,-2.5,4.4],[x-0.8,-2.5,4.4]],`fill="${pit?lerpC('#3A4048','#E0533A',(S.pole-40)/80):'#2A3036'}" ${ES}`)+polyS([[x-0.6,-2.5,(S.arm||(S.wl&&i<2))?3.3:3.9],[x+0.6,-2.5,(S.arm||(S.wl&&i<2))?3.3:3.9],[x+0.6,-2.5,(S.arm||(S.wl&&i<2))?3.6:4.2],[x-0.6,-2.5,(S.arm||(S.wl&&i<2))?3.6:4.2]],`fill="${S.wl&&i<2?'#E0533A':'#DCC06A'}"`);}).join('')+tYp(-6,-2.5,5.1,'M',1.6,'#fff'));
+  g+=part(8,polyS([[-9.4,-2.5,0.9],[-6.6,-2.5,0.9],[-6.6,-2.5,2.3],[-9.4,-2.5,2.3]],`fill="${armC}" ${ES}`)+tYp(-8,-2.5,1.25,'A1 A2',1.1,'#fff'));
+  g+=part(9,boxS(-2,-0.6,YB+0.6,-3,1.4,4.6,['#E3E6E9','#A3ADB7','#C8D0D7'])+tXp(-0.6,-4.5,3,'13-14',0.9,'#3A4048'));
+  // contactor → soft starter wires
+  PX.forEach((x,i)=>{g+=pipe([[x,-4.6,0.6],[x,-4.6,-0.6]],PH[i],1.3);});
+  // soft starter
+  const ramping=S.md==='ss'&&S.live&&!S.byp;
+  g+=part(10,boxS(-10.4,-1.8,YB+0.3,-2,-6.6,-0.6,['#4A525C','#2A3036','#3A4048'])+(()=>{let s='';for(let k=0;k<7;k++){const x=-10+k*1.2;s+=polyS([[x,YB+0.3,-0.6],[x+0.4,YB+0.3,-0.6],[x+0.4,YB+0.3,-0.2],[x,YB+0.3,-0.2]],`fill="#8E99A4"`);}return s;})()
+    +PX.map((x,i)=>polyS([[x-1,-2,-5.2],[x+1,-2,-5.2],[x+1,-2,-2.4],[x-1,-2,-2.4]],`fill="${ramping?lerpC('#5B6670','#F07C1B',0.4+0.4*Math.abs(Math.sin(S.t*12+i))):'#5B6670'}" ${ES}`)+tYp(x,-2,-4.1,'SCR',0.9,'#E3E6E9')).join('')
+    +tYp(-6,-2,-1.7,S.md==='ss'?(S.byp?'BYPASS':(S.live?'RAMP '+Math.round(S.vss*100)+'%':'READY')):'DOL MODE',1.2,ramping?'#F2C230':'#C8D0D7'));
+  const bypC=(S.byp||(S.md==='dol'&&S.live))?'#2F9E5B':'#4E7DB0';
+  g+=part(11,boxS(-1.2,3.4,YB+0.6,-3,-6,-1.4,['#6E9BC9','#3D6A99','#4E7DB0'])+polyS([[-0.6,-3,-4.6],[2.8,-3,-4.6],[2.8,-3,-2.6],[-0.6,-3,-2.6]],`fill="${bypC}" ${ES}`)+tYp(1.1,-3,-3.9,'BYP',1.1,'#fff')+pipe([[-1.8,-4.4,-1.4],[-1.2,-4.4,-1.8]],PH[2],0.9)+pipe([[-1.8,-4.4,-5.8],[-1.2,-4.4,-5.4]],PH[2],0.9));
+  // soft starter → overload wires
+  PX.forEach((x,i)=>{g+=pipe([[x,-4.6,-6.6],[x,-4.6,-7.6]],PH[i],1.3);});
+  // overload relay
+  g+=part(12,boxS(-10,-2.8,YB+0.4,-3,-9.8,-7.6,['#E2C25A','#B08D1C','#C9A227'])+polyS(circ(-4.4,-8.7,0.7,14).map(p=>[p[0],-3,p[2]]),`fill="#fff" ${ES}`)
+    +path3([[-4.4,-3,-8.7],[-4.4+0.6*Math.cos(-0.5+(c.os-40)/50*3),-3,-8.7+0.6*Math.sin(-0.5+(c.os-40)/50*3)]]).replace(/^/,'<path d="')+'" stroke="#2a2f35" stroke-width=".8"/>'
+    +polyS([[-9.4,-3,-9.4],[-7.6,-3,-9.4],[-7.6,-3,-8],[-9.4,-3,-8]],`fill="${S.olTrip?'#E0533A':'#3A4048'}" ${ES}`)+tYp(-8.5,-3,-9,S.olTrip?'TRIP':'OL',1,'#fff'));
+  // overload → terminals → conduit
+  PX.forEach((x,i)=>{g+=pipe([[x,-4.6,-9.8],[x,-4.6,-10.4]],PH[i],1.3);});
+  g+=part(13,PX.map(x=>boxS(x-0.9,x+0.9,YB+0.4,-3.4,-11.4,-10.4,['#8E99A4','#5B6670','#6E7F90'])).join('')+(()=>{let s='';for(let k=0;k<8;k++){const x=1.5+k*1.1;s+=boxS(x,x+0.9,YB+0.6,-4,-11.3,-10.5,['#C8D0D7','#8E99A4','#A3ADB7']);}return s;})()
+    +PX.map((x,i)=>pipe([[x,-5,-11.4],[x,-5,-11.9],[-6+(i-1)*0.5,-4.5,-12.4],[-6+(i-1)*0.5,-4.5,-14.5]],PH[i],1.3)).join('')+polyS(zCyl(-6,-4.5,1.1,Z0-3,Z0),`fill="#8E99A4" ${ES}`)+tYp(-6,-3.4,-10.9,'T1 T2 T3',1,'#fff'));
+  // flows on power conductors
+  if(fl){const segs=[[11.6,10.6],[6,5],[0.6,-0.6],[-6.6,-7.6],[-9.8,-10.4]];PX.forEach((x,i)=>{if(S.I[i]>1)segs.forEach(z=>{g+=flow([[x,-4.6,z[0]],[x,-4.6,z[1]]],'#fff',0.6,fp);});});}
+  // control transformer & fuses
+  g+=part(5,boxS(2,7,YB+0.4,-3.5,7,10.5,['#8E99A4','#5B6670','#6E7F90'])+polyS(xCyl(2.6,6.4,-3.6,8.75,1.2),`fill="#C98A4A" ${ES}`)+tYp(4.5,-3.5,10.7,'CPT',1.2,'#3A4048'));
+  g+=part(6,boxS(8,11.4,YB+0.4,-4,7.4,10.2,['#E3E6E9','#A3ADB7','#C8D0D7'])+[8.9,10.5].map(z=>'').join('')+polyS(xCyl(8.4,11,-4.1,9.3,0.4),`fill="${c.cf?'#B4235A':'#F2F0EA'}" ${ES}`)+polyS(xCyl(8.4,11,-4.1,8.2,0.4),`fill="#F2F0EA" ${ES}`)+(c.cf?tYp(9.7,-4,10.4,'BLOWN',1,'#B4235A'):''));
+  // control wiring
+  const cw=S.brk&&!c.cf?CTL:'#C8A0A0';
+  g+=pipe([[7,-4,9.5],[8,-4,9.5]],cw,0.6)+pipe([[11.4,-4.2,8.2],[12.4,-4.2,8.2],[12.4,-4.2,-0.5],[-0.6,-4.2,-0.5],[-0.6,-4.2,2]],cw,0.6)+pipe([[-9.4,-2.4,1.2],[-10.6,-2.4,1.2],[-10.6,-2.4,-0.3],[-10.4,-3,-0.3]],cw,0.6);
+  // ghosted right wall
+  g+=polyS([[X1,YB,Z0],[X1,0,Z0],[X1,0,Z1],[X1,YB,Z1]],`fill="#C8CDD2" opacity=".28" stroke="#5B6670" stroke-width=".5" stroke-dasharray="2 2"`);
+  // handle on wall
+  g+=part(4,boxS(X1,X1+0.6,-6.6,-2.4,7,10,['#C9A227','#B08D1C','#C9A227'])+boxS(X1+0.6,X1+1.6,-5,-4,S.brk?7.6:8.2,S.brk?9.8:10.4,['#E2C25A','#C9A227','#DCC06A'])+tXp(X1+0.7,-4.5,6.4,S.brk?'ON':'OFF',1.2,'#3A4048'));
+  // pushbuttons & lights
+  const btn=(z,col,txt)=>polyS(xCyl(X1,X1+0.8,-3.5,z,0.75),`fill="${col}" ${ES}`)+polyS(xEnd(X1+0.8,-3.5,z,0.75),`fill="${lerpC(col,'#ffffff',0.25)}" ${ES}`)+tXp(X1+0.1,-5.4,z-0.3,txt,0.9,'#3A4048','end');
+  g+=part(14,btn(4,S.stopT>0?'#7A1A1A':'#C8362A','STOP')+btn(1.4,S.startT>0?'#1E6B3A':'#2F9E5B','START'));
+  g+=part(15,btn(-1.2,S.arm&&S.brk&&!c.cf?'#7CFF9E':'#3E5A48','RUN')+btn(-3.8,'#3E86C9','RESET'));
+  $('dyn').innerHTML=g;}
+// ---------- ui ----------
+function ui(){const c=cfg();$('ldV').textContent=c.ld+'%';$('ivV').textContent=Math.round(c.iv*100)+'%';$('rtV').textContent=c.rt+' s';$('clV').textContent=c.cl+'% ('+Math.round(c.cl*FLA/100)+' A)';$('osV').textContent=c.os+' A'+(c.os===60?' (= FLA)':'');$('cvV').textContent=Math.round(c.cv*120)+' V';
+  const n=(1-S.s)*NS;$('roS').textContent=Math.round(n)+' rpm';$('roI').textContent=S.I.map(i=>Math.round(i)).join(', ');
+  $('roV').textContent=Math.round(S.Vb*460)+' · '+Math.round(S.Vm*460)+' V';
+  const cs=!S.brk?'Disconnect open':(S.chat?'Chattering':(S.arm?(S.wl?'Closed (2 welded)':'Closed'):(S.wl?'Open, 2 poles welded':'Open')));
+  $('roC').textContent=cs+' · '+Math.round(S.Vc*120)+' V';
+  const ns=[];let cls='ok';
+  if(!S.brk&&S.Imax<1)ns.push('Disconnect open: no power anywhere in the starter (still lock it out and test before touching).');
+  if(S.rstMsg>0){cls='warn';ns.push('Reset refused: the overload\'s thermal model says the motor is still hot. Wait for it to cool.');}
+  if(S.olTrip){cls='warn';ns.push(`Overload relay tripped: its 95–96 contact opened the coil circuit. Find the cause (load, phase loss, dial setting) before resetting.`);}
+  if(c.cf&&S.brk){cls='warn';ns.push('Control fuse blown: no 120 V in the control circuit, so Start does nothing. Line voltage across the fuse with power on tells you it\'s open.');}
+  if(S.chat){cls='warn';ns.push(`Contactor chattering: coil voltage ${Math.round(S.Vc*120)} V is below the 85% (102 V) it needs to pull in and hold, so the armature bounces. Every bounce draws an arc and damages the contacts (${S.arcs} arcs so far).`);}
+  if(S.sp&&S.Imax>1){cls='warn';ns.push(S.arm?'':'');ns.push(`Two poles are welded shut: the coil has dropped out but the motor is still being fed on two phases (${Math.round(S.Imax)} A each) and single phasing. The Stop button and overload relay can only open the coil, so they can't stop it. Open the disconnect.`);}
+  else if(S.wl&&S.arm){cls='warn';ns.push('Two contacts are welded (they show red). While the coil is on you can\'t tell; press Stop and see what happens.');}
+  if(S.live){
+    if(S.s>0.15){if(S.md==='dol')ns.push(`Across-the-line start: ${Math.round(S.Imax)} A (${(S.Imax/FLA).toFixed(1)}× FLA), bus dips to ${Math.round(S.Vb*460)} V.`);
+      else{ if(S.vss<0.75&&Tm(S.s,S.vss*S.Vb)<TL(S.s,c)*1.02&&(S.rampT||0)>c.rt){cls='warn';ns.push(`Soft start stalled: at ${Math.round(S.vss*100)}% voltage the motor makes only ${Math.round(S.vss*S.vss*100)}% of its torque, not enough to accelerate this load. Raise the current limit or initial voltage, or use a VFD.`);}
+        else ns.push(`Soft start ramp: ${Math.round(S.vss*100)}% voltage, ${Math.round(S.Imax)} A (${Math.round(S.Imax/FLA*100)}%), bus at ${Math.round(S.Vb*460)} V.`);}}
+    if(c.pc){cls='warn';ns.push(`Pitted pole on phase A: extra resistance unbalances the phases (A ${Math.round(S.I[0])} A vs ${Math.round(S.I[1])} A) and the pole runs hot (${Math.round(S.pole)} °C). It will show up on an IR scan.`);}
+    if(c.os>72){cls='warn';ns.push(`Overload dial at ${c.os} A is well above the 60 A nameplate: the motor can now overheat without a trip.`);}
+    if(c.os<56&&S.s<0.1){cls='warn';ns.push(`Overload dial at ${c.os} A is below nameplate FLA: expect nuisance trips at full load.`);}
+    if(!ns.length)ns.push(S.md==='ss'?`Up to speed, bypass closed: ${Math.round(n)} rpm, ${Math.round(S.Imax)} A. The SCRs are out of the circuit.`:`Running: ${Math.round(n)} rpm, ${Math.round(S.Imax)} A. The aux contact is holding the coil in.`);}
+  else if(!ns.length)ns.push(S.s<0.95?'Coasting to a stop.':'Stopped. Press Start: the coil pulls in, the aux contact seals around the Start button, and the motor starts.');
+  setStatus(ns.filter(x=>x),cls);}
+startLoop(step,draw,chart,ui,4);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

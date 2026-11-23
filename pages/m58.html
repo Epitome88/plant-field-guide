@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procedure: Control Valve Trim Change and Repack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<style>
+.pq{display:grid;gap:8px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:color-mix(in srgb,currentColor 3%,transparent)}
+.pq p{margin:0}.pqh{display:grid;gap:2px}.pqh b{font-size:17px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font:inherit;font-size:15px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel,#fff);cursor:pointer;color:inherit}
+.opt:hover:not(:disabled){border-color:currentColor}.opt:disabled{cursor:default;opacity:.75}
+.opt.good{border-color:#2F9E5B;background:color-mix(in srgb,#2F9E5B 14%,transparent);opacity:1}
+.opt.bad{border-color:#C8362A;background:color-mix(in srgb,#C8362A 10%,transparent);text-decoration:line-through}
+.fb{font-size:15px;border-radius:8px}.fb:empty{display:none}
+.fb.good{padding:8px 12px;background:color-mix(in srgb,#2F9E5B 12%,transparent);border-left:4px solid #2F9E5B}
+.fb.bad{padding:8px 12px;background:color-mix(in srgb,#C8362A 10%,transparent);border-left:4px solid #C8362A}
+.pnum{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pnum input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
+.rec{margin:0;padding-left:1.3em;font-size:14.5px;display:grid;gap:3px}
+#pNext{justify-self:start}
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Hands-on procedures · Page 58</div>
+    <h1>Procedure: Control Valve Trim Change and Repack</h1>
+    <p class="lede">TV-210 is a 3-inch globe valve that no longer shuts off and weeps at the packing. Take it out of service on its bypass, pull the bonnet, read the damage on the old trim, fit a new plug and seat ring, repack the stem, set the actuator and stroke it before handing it back. What you find on the old plug changes each run, and so does the right call.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#steps">The procedure</a><a href="#damage">Reading trim damage</a><a href="#packing">Packing</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Globe control valve, half section">
+      <div class="figure">
+        <svg id="rig" viewBox="-80 -84 160 120" role="img" aria-label="Isometric half-section of a globe control valve: body with inlet and outlet passages, seat ring, plug and stem, bonnet with guide bushing, packing rings, packing follower and gland studs, body gasket, and the spring-diaphragm actuator on its yoke with the stem connector."></svg>
+      </div>
+      <div class="controls">
+        <div class="pq" id="pq" aria-live="polite"></div>
+        <div class="readouts four">
+          <div class="ro"><span>Step</span><b id="roStep">—</b></div>
+          <div class="ro"><span>Mistakes</span><b id="roMis">0</b></div>
+          <div class="ro"><span>Body pressure</span><b id="roP">—</b></div>
+          <div class="ro"><span>Travel</span><b id="roT">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 190" width="100%" role="img" aria-label="Stroke test: valve travel against signal going up and down, with the deadband from packing friction, and the state of the isolation, bypass, bonnet joint and packing"></svg>
+        <div class="stack"><h2 style="font-size:16px;margin:0">Work record</h2><ol class="rec" id="rec"></ol></div>
+        <div><button class="btn" type="button" id="pRestart">Start over</button></div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="steps">
+      <h2>The procedure</h2>
+      <ol class="steps">
+        <li><p><b>Take it out of service</b> with the operator: bypass throttled by hand, block valves closed and locked, body drained and vented to zero.</p></li>
+        <li><p><b>Isolate the actuator</b>: lock off air and signal, vent it, and separate the stem connector with the valve at its fail position.</p></li>
+        <li><p><b>Break the bonnet joint</b> evenly with a couple of nuts still engaged, then lift off the actuator and bonnet with the stem and plug.</p></li>
+        <li><p><b>Read the trim</b> and replace the plug and seat ring as a matched pair.</p></li>
+        <li><p><b>Fit the seat ring</b> on a new gasket, clean, square and to torque (or clamped by the cage on cage-guided valves).</p></li>
+        <li><p><b>Reassemble</b> on a new bonnet gasket, nuts tightened in a star pattern in passes.</p></li>
+        <li><p><b>Repack</b>: extract the old rings without scratching the stem or bore, fit the new set in the right order and orientation, tighten the follower to the specified torque.</p></li>
+        <li><p><b>Set the actuator</b>: stem connector at the right travel, full stroke check, positioner calibration.</p></li>
+        <li><p><b>Return to service</b>: leak test the joints, open the blocks slowly with the operator, then close the bypass.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="damage">
+      <h2>Reading trim damage</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>What you see</th><th>Cause</th><th>Ask</th></tr></thead>
+        <tbody>
+          <tr><td>Thin grooves cut across the seat line</td><td>Wire drawing: high-velocity leakage across a seat that isn't closing tight</td><td>Is the actuator giving enough seat load?</td></tr>
+          <tr><td>Rough, cinder-like pitting just downstream of the seat</td><td>Cavitation: pressure drops below vapor pressure and bubbles collapse on the metal</td><td>Does the service need anti-cavitation trim?</td></tr>
+          <tr><td>Smooth, scooped, polished wear</td><td>Erosion by solids or flashing</td><td>Harder trim, different valve style</td></tr>
+          <tr><td>Galling on guides</td><td>Material pair or misalignment</td><td>Trim materials, guide clearance</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="packing">
+      <h2>Packing</h2>
+      <ul class="tight">
+        <li>PTFE V-ring (chevron) sets go in as a male adapter, V-rings and female adapter. The open side of the Vs faces the pressure, so pressure spreads the lips onto the stem and bore.</li>
+        <li>Graphite die-formed rings: one at a time, joints staggered, each seated with a split tamping tool.</li>
+        <li>Too tight is as bad as too loose: friction makes the valve stick and jump, the positioner hunts, and the stem wears.</li>
+        <li>Live loading (Belleville springs on the gland studs) keeps the load on as the packing consolidates.</li>
+        <li>Low-emission packing has a tested stem finish and torque: use the manual's numbers.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>References</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>Valve maker's instruction manual</td><td>Torques, packing sets, bench set, travel</td></tr>
+          <tr><td>ANSI/FCI 70-2</td><td>Seat leakage classes (Class IV metal seat, Class VI soft seat)</td></tr>
+          <tr><td>ISA-75.13 / ISA-75.25</td><td>Valve test and response</td></tr>
+          <tr><td>ISO 15848 / API 622</td><td>Low-emission packing tests</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">More on globe valves, actuators and positioners: the Valves guide and instrument pages i23, i25 and i26.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>What it does</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Unbolting with air on the actuator</td><td>Spring force or air drives the stem when the connector comes apart</td><td>Lock off and vent air first</td></tr>
+          <tr><td class="sym">Removing every bonnet nut before the joint breaks</td><td>Trapped pressure lifts the bonnet</td><td>Keep two nuts engaged; confirm zero</td></tr>
+          <tr><td class="sym">Replacing only the plug</td><td>New plug on a worn seat still leaks</td><td>Matched plug and seat ring</td></tr>
+          <tr><td class="sym">Reusing the gasket</td><td>Spiral-wound gaskets don't recover: the joint leaks</td><td>New gasket every time</td></tr>
+          <tr><td class="sym">Prying packing out with a screwdriver</td><td>Scratches the stem and bore: new packing leaks along them</td><td>Packing extractor</td></tr>
+          <tr><td class="sym">V-rings upside down</td><td>Pressure folds the lips away: leaks</td><td>Open side toward the pressure</td></tr>
+          <tr><td class="sym">Cranking the packing down</td><td>Sticky valve, hunting loop, stem wear</td><td>Manual torque, re-check after strokes</td></tr>
+          <tr><td class="sym">No stroke test</td><td>Wrong travel or seat load found by the process</td><td>Full stroke, positioner calibration</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">A control valve body can hold pressure and process fluid behind closed block valves, and the actuator spring stores energy. Lock out both, vent and drain to a safe place, and confirm zero before breaking any joint.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#BCC3CA"></i>Cut faces (hatched)</li>
+        <li><i style="background:#8C7D6A"></i>Worn trim</li>
+        <li><i style="background:#E2C25A"></i>New trim</li>
+        <li><i style="background:#F2F0EA"></i>Packing</li>
+        <li><i style="background:#3E86C9"></i>Process flow</li>
+      </ul>
+      <div class="pid">
+        <svg width="120" height="90" viewBox="0 0 120 90" aria-label="P&amp;ID symbol of a globe control valve with diaphragm actuator">
+          <path d="M20 60 L60 40 L60 80 Z M100 60 L60 40 L60 80 Z" fill="none" stroke="currentColor" stroke-width="2" transform="translate(0,-10) scale(1,1)"/>
+          <line x1="60" y1="50" x2="60" y2="25" stroke="currentColor" stroke-width="2"/>
+          <path d="M40 25 A20 14 0 0 1 80 25 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <p>A globe control valve with a spring-diaphragm actuator on a P&amp;ID (the Valves guide and page 49).</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model. Trim damage varies each run. Follow the valve maker's manual for torques and packing.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=3.1;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+// ---------- procedure engine (shared by the hands-on procedure pages) ----------
+const PR={i:0,steps:[],mist:0,done:false,ok:false,rec:[],t0:0,ord:[]};
+function procInit(steps){PR.steps=steps;$('pRestart').addEventListener('click',procReset);procReset();}
+function procReset(){PR.i=0;PR.mist=0;PR.done=false;PR.rec=[];PR.t0=Date.now();if(typeof onReset==='function')onReset();procShow();}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const tv=v=>typeof v==='function'?v():v;
+function procRec(){$('rec').innerHTML=PR.rec.length?PR.rec.map(r=>`<li>${r}</li>`).join(''):'<li class="note">Nothing recorded yet.</li>';}
+function procShow(){const q=$('pq');procRec();
+  if(PR.i>=PR.steps.length){if(!PR.done){const B=document.body.dataset;B.pjob=(+(B.pjob||0))+1;B.pclean=(+(B.pclean||0))+(PR.mist===0?1:0);}PR.done=true;const m=Math.round((Date.now()-PR.t0)/60000);
+    q.innerHTML=`<div class="pqh"><span class="note">Job complete</span><b>${PR.mist===0?'Clean job: no mistakes':PR.mist+' mistake'+(PR.mist>1?'s':'')+' along the way'}</b></div><p>${tv(PROC_DONE)}</p><p class="note">${m<1?'Under a minute':m+' min'} · ${PR.steps.length} steps. The work record below is what goes on the work order.</p>`;
+    if(typeof onStep==='function')onStep();return;}
+  const s=PR.steps[PR.i];PR.ok=false;
+  let h=`<div class="pqh"><span class="note">Step ${PR.i+1} of ${PR.steps.length}</span><b>${tv(s.t)}</b></div><p>${tv(s.ctx)}</p>`;
+  if(s.num)h+=`<div class="pnum"><label for="pIn">${s.num.label}</label><input id="pIn" type="text" inputmode="decimal" style="width:6em"><span class="note">${s.num.unit}</span><button class="btn" type="button" id="pGo">Set</button></div>`;
+  else{PR.ord=shuf(tv(s.opts).map((o,k)=>Object.assign({k},o)));h+=`<div class="opts">${PR.ord.map(o=>`<button type="button" class="opt" data-k="${o.k}">${o.t}</button>`).join('')}</div>`;}
+  h+=`<div class="fb" id="fb" role="status"></div><button class="btn pri" type="button" id="pNext" hidden>Next step →</button>`;
+  q.innerHTML=h;
+  const right=why=>{PR.ok=true;$('fb').className='fb good';$('fb').innerHTML='✔ '+why;if(s.go)s.go();if(s.rec)PR.rec.push(tv(s.rec));procRec();$('pNext').hidden=false;procWait();};
+  const wrong=why=>{PR.mist++;$('fb').className='fb bad';$('fb').innerHTML='✘ '+why;};
+  if(s.num){const go=()=>{const v=parseFloat($('pIn').value);if(isNaN(v))return;const r=s.num.check(v);if(r[0]){$('pIn').disabled=true;$('pGo').disabled=true;right(r[1]);}else wrong(r[1]);};
+    $('pGo').addEventListener('click',go);$('pIn').addEventListener('keydown',e=>{if(e.key==='Enter')go();});}
+  else q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const o=PR.ord.find(x=>x.k===+b.dataset.k);
+    if(o.ok){q.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('good');right(o.why);}else{b.classList.add('bad');b.disabled=true;wrong(o.why);}}));
+  $('pNext').addEventListener('click',()=>{PR.i++;procShow();$('pq').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});});
+  if(typeof onStep==='function')onStep();}
+function procWait(){const b=$('pNext');if(!b||b.hidden)return;const s=PR.steps[PR.i];const w=s&&s.wait&&s.wait();b.disabled=!!w;b.textContent=w?tv(s.waitT||'Wait…'):(PR.i===PR.steps.length-1?'Finish the job →':'Next step →');}
+// test hook: answer the current step correctly
+window.__pj=()=>{const s=PR.steps[PR.i];if(!s)return false;if(s.num){$('pIn').value=s.num.good;$('pGo').click();}else{const o=PR.ord.find(x=>x.ok);document.querySelector(`.opt[data-k="${o.k}"]`).click();}return true;};
+
+initSvg(null);
+CO={L:-70,R:70,top:-76,bot:30,gap:10.5};
+const Z0=4;
+const S={blk:false,byp:false,P:120,air:true,act:true,conn:true,lift:0,liftT:0,trimNew:false,gkNew:false,packOut:false,packNew:false,gland:false,trav:0.45,travT:0.45,cond:'wire',stroke:[],flow:0,ph:0,set:false,leak:true,pk:true};
+PARTS=[
+{n:1,name:'Valve body',c:'#BCC3CA',a:()=>[-6,0,Z0+2],does:'Pressure-containing body with the inlet passage under the seat and the outlet above it (flow-to-open).',fails:'Erosion and cavitation downstream of the seat; gasket face damage.',tip:'Drain and vent through the body before breaking any joint.',spec:'3 in, Class 300.'},
+{n:2,name:'Seat ring',c:()=>S.trimNew?'#E2C25A':'#8C7D6A',a:()=>[1.3,0,Z0-0.7],does:'The ring the plug closes on. Its line contact sets the shutoff.',fails:'Wire drawing across the seat line; cavitation pitting below it.',tip:'Replace with the plug as a matched pair.',spec:'Class IV metal seat.'},
+{n:3,name:'Plug',c:()=>S.trimNew?'#E2C25A':'#8C7D6A',a:()=>[0,0,Z0+0.4+L()],does:'Contoured plug: its position sets the flow area. Closed, it presses on the seat ring.',fails:()=>S.cond==='cav'?'Cavitation pitting on the contour.':'Wire-drawn grooves at the seat line.',tip:'Never lap a badly damaged plug: replace it.',spec:'Equal percentage, 3/4 in travel.'},
+{n:4,name:'Stem',c:'#C8D0D7',a:()=>[0,0,Z0+6.5+L()],does:'Connects the plug to the actuator. Its surface finish is what the packing seals on.',fails:'Scratches leak through new packing; bent stems bind.',tip:'Run a fingernail along it: if it catches, replace the stem.',spec:'Polished, about 4–8 µin Ra.'},
+{n:5,name:'Bonnet and guide bushing',c:'#A3ADB7',a:()=>[-2.8,0,Z0+5.4+L()],does:'Closes the top of the body, guides the stem and holds the packing.',fails:'Worn guide lets the plug vibrate.',tip:'Mark bonnet-to-body orientation before lifting.',spec:'—'},
+{n:6,name:'Body/bonnet gasket',c:()=>S.gkNew?'#3E86C9':'#7E8893',a:()=>[2.8,0,Z0+5.05],does:'Seals the bonnet to the body.',fails:'Reused gaskets leak: spiral-wound gaskets don\'t spring back.',tip:'New gasket every time.',spec:'Spiral wound, 316/graphite.'},
+{n:7,name:'Packing set',c:'#F2F0EA',a:()=>[0.7,0,Z0+7.6+L()],does:'Seals the stem where it leaves the bonnet.',fails:'Worn, scratched stem, wrong order or orientation, too tight or too loose.',tip:'PTFE V-rings: open side toward the pressure.',spec:'Adapter, 3 V-rings, adapter, spacer.'},
+{n:8,name:'Packing follower and gland studs',c:'#7E8893',a:()=>[1.3,0,Z0+9.3+L()],does:'Push the packing down with a set load.',fails:'Uneven or excessive torque.',tip:'Torque to the manual, stroke, re-check.',spec:'Live-loaded with Belleville springs.'},
+{n:9,name:'Stem connector',c:'#5B6670',a:()=>[0.9,0,Z0+12+L()],does:'Clamps the plug stem to the actuator stem at the right length.',fails:'Set wrong: no seat load, or the actuator bottoms out before the plug seats.',tip:'Set with the plug on the seat and the actuator at the travel the manual gives.',spec:'Travel indicator on the yoke.'},
+{n:10,name:'Spring-diaphragm actuator',c:'#3E86C9',a:()=>[3.6,0,Z0+15.6+L()],does:'Air on the diaphragm against the spring strokes the valve; on air failure the spring closes it.',fails:'Torn diaphragm; air left on during maintenance.',tip:'Lock off and vent before separating the stem.',spec:'Air to open, fail closed. 6–30 psi bench set.'}
+];
+const L=()=>S.lift*5;
+wireUI();legend();
+function onReset(){Object.assign(S,{blk:false,byp:false,P:120,air:true,act:true,conn:true,lift:0,liftT:0,trimNew:false,gkNew:false,packOut:false,packNew:false,gland:false,trav:0.45,travT:0.45,cond:Math.random()<0.5?'wire':'cav',stroke:[],set:false,leak:true,pk:true});coDue=true;}
+window.__vj=c=>{procReset();S.cond=c;};
+const PROC_DONE='TV-210 is back in control with its bypass closed. Watch it for the first few hours: packing can consolidate and need a re-torque, and the loop may need retuning if the old valve had been sticking.';
+procInit([
+{t:'Take it out of service',ctx:'TV-210 controls cooling water to exchanger E-210. It has two block valves and a hand bypass. The body is at about 120 psig.',opts:[
+  {t:'With the operator: crack the bypass and close the control valve\'s blocks together while they hold temperature, then lock the blocks closed and drain and vent the body to zero',ok:true,why:'The process stays in control on the bypass, and the body is proved empty and at zero before anything is opened.'},
+  {t:'Close both blocks quickly, then ask the operator to open the bypass',why:'Flow stops while nobody is controlling it: the exchanger temperature runs away until the bypass is opened.'},
+  {t:'Close the blocks and start work: the valve is shut off on both sides',why:'Closed blocks trap 120 psig in the body. It has to be drained, vented and proved at zero.'}],
+  go:()=>{S.blk=true;S.byp=true;},rec:'Bypass in use by the operator; blocks closed and locked; body drained and vented: 0 psig.'},
+{t:'The actuator',ctx:'The actuator is air-to-open, fail-closed: the spring closes the valve. It\'s at 40 % open on air.',opts:[
+  {t:'Lock off the air supply and signal, vent the actuator so the spring closes the valve, then separate the stem connector',ok:true,why:'At its fail position with no air, the actuator has no stored air energy, and the spring is resting at its seated preload.'},
+  {t:'Leave the air on so the plug stays lifted off the seat while you unbolt',why:'With air on, the stem moves the moment the connector comes apart, and someone can change the signal.'},
+  {t:'Pull the signal wires but leave the supply air on',why:'With supply air the positioner can still stroke the valve, and the actuator holds stored energy.'}],
+  go:()=>{S.air=false;S.travT=0;},wait:()=>S.trav>0.01,waitT:'Venting…',rec:'Air and signal locked off; actuator vented, valve at fail-closed; stem connector separated.'},
+{t:'Break the bonnet joint',ctx:'The body gauge reads 0 psig and the drain is open.',opts:[
+  {t:'Loosen all the bonnet nuts evenly, leave two engaged until the joint breaks, then remove them and lift the actuator and bonnet with the stem and plug',ok:true,why:'If anything is still trapped, the joint seeps under the remaining nuts instead of launching the bonnet.'},
+  {t:'Remove all the nuts, then pry the bonnet up',why:'A blocked drain or passing block can leave pressure trapped. With every nut off, it can lift the bonnet.'},
+  {t:'Heat the nuts to loosen them faster',why:'Heat on a valve that may hold process fluid is a hot-work job, and it can damage the gasket faces.'}],
+  go:()=>{S.liftT=1;},wait:()=>S.lift<0.98,waitT:'Lifting…',rec:'Bonnet joint broken evenly with two nuts engaged; actuator and bonnet lifted out.'},
+{t:'Read the trim',ctx:()=>S.cond==='wire'?'The old plug and seat both have fine, sharp grooves cut straight across the seat line.':'The plug contour and the body just below the seat are pitted and rough, like cinder, with the seat line itself still fairly sharp.',opts:()=>[
+  {t:'Wire drawing: leakage across a seat that wasn\'t closing tight. Replace plug and seat ring, and check the actuator\'s seat load at setup',ok:S.cond==='wire',why:S.cond==='wire'?'Sharp grooves across the seat line are fluid cutting through a small gap at high speed. New matched trim, and make sure the actuator can seat it.':'Look again: the damage is rough pitting below the seat, not grooves across it.'},
+  {t:'Cavitation: replace plug and seat ring, and tell the engineer the service may need anti-cavitation trim',ok:S.cond==='cav',why:S.cond==='cav'?'Pitting downstream of the seat is bubbles collapsing on the metal. Same trim will fail the same way: the sizing should be reviewed.':'Look again: these are sharp grooves across the seat line, not pitting below it.'},
+  {t:'Lap the plug into the old seat with grinding compound and refit them',why:'Lapping can clean up light marks, not deep grooves or pitting. It removes the contour and still leaks.'},
+  {t:'Replace only the plug: the seat looks usable',why:'A new plug on a damaged seat still leaks. Plug and seat ring are replaced as a matched pair.'}],
+  rec:()=>S.cond==='wire'?'Found: wire drawing across plug and seat line (passing when closed). Plug and seat ring to be replaced; seat load to be checked.':'Found: cavitation pitting on plug contour and body below the seat. Plug and seat ring to be replaced; engineer notified to review trim selection.'},
+{t:'Fit the new seat ring',ctx:'The old seat ring is out and the body threads and gasket face are cleaned.',opts:[
+  {t:'New seat ring gasket, a light coat of the specified anti-seize on the threads, screw it in square and tighten to the manual torque with the seat ring tool',ok:true,why:'An even, correct torque seals the ring to the body so flow can\'t bypass under it.'},
+  {t:'Reuse the old seat gasket: it looks fine',why:'Once crushed, it doesn\'t seal again: flow leaks under the ring and erodes the body.'},
+  {t:'Tighten with a punch and hammer on the ring\'s lugs',why:'Uneven, unknown torque and burred lugs; the ring can sit out of square.'}],
+  go:()=>{S.trimNew=true;coDue=true;},rec:'New seat ring fitted on a new gasket, torqued to the manual.'},
+{t:'Close the body',ctx:'The new plug is on the stem and the bonnet is lowered back over the studs.',opts:[
+  {t:'New spiral-wound bonnet gasket; lower the bonnet square with the plug guided into the seat; nuts in a star pattern in three passes to torque',ok:true,why:'An even load around the joint seats the gasket evenly, and the plug lands centered on the seat.'},
+  {t:'Reuse the old bonnet gasket: it\'s only a few months old',why:'Spiral-wound gaskets don\'t spring back after being compressed. It will leak.'},
+  {t:'Tighten the nuts one at a time, all the way, going round',why:'The first nuts pull the bonnet over: the joint leaks and the plug can bind in the guide.'}],
+  go:()=>{S.gkNew=true;S.liftT=0;},wait:()=>S.lift>0.02,waitT:'Lowering…',rec:'New spiral-wound bonnet gasket; bonnet nuts tightened in a star pattern, three passes to torque.'},
+{t:'Remove the old packing',ctx:'The follower is off. The old packing is hard and glazed.',opts:[
+  {t:'Use a packing extractor, keeping off the stem, then check the stem with a fingernail and look at the bore',ok:true,why:'The packing seals on the stem and bore surfaces: any scratch is a leak path. This stem is smooth.'},
+  {t:'Dig it out with a screwdriver',why:'The screwdriver scratches the stem and bore, and new packing leaks along the scratches.'},
+  {t:'Leave the old rings in and add new rings on top',why:'Old hard rings don\'t seal and the new ones can\'t be loaded properly.'}],
+  go:()=>{S.packOut=true;},rec:'Old packing removed with an extractor; stem and bore inspected: smooth.'},
+{t:'Fit the new packing',ctx:'The new set is a PTFE V-ring set: male adapter, three V-rings, female adapter, plus a spacer.',opts:[
+  {t:'In order, with the open side of the Vs facing down toward the process pressure',ok:true,why:'Pressure from below spreads the V lips against the stem and bore.'},
+  {t:'With the Vs facing up toward the follower',why:'Pressure folds the lips away from the stem: it leaks as pressure rises.'},
+  {t:'Alternate the Vs up and down so it seals both ways',why:'That\'s not how a chevron set works: each pair fights the other.'}],
+  go:()=>{S.packNew=true;S.packOut=false;},rec:'New PTFE V-ring set fitted, open side toward pressure.'},
+{t:'Tighten the packing',ctx:'The follower and live-loaded gland nuts are on.',opts:[
+  {t:'Tighten the gland nuts evenly to the torque in the manual, stroke the valve a few times, then re-check the torque',ok:true,why:'The set consolidates as it strokes. The right load seals without adding friction.'},
+  {t:'Crank them down hard so it never leaks again',why:'High friction: the valve sticks and jumps, the positioner hunts, and the stem wears.'},
+  {t:'Leave them finger tight and adjust later if it leaks',why:'Low load lets it leak from the start. Leaking packing erodes the stem.'}],
+  go:()=>{S.gland=true;S.pk=false;},rec:'Gland nuts torqued evenly to the manual; re-checked after strokes.'},
+{t:'Set up the actuator',ctx:'The actuator is back on the yoke. Air is still locked off.',opts:[
+  {t:'With the plug on the seat, set the stem connector at the travel the manual gives, then with air: stroke 0–100 % and back, check travel and seating, run the positioner calibration',ok:true,why:'The stem length sets the seat load. The stroke test proves full travel and low friction.'},
+  {t:'Couple the stems wherever they meet and put it in service',why:'Too long and the actuator bottoms before the plug seats (it passes, the cause of wire drawing); too short and it never reaches full open.'},
+  {t:'Skip the positioner: it remembers the old calibration',why:'New trim and packing change the travel and friction. The old calibration no longer fits.'}],
+  go:()=>{S.air=true;S.set=true;S.stroke=[];S.sweep={t:0};},wait:()=>!!S.sweep,waitT:'Stroke test…',rec:()=>'Stem connector set at seated travel; stroke 0–100–0 %: full travel '+(0.75).toFixed(2)+' in, deadband about 0.5 %; positioner auto-calibrated.'},
+{t:'Return to service',ctx:'The valve is stroked and calibrated, still isolated. The operator is on the radio.',opts:[
+  {t:'Leak-check the bonnet joint and packing as you crack one block valve slowly, then open both; the operator puts TV-210 in control and closes the bypass',ok:true,why:'Pressure comes on slowly so any leak shows at low pressure, and control moves back from the bypass smoothly.'},
+  {t:'Open both blocks fully together, then tell the operator',why:'A sudden pressure hit on a fresh joint, and two paths in parallel with nobody controlling the split.'},
+  {t:'Close the bypass first, then open the blocks',why:'Flow stops between the two steps: the exchanger loses cooling.'}],
+  go:()=>{S.blk=false;S.byp=false;S.leak=false;S.travT=0.5;},rec:'Blocks opened slowly; no leaks at bonnet or packing. Operator in control on TV-210, bypass closed.'},
+{t:'Close out',ctx:'',opts:[
+  {t:'Record the trim found and replaced, parts and serials, torques, packing type, stroke test, and the engineer\'s note',ok:true,why:'Repeated wire drawing or cavitation shows up in the history only if it\'s written down.'},
+  {t:'"Trim and packing replaced."',why:'No evidence of what failed, why, or how it was set up.'}],
+  rec:'Work order closed with findings, parts, torques and stroke test.'}
+]);
+function onStep(){coDue=true;}
+// ---------- sim ----------
+function step(dt){S.ph+=dt;const d=S.liftT-S.lift;if(Math.abs(d)>0.001){coDue=true;}if(Math.abs(d)>0.001)S.lift+=Math.sign(d)*Math.min(Math.abs(d),dt*0.45);
+  const tT=S.sweep?null:S.travT;
+  if(S.sweep){S.sweep.t+=dt;const u=S.sweep.t/6,sig=u<0.5?u*2*100:(1-u)*2*100;const db=0.5;S.travT=Math.max(0,Math.min(1,(sig+(u<0.5?-db:db))/100));if(S.sweep.t%0.25<dt)S.stroke.push([sig,S.travT*100,u<0.5]);if(u>=1){S.sweep=null;S.travT=0.5;}}
+  const dv=S.travT-S.trav;S.trav+=Math.sign(dv)*Math.min(Math.abs(dv),dt*(S.sweep?1:0.6));
+  const pt=S.blk?0:120;S.P+=(pt-S.P)*Math.min(1,dt*1.5);}
+// ---------- drawing ----------
+const sec=(pts,at)=>polyS(pts.map(([x,z])=>[x,0,z+Z0]),at);
+const hat=pts=>cutS(pts.map(([x,z])=>[x,0,z+Z0]));
+const DK='#262D34',FL='#3E86C9';
+function body(){let g='';
+  g+=polyS(xH(-9,-8,3,Z0),`fill="#8E99A4" ${ES}`)+polyS(xH(-8,-4,2,Z0),`fill="#A3ADB7" ${ES}`)+polyS(xH(-4,4,3.6,Z0),`fill="#A3ADB7" ${ES}`)+polyS(xH(4,8,2,Z0),`fill="#A3ADB7" ${ES}`)+polyS(xH(8,9,3,Z0),`fill="#8E99A4" ${ES}`)+polyS(zH(0,2.4,Z0+3.4,Z0+5),`fill="#A3ADB7" ${ES}`);
+  g+=hat([[-9,-3],[-8,-3],[-8,-2],[-4,-2],[-4,-3.6],[4,-3.6],[4,-2],[8,-2],[8,-3],[9,-3],[9,3],[8,3],[8,2],[4,2],[4,3.4],[2.4,3.4],[2.4,5],[-2.4,5],[-2.4,3.4],[-4,3.4],[-4,2],[-8,2],[-8,3],[-9,3]]);
+  const w=S.blk?'#2A3036':DK;
+  g+=sec([[-9,-1.4],[-9,1.4],[-2.6,1.4],[-2.6,-1.0],[1.8,-1.0],[1.8,-2.8],[-3.2,-2.8],[-3.2,-1.4]],`fill="${w}"`);
+  g+=sec([[-1.8,-0.4],[2.6,-0.4],[2.6,-1.4],[9,-1.4],[9,1.4],[2.6,1.4],[2.6,3.0],[1.6,3.0],[1.6,5],[-1.6,5],[-1.6,3.0],[-1.8,3.0]],`fill="${w}"`)+sec([[-1.0,-1.05],[1.0,-1.05],[1.0,-0.35],[-1.0,-0.35]],`fill="${w}"`);
+  if(S.cond==='cav'&&!S.trimNew)for(let k=0;k<14;k++){const x=-1.6+((k*37)%30)/10,z=-2.6+((k*13)%14)/10;g+=sec([[x,z],[x+0.12,z],[x+0.12,z+0.1],[x,z+0.1]],`fill="#C8566F"`);}
+  if(!S.blk){const ph=S.ph*12;g+=flow([[-9,0,Z0],[-2.9,0,Z0],[-2.9,0,Z0-1.9],[0,0,Z0-1.9],[0,0,Z0+0.2],[2.6,0,Z0+0.6],[9,0,Z0]],FL,1.2,ph);}
+  return part(1,g);}
+function seat(){const c=S.trimNew?'#E2C25A':'#8C7D6A';let s=sec([[-1.55,-1.05],[-1.0,-1.05],[-1.0,-0.35],[-1.55,-0.35]],`fill="${c}" ${ES}`)+sec([[1.0,-1.05],[1.55,-1.05],[1.55,-0.35],[1.0,-0.35]],`fill="${c}" ${ES}`);
+  if(S.cond==='wire'&&!S.trimNew)s+=[-1.3,1.25].map(x=>`<path d="${path3([[x,0,Z0-0.35],[x+0.1,0,Z0-0.75]])}" stroke="#2A3036" stroke-width=".5"/>`).join('');return part(2,s);}
+function trim(dz){const c=S.trimNew?'#E2C25A':'#8C7D6A',tz=S.trav*0.9;let g='';const z=dz+tz;
+  let pl=sec([[-1.25,0.9],[1.25,0.9],[1.25,-0.1],[0.95,-0.45],[0.5,-0.8],[-0.5,-0.8],[-0.95,-0.45],[-1.25,-0.1]].map(([x,zz])=>[x,zz+z]),`fill="${c}" ${ES}`);
+  if(!S.trimNew&&S.cond==='wire')pl+=[-1.1,-0.6,0.7,1.05].map(x=>`<path d="${path3([[x,0,Z0+z-0.2],[x*0.8,0,Z0+z-0.55]])}" stroke="#2A3036" stroke-width=".45"/>`).join('');
+  if(!S.trimNew&&S.cond==='cav')for(let k=0;k<8;k++)pl+=sec([[-0.8+k*0.22,-0.55+z+(k%3)*0.12],[-0.7+k*0.22,-0.55+z+(k%3)*0.12],[-0.7+k*0.22,-0.45+z+(k%3)*0.12],[-0.8+k*0.22,-0.45+z+(k%3)*0.12]],`fill="#C8566F"`);
+  g+=part(3,pl);
+  g+=part(4,polyS(zCyl(0,0,0.32,Z0+0.9+z,Z0+12+dz+(S.conn?tz:0)),`fill="#C8D0D7" ${ES}`));
+  return g;}
+function bonnet(dz){let g='';const Zb=Z0+dz;
+  g+=polyS(zH(0,3.2,Zb+5,Zb+5.8),`fill="#8E99A4" ${ES}`)+polyS(zH(0,2.2,Zb+5.8,Zb+9),`fill="#A3ADB7" ${ES}`);
+  g+=cutS([[-3.2,0,Zb+5.1],[-0.45,0,Zb+5.1],[-0.45,0,Zb+5.8],[-0.7,0,Zb+5.8],[-0.7,0,Zb+9],[-2.2,0,Zb+9],[-2.2,0,Zb+5.8],[-3.2,0,Zb+5.8]])+cutS([[0.45,0,Zb+5.1],[3.2,0,Zb+5.1],[3.2,0,Zb+5.8],[2.2,0,Zb+5.8],[2.2,0,Zb+9],[0.7,0,Zb+9],[0.7,0,Zb+5.8],[0.45,0,Zb+5.8]]);
+  g+=polyS([[-0.7,0,Zb+5.8],[0.7,0,Zb+5.8],[0.7,0,Zb+6.8],[-0.7,0,Zb+6.8]],`fill="${DK}"`);
+  return part(5,g);}
+function packing(dz){const Zb=Z0+dz;if(S.packOut)return part(7,'');let s='';const c=S.packNew?'#F2F0EA':'#B9AE95';
+  for(let k=0;k<5;k++){const z0=Zb+6.85+k*0.32;[-1,1].forEach(sd=>{const xa=sd*0.34,xb=sd*0.68;const v=S.packNew&&k>0&&k<4;s+=polyS(v?[[xa,0,z0+0.05],[xb,0,z0+0.05],[xb,0,z0+0.3],[(xa+xb)/2,0,z0+0.14],[xa,0,z0+0.3]]:[[xa,0,z0+0.03],[xb,0,z0+0.03],[xb,0,z0+0.3],[xa,0,z0+0.3]],`fill="${c}" stroke="#2a2f35" stroke-width=".3"`);});}
+  return part(7,s);}
+function gland(dz){const Zb=Z0+dz,z1=Zb+8.45;let s=polyS(zH(0,1.6,z1+0.95,z1+1.35),`fill="#7E8893" ${ES}`)+cutS([[-1.6,0,z1+0.95],[-0.36,0,z1+0.95],[-0.36,0,z1],[-0.66,0,z1],[-0.66,0,z1+0.95]].concat([[-0.66,0,z1+0.95]]))
+  +cutS([[-1.6,0,z1+0.95],[1.6,0,z1+0.95],[1.6,0,z1+1.35],[-1.6,0,z1+1.35]])+cutS([[-0.66,0,z1],[-0.36,0,z1],[-0.36,0,z1+0.95],[-0.66,0,z1+0.95]])+cutS([[0.36,0,z1],[0.66,0,z1],[0.66,0,z1+0.95],[0.36,0,z1+0.95]]);
+  [-1.25,1.25].forEach(x=>{s+=polyS(zCyl(x,-0.01,0.16,Zb+8.6,z1+2.1),`fill="#5B6670" ${ES}`)+boxS(x-0.32,x+0.32,-0.32,0.32,z1+1.35,z1+1.8,S.gland?['#5FBF85','#24804A','#2F9E5B']:['#8E99A4','#5B6670','#6E7F90']);});
+  return part(8,s);}
+function actuator(dz){const Za=Z0+dz;let g='';
+  g+=boxS(-2.1,-1.5,-0.4,0.4,Za+9.8,Za+14,['#8E99A4','#5B6670','#6E7F90'])+boxS(1.5,2.1,-0.4,0.4,Za+9.8,Za+14,['#8E99A4','#5B6670','#6E7F90']);
+  g+=part(9,boxS(-0.6,0.6,-0.6,0.6,Za+11.6+S.trav*0.9,Za+12.4+S.trav*0.9,S.conn?['#7E8893','#3A4048','#5B6670']:['#C8362A','#8B2219','#A82A20']));
+  g+=part(10,polyS(zCyl(0,0,0.32,Za+12.4,Za+14),`fill="#C8D0D7" ${ES}`)+polyS(zCyl(0,0,4,Za+14,Za+16.6),`fill="#3D6A99" ${ES}`)+polyS(zEnd(0,0,Za+16.6,4),`fill="#5A86B8" ${ES}`)+polyS(zEnd(0,0,Za+15.3,4.25),`fill="none" stroke="#2A4D73" stroke-width=".8"`)+(S.air?'':polyS([[-0.5,-4,Za+15],[0.5,-4,Za+15],[0.5,-4,Za+16],[-0.5,-4,Za+16]],`fill="#C8362A" ${ES}`))+tYp(1.2,0,Za+13.2,Math.round(S.trav*100)+'%',0.7,'currentColor','start'));
+  return g;}
+function draw(){let g='';
+  g+=polyS([[-10,-6,0],[10,-6,0],[10,6,0],[-10,6,0]],`fill="currentColor" opacity=".05"`);
+  g+=body();g+=seat();
+  const dz=L();
+  g+=bonnet(dz)+part(6,sec([[-3.2,5.0],[-2.4,5.0],[-2.4,5.12],[-3.2,5.12]],`fill="${S.gkNew?'#3E86C9':'#7E8893'}"`)+sec([[2.4,5.0],[3.2,5.0],[3.2,5.12],[2.4,5.12]],`fill="${S.gkNew?'#3E86C9':'#7E8893'}"`))+packing(dz)+trim(dz)+gland(dz)+actuator(dz);
+  $('dyn').innerHTML=g;}
+// ---------- chart ----------
+function chart(){const nar=$('chart').clientWidth<520;$('chart').setAttribute('viewBox',nar?'0 0 280 370':'0 0 560 190');const ox=nar?-290:0,oy=nar?180:0;
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor"><text x="10" y="16" font-weight="700">Stroke test: travel vs signal</text>`;
+  const x0=40,x1=260,y0=28,y1=158,X=v=>x0+v/100*(x1-x0),Y=v=>y1-v/100*(y1-y0);
+  g+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="currentColor" opacity=".04"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(100)}" y2="${Y(100)}" stroke="currentColor" opacity=".25" stroke-dasharray="3 3"/>`;
+  [0,50,100].forEach(v=>g+=`<text x="${x0-4}" y="${Y(v)+3}" text-anchor="end" font-size="8" opacity=".6">${v}</text><text x="${X(v)}" y="${y1+12}" text-anchor="middle" font-size="8" opacity=".6">${v}</text>`);
+  g+=`<text x="${(x0+x1)/2}" y="${y1+24}" text-anchor="middle" font-size="9" opacity=".7">signal %</text><text x="12" y="${(y0+y1)/2}" font-size="9" opacity=".7" transform="rotate(-90 12 ${(y0+y1)/2})" text-anchor="middle">travel %</text>`;
+  const up=S.stroke.filter(p=>p[2]),dn=S.stroke.filter(p=>!p[2]);
+  [[up,'#3E86C9'],[dn,'#E08A2A']].forEach(([a,c])=>{if(a.length>1)g+=`<path d="${a.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2"/>`;});
+  if(!S.stroke.length)g+=`<text x="${(x0+x1)/2}" y="${(y0+y1)/2}" text-anchor="middle" opacity=".5">runs at setup</text>`;
+  g+=`<g transform="translate(${ox},${oy})"><text x="300" y="16" font-weight="700">Status</text>`;
+  [['Block valves',S.blk?'closed, locked':'open',S.blk],['Bypass',S.byp?'in use':'closed',S.byp],['Actuator air',S.air?'on':'locked off',!S.air],['Body',S.P<1?'0 psig':Math.round(S.P)+' psig',S.P<1],['Trim',S.trimNew?'new':S.cond==='wire'?'wire-drawn':'cavitated',S.trimNew],['Bonnet gasket',S.gkNew?'new':'old',S.gkNew],['Packing',S.packNew?(S.gland?'new, torqued':'new'):S.packOut?'out':'old, weeping',S.packNew&&S.gland]].forEach(([l,v,ok],i)=>{const y=38+i*21;
+    g+=`<text x="300" y="${y}">${l}</text><rect x="420" y="${y-13}" width="130" height="18" rx="3" fill="${ok?'#2F9E5B':'currentColor'}" opacity="${ok?.2:.07}"/><text x="485" y="${y}" text-anchor="middle">${v}</text>`;});
+  $('chart').innerHTML=g+'</g></g>';}
+function ui(){$('roStep').textContent=PR.done?'Done':(PR.i+1)+' / '+PR.steps.length;$('roMis').textContent=PR.mist;$('roP').textContent=Math.round(S.P)+' psig';$('roT').textContent=Math.round(S.trav*100)+' %';procWait();
+  const n=[];let cls='ok';if(PR.done)n.push('Done. Start over: the trim damage changes each run.');else if(S.sweep)n.push('Stroking 0 → 100 → 0 %…');else n.push(PR.ok?'Read the result, then go to the next step.':'Choose what you would do next.');
+  if(PR.mist>0&&!PR.done){cls='warn';n.push(`${PR.mist} mistake${PR.mist>1?'s':''} so far.`);}setStatus(n,cls);}
+startLoop(step,draw,chart,ui,2);
+select(3,false);
+})();
+
+</script>
+</body>
+</html>

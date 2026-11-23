@@ -1,0 +1,180 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Automated valves · Page 16</div>
+    <h1>Three-Way Valves</h1>
+    <p class="lede">A 2 in three-way globe valve cut in half, on a hot-water heating loop. One plug moves between two seats, so as port A opens port B closes. Run it as a <b>mixing</b> valve (two inlets, one outlet) or a <b>diverting</b> valve (one inlet split two ways), change the control signal, and see what the port characteristic does to total flow, and what happens with a worn plug, a stuck stem, swapped ports and a mixing body used for diverting.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#md">Mixing vs diverting</a><a href="#types">Types</a><a href="#char">Characteristics</a><a href="#std">Standards</a><a href="#inst">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Three-way valve drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-84 -74 198 140" role="img" aria-label="Isometric half-section of a three-way globe valve with body, ports A, B and AB, upper and lower seats, plug, stem, bonnet, packing, yoke, actuator, position indicator and flow paths"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Service">
+            <button type="button" data-md="mix" aria-pressed="true">Mixing</button>
+            <button type="button" data-md="div" aria-pressed="false">Diverting</button>
+          </div>
+          <div class="seg" role="group" aria-label="Port characteristic">
+            <button type="button" data-ch="lin" aria-pressed="true">Linear ports</button>
+            <button type="button" data-ch="eq" aria-pressed="false">Equal % both ports</button>
+          </div>
+        </div>
+        <label for="sig">Control signal to the actuator (0 % = A–AB closed, 100 % = A–AB fully open)</label>
+        <div class="ctl-row"><input id="sig" type="range" min="0" max="100" step="1" value="50"><b class="result" id="sigV">—</b></div>
+        <div class="cfg">
+          <label for="wear"><input id="wear" type="checkbox"> Plug and seats worn</label>
+          <label for="stuck"><input id="stuck" type="checkbox"> Stem stuck</label>
+          <label for="swap"><input id="swap" type="checkbox"> A and B piped backwards</label>
+          <label for="mixbody"><input id="mixbody" type="checkbox"> Mixing body used for diverting</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Signal · stem position</span><b id="roS">—</b></div>
+          <div class="ro"><span id="roAL">Flow A · B</span><b id="roA">—</b></div>
+          <div class="ro"><span>Total flow (AB)</span><b id="roB">—</b></div>
+          <div class="ro"><span id="roTL">Supply to the load</span><b id="roT">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 210" width="100%" role="img" aria-label="Live trace of control signal, stem position, flows through ports A and B, and supply temperature or coil output over the last 15 seconds"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Three ports, two seats, one plug.</b> Port A <button class="ref" data-p="2" type="button">2</button> feeds the upper seat <button class="ref" data-p="5" type="button">5</button>, port B <button class="ref" data-p="3" type="button">3</button> feeds the lower seat <button class="ref" data-p="6" type="button">6</button>, and both meet in the middle chamber that opens to the common port AB <button class="ref" data-p="4" type="button">4</button>.</p></li>
+        <li><p><b>One moves, the other follows.</b> The plug <button class="ref" data-p="7" type="button">7</button> sits between the seats. Moving it down opens A and closes B; moving it up does the opposite. At mid-stroke both are half open.</p></li>
+        <li><p><b>Actuator.</b> The actuator <button class="ref" data-p="12" type="button">12</button> strokes the stem <button class="ref" data-p="8" type="button">8</button> to match the controller's signal; the indicator <button class="ref" data-p="13" type="button">13</button> shows where it is.</p></li>
+        <li><p><b>Constant flow.</b> Because what A loses B gains, the total flow through AB stays roughly constant: that is the whole point of a three-way valve on a constant-speed pump.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="md">
+      <h2>Mixing vs diverting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Mixing</th><th>Diverting</th></tr></thead>
+        <tbody>
+          <tr><td>Flow</td><td>A and B in, AB out</td><td>AB in, A and B out</td></tr>
+          <tr><td>Typical job</td><td>Blend hot supply with cooler return to control supply temperature</td><td>Send flow through a coil or bypass it, keeping pump flow constant</td></tr>
+          <tr><td>Controls</td><td>Temperature (constant flow, variable temperature)</td><td>Flow through the load (constant temperature, variable flow)</td></tr>
+          <tr><td>Where it goes</td><td>Usually in the supply</td><td>Usually in the supply; or a mixing valve in the return does the same job</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">A globe-type mixing body has flow coming <i>up under</i> each seat, so pressure helps push the plug open. Running it backwards (diverting) puts the flow <i>over</i> the plug, so near a seat it gets sucked shut and chatters. Diverting bodies are built the other way round. Many HVAC designers avoid the issue by putting a mixing valve in the return line to do a diverting job.</p>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Types</h2>
+      <ul class="tight">
+        <li><b>Three-way globe (plug):</b> this page. Good control, two seats, small to medium sizes; common in HVAC and process heat exchangers.</li>
+        <li><b>Three-way ball, L-port:</b> switches one inlet between two outlets (or back). Not for throttling.</li>
+        <li><b>Three-way ball, T-port:</b> can connect all three ports, two, or straight through. Check the flow-pattern diagram on the nameplate: there are several.</li>
+        <li><b>Rotary shoe / sector valves:</b> low-cost HVAC mixing valves for radiant and boiler loops.</li>
+        <li><b>Two butterfly valves</b> on a tee, linked to one actuator: the large-size answer.</li>
+        <li><b>Three-way solenoid valves</b> switch air to small actuators (see page 15).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="char">
+      <h2>Port characteristics</h2>
+      <ul class="tight">
+        <li><b>Linear on both ports:</b> A + B ≈ constant, so total flow barely changes across the stroke.</li>
+        <li><b>Equal percentage on both ports:</b> at mid-stroke each port is only about 15% of its capacity, so total flow dips hard; the pump and load see a big swing.</li>
+        <li><b>HVAC compromise:</b> equal percentage on the coil port (A) to suit the coil, and a linear or reduced-capacity bypass port (B), often with a balancing valve in the bypass.</li>
+        <li>Size by the A–AB path against the load's pressure drop; the valve should take at least a quarter of the loop's pressure drop (authority) to control well.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ANSI/ISA-75.01 / IEC 60534-2-1</td><td>Control valve sizing (Cv)</td></tr>
+          <tr><td>ANSI/FCI 70-2 / IEC 60534-4</td><td>Seat leakage classes and testing</td></tr>
+          <tr><td>ASME B16.34</td><td>Pressure–temperature ratings</td></tr>
+          <tr><td>ANSI/ISA-75.08</td><td>Face-to-face dimensions</td></tr>
+          <tr><td>EN 60534 / EN 12266</td><td>European equivalents and pressure testing</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="inst">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Read the port markings: A, B and AB are stamped or cast on the body. Swapping A and B reverses the control action.</li>
+        <li>Check the body is marked for the service: mixing or diverting.</li>
+        <li>Fit a balancing valve in the bypass so the bypass has about the same pressure drop as the coil.</li>
+        <li>Allow room above for the actuator and to pull the bonnet; never install the actuator below the valve on hot water (packing leaks drip into it).</li>
+        <li>Stroke the valve and confirm which port opens on an increasing signal before handing over.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Control works backwards</td><td>A and B piped backwards; actuator direction set wrong</td><td>Port stamps; actuator DIP switch or linkage</td></tr>
+          <tr><td class="sym">Coil heats with the valve "closed"</td><td>Worn plug or seat; stem not fully stroked; actuator not adjusted to the seat</td><td>Stroke and seating; leakage class</td></tr>
+          <tr><td class="sym">Signal changes, temperature doesn't</td><td>Stem stuck (scale, packing); actuator failed; coupling slipped</td><td>Indicator vs signal; manual override</td></tr>
+          <tr><td class="sym">Chatter or banging near one end</td><td>Mixing body in diverting service; actuator too weak for the differential</td><td>Body marking and flow direction</td></tr>
+          <tr><td class="sym">Pump flow swings with valve position</td><td>Equal % on both ports; bypass not balanced</td><td>Bypass balancing valve; valve characteristic</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Isolate and drain the valve before removing the bonnet or actuator. Hot-water systems can scald; let them cool. Keep hands clear of the yoke while an actuator is powered: it can stroke without warning.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, bonnet, yoke</li>
+        <li><i style="background:#C9A227"></i>Plug and stem</li>
+        <li><i style="background:#8F7518"></i>Seat rings</li>
+        <li><i style="background:#2A2D30"></i>Packing</li>
+        <li><i style="background:#D64545"></i>Hot water</li>
+        <li><i style="background:#3E86C9"></i>Cooler water</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="120" viewBox="0 0 220 120" aria-label="Three-way valve symbol">
+          <line x1="10" y1="60" x2="70" y2="60" stroke="currentColor" stroke-width="2"/><line x1="150" y1="60" x2="210" y2="60" stroke="currentColor" stroke-width="2"/><line x1="110" y1="100" x2="110" y2="118" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,44 L70,76 L110,60 Z M150,44 L150,76 L110,60 Z M94,100 L126,100 L110,60 Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <line x1="110" y1="60" x2="110" y2="30" stroke="currentColor" stroke-width="1.4"/><path d="M92,30 A18,18 0 0 1 128,30 Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="40" y="52" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">A</text><text x="180" y="52" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">AB</text><text x="124" y="114" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">B</text>
+        </svg>
+        <p>Three valve triangles meeting at a point, with the actuator on the stem. Ports are often labelled, and an arrow or a filled triangle may show the normally closed port.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 2 in valve with Cv 12 per port on a hot-water loop: 25 psi pump differential, a load with Cv 15, 180 °F supply and 110 °F return. The actuator stroke is sped up to about 6 s. Numbers are illustrative.</p>
+</div>

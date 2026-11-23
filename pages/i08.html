@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temperature Transmitter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Temperature · Page 08</div>
+    <h1>Temperature Transmitter</h1>
+    <p class="lede">A head-mounted ("puck") temperature transmitter inside a sensor connection head, cut in half to show the potted electronics. It takes an RTD or thermocouple signal right at the sensor and sends a clean 4–20 mA signal. Pick the sensor, set the range, then break the sensor or create a ground loop to see how the transmitter responds.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#chain">Signal chain</a><a href="#acc">Total accuracy</a><a href="#config">Configuration</a><a href="#types">Mounting styles</a><a href="#cal">Calibration</a><a href="#trouble">Troubleshooting</a><a href="#install">Installation</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-78 -92 186 140" role="img" aria-label="Isometric half-section of a head-mount temperature transmitter with 14 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Sensor type">
+            <button type="button" data-s="rtd" aria-pressed="true">Pt100, 3-wire</button>
+            <button type="button" data-s="tc" aria-pressed="false">Type K thermocouple</button>
+          </div>
+        </div>
+        <label for="tP">Process temperature</label>
+        <div class="ctl-row"><input id="tP" type="range" min="-50" max="900" step="1" value="120"><b class="result" id="tPv">120 °C</b></div>
+        <div class="cfg">
+          <label for="lrv">LRV <input id="lrv" type="number" value="0" step="5"> °C</label>
+          <label for="urv">URV <input id="urv" type="number" value="200" step="5"> °C</label>
+          <label for="alm">Alarm <select id="alm"><option value="hi" selected>High (≥ 21.0 mA)</option><option value="lo">Low (≤ 3.6 mA)</option></select></label>
+        </div>
+        <div class="cfg">
+          <label for="open"><input id="open" type="checkbox"> Sensor broken</label>
+          <label for="iso">Input <select id="iso"><option value="iso" selected>Isolated transmitter</option><option value="non">Non-isolated transmitter</option></select></label>
+          <label for="vg">Ground difference <input id="vg" type="number" value="0" step="0.5" min="0" max="10"> V</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Sensor signal</span><b id="roA">—</b></div>
+          <div class="ro"><span>Digital PV</span><b id="roB">—</b></div>
+          <div class="ro"><span>Percent of range</span><b id="roC">—</b></div>
+          <div class="ro"><span>Loop current</span><b id="roD">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 8 of 14</div>
+          <h2 id="dName">Isolation barrier</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>The sensor lands on terminals 1–4.</b> RTD leads or thermocouple legs come up through the center of the transmitter to the sensor terminals <button class="ref" data-p="4" type="button">4</button>.</p></li>
+        <li><p><b>It measures the sensor.</b> For an RTD it sends a small current and measures resistance. For a thermocouple it measures millivolts and reads the CJC sensor <button class="ref" data-p="9" type="button">9</button> next to the terminals.</p></li>
+        <li><p><b>It linearizes.</b> The microprocessor on the board <button class="ref" data-p="7" type="button">7</button> converts ohms or millivolts to temperature using the IEC or NIST tables for that sensor type.</p></li>
+        <li><p><b>It isolates.</b> The isolation barrier <button class="ref" data-p="8" type="button">8</button> separates the sensor side from the loop side, so a grounded sensor and a grounded loop cannot form a ground loop.</p></li>
+        <li><p><b>It drives the loop.</b> The output stage sets 4–20 mA on the loop terminals <button class="ref" data-p="5" type="button">5</button>, with HART on top. The same two wires power the transmitter.</p></li>
+      </ol>
+      <p class="note">Converting at the head means the long run back to the control room carries 4–20 mA, which ignores wire resistance, resists noise, and does not need special thermocouple extension wire.</p>
+    </section>
+
+    <section class="card stack" id="chain">
+      <h2>Signal chain</h2>
+      <svg viewBox="0 0 340 170" width="100%" style="max-width:480px" role="img" aria-label="Block diagram: sensor, A/D, microprocessor, isolation, D/A, loop">
+        <g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor" text-anchor="middle">
+          <rect x="4" y="20" width="58" height="40" rx="4" fill="#F07C1B" fill-opacity=".2" stroke="currentColor"/><text x="33" y="38">Sensor</text><text x="33" y="50">Ω or mV</text>
+          <rect x="74" y="20" width="58" height="40" rx="4" fill="#3E9B5C" fill-opacity=".2" stroke="currentColor"/><text x="103" y="38">A/D</text><text x="103" y="50">24-bit</text>
+          <rect x="144" y="20" width="70" height="40" rx="4" fill="#3E9B5C" fill-opacity=".2" stroke="currentColor"/><text x="179" y="34">μP</text><text x="179" y="45">linearize</text><text x="179" y="55">CJC, diag.</text>
+          <rect x="74" y="80" width="58" height="22" rx="4" fill="none" stroke="currentColor" stroke-dasharray="3 2"/><text x="103" y="94">CJC sensor</text>
+          <line x1="103" y1="80" x2="103" y2="60" stroke="currentColor"/>
+          <rect x="226" y="10" width="14" height="60" fill="#B4235A" fill-opacity=".25" stroke="#B4235A"/><text x="233" y="84" fill="#B4235A">isolation</text>
+          <rect x="252" y="20" width="58" height="40" rx="4" fill="#3E9B5C" fill-opacity=".2" stroke="currentColor"/><text x="281" y="38">D/A +</text><text x="281" y="50">HART</text>
+          <line x1="62" y1="40" x2="74" y2="40" stroke="currentColor"/><line x1="132" y1="40" x2="144" y2="40" stroke="currentColor"/><line x1="214" y1="40" x2="252" y2="40" stroke="currentColor"/>
+          <line x1="310" y1="34" x2="334" y2="34" stroke="#F2C230" stroke-width="2"/><line x1="310" y1="46" x2="334" y2="46" stroke="#F2C230" stroke-width="2"/><text x="322" y="28">+</text><text x="322" y="60">−</text>
+          <text x="110" y="130" text-anchor="middle" opacity=".8">sensor side (floating)</text><text x="285" y="130" text-anchor="middle" opacity=".8">loop side</text>
+          <line x1="10" y1="140" x2="220" y2="140" stroke="currentColor" opacity=".4"/><line x1="246" y1="140" x2="330" y2="140" stroke="currentColor" opacity=".4"/>
+          <text x="170" y="162" opacity=".7">typical isolation 500–1500 VAC</text>
+        </g>
+      </svg>
+      <p class="note">Smart transmitters also run diagnostics on the sensor side: open and short sensor detection, lead resistance checks, thermocouple degradation (rising loop resistance), and on dual-sensor models, drift alerts between the two elements.</p>
+    </section>
+
+    <section class="card stack full" id="acc">
+      <h2>Total accuracy (root sum of squares)</h2>
+      <div class="grid2">
+        <div class="stack">
+          <p class="note" style="color:var(--ink)">Each part of the measurement adds its own error. Independent errors combine as the square root of the sum of their squares, not by straight addition.</p>
+          <div class="eq">E<sub>total</sub> = √(E<sub>sensor</sub>² + E<sub>digital</sub>² + E<sub>D/A</sub>² + E<sub>ambient</sub>²)</div>
+          <p class="note">Typical values: a class B Pt100 at 100 °C is ±0.8 °C, but sensor-transmitter matching (entering the sensor's own CVD constants) can bring it near ±0.1–0.2 °C. Transmitter digital accuracy is often about ±0.1 °C for RTDs and ±0.25–0.5 °C for type K including CJC. D/A error is often ±0.02–0.03 % of span. Check the datasheet.</p>
+        </div>
+        <div class="form">
+          <label for="e1">Sensor (± °C) <input id="e1" type="number" value="0.8" step="0.05"></label>
+          <label for="e2">Digital (± °C) <input id="e2" type="number" value="0.1" step="0.05"></label>
+          <label for="e3">D/A (± % span) <input id="e3" type="number" value="0.02" step="0.01"></label>
+          <label for="e4">Span (°C) <input id="e4" type="number" value="200" step="10"></label>
+          <label for="e5">Ambient effect (± °C) <input id="e5" type="number" value="0.1" step="0.05"></label>
+          <div class="eq full" id="accOut" style="grid-column:1/-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stack" id="config">
+      <h2>Configuration checklist</h2>
+      <ul class="tight">
+        <li><b>Sensor type:</b> Pt100 α 0.00385, Pt1000, type J, K, T, N and so on. A wrong type is the most common configuration error.</li>
+        <li><b>Wiring:</b> 2-, 3- or 4-wire for RTDs; for 2-wire, enter the lead resistance.</li>
+        <li><b>Range:</b> LRV and URV in engineering units. Keep the span within the transmitter's minimum span (often 10 °C).</li>
+        <li><b>Damping:</b> usually 0–5 s on temperature. Too much hides real changes.</li>
+        <li><b>Alarm direction:</b> high or low, set by switch or software. Must match what the control system expects.</li>
+        <li><b>Sensor matching:</b> enter CVD constants (R₀, A, B, C) from the sensor's calibration certificate.</li>
+        <li><b>Dual sensor:</b> hot backup (automatic switch to the second element on failure), average, or differential.</li>
+        <li><b>Tag and descriptor:</b> loop tag in the HART tag field so a handheld confirms the right instrument.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Mounting styles</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Style</th><th>Where</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Head mount</td><td>In the sensor head (shown)</td><td>Shortest sensor wiring; ambient limit around 85 °C</td></tr>
+          <tr><td class="sym">Field mount</td><td>Own explosion-proof housing near the sensor, often with LCD</td><td>Better environmental protection, dual compartments, local display</td></tr>
+          <tr><td class="sym">DIN rail</td><td>In a panel or junction box</td><td>Easy access, many points together; needs extension wire or copper to the panel</td></tr>
+          <tr><td class="sym">Wireless</td><td>On the sensor, battery-powered</td><td>No signal wiring; update rate in seconds</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Calibration</h2>
+      <ul class="tight">
+        <li><b>Bench or in place:</b> disconnect the sensor and connect a calibrator in simulate mode (resistance for RTDs, mV with CJC for thermocouples), wired the same way as the sensor.</li>
+        <li><b>Sensor input trim:</b> corrects the digital PV against the simulated input at two points. Use only with a reference better than the transmitter.</li>
+        <li><b>Output (D/A) trim:</b> sets 4.000 and 20.000 mA against a reference meter.</li>
+        <li><b>Sensor check:</b> calibrate the sensor separately in a bath or dry-block, or check the whole loop with the sensor in the bath.</li>
+        <li>Check at 0, 50 and 100 % up and down, record as-found and as-left. Output tolerance on a 4–20 mA loop is often ±0.016 mA (0.1 % of span) or per site procedure.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Output ≥ 21 mA or ≤ 3.6 mA</td><td>Sensor open or shorted, transmitter fault</td><td>Read the diagnostic with HART; measure the sensor at terminals 1–4</td></tr>
+          <tr><td class="sym">Fixed at 3.8 or 20.5 mA</td><td>Process outside the configured range</td><td>Compare PV to LRV/URV; rerange if the process really goes there</td></tr>
+          <tr><td class="sym">Reads a fixed offset</td><td>Wrong sensor type or wire count, no lead compensation on 2-wire</td><td>Check configuration against the sensor tag</td></tr>
+          <tr><td class="sym">Jumpy or noisy with a grounded TC</td><td>Ground loop through a non-isolated input</td><td>Use an isolated transmitter or ungrounded junction</td></tr>
+          <tr><td class="sym">Output 0 mA, no HART</td><td>No loop power, reversed loop polarity, blown fuse</td><td>Measure voltage across + and −; check polarity</td></tr>
+          <tr><td class="sym">PV right, DCS wrong</td><td>Output trim, DCS range mismatch, ground loop on the loop side</td><td>Measure mA at the transmitter and at the card; compare ranges</td></tr>
+          <tr><td class="sym">Fails in summer</td><td>Head too hot (above the transmitter's ambient rating)</td><td>Measure head temperature; use a longer nipple or remote mount</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation and safety</h2>
+      <ul class="tight">
+        <li>Check that the loop supply leaves the transmitter's minimum terminal voltage at 21–22 mA (often 7.5–12 V for head-mount HART units). See the loop power calculator on the DP transmitter page.</li>
+        <li>Mount with the supplied screws and springs so the sensor stays spring-loaded in the thermowell.</li>
+        <li>Keep the sensor wires short and routed through the center hole; avoid running them across the loop terminals.</li>
+        <li>Ground the cable shield at one end only, normally the control room.</li>
+        <li>In hazardous areas, use transmitters and heads certified for the area (intrinsically safe with barriers, or explosion-proof heads).</li>
+      </ul>
+      <p class="warnbox">The output of a temperature transmitter often feeds interlocks and trips. Put the loop in bypass or manual with operations' approval before disconnecting or simulating anything.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Head and fittings</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#3B4046"></i>Potting and housing</li>
+        <li><i style="background:#B4235A"></i>Isolation barrier</li>
+        <li><i style="background:#F2C230"></i>Loop wiring</li>
+        <li><i style="background:#D64545"></i>Sensor leads (red)</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="140" height="80" viewBox="0 0 140 80" aria-label="ISA symbol TE 108 to TT 108">
+          <circle cx="28" cy="40" r="20" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="28" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">TE</text>
+          <text x="28" y="51" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">108</text>
+          <line x1="48" y1="40" x2="92" y2="40" stroke="currentColor" stroke-width="1.3" stroke-dasharray="5 3"/>
+          <circle cx="112" cy="40" r="20" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="112" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">TT</text>
+          <text x="112" y="51" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">108</text>
+        </svg>
+        <p>The transmitter is a <b>TT</b>. When it is head-mounted, some sites draw TE and TT as touching bubbles or one bubble tagged TT with the element implied.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic head-mount HART temperature transmitter. Values are typical; check the manufacturer's data. Output levels follow NAMUR NE43: measurement range 3.8–20.5 mA, failure ≤ 3.6 or ≥ 21.0 mA.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<pattern id="hatchD" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(255,255,255,.18)" stroke-width=".8"/></pattern></defs>`;
+const RS=3,HZ0=24,HZ1=54;
+// 11 sheath (back half, short, with break)
+{const v=vHalf(RS,-30,-14);s+=part(11,poly(v.sil,`fill="${C.steel}" ${ES}`));}
+// fitting and 14 nipple
+{const th=vHalf(8,-14,0),hx=vHalf(11,0,7),np=vHalf(6.5,7,HZ0);
+ s+=part(14,poly(th.sil,`fill="${C.steelD}" ${ES}`)+cut(th.cut)+poly(hx.sil,`fill="${C.steel}" ${ES}`)+poly(hx.top,`fill="${C.steelL}" ${ES}`)+cut(hx.cut)+poly(np.sil,`fill="${C.steel}" ${ES}`)+cut(np.cut));}
+// 2 head shell + interior, 1 cover
+{const h=vHalf(28,HZ0,HZ1);s+=part(2,poly(h.sil,`fill="${C.steel}" ${ES}`)+poly(rectY(-24,24,30,HZ1),`fill="#3A424A"`));}
+{const c=vHalf(29.5,HZ1,60);s+=part(1,poly(c.sil,`fill="${C.steel}" ${ES}`)+poly(c.top,`fill="${C.steelL}" ${ES}`)+cut(c.cut));}
+// 11 sheath cut face with 4 leads, from the break up to the transmitter
+s+=part(11,cut(rectY(-RS,RS,-30,34))+poly(rectY(-2.2,2.2,-30,34),`fill="${C.mgo}" ${ES}`)+gY(`<path d="M-1.4,-30 V34 M-0.45,-30 V34" stroke="#D64545" stroke-width=".7"/><path d="M0.45,-30 V34 M1.4,-30 V34" stroke="#F4F4F0" stroke-width=".7"/>`));
+{const a=P(-6,0,-30),b=P(6,0,-30);s+=`<g class="base"><path d="M${r1(a[0])},${r1(a[1])} l3,2 l3,-3 l3,3 l3,-2" fill="none" stroke="#2a2f35" stroke-width=".8"/></g>`;
+ const q=P(0,0,-38);s+=`<text class="figlabel base" x="${r1(q[0])}" y="${r1(q[1])}" text-anchor="middle" style="font-size:5px">to sensor tip</text>`;}
+// head walls
+s+=part(2,cut(rectY(-28,-24,HZ0,HZ1))+cut(rectY(24,28,HZ0,HZ1))+cut(rectY(-24,-6.5,HZ0,30))+cut(rectY(6.5,24,HZ0,30))+poly(rectY(-6.5,-RS,HZ0,30),`fill="#3A424A"`)+poly(rectY(RS,6.5,HZ0,30),`fill="#3A424A"`));
+// internals
+const open=rectY(-24,24,30,HZ1);
+s+=`<clipPath id="headClip"><polygon points="${toS(open)}"/></clipPath>`;
+let ins='';
+// 10 mounting screws and springs (in the cut plane)
+{let g='';for(const x of [-13,13]){g+=`<rect x="${x-0.8}" y="30" width="1.6" height="6" fill="#8E98A2"/>`;for(let i=0;i<3;i++){g+=`<circle cx="${x-2.2}" cy="${30.8+i*1.2}" r=".7" fill="${C.brass}"/><circle cx="${x+2.2}" cy="${31.4+i*1.2}" r=".7" fill="${C.brass}"/>`;}}
+ ins+=part(10,gY(g));}
+// 3 puck housing (back half), top face with terminals
+const PZ0=34,PZ1=48,PR=21;
+{const p=vHalf(PR,PZ0,PZ1);ins+=part(3,poly(p.sil,`fill="#2F3338" ${ES}`)+poly(p.top,`fill="#454A51" ${ES}`)+gZ(PZ1,`<circle cx="0" cy="0" r="3.6" fill="#1b1e21"/>`));}
+const TA=[200,228,256,284,312,340],lab=['1','2','3','4','+','−'];
+const tpos=i=>[15*Math.cos(TA[i]*D),15*Math.sin(TA[i]*D)];
+ins+=part(4,gZ(PZ1,[0,1,2,3].map(i=>{const [x,y]=tpos(i);return `<circle cx="${r1(x)}" cy="${r1(y)}" r="2.3" fill="${C.brassL}" stroke="#2a2f35" stroke-width=".35"/><line x1="${r1(x-1.5)}" y1="${r1(y)}" x2="${r1(x+1.5)}" y2="${r1(y)}" stroke="#5a4a20" stroke-width=".5"/>`;}).join('')));
+ins+=part(5,gZ(PZ1,[4,5].map(i=>{const [x,y]=tpos(i);return `<circle cx="${r1(x)}" cy="${r1(y)}" r="2.3" fill="${C.brassL}" stroke="#2a2f35" stroke-width=".35"/><line x1="${r1(x-1.5)}" y1="${r1(y)}" x2="${r1(x+1.5)}" y2="${r1(y)}" stroke="#5a4a20" stroke-width=".5"/>`;}).join('')));
+ins+=part(3,lab.map((t,i)=>{const [x,y]=tpos(i);const q=P(x*1.32,y*1.32,PZ1);return `<text x="${r1(q[0])}" y="${r1(q[1]+1.3)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="3.4" font-weight="600" fill="#E5EBF0">${t}</text>`;}).join(''));
+// sensor and loop wires on top (redrawn by JS)
+ins+=`<g id="tw"></g>`;
+// puck cut face: shell, potting, centre hole, PCB, isolation, CJC
+ins+=part(3,poly(rectY(-PR,-19,PZ0,PZ1),`fill="#2F3338"`)+poly(rectY(-PR,-19,PZ0,PZ1),`fill="url(#hatchD)" ${ES}`)+poly(rectY(19,PR,PZ0,PZ1),`fill="#2F3338"`)+poly(rectY(19,PR,PZ0,PZ1),`fill="url(#hatchD)" ${ES}`)+poly(rectY(-19,19,PZ0,PZ0+1.4),`fill="#2F3338" ${ES}`)+poly(rectY(-19,19,PZ1-1.4,PZ1),`fill="#2F3338" ${ES}`));
+ins+=part(6,poly(rectY(-19,-3.6,PZ0+1.4,PZ1-1.4),`fill="#4A4438" ${ES}`)+poly(rectY(3.6,19,PZ0+1.4,PZ1-1.4),`fill="#4A4438" ${ES}`));
+ins+=part(11,gY(`<rect x="-3.6" y="${PZ0}" width="7.2" height="${PZ1-PZ0}" fill="#1b1e21"/><path d="M-1.4,34 V48 M-0.45,34 V48" stroke="#D64545" stroke-width=".7"/><path d="M0.45,34 V48 M1.4,34 V48" stroke="#F4F4F0" stroke-width=".7"/>`));
+ins+=part(7,gY(`<rect x="-18" y="40" width="${18-3.6-0.4}" height="1.2" fill="${C.elec||'#3E9B5C'}"/><rect x="4" y="40" width="4.6" height="1.2" fill="#3E9B5C"/><rect x="11.6" y="40" width="6.4" height="1.2" fill="#3E9B5C"/><rect x="-16" y="41.2" width="4" height="2" fill="#1E2A22"/><rect x="-10" y="41.2" width="5" height="2.4" fill="#1E2A22"/><rect x="13" y="41.2" width="3.5" height="1.6" fill="#1E2A22"/><rect x="-12" y="38.4" width="3" height="1.6" fill="#1E2A22"/><rect x="14" y="38.6" width="3" height="1.4" fill="#1E2A22"/>`));
+ins+=part(8,gY(`<rect x="8.9" y="37.2" width="2.4" height="8" fill="none" stroke="#E0457B" stroke-width=".7" stroke-dasharray="1 .6"/><rect x="9.1" y="41.4" width="2" height="2.6" fill="#C87533"/><rect x="9.1" y="38" width="2" height="2.6" fill="#C87533"/>`));
+ins+=part(9,gY(`<circle cx="-15" cy="45.2" r="1" fill="#111"/><path d="M-15,44.2 V41.2" stroke="#999" stroke-width=".3"/>`));
+s+=`<g clip-path="url(#headClip)">${ins}</g>`;
+// 13 conduit and 12 loop cable
+{const c=xFull(28,36,-14,50,5),hole=arc(a=>[36,-14+3*Math.cos(a),50+3*Math.sin(a)],0,360,20);
+ s+=part(13,poly(c.sil,`fill="${C.steel}" ${ES}`)+poly(c.cap,`fill="${C.steelL}" ${ES}`)+poly(hole,`fill="#14181C" ${ES}`));
+ const a=P(36,-14,50),b=P(48,-14,49),c2=P(56,-14,32),d=P(64,-14,20);
+ const pth=`M${r1(a[0])},${r1(a[1])} C${r1(b[0])},${r1(b[1])} ${r1(c2[0])},${r1(c2[1])} ${r1(d[0])},${r1(d[1])}`;
+ s+=part(12,`<path d="${pth}" fill="none" stroke="#4A5560" stroke-width="4.6" stroke-linecap="round"/><path d="${pth}" fill="none" stroke="#8C96A0" stroke-width="3.4" stroke-linecap="round"/>`);}
+
+const PARTS=[
+{n:1,name:'Head cover',c:'#A3ADB7',side:'L',a:[-14,-14,60],does:'Closes the head and seals out water.',fails:'Loose covers let moisture onto the transmitter terminals.',tip:'Hand-tighten fully and check the gasket every time it is opened.',spec:'Screw cover with gasket; some have a window for an LCD.'},
+{n:2,name:'Connection head',c:'#A3ADB7',side:'L',a:[-20,-20,40],does:'Houses the transmitter at the sensor.',fails:'Overheating from process heat, water ingress.',tip:'The transmitter’s ambient limit (often about 85 °C) applies to the inside of this head.',spec:'Aluminum or stainless; NEMA 4X or explosion-proof.'},
+{n:3,name:'Transmitter housing',c:'#2F3338',side:'L',a:[-20,0,41],does:'The puck body. It carries the terminals and holds the potted electronics.',fails:'Cracks from overtightening the mounting screws; moisture at the terminals.',tip:'The puck mounts on the standard 33 mm screw spacing of DIN form B heads.',spec:'Glass-filled plastic; about 44 mm diameter, 20–25 mm tall.'},
+{n:4,name:'Sensor terminals',c:'#C9A227',side:'L',a:[-10,-11.1,48],does:'Terminals 1–4 for RTD leads or thermocouple legs.',fails:'Loose screws (lead resistance or intermittent TC), wrong terminal assignment.',tip:'Assignments vary by model: always follow the wiring diagram printed on the transmitter or in the manual.',spec:'Accept up to about 14–16 AWG; captive screws.'},
+{n:5,name:'Loop terminals',c:'#F2C230',side:'R',a:[14.1,-5.1,48],does:'+ and − for the 4–20 mA loop, which also powers the transmitter.',fails:'Reversed polarity (no output; most units are protected), loose screws.',tip:'Connect a HART communicator across + and − with at least 250 Ω in the loop.',spec:'Minimum terminal voltage often 7.5–12 V; maximum around 30–42 V.'},
+{n:6,name:'Potting compound',c:'#4A4438',side:'L',a:[-12,0,38],does:'Fills the housing and encapsulates the electronics against moisture, vibration and contamination.',fails:'Rarely fails, but it means the transmitter cannot be repaired.',tip:'A potted transmitter is a replace-only item. Keep a configured spare.',spec:'Epoxy or silicone potting.'},
+{n:7,name:'Circuit board',c:'#3E9B5C',side:'R',a:[15,0,40.6],does:'Holds the A/D converter, microprocessor and output stage. It measures the sensor, linearizes, compensates and drives the loop.',fails:'Surge damage from lightning or welding nearby; internal faults reported as a transmitter failure alarm.',tip:'Read the HART diagnostic before replacing anything. It distinguishes sensor faults from electronics faults.',spec:'High-resolution sigma-delta A/D; update several times per second.'},
+{n:8,name:'Isolation barrier',c:'#B4235A',side:'R',a:[10,0,43.5],does:'Galvanically separates the sensor side from the loop side with a small transformer or optocoupler, so no current path joins the two grounds.',fails:'Breakdown from a high-voltage surge; then grounded sensors cause ground loops.',tip:'Isolation is what lets you use grounded-junction thermocouples without noise. Check that the transmitter you buy is isolated.',spec:'Typically 500–1500 VAC between input and output.'},
+{n:9,name:'CJC sensor',c:'#111111',side:'L',a:[-15,0,45.2],does:'Measures the temperature at the sensor terminals so the transmitter can apply cold junction compensation for thermocouples.',fails:'Errors if the terminals are not at one temperature (draft, heat from one side).',tip:'Keep the cover on during thermocouple checks; an open head lets drafts upset CJC.',spec:'Thermistor or RTD next to the terminals; CJC accuracy around ±0.25–0.5 °C.'},
+{n:10,name:'Mounting screws and springs',c:'#C9A227',side:'R',a:[13,0,32],does:'Fix the transmitter in the head and keep the sensor spring-loaded against the thermowell bottom.',fails:'Missing springs leave an air gap at the sensor tip.',tip:'Use the mounting kit that matches both the head and the sensor.',spec:'M4 screws with springs and circlips.'},
+{n:11,name:'Sensor leads',c:'#D64545',side:'R',a:[3,0,-10],does:'The RTD or thermocouple, with its leads coming up through the center hole of the transmitter.',fails:'Breaks at the bend where they leave the sheath.',tip:'Keep the leads short and do not loop them across the loop terminals.',spec:'Pt100 with 4 leads shown.'},
+{n:12,name:'Loop cable',c:'#8C96A0',side:'R',a:[56,-14,32],does:'Ordinary copper twisted pair carrying 4–20 mA and HART back to the control system.',fails:'Damage, water in junction boxes, shields grounded at both ends.',tip:'4–20 mA is not affected by wire resistance as long as the loop has enough voltage.',spec:'Shielded twisted pair, 16–22 AWG.'},
+{n:13,name:'Conduit entry',c:'#A3ADB7',side:'R',a:[36,-14,50],does:'Where the loop cable leaves the head.',fails:'Water entry.',tip:'Point it down where possible and use a drip loop.',spec:'½ NPT or M20.'},
+{n:14,name:'Nipple and fitting',c:'#A3ADB7',side:'L',a:[-6.5,0,16],does:'Join the head to the thermowell.',fails:'Too short on hot lines, overheating the transmitter.',tip:'Lengthen the extension if the head runs hotter than the transmitter’s rating.',spec:'½ NPT.'}
+];
+
+// callouts
+const colX={L:-64,R:92};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+18,-84);prev=o.y;});
+  const over=list.length?list[list.length-1].y-40:0;if(over>0)list.forEach(o=>o.y-=over);
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.5"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.2"/><text x="${bx}" y="${r1(by+2.8)}" text-anchor="middle" style="font-size:8px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=8;
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);
+  svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',+g.dataset.p===n));
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// sensor models
+function Ek(t){
+  if(t<0){const c=[0,0.394501280250E-01,0.236223735980E-04,-0.328589067840E-06,-0.499048287770E-08,-0.675090591730E-10,-0.574103274280E-12,-0.310888728940E-14,-0.104516093650E-16,-0.198892668780E-19,-0.163226974860E-22];let e=0;for(let i=c.length-1;i>=0;i--)e=e*t+c[i];return e;}
+  const c=[-0.176004136860E-01,0.389212049750E-01,0.185587700320E-04,-0.994575928740E-07,0.318409457190E-09,-0.560728448890E-12,0.560750590590E-15,-0.320207200030E-18,0.971511471520E-22,-0.121047212750E-25];
+  let e=0;for(let i=c.length-1;i>=0;i--)e=e*t+c[i];return e+0.118597600000*Math.exp(-0.118343200000E-03*(t-126.9686)**2);
+}
+const Rpt=t=>100*(1+3.9083e-3*t-5.775e-7*t*t+(t<0?-4.183e-12*(t-100)*t**3:0));
+let sensor='rtd';const TTERM=35;
+function wires(){
+  const g=[];const top=P(0,-2,48);
+  const draw=(i,col)=>{const [x,y]=tpos(i);const b=P(x,y,48.4),m=P(x*0.5,y*0.5-2,52);return `<path d="M${r1(top[0])},${r1(top[1])} Q${r1(m[0])},${r1(m[1])} ${r1(b[0])},${r1(b[1])}" fill="none" stroke="#2a2f35" stroke-width="1.3"/><path d="M${r1(top[0])},${r1(top[1])} Q${r1(m[0])},${r1(m[1])} ${r1(b[0])},${r1(b[1])}" fill="none" stroke="${col}" stroke-width=".8"/>`;};
+  if(sensor==='rtd'){g.push(draw(0,'#D64545'),draw(1,'#D64545'),draw(2,'#F4F4F0'));}else{g.push(draw(0,'#F2C230'),draw(1,'#D64545'));}
+  const loop=(i,dz)=>{const [x,y]=tpos(i);const a=P(x,y,48.4),b=P(24,-14,50+dz),m=P(20,-8,53);return `<path d="M${r1(a[0])},${r1(a[1])} Q${r1(m[0])},${r1(m[1])} ${r1(b[0])},${r1(b[1])}" fill="none" stroke="#2a2f35" stroke-width="1.5"/><path d="M${r1(a[0])},${r1(a[1])} Q${r1(m[0])},${r1(m[1])} ${r1(b[0])},${r1(b[1])}" fill="none" stroke="#F2C230" stroke-width="1"/>`;};
+  g.push(`<g class="part" data-p="5">${loop(4,0.8)+loop(5,-0.8)}</g>`);
+  $('tw').innerHTML=`<g class="part" data-p="11">${g.slice(0,-1).join('')}</g>`+g[g.length-1];
+}
+let jitter=null;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function update(){
+  const t=+$('tP').value,lrv=parseFloat($('lrv').value)||0,urv=parseFloat($('urv').value)||100,open=$('open').checked,hi=$('alm').value==='hi',non=$('iso').value==='non',vg=Math.max(0,parseFloat($('vg').value)||0);
+  $('tPv').textContent=t+' °C';wires();
+  const st=$('status');
+  const out=(mA,pv,pct)=>{$('roB').textContent=pv;$('roC').textContent=pct;$('roD').textContent=mA.toFixed(2)+' mA';};
+  if(open){$('roA').textContent='open circuit';out(hi?21.75:3.6,'sensor fault','—');st.className='status warn';st.textContent=`Sensor open: the transmitter detects it within a second or two and drives the output to ${hi?'21.75 mA (high alarm, NAMUR ≥ 21.0)':'3.6 mA (low alarm, NAMUR ≤ 3.6)'}. The control system must treat this as bad quality, not as a real temperature.`;return;}
+  if(sensor==='rtd'&&t>600){$('roA').textContent=Rpt(t).toFixed(2)+' Ω';}
+  else if(sensor==='rtd'){$('roA').textContent=Rpt(t).toFixed(2)+' Ω';}
+  else{$('roA').textContent=(Ek(t)-Ek(TTERM)).toFixed(3)+' mV';}
+  let pv=t,noise=0;
+  if(non&&vg>0){const k=sensor==='tc'?1:0.25;noise=(Math.random()*2-1)*vg*1.2*k;pv=t+vg*0.6*k+noise;}
+  if(!(urv>lrv)){out(0,pv.toFixed(1)+' °C','—');st.className='status warn';st.textContent='URV must be greater than LRV.';return;}
+  const pct=(pv-lrv)/(urv-lrv)*100;const mA=Math.max(3.8,Math.min(20.5,4+16*pct/100));
+  out(mA,pv.toFixed(1)+' °C',pct.toFixed(1)+' %');
+  if(non&&vg>0){st.className='status warn';st.textContent=sensor==='tc'?`Ground loop: a grounded-junction thermocouple and a non-isolated input join two grounds ${vg} V apart. Current flows through the sensor circuit and the reading jumps and shifts (illustrative values). Use an isolated transmitter or an ungrounded junction.`:`A ${vg} V ground difference on a non-isolated input still disturbs an RTD a little (illustrative values). Isolation removes it.`;}
+  else if(pct>100){st.className='status warn';st.textContent='Above URV: output saturates at 20.5 mA (NAMUR). The digital PV still reads the real temperature.';}
+  else if(pct<0){st.className='status warn';st.textContent='Below LRV: output saturates at 3.8 mA (NAMUR).';}
+  else if(sensor==='rtd'&&t>600){st.className='status warn';st.textContent='Above the usual Pt100 range: most industrial RTDs are rated to about 600 °C or less.';}
+  else{st.className='status ok';st.textContent=sensor==='tc'?`Type K: ${(Ek(t)-Ek(TTERM)).toFixed(3)} mV at the terminals plus CJC for ${TTERM} °C terminals (${Ek(TTERM).toFixed(3)} mV) = ${Ek(t).toFixed(3)} mV → ${t} °C.`:`Pt100: ${Rpt(t).toFixed(2)} Ω measured 3-wire; lead resistance cancelled; converted with the IEC 60751 curve.`;}
+  if(non&&vg>0&&!reduce){if(!jitter)jitter=setInterval(update,350);}else if(jitter){clearInterval(jitter);jitter=null;}
+}
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{sensor=b.dataset.s;document.querySelectorAll('[data-s]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));if(sensor==='tc'){$('urv').value=Math.max(+$('urv').value,200);}update();}));
+['tP','lrv','urv','alm','open','iso','vg'].forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update);});
+function acc(){const v=id=>Math.abs(parseFloat($(id).value)||0);const da=v('e3')/100*v('e4');const tot=Math.sqrt(v('e1')**2+v('e2')**2+da**2+v('e5')**2);const sum=v('e1')+v('e2')+da+v('e5');
+  $('accOut').innerHTML=`D/A = ${v('e3')} % × ${v('e4')} °C = ±${da.toFixed(3)} °C<br>Total (RSS) = <b>±${tot.toFixed(2)} °C</b> · worst case (straight sum) ±${sum.toFixed(2)} °C`;}
+['e1','e2','e3','e4','e5'].forEach(id=>$(id).addEventListener('input',acc));
+update();acc();select(8,false);
+})();
+</script>
+</body>
+</html>

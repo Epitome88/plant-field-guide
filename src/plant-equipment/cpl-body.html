@@ -1,0 +1,199 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Seals, bearings and couplings · Page 08</div>
+    <h1>Flexible Couplings</h1>
+    <p class="lede">A flexible coupling joins a motor shaft to a pump or gearbox shaft and passes the torque while putting up with a little misalignment, end float and shock. The catch is that it puts up with far more misalignment than the bearings and seals on either side can. Pick a jaw, gear or disc coupling, move the pump shaft out of line (shown greatly exaggerated) and watch the coupling, the vibration and the pump bearing respond.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#types">Coupling types</a><a href="#mis">Misalignment</a><a href="#sel">Selecting</a><a href="#inst">Installation</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Flexible coupling drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-97 -67 194 138" role="img" aria-label="Isometric half-section along a motor and pump shaft line through a flexible coupling: motor and its shaft, the motor hub, the flexible element (elastomer spider, gear teeth and sleeves, or disc packs with a spacer), the pump hub and shaft, the pump bearing frame, the coupling guard and the shims under the motor feet"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Start motor</button>
+          <div class="seg" role="group" aria-label="Coupling type">
+            <button type="button" data-ty="jaw" aria-pressed="true">Jaw</button>
+            <button type="button" data-ty="gear" aria-pressed="false">Gear</button>
+            <button type="button" data-ty="disc" aria-pressed="false">Disc (spacer)</button>
+          </div>
+          <div class="seg" role="group" aria-label="Speed">
+            <button type="button" data-n="1200" aria-pressed="false">1200 rpm</button>
+            <button type="button" data-n="1800" aria-pressed="true">1800 rpm</button>
+            <button type="button" data-n="3600" aria-pressed="false">3600 rpm</button>
+          </div>
+        </div>
+        <label for="off">Parallel offset (pump shaft vs motor shaft, cold)</label>
+        <div class="ctl-row"><input id="off" type="range" min="-30" max="30" step="1" value="0"><b class="result" id="offV">—</b></div>
+        <label for="ang">Angularity</label>
+        <div class="ctl-row"><input id="ang" type="range" min="-3" max="3" step="0.1" value="0"><b class="result" id="angV">—</b></div>
+        <label for="tq">Load</label>
+        <div class="ctl-row"><input id="tq" type="range" min="10" max="130" step="5" value="75"><b class="result" id="tqV">—</b></div>
+        <div class="cfg">
+          <label for="hot"><input id="hot" type="checkbox"> Hot pump: grows 10 mils as it warms up</label>
+          <label for="worn"><input id="worn" type="checkbox"> Element worn (old spider, worn teeth, tired discs)</label>
+          <label for="dry" class="g-gear" hidden><input id="dry" type="checkbox"> Gear coupling not greased</label>
+          <label for="key"><input id="key" type="checkbox"> Hub key loose</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Running alignment</span><b id="roA">—</b></div>
+          <div class="ro"><span>Extra pump bearing load</span><b id="roF">—</b></div>
+          <div class="ro"><span>Vibration · 2×</span><b id="roV">—</b></div>
+          <div class="ro"><span id="roEl">Element condition · temp</span><b id="roE">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 270" width="100%" role="img" aria-label="Alignment chart of angularity against offset showing excellent and acceptable tolerance boxes for the selected speed, the cold setting and the running position"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Two hubs.</b> One hub is keyed to each shaft <button class="ref" data-p="1" type="button">1</button> <button class="ref" data-p="2" type="button">2</button>.</p></li>
+        <li><p><b>Something flexible between them</b> <button class="ref" data-p="3" type="button">3</button>: rubber that squashes, gear teeth that slide, or thin steel discs that bend.</p></li>
+        <li><p><b>Torque goes through; misalignment is absorbed.</b> Every revolution the element flexes back and forth to follow the misalignment. That flexing is what wears it, heats it and pushes on the bearings.</p></li>
+        <li><p><b>End float and thermal growth</b> are taken up by the gap between the shaft ends.</p></li>
+        <li><p><b>Fail-safe or not.</b> Jaw couplings keep driving metal-to-metal if the spider fails; tyre and disc couplings stop driving if the element breaks.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Coupling types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Strengths</th><th>Watch for</th></tr></thead>
+        <tbody>
+          <tr><td>Jaw (spider)</td><td>Cheap, damps shock, fail-safe</td><td>Spider hardens, cracks; limited torque</td></tr>
+          <tr><td>Elastomer tyre</td><td>Big misalignment, easy to change</td><td>Heat, ozone, not fail-safe</td></tr>
+          <tr><td>Gear</td><td>High torque in a small size</td><td>Needs grease; locks up when worn or dry</td></tr>
+          <tr><td>Grid</td><td>High torque, damps shock</td><td>Needs grease; cover seals</td></tr>
+          <tr><td>Disc / diaphragm</td><td>No lubrication, no wear, balanced, API 610</td><td>Fatigue cracks if over-misaligned</td></tr>
+          <tr><td>Rigid</td><td>Stiff, exact</td><td>No misalignment allowed</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="mis">
+      <h2>Misalignment</h2>
+      <ul class="tight">
+        <li><b>Parallel offset:</b> the shaft centrelines are parallel but not in line, measured in thousandths (mils) at the coupling.</li>
+        <li><b>Angularity:</b> the centrelines cross at an angle, measured as gap difference per inch of coupling diameter (mils per inch).</li>
+        <li>Both occur in the vertical and horizontal planes, so there are four numbers to fix.</li>
+        <li>The faster the machine, the tighter the tolerance. At 1800 rpm a common acceptable limit is about 4 mils offset and 0.5 mil/in.</li>
+        <li><b>Thermal growth:</b> hot machines grow; align them cold to a calculated offset so they come into line when running.</li>
+        <li>The coupling's own misalignment rating is how much it can survive, not what the machine should run at.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="sel">
+      <h2>Selecting a coupling</h2>
+      <ul class="tight">
+        <li>Size from torque: hp × 63,025 / rpm (lb·in), times a service factor (1.0 for steady pumps, 1.5–2+ for crushers and reciprocating machines).</li>
+        <li>Check the bore and keyway fit both shafts and the maximum speed rating.</li>
+        <li>Use spacer couplings on process pumps so the seal and bearings can be pulled without moving the motor.</li>
+        <li>For hazardous areas, check the guard material and spark risk (non-sparking guards, ATEX).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="inst">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Clean bores and shafts; check the key is a snug side fit and the right height.</li>
+        <li>Heat interference-fit hubs; never hammer them on against the bearings.</li>
+        <li>Set the shaft-end gap (BSE) to the coupling manufacturer's figure with the motor on its magnetic centre.</li>
+        <li>Correct soft foot, then align with a dial indicator or laser (next page).</li>
+        <li>Torque the hub and element bolts to spec; grease gear and grid couplings.</li>
+        <li>Fit the guard before starting.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 671 / ISO 10441</td><td>Special-purpose couplings</td></tr>
+          <tr><td>API 610</td><td>Pump couplings: spacer, flexible-element types</td></tr>
+          <tr><td>AGMA 9000/9002</td><td>Coupling balance and bores</td></tr>
+          <tr><td>ANSI/ASA S2.75</td><td>Shaft alignment tolerances</td></tr>
+          <tr><td>OSHA 1910.219</td><td>Guarding of power transmission</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Look through the guard with the machine locked out: rubber dust under a jaw coupling means the spider is going.</li>
+        <li>Re-grease gear and grid couplings every 6–12 months; check the seals aren't leaking.</li>
+        <li>Check disc packs for cracked or buckled laminations and loose bolts.</li>
+        <li>Recheck alignment after any work on the pump, motor or piping.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Rubber dust, spider cracked</td><td>Misalignment; overload; heat or oil attack</td><td>Alignment; element material</td></tr>
+          <tr><td class="sym">High 2× and axial vibration</td><td>Misalignment</td><td>Alignment, hot and cold</td></tr>
+          <tr><td class="sym">Gear coupling hot, teeth worn</td><td>No grease; misalignment</td><td>Grease, seals, alignment</td></tr>
+          <tr><td class="sym">Disc pack cracked</td><td>Angular misalignment beyond rating; wrong BSE; overload</td><td>Alignment, BSE, torque</td></tr>
+          <tr><td class="sym">Knocking at start or reversal</td><td>Loose key or hub; worn element backlash</td><td>Key fit, set screws</td></tr>
+          <tr><td class="sym">Fine cold, high vibration when hot</td><td>Thermal growth not allowed for; pipe strain</td><td>Hot alignment check</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out and verify zero energy at the motor before removing a coupling guard. Never run a coupling without its guard. Check that the pump can't spin backwards from system flow while you work. Hubs heated for fitting are hot enough to burn.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Hubs and steel parts</li>
+        <li><i style="background:#E0B43A"></i>Elastomer spider</li>
+        <li><i style="background:#E8C860"></i>Coupling grease</li>
+        <li><i style="background:#C8D0D7"></i>Disc packs and spacer</li>
+        <li><i style="background:#F2A33A"></i>Guard</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="90" viewBox="0 0 220 90" aria-label="Motor and pump symbols joined by a shaft line">
+          <circle cx="50" cy="45" r="24" fill="none" stroke="currentColor" stroke-width="2"/><text x="50" y="50" font-size="14" text-anchor="middle" fill="currentColor">M</text>
+          <line x1="74" y1="45" x2="146" y2="45" stroke="currentColor" stroke-width="2"/>
+          <circle cx="170" cy="45" r="24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M170,21 L194,45" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <p>Couplings are not shown on a P&amp;ID; the driver and driven machine are joined by a shaft line. Coupling type, size and alignment data live on the equipment data sheet.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 25 hp, 2-inch shaft pump set. Misalignment in the drawing is exaggerated about 150×; loads, temperatures and wear rates are illustrative.</p>
+</div>

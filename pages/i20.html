@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Displacer Level Transmitter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Level · Page 20</div>
+    <h1>Displacer Level Transmitter</h1>
+    <p class="lede">A displacer in an external cage beside a vessel, with the cage cut in half. As liquid rises around the displacer it gets lighter, and a torque tube turns that change in weight into a small rotation the transmitter measures. Switch between level and interface, change the liquid, and see why buildup, leaks and density changes all look like level.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#phys">Buoyancy</a><a href="#tube">Torque tube</a><a href="#iface">Interface</a><a href="#size">Sizing</a><a href="#cal">Calibration</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-104 -152 226 172" role="img" aria-label="Isometric half-section of a displacer cage with torque tube and transmitter head, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Measurement">
+          <button type="button" data-mode="level" aria-pressed="true">Level</button>
+          <button type="button" data-mode="iface" aria-pressed="false">Interface</button>
+        </div>
+        <label for="lv" id="lvLab">Vessel level above displacer bottom (displacer 0.80 m long)</label>
+        <div class="ctl-row"><input id="lv" type="range" min="-0.1" max="1.0" step="0.005" value="0.4"><b class="result" id="lvV">—</b></div>
+        <div class="cfg">
+          <label for="sg" id="sgLab">Liquid <select id="sg">
+            <option value="1.0" selected>Water (SG 1.00)</option>
+            <option value="0.8">Light oil (SG 0.80)</option>
+            <option value="0.5">Propane (SG 0.50)</option>
+          </select></label>
+          <label for="sgch"><input id="sgch" type="checkbox"> Process SG 10 % below calibration</label>
+        </div>
+        <div class="cfg">
+          <label for="build"><input id="build" type="checkbox"> Buildup on displacer (0.25 kg)</label>
+          <label for="leak"><input id="leak" type="checkbox"> Leaking displacer (filled)</label>
+          <label for="plug"><input id="plug" type="checkbox"> Upper connection plugged</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Buoyant force</span><b id="roB">—</b></div>
+          <div class="ro"><span>Net load on torque tube</span><b id="roF">—</b></div>
+          <div class="ro"><span>Torque tube rotation</span><b id="roA">—</b></div>
+          <div class="ro"><span>Output</span><b id="roM">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Net load on the torque tube against level: actual line and calibrated line"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 5 of 12</div>
+          <h2 id="dName">Displacer</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A heavy float that does not float.</b> The displacer <button class="ref" data-p="5" type="button">5</button> is heavier than the liquid it displaces, so it hangs from the torque arm <button class="ref" data-p="3" type="button">3</button> instead of floating.</p></li>
+        <li><p><b>Liquid makes it lighter.</b> As level rises in the cage <button class="ref" data-p="6" type="button">6</button>, more of the displacer is submerged and the buoyant force grows (Archimedes).</p></li>
+        <li><p><b>The torque tube twists less.</b> The net weight pulls down on the arm, twisting the torque tube <button class="ref" data-p="2" type="button">2</button>. Less net weight means less twist. Full travel is only about 4–5°.</p></li>
+        <li><p><b>Rotation becomes a signal.</b> A rod inside the torque tube brings the rotation out through the pressure boundary to the transmitter <button class="ref" data-p="1" type="button">1</button>, which senses it magnetically or with a Hall sensor.</p></li>
+        <li><p><b>Range = displacer length.</b> 0 % is the displacer bottom, 100 % is its top. Nothing outside that band is measured.</p></li>
+      </ol>
+      <p class="note">The displacer barely moves (a few millimetres), so it does not need room to travel. It measures buoyancy, which means it really measures level × density.</p>
+    </section>
+
+    <section class="card stack" id="phys">
+      <h2>Buoyancy</h2>
+      <div class="eq">F<sub>b</sub> = ρ · g · A · s &nbsp;&nbsp; (s = submerged length)<br>
+      Net load = W − F<sub>b</sub><br>
+      Span (level) = ρ · g · V</div>
+      <ul class="tight">
+        <li>Displacer here: 63.5 mm (2.5 in) diameter, 0.80 m long, V = 2.53 L, mass 3.6 kg, W = 35.3 N.</li>
+        <li>Fully submerged in water it gains 24.8 N of buoyancy, so the net load falls from 35.3 N to 10.5 N.</li>
+        <li>In light oil (SG 0.8) the same level gives only 80 % of that buoyancy: a displacer ranged for water reads 20 % low.</li>
+        <li>The displacer must always be heavier than its maximum buoyancy, or it would float and lose the measurement.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="tube">
+      <h2>Torque tube</h2>
+      <ul class="tight">
+        <li>A thin-walled tube, closed at the arm end and sealed to the head flange. It is the pressure boundary: there is no packing or gland.</li>
+        <li>The arm twists the closed end; a rod welded inside it carries the twist out to the instrument. The tube acts as a precise torsion spring.</li>
+        <li>Rotation is proportional to net load, typically ≈ 4.4° from dry to fully submerged at the rated SG.</li>
+        <li>Tube material and wall thickness are chosen for the load and temperature: thin-wall for low SG spans, heavy-wall for high pressure. Spring rate drops at high temperature, and the instrument must be compensated or calibrated at temperature.</li>
+        <li>Travel stops limit arm movement so an empty cage or overload does not over-twist the tube.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="iface">
+      <h2>Interface measurement</h2>
+      <div class="eq">0 %: displacer fully in upper liquid, F<sub>b</sub> = ρ<sub>1</sub>·g·V<br>
+      100 %: fully in lower liquid, F<sub>b</sub> = ρ<sub>2</sub>·g·V<br>
+      Span = (ρ<sub>2</sub> − ρ<sub>1</sub>) · g · V</div>
+      <ul class="tight">
+        <li>The cage must always be full: the displacer must be fully submerged in liquid for interface.</li>
+        <li>Span depends on the density difference. Oil SG 0.85 over water gives only 15 % of the water-level span: 3.7 N here.</li>
+        <li>Small density differences need larger displacers and thin-wall torque tubes. Below about 0.1 SG difference, interface by displacer gets difficult.</li>
+        <li>Any change in either density shifts the reading. Emulsions read somewhere between the two.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="size">
+      <h2>Sizing</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Displacer length</th><th>Range</th><th>Typical volume</th></tr></thead>
+        <tbody>
+          <tr><td>14 in (356 mm)</td><td>0–356 mm</td><td class="m">≈ 1.6 L (3 in dia)</td></tr>
+          <tr><td>32 in (813 mm)</td><td>0–813 mm</td><td class="m">≈ 2.5–3.7 L</td></tr>
+          <tr><td>48 in (1219 mm)</td><td>0–1219 mm</td><td class="m">≈ 3.9–5.6 L</td></tr>
+          <tr><td>60–120 in</td><td>up to ≈ 3 m</td><td class="m">long, heavy; needs tall cages</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Rule of thumb: buoyancy span at the lowest SG should use most of the torque tube's rated range. Choose diameter for span, length for range.</p>
+    </section>
+
+    <section class="card stack full" id="cal">
+      <h2>Calibration</h2>
+      <ul class="tight">
+        <li><b>Wet calibration:</b> fill the isolated cage with the actual liquid (or water, with SG correction) to the displacer bottom and top. Most accurate, but needs a safe way to fill and drain.</li>
+        <li><b>Dry (weight) calibration:</b> hang weights on the arm in place of the displacer to simulate each level. Weight to hang = displacer mass − ρ · V · fraction submerged.</li>
+        <li><b>Calibrate at temperature</b> or apply the manufacturer's temperature correction to the torque tube rate.</li>
+      </ul>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Level</th><th>Buoyancy (N)</th><th>Weight to hang (kg)</th><th>Output (mA)</th></tr></thead>
+        <tbody id="calBody"></tbody>
+      </table></div>
+      <p class="note">This table follows the selected mode and liquid (calibration SG). Values use V = 2.53 L and mass = 3.6 kg.</p>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Accuracy</td><td class="m">±0.5 % of span (smart), ±1 % (pneumatic)</td></tr>
+          <tr><td>Range</td><td class="m">displacer length, ≈ 0.3–3 m</td></tr>
+          <tr><td>Min. SG (level)</td><td class="m">≈ 0.25–0.4 with suitable displacer</td></tr>
+          <tr><td>Min. SG difference (interface)</td><td class="m">≈ 0.1</td></tr>
+          <tr><td>Pressure</td><td class="m">to ANSI class 2500</td></tr>
+          <tr><td>Temperature</td><td class="m">−200 to +450 °C with heat insulator</td></tr>
+          <tr><td>Outputs</td><td class="m">4–20 mA HART; pneumatic controllers</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Cage plumb:</b> a tilted cage lets the displacer rub on the wall and stick.</li>
+        <li><b>Connections:</b> upper connection in the vapor space, lower in the liquid, both with block valves so the cage can be isolated, drained and vented.</li>
+        <li><b>Equalizing lines must be open and clear:</b> a plugged upper line traps pressure and the cage stops following the vessel.</li>
+        <li><b>Range location:</b> mount so the normal operating band and alarm points fall inside the displacer length.</li>
+        <li><b>Hot service:</b> use a heat insulator extension between head and torque tube flange.</li>
+        <li>Many sites replace displacers with guided wave radar in the same cage. GWR is not affected by density, but check the cage diameter, nozzle and probe length rules.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reading reads low and drifts lower over months</td><td>Buildup adding weight to the displacer</td><td>Isolate, drain and inspect; clean; consider steam-out or a GWR replacement</td></tr>
+          <tr><td class="sym">Stuck at 0 % or below, does not respond</td><td>Leaking displacer filled with liquid; displacer resting on the cage bottom</td><td>Pull and weigh the displacer against the nameplate mass</td></tr>
+          <tr><td class="sym">Reading frozen while vessel level changes</td><td>Displacer rubbing or wedged; plugged connection; closed block valve</td><td>Check cage valves; check cage is plumb; blow down connections</td></tr>
+          <tr><td class="sym">Constant percentage error</td><td>Process SG different from calibration SG; temperature</td><td>Sample SG at temperature; recalibrate</td></tr>
+          <tr><td class="sym">Noisy or swinging output</td><td>Turbulence in the cage; boiling liquid</td><td>Increase damping; check lower connection location</td></tr>
+          <tr><td class="sym">Disagrees with gauge glass</td><td>Glass and cage on different connections or temperatures; density difference</td><td>Compare elevations; SG in a cooler glass is higher than in the vessel</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Cages are at vessel pressure and temperature. Isolate both block valves, vent and drain to a safe location, and confirm zero energy before removing the head or pulling a displacer. Displacers are heavy and long: plan the lift.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Cage, vessel, valves</li>
+        <li><i style="background:#F07C1B"></i>Displacer (sensing element)</li>
+        <li><i style="background:#C9A227"></i>Torque arm and tube (mechanical)</li>
+        <li><i style="background:#3E86C9"></i>Water / lower liquid</li>
+        <li><i style="background:#C9963A"></i>Oil / upper liquid</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+      </ul>
+      <div class="pid">
+        <svg width="160" height="96" viewBox="0 0 160 96" aria-label="Displacer level transmitter LT 120 on external cage">
+          <rect x="6" y="6" width="44" height="84" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M50,18 H70 M50,78 H70" stroke="currentColor" stroke-width="1.2"/>
+          <rect x="70" y="12" width="14" height="72" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <rect x="74" y="28" width="6" height="40" fill="currentColor" opacity=".35"/>
+          <line x1="84" y1="20" x2="104" y2="20" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="124" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="124" y="19" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">LT</text>
+          <text x="124" y="30" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">120</text>
+        </svg>
+        <p>Tagged <b>LT</b>, or <b>LC</b> when it is a local pneumatic controller. The cage is drawn beside the vessel with the displacer inside.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic cage-mounted torque-tube displacer. The arm rotation is exaggerated in the drawing; the 4.4° full-travel figure and fault magnitudes are typical or illustrative.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const U=90,RC=9,RW=10.5,ZB=14,LD=0.8,DIA=0.0635,AREA=Math.PI/4*DIA*DIA,VOL=AREA*LD,MASS=3.6,G=9.80665,W=MASS*G,RD=4.6;
+const OIL='#C9963A',OILL='#E2BC6E',PROC='#3E86C9';
+const cylZ=(cx,cy,r,z0,z1,n=24)=>{const c0=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,n),c1=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,n);return {sil:hull(c0.concat(c1)),top:c1};};
+const cylY=(cx,cz,r,y0,y1,n=24)=>{const c0=arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,n),c1=arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,n);return {sil:hull(c0.concat(c1)),cap:c1};};
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FA7DA"/><stop offset="1" stop-color="#3E86C9"/></linearGradient></defs>`;
+// vessel slice (left)
+s+=part(10,poly([[-60,0,-10],[-40,0,-10],[-40,0,116],[-60,0,116]],`fill="#4B545D"`)+`<g id="vliq"></g>`+cut([[-40,0,-10],[-37,0,-10],[-37,0,116],[-40,0,116]]));
+// connections with block valves
+const conn=(n,z)=>{const p=xFull(-37,-RW,0,z,2.2);let g=poly(p.sil,`fill="${C.steel}" ${ES}`);g+=box(-27,-21,-3,3,z-3,z+3,[C.steelL,C.steel,'#B9C1C9'])+box(-24.6,-23.4,-0.6,0.6,z+3,z+8,[C.steelD,'#5E6873',C.steelD]);const hw=arc(a=>[-24+4*Math.cos(a),4*Math.sin(a),z+8],0,360,18);g+=poly(hw,`fill="#B4235A" ${ES}`);return part(n,g);};
+s+=conn(7,104)+conn(8,8);
+// cage back half
+{const half=(z,r)=>arc(a=>[r*Math.cos(a),r*Math.sin(a),z],180,360,24);
+ s+=part(6,poly(hull(half(-4,RW+1.5).concat(half(0,RW+1.5))),`fill="${C.steel}" ${ES}`));
+ s+=part(6,poly(hull(half(0,RW).concat(half(112,RW))),`fill="${C.steel}" ${ES}`));
+ s+=part(6,poly([[-RC,0,0],[RC,0,0],[RC,0,112],[-RC,0,112]],`fill="#4B545D"`));}
+// head housing (torque tube side chamber), back part
+s+=part(11,box(RW,23,-8,0,93,109,[C.steelL,C.steel,'#B9C1C9'])+poly([[RW,0,95],[21,0,95],[21,0,107],[RW,0,107]],`fill="#4B545D"`));
+// torque tube and transmitter head (behind, going -y)
+{const t=cylY(17,101,2.6,-8,-30);s+=part(2,poly(t.sil,`fill="#C9A227" ${ES}`)+poly(t.cap,`fill="#D9B640" ${ES}`));
+ const fl=cylY(17,101,6,-30,-33);s+=part(11,poly(fl.sil,`fill="${C.steel}" ${ES}`)+poly(fl.cap,`fill="${C.steelL}" ${ES}`));
+ s+=part(1,box(6,28,-50,-33,86,116,['#5DB57A','#2E7A47','#3E9B5C'])+poly([[10,-33,96],[24,-33,96],[24,-33,110],[10,-33,110]],`fill="#B7C79C" ${ES}`));
+ const q=P(17,-33,103);s+=`<text id="lcd" x="${r1(q[0])}" y="${r1(q[1]+1.5)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="4.4" font-weight="600" fill="#1C2614" transform="rotate(30 ${r1(q[0])} ${r1(q[1])})">0</text>`;}
+s+=`<g id="disp"></g><g id="cliq"></g><g id="arm"></g>`;
+// cage cut faces, caps, drain
+s+=part(6,cut([[-RW-1.5,0,-4],[RW+1.5,0,-4],[RW+1.5,0,0],[-RW-1.5,0,0]])+cut([[-RW,0,0],[-RC,0,0],[-RC,0,5.8],[-RW,0,5.8]])+cut([[-RW,0,10.2],[-RC,0,10.2],[-RC,0,101.8],[-RW,0,101.8]])+cut([[-RW,0,106.2],[-RC,0,106.2],[-RC,0,112],[-RW,0,112]])+cut([[RC,0,0],[RW,0,0],[RW,0,93],[RC,0,93]])+cut([[RC,0,109],[RW,0,109],[RW,0,112],[RC,0,112]])+cut([[-RW-1.5,0,112],[RW+1.5,0,112],[RW+1.5,0,116],[-RW-1.5,0,116]]));
+s+=part(11,cut([[RW,0,93],[23,0,93],[23,0,95],[RW,0,95]])+cut([[RW,0,107],[23,0,107],[23,0,109],[RW,0,109]])+cut([[21,0,95],[23,0,95],[23,0,107],[21,0,107]]));
+s+=part(12,poly(cylZ(0,0,1.6,-12,-4,14).sil,`fill="${C.steel}" ${ES}`)+box(-3,3,-3,3,-18,-12,[C.steelL,C.steel,'#B9C1C9'])+box(3,8,-0.6,0.6,-15.6,-14.4,['#B4235A','#8E1B47','#C93D70']));
+s+=`<g id="dims"></g>`;
+
+const PARTS=[
+{n:1,name:'Transmitter',c:'#3E9B5C',side:'R',a:[17,-33,92],does:'Senses the torque tube rotation (magnet and Hall sensor) and outputs 4–20 mA. Older units were pneumatic controllers or transmitters with linkages.',fails:'Coupling to the torque tube rod slips; configuration SG wrong.',tip:'Smart displacer transmitters store the SG and can be "SG trimmed" without recalibrating the whole range.',spec:'4–20 mA HART; ±0.5 % span.'},
+{n:2,name:'Torque tube',c:'#C9A227',side:'R',a:[17,-20,98.4],does:'A sealed tube that twists in proportion to the net load on the arm. It is both the spring and the pressure seal.',fails:'Cracked or fatigued tubes leak process; overload or high temperature changes the spring rate.',tip:'Torque tube wall and material are on the nameplate. Replace with the same spec or the calibration will be off.',spec:'Full travel ≈ 4.4°; thin-wall, standard and heavy-wall.'},
+{n:3,name:'Torque arm',c:'#C9A227',side:'R',a:[11,0,101],does:'Carries the displacer weight to the torque tube. The knife edge or driver bearing at its end transmits the load.',fails:'Worn knife-edge bearing; arm hitting the travel stops.',tip:'If the arm rests on a stop, the output will not change with level. Check for overload or a broken displacer.',spec:'Arm length ≈ 200 mm (8 in).'},
+{n:4,name:'Displacer stem / hanger',c:'#A3ADB7',side:'L',a:[0,0,94],does:'Hangs the displacer from the arm and sets its height in the cage.',fails:'Corroded or bent hangers drop the displacer.',tip:'Hanger length sets where the measuring band sits. Changing it changes the 0 % point.',spec:'Rod or chain hanger.'},
+{n:5,name:'Displacer',c:'#F07C1B',side:'L',a:[-RD,0,50],does:'A sealed, weighted cylinder that is heavier than the liquid. Its loss of weight in the liquid is the measurement.',fails:'Buildup adds weight (reads low); a leak fills it (reads very low); dents change volume.',tip:'The nameplate gives displacer volume and mass. Weigh it on a scale when pulled: a leaker is easy to find.',spec:'Here 63.5 mm × 0.80 m, 2.53 L, 3.6 kg.'},
+{n:6,name:'Cage (chamber)',c:'#A3ADB7',side:'R',a:[RW,0,62],does:'An external chamber that holds the displacer beside the vessel and shields it from turbulence.',fails:'Out of plumb; plugged; cold cage with different SG than the vessel.',tip:'Insulate or trace the cage like the vessel so its liquid density matches.',spec:'3–4 in pipe; side-side, side-bottom or top-bottom connections.'},
+{n:7,name:'Upper connection and valve',c:'#A3ADB7',side:'L',a:[-24,0,104],does:'Equalizes the cage vapor space with the vessel.',fails:'If plugged, cage pressure is trapped and the cage level stops following the vessel.',tip:'Blow down both connections during PMs, one at a time.',spec:'1–2 in with block valve.'},
+{n:8,name:'Lower connection and valve',c:'#A3ADB7',side:'L',a:[-24,0,8],does:'Lets liquid flow between vessel and cage.',fails:'Sediment plugs it; the cage level lags or freezes.',tip:'Lower connection below the measuring band; never in a flowing nozzle.',spec:'1–2 in with block valve.'},
+{n:9,name:'Liquid in the cage',c:PROC,side:'R',a:[5,0,20],does:'Provides the buoyancy. In interface mode the cage is full of two liquids.',fails:'Density changes with composition and temperature.',tip:'A displacer measures level × SG. Know the SG at operating temperature.',spec:'Select the liquid above.'},
+{n:10,name:'Vessel',c:'#A3ADB7',side:'L',a:[-40,0,60],does:'The separator, drum or tank whose level is measured.',fails:'Foam or turbulence in the vessel can make the cage read differently.',tip:'Check the cage connections are within the vessel range you want to measure.',spec:'Any pressure vessel.'},
+{n:11,name:'Torque tube housing (head)',c:'#A3ADB7',side:'R',a:[23,0,104],does:'Side chamber on the cage that holds the arm pivot and mounts the torque tube flange.',fails:'Gasket leaks; debris jamming the arm.',tip:'Mark the head orientation before removing it. Rotating the head changes the action direction.',spec:'Flanged; rated with the cage.'},
+{n:12,name:'Drain valve',c:'#A3ADB7',side:'R',a:[0,0,-15],does:'Drains the cage for maintenance and wet calibration.',fails:'Leaking drain lowers cage level.',tip:'Drain to a closed system where required; the cage holds vessel product.',spec:'½–1 in.'}
+];
+const colX={L:-92,R:106};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+19,-142);prev=o.y;});
+  const over=list.length?list[list.length-1].y-10:0;if(over>0)list.forEach(o=>o.y-=over);
+  if(list.length&&list[0].y<-142){const n=list.length;list.forEach((o,i)=>o.y=-142+i*(152/(n-1)));}
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" id="lead${o.p.n}" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}" data-bx="${bx}" data-by="${r1(by)}"/><circle class="dot" id="dot${o.p.n}" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=5;
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+function moveLead(n,pt){const ld=$('lead'+n),dt=$('dot'+n);if(!ld)return;const q=P(...pt),bx=+ld.dataset.bx,by=+ld.dataset.by,dx=q[0]-bx,dy=q[1]-by,L=Math.hypot(dx,dy)||1;
+  ld.setAttribute('x1',r1(bx+dx/L*8.5));ld.setAttribute('y1',r1(by+dy/L*8.5));ld.setAttribute('x2',r1(q[0]));ld.setAttribute('y2',r1(q[1]));dt.setAttribute('cx',r1(q[0]));dt.setAttribute('cy',r1(q[1]));}
+
+let mode='level',frozen=null;
+const LEVEL_OPTS=`<option value="1.0" selected>Water (SG 1.00)</option><option value="0.8">Light oil (SG 0.80)</option><option value="0.5">Propane (SG 0.50)</option>`;
+const IF_OPTS=`<option value="0.85|1.0" selected>Oil 0.85 over water 1.00</option><option value="0.75|1.0">Light oil 0.75 over water 1.00</option><option value="0.95|1.0">Heavy oil 0.95 over water 1.00</option>`;
+function sgs(){const v=$('sg').value;if(mode==='level')return {s1:+v,s2:null};const [a,b]=v.split('|').map(Number);return {s1:a,s2:b};}
+function model(o){
+  o=o||{};const x=o.x??+$('lv').value,{s1,s2}=sgs(),ch=$('sgch').checked,bu=$('build').checked,lk=$('leak').checked,pl=$('plug').checked;
+  const xc=pl&&frozen!==null&&o.x===undefined?frozen:(pl&&frozen!==null?frozen:x);
+  const a1=s1*(ch?0.9:1)*1000,a2=s2?s2*1000:null;
+  const sub=Math.max(0,Math.min(LD,xc));
+  const Fb=mode==='level'?a1*G*AREA*sub:G*AREA*(a2*sub+a1*(LD-sub));
+  const Wt=W+(bu?0.25*G:0)+(lk?(mode==='level'?a1:a2)*0.85*VOL*G:0);
+  const F=Wt-Fb;
+  const F0=W-(mode==='level'?0:s1*1000*G*VOL),F100=W-(mode==='level'?s1*1000*G*VOL:s2*1000*G*VOL);
+  const pct=(F0-F)/(F0-F100),mAraw=4+16*pct,mA=Math.max(3.8,Math.min(20.5,mAraw)),ind=LD*(mA-4)/16;
+  const rot=4.4*(W-F)/(1000*G*VOL);
+  return {x,xc,s1,s2,a1,a2,ch,bu,lk,pl,sub,Fb,Wt,F,F0,F100,pct,mAraw,mA,ind,rot};
+}
+function draw(m){
+  const zx=ZB+m.xc*U,zv=ZB+m.x*U;
+  const zCtop=mode==='level'?Math.max(0,Math.min(112,zx)):106,zVtop=mode==='level'?Math.max(-10,Math.min(116,zv)):106;
+  const zCi=mode==='iface'?Math.max(0,Math.min(106,zx)):null,zVi=mode==='iface'?Math.max(-10,Math.min(106,zv)):null;
+  const upCol=mode==='level'?PROC:OIL;
+  // vessel liquid
+  let v='';if(mode==='level'){v+=poly([[-60,0,-10],[-40,0,-10],[-40,0,zVtop],[-60,0,zVtop]],`fill="url(#water)" opacity=".85"`);}
+  else{v+=poly([[-60,0,-10],[-40,0,-10],[-40,0,zVi],[-60,0,zVi]],`fill="url(#water)" opacity=".85"`)+poly([[-60,0,zVi],[-40,0,zVi],[-40,0,zVtop],[-60,0,zVtop]],`fill="${OIL}" opacity=".8"`);}
+  $('vliq').innerHTML=v;
+  // displacer position (moves slightly; exaggerated)
+  const dz=-(m.F/W-0.5)*5,z0=ZB+dz,z1=z0+LD*U;
+  const d=cylZ(0,0,RD,z0,z1,24);
+  $('disp').innerHTML=part(5,poly(d.sil,`fill="#F07C1B" ${ES}`)+poly(d.top,`fill="#F49A4A" ${ES}`)+(m.bu?poly(cylZ(0,0,RD+0.9,z0+4,z0+40,20).sil,`fill="#5A4632" opacity=".55" ${ES}`):''))+part(4,poly(cylZ(0,0,0.7,z1,101,10).sil,`fill="${C.steelD}" ${ES}`)+box(-1.4,1.4,-1.4,1.4,z1,z1+2.5,[C.steelL,C.steel,'#B9C1C9']));
+  // cage liquid (drawn over displacer, translucent)
+  const half=z=>arc(a=>[RC*Math.cos(a),RC*Math.sin(a),z],180,360,24);
+  let c='';
+  if(mode==='level'){if(zCtop>0.3)c+=part(9,poly([[-RC,0,0],[RC,0,0],[RC,0,zCtop],[-RC,0,zCtop]],`fill="url(#water)" opacity=".55"`)+poly(half(zCtop),`fill="#7FB4E6" opacity=".55" stroke="#E8F2FB" stroke-width=".5"`));}
+  else{c+=part(9,poly([[-RC,0,0],[RC,0,0],[RC,0,zCi],[-RC,0,zCi]],`fill="url(#water)" opacity=".55"`)+poly(half(zCi),`fill="#7FB4E6" opacity=".6" stroke="#E8F2FB" stroke-width=".5"`)+poly([[-RC,0,zCi],[RC,0,zCi],[RC,0,zCtop],[-RC,0,zCtop]],`fill="${OIL}" opacity=".5"`)+poly(half(zCtop),`fill="${OILL}" opacity=".6" stroke="#FFF6E0" stroke-width=".5"`));}
+  $('cliq').innerHTML=c;
+  // arm from pivot to hanger
+  const pa=P(17,0,101),pb=P(0,0,101+dz*0.4);
+  $('arm').innerHTML=part(3,`<line x1="${r1(pa[0])}" y1="${r1(pa[1])}" x2="${r1(pb[0])}" y2="${r1(pb[1])}" stroke="#7A6418" stroke-width="4.2" stroke-linecap="round"/><line x1="${r1(pa[0])}" y1="${r1(pa[1])}" x2="${r1(pb[0])}" y2="${r1(pb[1])}" stroke="#C9A227" stroke-width="2.6" stroke-linecap="round"/><circle cx="${r1(pa[0])}" cy="${r1(pa[1])}" r="2.2" fill="#D9B640" stroke="#1B1D1F" stroke-width=".5"/>`);
+  // dims: measuring band beside cage
+  const x=RW+5,qa=P(x,0,ZB),qb=P(x,0,ZB+LD*U),ql=P(x,0,Math.max(ZB,Math.min(ZB+LD*U,zx)));
+  const tk=q=>`<line x1="${r1(q[0]-2.5)}" y1="${r1(q[1])}" x2="${r1(q[0]+2.5)}" y2="${r1(q[1])}" stroke="currentColor" stroke-width="1"/>`;
+  $('dims').innerHTML=`<g style="color:var(--ink)"><line x1="${r1(qa[0])}" y1="${r1(qa[1])}" x2="${r1(qb[0])}" y2="${r1(qb[1])}" stroke="#9AA4AE" stroke-width="1" stroke-dasharray="2 1.5"/><line x1="${r1(qa[0])}" y1="${r1(qa[1])}" x2="${r1(ql[0])}" y2="${r1(ql[1])}" stroke="${mode==='level'?PROC:'#2F6EA8'}" stroke-width="1.8"/>${tk(qa)+tk(qb)}<text x="${r1(qb[0]+3)}" y="${r1(qb[1]+2)}" text-anchor="start" class="figlabel" style="font-size:5px">100 %</text><text x="${r1(qa[0]+3)}" y="${r1(qa[1]+2)}" text-anchor="start" class="figlabel" style="font-size:5px">0 %</text></g>`;
+  moveLead(9,[5,0,mode==='level'?Math.max(2,zCtop/2):Math.max(2,zCi/2)]);moveLead(5,[-RD,0,(z0+z1)/2]);
+  $('lcd').textContent=m.mA.toFixed(2)+' mA';
+}
+const f1=v=>(v<0?'−':'')+Math.abs(v).toFixed(1),f2=v=>(v<0?'−':'')+Math.abs(v).toFixed(2);
+function update(){
+  const m=model();
+  $('lvV').textContent=(m.x*100).toFixed(1)+' cm ('+Math.round(m.x/LD*100)+' %)';
+  draw(m);
+  $('roB').textContent=m.Fb.toFixed(2)+' N';$('roF').textContent=m.F.toFixed(2)+' N';$('roA').textContent=m.rot.toFixed(2)+'°';
+  $('roM').textContent=m.mA.toFixed(2)+' mA · '+(m.ind*100).toFixed(1)+' cm';
+  const st=$('status');const err=m.ind-Math.max(0,Math.min(LD,m.x));const notes=[];
+  const what=mode==='level'?'level':'interface';
+  let msg=`Net load = W − Fb = ${(m.Wt).toFixed(2)} − ${m.Fb.toFixed(2)} = ${m.F.toFixed(2)} N. Calibrated ${f1(m.F0)} N at 0 % and ${f1(m.F100)} N at 100 % (span ${(m.F0-m.F100).toFixed(2)} N), so the output is ${(m.pct*100).toFixed(1)} % = ${m.mA.toFixed(2)} mA = ${(m.ind*100).toFixed(1)} cm ${what}.`;
+  if(m.x<0)notes.push(`The ${what} is below the displacer bottom: it cannot be measured, so the output holds at 0 %.`);
+  if(m.x>LD)notes.push(`The ${what} is above the displacer top: the displacer is fully covered and the output stays at 100 %.`);
+  if(m.ch)notes.push(`Process ${mode==='level'?'':'upper liquid '}SG is 10 % below the calibration value, so buoyancy is lower than expected and the reading is low${mode==='iface'?'; in interface mode a small density change is a large part of the small span':''}.`);
+  if(m.bu)notes.push(`Buildup adds 0.25 kg (2.45 N), equal to ${(2.45/(m.F0-m.F100)*LD*100).toFixed(1)} cm of ${what}: the reading is that much low at every point.`);
+  if(m.lk)notes.push(`The leaking displacer has filled with liquid and gained ${((m.Wt-W-(m.bu?0.25*G:0))/G).toFixed(2)} kg. The net load is higher than at 0 %, so the output sits at or below 3.8 mA.`);
+  if(m.pl)notes.push(`The upper connection is plugged: the cage is trapped at ${(m.xc*100).toFixed(1)} cm while the vessel is at ${(m.x*100).toFixed(1)} cm. The output no longer follows the vessel.`);
+  if(m.mAraw>20.5)notes.push('Output saturates at 20.5 mA.');else if(m.mAraw<3.8)notes.push('Output saturates at 3.8 mA.');
+  const bad=Math.abs(err)>0.003||m.lk||m.pl;
+  if(bad)msg+=` Actual ${(Math.max(0,Math.min(LD,m.x))*100).toFixed(1)} cm, error ${(err>=0?'+':'−')+Math.abs(err*100).toFixed(1)} cm.`;else if(m.x>=0&&m.x<=LD)msg+=' Matches the actual '+what+'.';
+  if(mode==='iface'&&!bad)msg+=` Interface span is only ${(m.F0-m.F100).toFixed(2)} N, compared with ${(1000*G*VOL).toFixed(1)} N for water level with the same displacer.`;
+  st.className='status '+(bad?'warn':'ok');st.textContent=msg+(notes.length?' '+notes.join(' '):'');
+  calTable();chart(m);reSel();
+}
+function calTable(){
+  const {s1,s2}=sgs();let h='';
+  for(const p of [0,0.25,0.5,0.75,1]){const sub=p*LD;const Fb=mode==='level'?s1*1000*G*AREA*sub:G*AREA*(s2*1000*sub+s1*1000*(LD-sub));
+    h+=`<tr><td>${p*100} % (${(sub*100).toFixed(0)} cm)</td><td class="m">${Fb.toFixed(2)}</td><td class="m">${(MASS-Fb/G).toFixed(3)}</td><td class="m">${(4+16*p).toFixed(2)}</td></tr>`;}
+  $('calBody').innerHTML=h;
+}
+function chart(m){
+  const x0=52,x1=545,y0=14,y1=180,XA=-0.1,XB=1.0;
+  const pts=[];for(let i=0;i<=110;i++){const x=XA+i/110*(XB-XA);pts.push([x,model({x}).F]);}
+  let ymin=Math.min(...pts.map(p=>p[1]),m.F100),ymax=Math.max(...pts.map(p=>p[1]),m.F0);const pad=(ymax-ymin)*0.1+0.5;ymin-=pad;ymax+=pad;
+  const X=v=>x0+(v-XA)/(XB-XA)*(x1-x0),Y=v=>y1-(v-ymin)/(ymax-ymin)*(y1-y0);
+  const step=[0.5,1,2,5,10].find(s0=>(ymax-ymin)/s0<=7)||10;
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let v=Math.ceil(ymin/step)*step;v<=ymax;v+=step)g+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="currentColor" opacity=".08"/><text x="${x0-4}" y="${Y(v)+3}" text-anchor="end">${+v.toFixed(1)}</text>`;
+  for(let v=0;v<=100;v+=20)g+=`<text x="${X(v/100)}" y="${y1+13}" text-anchor="middle">${v}</text>`;
+  g+=`<text x="${x1}" y="${y1+26}" text-anchor="end" opacity=".7">${mode==='level'?'vessel level':'interface'} above displacer bottom, cm</text><text x="${x0-4}" y="${y0-4}" text-anchor="end" opacity=".7">N</text>`;
+  g+=`<rect x="${X(XA)}" y="${y0}" width="${X(0)-X(XA)}" height="${y1-y0}" fill="currentColor" opacity=".06"/><rect x="${X(LD)}" y="${y0}" width="${X(XB)-X(LD)}" height="${y1-y0}" fill="currentColor" opacity=".06"/>`;
+  g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="#3E86C9" stroke-width="2"/>`;
+  g+=`<line x1="${X(0)}" y1="${Y(m.F0)}" x2="${X(LD)}" y2="${Y(m.F100)}" stroke="#E0A100" stroke-width="2" stroke-dasharray="6 4"/>`;
+  g+=`<text x="${X(0)+4}" y="${Y(m.F0)-5}" fill="#B07D00">0 %</text><text x="${X(LD)+4}" y="${Y(m.F100)+3}" fill="#B07D00">100 %</text>`;
+  const li=Math.max(0,Math.min(LD,LD*m.pct)),fc=m.F0+(m.F100-m.F0)*(li/LD);
+  g+=`<path d="M${X(m.x)},${Y(m.F)} H${X(li)} V${y1}" fill="none" stroke="#B4235A" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+  g+=`<circle cx="${X(m.x)}" cy="${Y(m.F)}" r="4.5" fill="#3E86C9" stroke="#fff" stroke-width="1.5"/><circle cx="${X(li)}" cy="${Y(fc)}" r="3.5" fill="#B4235A"/><text x="${X(li)}" y="${y1-4}" text-anchor="middle" fill="#B4235A" font-size="8">indicated</text>`;
+  g+=`<g transform="translate(${x1-210},${y0+4})"><line x1="0" y1="4" x2="16" y2="4" stroke="#3E86C9" stroke-width="2"/><text x="20" y="7">actual load</text><line x1="96" y1="4" x2="112" y2="4" stroke="#E0A100" stroke-width="2" stroke-dasharray="6 4"/><text x="116" y="7">calibration</text></g>`;
+  g+=`</g>`;$('chart').innerHTML=g;
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));
+  $('sg').innerHTML=mode==='level'?LEVEL_OPTS:IF_OPTS;
+  $('lvLab').textContent=mode==='level'?'Vessel level above displacer bottom (displacer 0.80 m long)':'Interface above displacer bottom (cage full of liquid)';
+  $('sgLab').firstChild.textContent=mode==='level'?'Liquid ':'Liquids ';
+  update();}));
+$('plug').addEventListener('change',()=>{frozen=$('plug').checked?+$('lv').value:null;});
+['lv','sg','sgch','build','leak','plug'].forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update);});
+update();
+select(5,false);
+})();
+</script>
+</body>
+</html>

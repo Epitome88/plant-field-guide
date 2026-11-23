@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flame Arrester and Tank Breather Valve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Safety devices · Page 30</div>
+    <h1>Flame Arrester and Tank Breather Valve</h1>
+    <p class="lede">A fixed-roof storage tank is surprisingly fragile: a few inches of water column of pressure will lift the roof seam, and less than that in vacuum will crumple the shell. A pressure/vacuum relief valve (PVRV) lets the tank breathe as it's filled, emptied, heated and cooled. A flame arrester under it stops a flame outside the vent from getting into the vapour space. Pump in, pump out, let a rainstorm cool the roof, ignite the vapour at the vent, and break each device in the ways they really fail.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#breathe">Breathing</a><a href="#fa">Flame arresters</a><a href="#burn">Stabilized burning</a><a href="#insp">Inspection</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Tank vent drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-82 -76 194 122" role="img" aria-label="Isometric half-section of a fixed-roof storage tank with liquid and vapour space. On the roof are a flame arrester with a crimped-ribbon element, a pressure/vacuum relief valve with weighted pallets and a weather hood, an emergency vent cover, a nitrogen blanketing regulator and a manometer. A pump fills and empties the tank. Flames, breathing flow and tank damage are shown as they happen."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Pump">
+            <button type="button" data-pm="in" aria-pressed="false">Pump in</button>
+            <button type="button" data-pm="off" aria-pressed="true">Pump off</button>
+            <button type="button" data-pm="out" aria-pressed="false">Pump out</button>
+          </div>
+          <button class="btn" type="button" id="bRain">Sudden rainstorm</button>
+          <button class="btn" type="button" id="bIgn">Lightning at the vent</button>
+          <button class="btn" type="button" id="bRst">Repair tank</button>
+        </div>
+        <label for="q">Pump rate</label>
+        <div class="ctl-row"><input id="q" type="range" min="100" max="1000" step="50" value="500"><b class="result" id="qV">—</b></div>
+        <div class="cfg">
+          <label for="sp"><input id="sp" type="checkbox"> Pressure pallet stuck shut</label>
+          <label for="sv"><input id="sv" type="checkbox"> Vacuum pallet frozen shut</label>
+          <label for="pl"><input id="pl" type="checkbox"> Arrester element plugged</label>
+          <label for="dm"><input id="dm" type="checkbox"> Arrester element damaged</label>
+          <label for="eb"><input id="eb" type="checkbox"> Arrester not rated for endurance burning</label>
+          <label for="n2"><input id="n2" type="checkbox"> Nitrogen blanket</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Tank pressure (in WC)</span><b id="roP">—</b></div>
+          <div class="ro"><span>Vent flow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Arrester dP · element</span><b id="roA">—</b></div>
+          <div class="ro"><span>Vapour space</span><b id="roV">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Tank pressure trend in inches of water column against the breather valve's pressure and vacuum settings, the emergency vent setting and the tank's design pressure and vacuum, plus the arrester element temperature"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Breathe out.</b> Filling or warming pushes vapour out. When pressure reaches its set point, the <button class="ref" data-p="7" type="button">pressure pallet</button> lifts.</p></li>
+        <li><p><b>Breathe in.</b> Emptying or cooling pulls a vacuum. The <button class="ref" data-p="8" type="button">vacuum pallet</button> opens and lets air in.</p></li>
+        <li><p><b>Stop the flame.</b> A flame front entering the <button class="ref" data-p="6" type="button">element</button> loses its heat to the thin metal passages and goes out (quenching).</p></li>
+        <li><p><b>Back-up.</b> The <button class="ref" data-p="10" type="button">emergency vent</button> lifts for fire exposure or if the PVRV can't keep up.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="breathe">
+      <h2>How fragile is the tank?</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Item</th><th>Typical value</th></tr></thead>
+        <tbody>
+          <tr><td>Tank design pressure (API 650 low-pressure)</td><td>+3 oz/in² ≈ 5.2 in WC</td></tr>
+          <tr><td>Tank design vacuum</td><td>−1 oz/in² ≈ 1.7 in WC</td></tr>
+          <tr><td>PVRV pressure setting</td><td>+1.5 oz/in² ≈ 2.6 in WC</td></tr>
+          <tr><td>PVRV vacuum setting</td><td>−0.5 oz/in² ≈ 0.9 in WC</td></tr>
+          <tr><td>Emergency vent</td><td>About 4.5 in WC</td></tr>
+        </tbody>
+      </table></div>
+      <p>1 psi = 27.7 in WC, so the tank's design pressure is less than 0.2 psi. Thermal in-breathing from a sudden rainstorm on a hot tank can exceed the pump-out rate (API 2000).</p>
+    </section>
+
+    <section class="card stack" id="fa">
+      <h2>Flame arresters</h2>
+      <ul class="tight">
+        <li><b>Element:</b> crimped metal ribbon wound into tiny triangular passages. The gap must be smaller than the gas group's MESG (maximum experimental safe gap).</li>
+        <li><b>Gas groups:</b> IIA (propane, gasoline), IIB (ethylene), IIC (hydrogen). The arrester must be tested for the gas.</li>
+        <li><b>End-of-line deflagration arrester:</b> on the tank vent, open to atmosphere.</li>
+        <li><b>In-line deflagration arrester:</b> within a limited distance (L/D) of the ignition source.</li>
+        <li><b>Detonation arrester:</b> anywhere in a pipe where a flame can accelerate to detonation.</li>
+        <li>Each one adds pressure drop. Sizing must include the PVRV and the arrester together.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="burn">
+      <h2>Stabilized burning</h2>
+      <ul class="tight">
+        <li>If vapour keeps flowing out while it's burning, the flame can sit on the arrester face and heat the element.</li>
+        <li>A <b>short-time burn</b> rated arrester holds for a limited time (minutes). An <b>endurance burn</b> rated one holds indefinitely.</li>
+        <li>A temperature sensor on the element should alarm and stop the flow (pump-in, blanket gas), so the flame goes out.</li>
+        <li>If the element gets hot enough, the flame passes through: flashback.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="insp">
+      <h2>Inspection</h2>
+      <ul class="tight">
+        <li>Pull and inspect the elements at a set interval, more often in polymerising, waxy or icing service. Clean them by soaking; don't use wire brushes.</li>
+        <li>Damaged or deformed elements must be replaced, never straightened.</li>
+        <li>Check that PVRV pallets lift freely, seats are clean, screens are intact (birds, insects) and weights are correct.</li>
+        <li>Steam-trace or heat vents in freezing climates.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 2000 / ISO 28300</td><td>Venting atmospheric and low-pressure storage tanks</td></tr>
+          <tr><td>ISO 16852</td><td>Flame arresters: performance and test methods</td></tr>
+          <tr><td>USCG 33 CFR 154 / ASTM F1273</td><td>Detonation arresters (marine vapour control)</td></tr>
+          <tr><td>API 650</td><td>Welded steel tanks; frangible roof joints</td></tr>
+          <tr><td>NFPA 30</td><td>Flammable and combustible liquids storage</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Tank shell buckled inward</td><td>Vacuum pallet stuck (ice, polymer, paint); arrester plugged during pump-out; steam-out then cooled shut</td><td>Pallets and element before every pump-out</td></tr>
+          <tr><td class="sym">Roof seam lifting, vapour at the hatch</td><td>Pressure pallet stuck; plugged arrester; overfill</td><td>Arrester dP; pallet free movement</td></tr>
+          <tr><td class="sym">Constant venting, odour</td><td>Pallet seat leaking; weight missing; blanket regulator set high</td><td>Pallet seat, blanket setting</td></tr>
+          <tr><td class="sym">Element temperature alarm</td><td>Stabilized burning on the arrester</td><td>Stop the flow, then inspect</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Tank vents release flammable and toxic vapour, so approach them upwind with a gas monitor and the right PPE. Never open a tank or vent cover while pumping. Before working on a PVRV or arrester, isolate the tank and stop transfers: removing one leaves the tank unprotected against both pressure and vacuum. Steaming a tank then closing it up can collapse it as the steam condenses.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#E8B36A"></i>Flammable vapour space</li>
+        <li><i style="background:#B9C1C9"></i>Nitrogen-blanketed vapour space</li>
+        <li><i style="background:#3E86C9"></i>Liquid</li>
+        <li><i style="background:#F07C1B"></i>Flame / hot element</li>
+        <li><i style="background:#2F9E5B"></i>Breathing flow</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="90" viewBox="0 0 200 90" aria-label="Flame arrester and PVRV symbols">
+          <g stroke="currentColor" stroke-width="2" fill="none"><line x1="40" y1="85" x2="40" y2="60"/><rect x="28" y="40" width="24" height="20"/><path d="M28 40 L52 60 M28 50 L42 60 M38 40 L52 52"/><line x1="40" y1="40" x2="40" y2="20"/>
+          <line x1="140" y1="85" x2="140" y2="55"/><path d="M125 55 h30 v-20 h-30 z"/><path d="M128 35 l12 -12 l12 12"/></g>
+          <g font-size="10" fill="currentColor" text-anchor="middle"><text x="40" y="12">FA</text><text x="140" y="14">PVRV</text></g>
+        </svg>
+        <p>On P&amp;IDs a flame arrester is a box with hatching (tag FA); a breather valve is a PVRV (or PVSV) with pressure and vacuum settings in oz/in² or in WC.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A fixed-roof tank 40 ft across with a flammable solvent. Pressures in inches of water column. Times are compressed. Figures are illustrative.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=3.4;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+initSvg(null);
+CO={L:-73,R:103,top:-68,bot:40,gap:14};
+const PS=2.6,PV=-0.87,PEM=4.5,PD=5.2,VD=-1.7,GV=10000,CAP=2600;
+const S={p:0,L:0.5,pm:'off',rain:0,t:0,tr:[],trT:0,flame:false,flash:0,Te:70,boom:false,col:false,Qo:0,Qi:0,Qe:0,Qn:0,dpA:0};
+const cfg=()=>({q:+$('q').value,sp:$('sp').checked,sv:$('sv').checked,pl:$('pl').checked,dm:$('dm').checked,eb:$('eb').checked,n2:$('n2').checked});
+const XN=3.2,ZR=10.6;
+PARTS=[
+{n:1,name:'Tank shell',c:'#B9C1C9',a:()=>[-7.9,0,4],does:'Thin welded steel shell, strong in tension from the liquid but weak against external pressure.',fails:'Buckles inward under a vacuum of only a couple of inches of water column.',tip:'Never block in a tank while pumping out or after steaming it.',spec:'API 650, 40 ft dia, 1/4 in shell.'},
+{n:2,name:'Fixed cone roof',c:'#A3ADB7',a:()=>[-4.5,-3,10.6],does:'Low-slope roof on rafters. The roof-to-shell joint is designed as the weak point (frangible) so overpressure opens the roof, not the bottom seam.',fails:'Seam lifts from overpressure; corrosion holes leak vapour.',tip:'Bulged roof plates or fresh paint cracks at the seam mean overpressure.',spec:'Frangible roof joint per API 650.'},
+{n:3,name:'Vapour space',c:'#E8B36A',a:()=>[-3,0,8.6],does:'Space above the liquid, full of vapour and air.',fails:'Inside the flammable range: one spark away from an explosion.',tip:'A nitrogen blanket keeps oxygen out, so the vapour space can\'t burn.',spec:'Solvent, flash point 50 °F.'},
+{n:4,name:'Roof nozzle',c:'#8E99A4',a:()=>[XN-1.5,0,11.1],does:'Flanged connection for the vent stack.',fails:'Undersized for the breathing rate.',tip:'Vent capacity is the sum of pumping and thermal breathing (API 2000).',spec:'6 in.'},
+{n:5,name:'Flame arrester housing',c:'#6E7F90',a:()=>[XN-1.8,0,12.4],does:'Holds the element and spreads the flow across it.',fails:'Bolts loose, gasket missing: a flame path around the element.',tip:'Mark flow direction; some arresters are bidirectional, some aren\'t.',spec:'End-of-line deflagration arrester, gas group IIA.'},
+{n:6,name:'Arrester element',c:'#C9A227',a:()=>[XN,0,12.3],does:'Crimped-ribbon bank with tiny passages that cool and quench a flame front.',fails:'Plugged (polymer, wax, ice, insects): high pressure drop. Damaged or deformed: flame passes.',tip:'Check dP across it on rounds; pull it for inspection on a schedule.',spec:'0.03 in passages (below the MESG).'},
+{n:7,name:'Pressure pallet',c:'#3E86C9',a:()=>[XN,0,15.9],does:'Weighted disc that lifts when tank pressure exceeds the set point and vents out.',fails:'Stuck to its seat (polymer, paint): the tank overpressures.',tip:'The weight sets the pressure; never add extra weights.',spec:'Set 1.5 oz/in² (2.6 in WC).'},
+{n:8,name:'Vacuum pallet',c:'#2F9E5B',a:()=>[XN+2.6,0,14.6],does:'Weighted disc that opens inward to admit air when the tank goes into vacuum.',fails:'Frozen shut (ice after rain or steam): the tank implodes on pump-out.',tip:'In freezing weather, check the vacuum pallet moves freely before you pump out.',spec:'Set 0.5 oz/in² (0.9 in WC vacuum).'},
+{n:9,name:'Weather hood and screen',c:'#7E8893',a:()=>[XN-1.6,0,16.6],does:'Keeps rain and birds out of the pallets.',fails:'Bird nests, wasp nests or ice block the screen.',tip:'Fine screens plug fastest; keep them clear.',spec:'Stainless screen.'},
+{n:10,name:'Emergency vent',c:'#C9A227',a:()=>[-4.4,0,11.1],does:'Large hinged cover that lifts for fire exposure or when normal venting can\'t keep up.',fails:'Bolted down or painted shut.',tip:'It must be free to lift; check the hinge and seal.',spec:'24 in, set about 4.5 in WC.'},
+{n:11,name:'Nitrogen blanket regulator',c:'#8E99A4',a:()=>[-1.3,0,11.6],does:'Adds nitrogen to keep a slight positive pressure as the tank empties or cools, so air never comes in.',fails:'Set too high: vents nitrogen and vapour all the time. Supply runs out: air comes in.',tip:'Set below the PVRV pressure setting and above the vacuum setting.',spec:'Set 0.5 in WC.'},
+{n:12,name:'Manometer',c:'#F2F0EA',a:()=>[6.1,0,11.6],does:'Shows tank pressure in inches of water.',fails:'Fluid evaporated or the line blocked.',tip:'On critical tanks, a pressure transmitter alarms at both limits.',spec:'±10 in WC.'},
+{n:13,name:'Fill/draw line and pump',c:'#4E7DB0',a:()=>[10.5,0,1.4],does:'Fills or empties the tank. Pumping rate sets the breathing rate.',fails:'Pump-out faster than the vent can supply air.',tip:'Transfer rate limits come from the vent sizing.',spec:'Up to 1,000 gpm.'}
+];
+wireUI();legend();
+seg('data-pm',v=>{S.pm=v;});
+$('bRain').addEventListener('click',()=>{S.rain=1;});
+$('bIgn').addEventListener('click',()=>{S.ign=1;});
+$('bRst').addEventListener('click',()=>{S.boom=false;S.col=false;S.flame=false;S.Te=70;S.p=0;});
+// ---------- model ----------
+function step(dt){const c=cfg();S.t+=dt;S.rain=Math.max(0,S.rain-dt/25);S.flash=Math.max(0,S.flash-dt);
+  if(S.boom||S.col){S.p+=(0-S.p)*dt*2;S.Qo=S.Qi=S.Qe=0;S.Te+=(70-S.Te)*dt*0.1;S.flame=false;return;}
+  let pmp=S.pm==='in'?1:S.pm==='out'?-1:0;if(pmp>0&&S.L>0.95){S.pm='off';pmp=0;S.ofl=3;}if(pmp<0&&S.L<0.08){S.pm='off';pmp=0;}
+  S.L=Math.max(0.05,Math.min(0.97,S.L+pmp*c.q/24000*dt));
+  const Qnet=pmp*c.q*8.02-3800*S.rain+150;
+  const Geff=GV/(c.pl?12:1);
+  S.Qo=(!c.sp&&S.p>PS)?Geff*(S.p-PS):0;
+  S.Qi=(!c.sv&&S.p<PV)?Geff*(S.p-PV):0;
+  S.Qe=S.p>PEM?24000*(S.p-PEM):0;
+  S.Qn=c.n2&&S.p<0.5?Math.min(6000,(0.5-S.p)*30000):0;
+  S.p+=(Qnet-S.Qo-S.Qi-S.Qe+S.Qn)/CAP*dt;
+  S.dpA=c.pl?Math.abs(S.Qo+S.Qi)/GV*11/12*1:Math.abs(S.Qo+S.Qi)/GV*0.15;
+  if(S.p<VD*1.3){S.col=true;}
+  // flames
+  const flam=!c.n2;
+  if(S.ign){S.ign=0;if(!flam)S.inert=3;else if(c.dm){S.boom=true;S.why='dm';}else if(S.Qo>300)S.flame=true;else S.flash=1.2;}
+  if(S.flame&&S.Qo<300){S.flame=false;}
+  if(S.flame){S.Te+=((c.eb?1400:620)-S.Te)*dt*0.08;if(c.eb&&S.Te>750){S.boom=true;S.why='burn';}}else S.Te+=(70-S.Te)*dt*0.08;
+  S.inert=Math.max(0,(S.inert||0)-dt);S.ofl=Math.max(0,(S.ofl||0)-dt);
+  if(S.t-S.trT>0.12){S.trT=S.t;S.tr.push(S.p);if(S.tr.length>200)S.tr.shift();}}
+// ---------- chart ----------
+function chart(){let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  const x0=40,x1=400,y0=16,y1=214,vmin=-3,vmax=8;const Y=v=>y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);
+  for(const v of [-2,0,2,4,6,8])g+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="currentColor" opacity=".07"/><text x="${x0-3}" y="${Y(v)+3}" text-anchor="end">${v}</text>`;
+  const ln=(v,col,lab,dash,al)=>`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="${col}" stroke-dasharray="${dash}"/><text x="${al?x0+4:x1}" y="${Y(v)-3}" text-anchor="${al?'start':'end'}" fill="${col}">${lab}</text>`;
+  g+=ln(PD,'#B4235A','tank design +5.2','2 3')+ln(PEM,'#9C7C17','emergency vent 4.5','4 3',1)+ln(PS,'#3E86C9','PVRV pressure 2.6','4 3')+ln(PV,'#2F9E5B','PVRV vacuum −0.9','4 3')+ln(VD,'#B4235A','tank design vacuum −1.7','2 3',1);
+  g=trend(g,S.tr,x0,x1,y0,y1,vmin,vmax,'#E0533A',2);g+=`<text x="${x0}" y="10" fill="#E0533A">tank pressure, in WC (last 24 s)</text>`;
+  // element temp
+  const bx=440,by=30,bh=170;const T=S.Te,tmax=1000;g+=`<text x="${bx-10}" y="${by-12}">element temperature</text><rect x="${bx+20}" y="${by}" width="26" height="${bh}" fill="none" stroke="currentColor" opacity=".4"/><rect x="${bx+20}" y="${by+bh*(1-Math.min(1,T/tmax))}" width="26" height="${bh*Math.min(1,T/tmax)}" fill="${T>300?'#F07C1B':'#8E99A4'}"/>`;
+  g+=`<line x1="${bx+14}" y1="${by+bh*(1-300/tmax)}" x2="${bx+52}" y2="${by+bh*(1-300/tmax)}" stroke="#B4235A"/><text x="${bx+56}" y="${by+bh*(1-300/tmax)+3}" fill="#B4235A">alarm 300</text><text x="${bx+33}" y="${by+bh+14}" text-anchor="middle">${Math.round(T)} °F</text>`;
+  $('chart').innerHTML=g+'</g>';}
+// ---------- drawing ----------
+function annH(cx,r0,r1,z0,z1,col){return polyS(zH(cx,r1,z0,z1),`fill="${col}" ${ES}`)+cutS([[cx-r1,0,z0],[cx-r0,0,z0],[cx-r0,0,z1],[cx-r1,0,z1]])+cutS([[cx+r0,0,z0],[cx+r1,0,z0],[cx+r1,0,z1],[cx+r0,0,z1]]);}
+function flameAt(x,y,z,t,sz){sz=sz||1.1;let s='';for(let k=0;k<5;k++){const ph=Math.sin(t*14+k*1.7)*0.25;const w=sz*(0.6+0.1*k%3),h=sz*(1.6+ph);s+=polyS([[x-w+k*0.15-0.3,0,z],[x+w*0.4*Math.sin(t*9+k),0,z+h],[x+w-k*0.12,0,z]],`fill="${['#F07C1B','#F2C230','#E0533A','#F7A83A','#FFD66B'][k]}" opacity=".85"`);}return s;}
+function draw(){const c=cfg();let g='';const t=S.t;const R=8,H=10;const flam=!c.n2;const vapC=S.boom?'#F07C1B':(flam?'#E8B36A':'#B9C1C9');
+  const lift=S.boom?4:0;
+  // ground
+  g+=polyS([[-11,-11,0],[14,-11,0],[14,4,0],[-11,4,0]],`fill="currentColor" opacity=".05"`);
+  // shell back half
+  const dent=S.col?(z=>0.9*Math.sin(z*0.9)*Math.max(0,1-Math.abs(z-6)/6)):(()=>0);
+  g+=part(1,polyS(zH(0,R,0,H),`fill="${S.col?'#8E99A4':'#B9C1C9'}" ${ES}`)+(S.col?(()=>{let d='';for(let k=0;k<5;k++){const a=(200+k*30)*D;d+=`<path d="${path3([[R*Math.cos(a),R*Math.sin(a),2],[R*0.9*Math.cos(a+0.1),R*0.9*Math.sin(a+0.1),5],[R*Math.cos(a),R*Math.sin(a),8.5]])}" fill="none" stroke="#5B6670" stroke-width="1"/>`;}return d;})():''));
+  // interior on cut plane
+  const zl=H*S.L;g+=polyS([[-R+0.25,0,0.2],[R-0.25,0,0.2],[R-0.25,0,zl],[-R+0.25,0,zl]],`fill="#3E86C9" opacity=".85"`);
+  g+=polyS([[-R+0.25,0,zl],[R-0.25,0,zl],[R-0.25,0,H],[0,0,H+0.9],[-R+0.25,0,H]],`fill="${vapC}" opacity="${S.boom?0.95:0.55}"`);
+  if(S.flash>0&&!S.boom)g+='';
+  // shell cut walls (dented if collapsed)
+  const wall=sg=>{const pts=[];for(let i=0;i<=20;i++){const z=H*i/20;pts.push([sg*(R-dent(z)),0,z]);}for(let i=20;i>=0;i--){const z=H*i/20;pts.push([sg*(R-0.25-dent(z)),0,z]);}return cutS(pts);};
+  g+=part(1,wall(-1)+wall(1)+cutS([[-R,0,-0.2],[R,0,-0.2],[R,0,0.2],[-R,0,0.2]])+(S.col?tYp(0,0,5,'SHELL BUCKLED',2,'#B4235A'):''));
+  // roof (lifted on explosion)
+  g+=part(2,poly(hull(sc(arc(a=>[R*Math.cos(a),-R*Math.sin(a),H+lift],0,180,24).concat([[0,0,H+0.9+lift]]))),`fill="#A3ADB7" ${ES}`)+cutS([[-R,0,H+lift],[0,0,H+0.9+lift],[R,0,H+lift],[R,0,H+0.25+lift],[0,0,H+1.15+lift],[-R,0,H+0.25+lift]]));
+  if(S.boom){g+=flameAt(-3,0,H,t)+flameAt(3,0,H,t)+flameAt(0,0,H+0.5,t)+tYp(0,0,H+lift+3,'VAPOUR SPACE EXPLOSION',2,'#B4235A');}
+  const zr=x=>H+0.9*(1-Math.abs(x)/R)+lift;
+  // emergency vent
+  {const x=-4.4,z=zr(x);const op=S.Qe>100?Math.min(1,S.Qe/30000+0.4):0;g+=part(10,annH(x,0.9,1.1,z,z+0.6,'#8E99A4')+polyS([[x-1.3,0,z+0.6],[x+1.3,0,z+0.6+op*1.6],[x+1.3,-1.3,z+0.6+op*1.6],[x-1.3,-1.3,z+0.6]],`fill="#C9A227" ${ES}`));
+   if(op>0&&!RM)for(let k=0;k<4;k++){const tt=((t*1.4+k*0.25)%1);g+=polyS(circ(x+0.9+tt*1.4,z+1+tt*3,0.3+tt*0.7,8),`fill="${flam?'#E8D5B0':'#DDE2E6'}" opacity="${0.8-tt*0.7}"`);}}
+  // N2 regulator
+  {const x=-1.3,z=zr(x);g+=part(11,pipe([[x,0,z],[x,0,z+0.8]],'#8E99A4',1)+boxS(x-0.5,x+0.5,-0.5,0.3,z+0.8,z+1.6,[c.n2?'#6E9BC9':'#B9C1C9','#4E7DB0','#5D8BBB'])+pipe([[x+0.5,-0.1,z+1.2],[x+1.6,-0.1,z+1.2],[x+1.6,-0.1,zr(x+1.6)-0.0]].slice(0,2),'#3E86C9',0.6)+(S.Qn>50&&!RM?flow([[x,0,z+0.8],[x,0,z-0.4]],'#3E86C9',0.9,t*30):'')+tYp(x,0.35,z+1.9,'N₂',1.1,c.n2?'#3E86C9':'#8E99A4'));}
+  // manometer
+  {const x=6.1,z=zr(x);const h=Math.max(-1,Math.min(1,S.p/8));g+=part(12,pipe([[x,0,z],[x,0,z+0.5]],'#8E99A4',0.6)+polyS([[x-0.7,0,z+0.5],[x+0.7,0,z+0.5],[x+0.7,0,z+3.1],[x-0.7,0,z+3.1]],`fill="#F2F0EA" ${ES}`)+`<path d="${path3([[x-0.3,0,z+0.8],[x-0.3,0,z+2.8]])}M${path3([[x+0.3,0,z+0.8],[x+0.3,0,z+2.8]]).slice(1)}" stroke="#8E99A4" stroke-width=".8"/>`+polyS([[x-0.4,0,z+0.8],[x-0.2,0,z+0.8],[x-0.2,0,z+1.8-h*0.9],[x-0.4,0,z+1.8-h*0.9]],`fill="#E0533A"`)+polyS([[x+0.2,0,z+0.8],[x+0.4,0,z+0.8],[x+0.4,0,z+1.8+h*0.9],[x+0.2,0,z+1.8+h*0.9]],`fill="#E0533A"`));}
+  // roof nozzle + arrester + PVRV (lift with roof)
+  const zb=zr(XN);
+  g+=polyS([[XN-0.75,0,zb],[XN+0.75,0,zb],[XN+0.75,0,zb+5.8],[XN-0.75,0,zb+5.8]],`fill="${vapC}" opacity=".45"`);
+  g+=part(4,annH(XN,0.75,0.95,zb-0.2,zb+0.5,'#8E99A4')+annH(XN,0.75,1.7,zb+0.5,zb+0.8,'#A3ADB7'));
+  const hot=lerpC('#C9A227','#F07C1B',(S.Te-150)/400);
+  g+=part(5,annH(XN,1.4,1.7,zb+0.8,zb+3.0,'#6E7F90')+annH(XN,0.75,1.7,zb+3.0,zb+3.3,'#A3ADB7'));
+  g+=part(6,polyS(zH(XN,1.4,zb+1.2,zb+2.6),`fill="${hot}" ${ES}`)+polyS([[XN-1.4,0,zb+1.2],[XN+1.4,0,zb+1.2],[XN+1.4,0,zb+2.6],[XN-1.4,0,zb+2.6]],`fill="${c.pl?'#6B5A3A':hot}" ${ES}`)+(()=>{let d='';for(let z=zb+1.3;z<zb+2.6;z+=0.14)d+=`<path d="${path3([[XN-1.4,0,z],[XN+1.4,0,z]])}" stroke="#2a2f35" stroke-width=".35" opacity=".6"/>`;for(let x=XN-1.3;x<XN+1.4;x+=0.22)d+=`<path d="${path3([[x,0,zb+1.2],[x+0.11,0,zb+2.6]])}" stroke="#2a2f35" stroke-width=".25" opacity=".4"/>`;return d;})()+(c.dm?polyS([[XN-0.4,0,zb+1.2],[XN+0.3,0,zb+1.2],[XN+0.1,0,zb+2.6],[XN-0.2,0,zb+2.6]],`fill="${vapC}"`)+tYp(XN,0,zb+0.95,'DAMAGED',0.9,'#B4235A'):'')+(c.pl?tYp(XN,0,zb+0.95,'PLUGGED',0.9,'#6B5A3A'):''));
+  // PVRV body
+  const zp=zb+3.3;const pl=S.Qo>50?Math.min(1,S.Qo/8000+0.25):0;const vl=S.Qi<-50?Math.min(1,-S.Qi/8000+0.25):0;
+  g+=annH(XN,0.75,1.2,zp,zp+2.4,'#4E7DB0');
+  g+=part(8,polyS(xH(XN+1.2,XN+2.6,0.7,zp+1.3),`fill="#5D8BBB" ${ES}`)+polyS([[XN+1.2,0,zp+0.6],[XN+2.6,0,zp+0.6],[XN+2.6,0,zp+2.0],[XN+1.2,0,zp+2.0]],`fill="${vl?'#DCE7EF':vapC}" opacity=".7"`)+cutS([[XN+1.2,0,zp+0.4],[XN+2.6,0,zp+0.4],[XN+2.6,0,zp+0.6],[XN+1.2,0,zp+0.6]])+cutS([[XN+1.2,0,zp+2.0],[XN+2.6,0,zp+2.0],[XN+2.6,0,zp+2.2],[XN+1.2,0,zp+2.2]])
+    +polyS([[XN+1.25-vl*0.6,0,zp+0.55],[XN+1.45-vl*0.6,0,zp+0.55],[XN+1.45-vl*0.6,0,zp+2.05],[XN+1.25-vl*0.6,0,zp+2.05]],`fill="${c.sv?'#DDEEFF':'#2F9E5B'}" ${ES}`)+polyS(xEnd(XN+2.6,0,zp+1.3,0.7).filter(p=>p[1]<=0.01),`fill="#7E8893" opacity=".8"`)+(c.sv?tYp(XN+2,0,zp+2.5,'ICE',1,'#3E86C9'):''));
+  g+=part(7,polyS([[XN-0.95,0,zp+2.4+pl*0.8],[XN+0.95,0,zp+2.4+pl*0.8],[XN+0.95,0,zp+2.7+pl*0.8],[XN-0.95,0,zp+2.7+pl*0.8]],`fill="${c.sp?'#5B6670':'#3E86C9'}" ${ES}`)+boxS(XN-0.4,XN+0.4,-0.4,0.4,zp+2.7+pl*0.8,zp+3.1+pl*0.8,['#5B6670','#3A4048','#4A525C'])+(c.sp?tYp(XN-2,0,zp+3,'STUCK',1,'#B4235A'):''));
+  g+=part(9,polyS(zH(XN,1.8,zp+3.6,zp+3.9),`fill="#7E8893" ${ES}`)+cutS([[XN-1.8,0,zp+3.6],[XN+1.8,0,zp+3.6],[XN+1.8,0,zp+3.9],[XN-1.8,0,zp+3.9]])+`<path d="${path3([[XN-1.75,0,zp+2.4],[XN-1.75,0,zp+3.6]])}M${path3([[XN+1.75,0,zp+2.4],[XN+1.75,0,zp+3.6]]).slice(1)}" stroke="#7E8893" stroke-width=".8" stroke-dasharray="1 1"/>`);
+  // breathing flows
+  if(!RM){if(pl>0){g+=flow([[XN,0,zb],[XN,0,zp+2.9],[XN+2.4,0,zp+3.1]],'#2F9E5B',1.2,t*40);for(let k=0;k<4;k++){const tt=((t*1.5+k*0.25)%1);g+=polyS(circ(XN+2+tt*2,zp+3.1-tt*0.5,0.2+tt*0.5,8),`fill="${flam?'#E8D5B0':'#DDE2E6'}" opacity="${0.75-tt*0.65}"`);}}
+    if(vl>0)g+=flow([[XN+3.6,0,zp+1.3],[XN+0.3,0,zp+1.3],[XN+0.3,0,zb]],'#2F9E5B',1.2,t*40);
+    if(S.Qn>50)g+='';}
+  // flames
+  if(S.flame)g+=flameAt(XN+2.6,0,zp+2.9,t)+polyS([[XN-1.4,0,zb+2.4],[XN+1.4,0,zb+2.4],[XN+1.4,0,zb+2.6],[XN-1.4,0,zb+2.6]],`fill="#F07C1B" opacity="${Math.min(0.9,(S.Te-100)/400)}"`);
+  if(S.flash>0)g+=flameAt(XN+1,0,zp+3.9,t*2);
+  // pump & line
+  g+=part(13,polyS(xH(R-0.2,12,0.6,1.4),`fill="#4E7DB0" ${ES}`)+rY(R-0.2,12,0.85,1.95,`fill="#3E86C9"`)+cutY(R-0.2,12,1.95,2.0)+cutY(R-0.2,12,0.8,0.85)+boxS(12,13.6,-1.2,1.0,0,2.6,['#6E9BC9','#3D6A99','#4E7DB0'])+(S.pm!=='off'&&!RM?flow([[12,0,1.4],[R,0,1.4]],'#fff',1,(S.pm==='in'?1:-1)*t*40):'')+tYp(12.8,1.0,1.3,S.pm==='in'?'IN':S.pm==='out'?'OUT':'OFF',1.1,'#fff'));
+  $('dyn').innerHTML=g;}
+// ---------- ui ----------
+function ui(){const c=cfg();$('qV').textContent=c.q+' gpm ('+Math.round(c.q*8.02)+' ft³/h of vapour)';
+  document.querySelectorAll('[data-pm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pm===S.pm?'true':'false'));
+  $('roP').textContent=(S.p>=0?'+':'')+S.p.toFixed(2);const qv=S.Qo+S.Qi+S.Qe;$('roQ').textContent=qv>50?'out '+Math.round(qv)+' ft³/h':qv<-50?'in '+Math.round(-qv)+' ft³/h':(S.Qn>50?'N₂ in '+Math.round(S.Qn):'none');
+  $('roA').textContent=S.dpA.toFixed(2)+' in · '+Math.round(S.Te)+' °F';$('roV').textContent=(c.n2?'Inert (N₂)':'Flammable')+' · '+Math.round(S.L*100)+'% full';
+  const ns=[];let cls='ok';
+  if(S.boom){cls='warn';ns.push(S.why==='dm'?'Flashback: the damaged element let the flame through into the vapour space. The roof seam failed, as designed, but the tank is on fire. A damaged element must be replaced, never straightened.':'Burn-through: the flame sat on the arrester face while vapour kept flowing out. The element (not rated for endurance burning) got hot enough to pass the flame into the tank. The temperature alarm was the signal to stop the pump.');}
+  else if(S.col){cls='warn';ns.push(`Tank collapsed: vacuum reached ${S.p<-2?'beyond':'past'} the −1.7 in WC design${c.sv?' because the vacuum pallet was frozen shut':c.pl?' because the plugged arrester couldn\'t pass enough air':''}. A tank can't stand even a small vacuum.`);}
+  else{
+    if(S.p>PD){cls='warn';ns.push(`Tank at +${S.p.toFixed(1)} in WC, above its +5.2 design. The roof seam is being stressed.`);}
+    else if(S.Qe>100){cls='warn';ns.push(`Emergency vent lifting: the normal vent path can't keep up${c.sp?' (pressure pallet stuck)':c.pl?' (plugged arrester)':''}.`);}
+    if(S.p<VD*0.88){cls='warn';ns.push(`Vacuum ${S.p.toFixed(2)} in WC and falling toward the −1.7 design: ${c.sv?'the vacuum pallet is frozen shut':'air can\'t get in fast enough'}. Stop pumping out!`);}
+    if(S.flame){cls='warn';ns.push(`Stabilized burning: vapour pushed out by ${S.pm==='in'?'filling':'breathing'} is burning on the arrester outlet. The element stopped the flame but is heating up (${Math.round(S.Te)} °F). ${S.Te>300?'Temperature alarm: stop the pump so the flow, and the flame, stop.':''}`);}
+    if(S.flash>0)ns.push('Lightning flashed the vapour at the vent, but nothing was flowing out to feed a flame. The arrester stopped it.');
+    if(S.inert>0)ns.push('Lightning at the vent: with a nitrogen blanket there is no oxygen in the vapour, so nothing burns.');
+    if(S.ofl>0){cls='warn';ns.push('High level: pump stopped to prevent overfill.');}
+    if(S.rain>0.2&&!c.sv&&S.p>VD*0.88)ns.push(`Rainstorm: cooling the hot roof and shell shrinks the vapour, and the tank breathes in ${Math.round(3800*S.rain)} ft³/h through the vacuum pallet.`);
+    if(c.n2&&S.Qn>50)ns.push(`Nitrogen blanket replacing the ${S.pm==='out'?'pumped-out liquid':'contracting vapour'}: no air is drawn in.`);
+    if(!ns.length)ns.push(S.pm==='in'?`Filling: vapour displaced out through the arrester and pressure pallet at ${Math.round(S.Qo)} ft³/h, tank at +${S.p.toFixed(1)} in WC.`:S.pm==='out'?`Emptying: air drawn in through the vacuum pallet, tank at ${S.p.toFixed(2)} in WC.`:'Idle. The pallets are seated and the tank is sealed between the vacuum and pressure settings.');}
+  setStatus(ns,cls);}
+startLoop(step,draw,chart,ui,3);
+select(6,false);
+})();
+
+</script>
+</body>
+</html>

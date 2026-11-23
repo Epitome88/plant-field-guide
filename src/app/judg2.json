@@ -1,0 +1,838 @@
+{
+"m39": [
+[
+"An HMI screen shows every pump in bright red and green with flashing graphics. Operators miss a real alarm. What's the better design?",
+"Gray normal states, with color saved for abnormal and alarm conditions",
+[
+"More colors for each state",
+"Bigger flashing icons",
+"A louder horn"
+],
+"High-performance HMI (ISA-101) uses muted graphics so abnormal states stand out."
+],
+[
+"The alarm summary has 300 standing alarms on day shift. What's the right response?",
+"Rationalize: remove, re-set or re-prioritize alarms that don't need an operator action",
+[
+"Add another operator",
+"Silence the horn",
+"Shelve them all permanently"
+],
+"Every alarm should need a response (ISA-18.2)."
+]
+],
+"m40": [
+[
+"Half the devices on an EtherNet/IP network drop out at once. What do you check first?",
+"The switch or cable they share upstream",
+[
+"Every device one at a time",
+"Reload the PLC",
+"Change all IP addresses"
+],
+"Many devices failing together points to something they have in common."
+],
+[
+"A new drive won't connect and has the same IP address as another device. What happens?",
+"An IP conflict: one or both drop off; give it a unique address",
+[
+"Nothing",
+"Both work",
+"The faster one wins forever"
+],
+"Every device needs a unique address on the subnet."
+]
+],
+"m41": [
+[
+"A conveyor won't start. The PLC input for the guard switch is off. What next?",
+"Check the guard switch and its wiring with a meter",
+[
+"Force the input on",
+"Replace the PLC card",
+"Change the program"
+],
+"Follow the signal from the PLC back to the field."
+],
+[
+"The output is on in the PLC and voltage is at the output terminal, but the contactor doesn't pull in. Where's the fault?",
+"Between the terminal and the coil, or the coil itself",
+[
+"The PLC",
+"The program",
+"The HMI"
+],
+"Voltage at the card but not at the coil means a break in between."
+]
+],
+"m42": [
+[
+"Unit 100's heater outlet temperature is low and the fuel valve is wide open. What's a likely fault?",
+"Low fuel supply pressure or a fouled burner",
+[
+"Too much fuel",
+"The setpoint is too low",
+"The flow meter reads high"
+],
+"Valve wide open with low output means it can't get enough fuel or heat transfer."
+],
+[
+"During troubleshooting you're tempted to swap several parts at once. What's the problem?",
+"You won't know which one fixed it, and you waste good parts",
+[
+"Faster always",
+"It saves paperwork",
+"It's required"
+],
+"Test, diagnose and change one thing at a time."
+]
+],
+"m43": [
+[
+"On a ladder schematic, a relay contact is drawn open. What state is it in?",
+"The shelf state: de-energized",
+[
+"Energized",
+"Always open in the field",
+"Failed"
+],
+"Schematics show devices de-energized and at rest."
+],
+[
+"Wire numbers on a print don't match the field. What do you do?",
+"Trace and verify, then mark up the print and get it updated",
+[
+"Trust the print",
+"Rewire to match the print",
+"Ignore it"
+],
+"Prints should match the field; red-line them."
+]
+],
+"m44": [
+[
+"Your meter reads 0 V on a circuit you just locked out. Is it safe?",
+"Only after you re-prove the meter on a known live source",
+[
+"Yes",
+"Yes, if the light is off",
+"Only if the breaker is off"
+],
+"Live-dead-live: prove, test, prove."
+],
+[
+"You want to measure current with the leads in the amps jack across a 480 V supply. What happens?",
+"A dead short through the meter: a fuse blows or it explodes",
+[
+"You read amps",
+"Nothing",
+"You read volts"
+],
+"Amps are measured in series or with a clamp."
+]
+],
+"m45": [
+[
+"A motor's insulation resistance is 2 MΩ at 500 V. Last year it was 200 MΩ. What do you do?",
+"Investigate: clean, dry, and trend with a PI test before returning it",
+[
+"Ignore",
+"Run it",
+"Raise the test voltage"
+],
+"A big drop is the warning; the trend matters most."
+],
+[
+"Before a megger test, what must be done?",
+"Isolate and disconnect the motor from the drive and any electronics",
+[
+"Nothing",
+"Leave the VFD connected",
+"Run the motor"
+],
+"Megger voltage can destroy electronics."
+]
+],
+"m46": [
+[
+"A 480 V motor is measuring 460 V phase-to-phase on all three phases. Is it a problem?",
+"No: within ±10% of nameplate",
+[
+"Yes, rewire",
+"Yes, replace motor",
+"Yes, change transformer"
+],
+"Motors tolerate ±10% voltage."
+],
+[
+"A delta-wye transformer has a neutral missing on the secondary. What's the effect?",
+"Unbalanced single-phase loads see bad voltages",
+[
+"None",
+"More power",
+"Lower current"
+],
+"The neutral holds single-phase loads stable."
+]
+],
+"m47": [
+[
+"A ground fault doesn't trip the breaker on an equipment frame. What's likely?",
+"The equipment grounding conductor is missing or high resistance",
+[
+"The breaker is too small",
+"Normal",
+"Grounds aren't needed"
+],
+"The ground path must carry fault current to trip the breaker."
+],
+[
+"Someone wants to drive a ground rod at a motor instead of running a ground wire to the panel. Will it clear a fault?",
+"No: earth resistance is too high to trip the breaker",
+[
+"Yes",
+"Better",
+"Same"
+],
+"Equipment grounding conductors, not earth rods, clear faults."
+]
+],
+"m48": [
+[
+"The arc flash label says 12 cal/cm². You have 8 cal/cm² PPE. What do you do?",
+"Don't do the work live: get higher-rated PPE or de-energize",
+[
+"Do it fast",
+"Stand further away",
+"Do it with gloves only"
+],
+"PPE must meet or exceed the incident energy."
+],
+[
+"The label is ten years old and the utility transformer was changed. What's the issue?",
+"The label may be wrong; the study must be updated",
+[
+"None",
+"Labels last forever",
+"Repaint it"
+],
+"Arc flash studies need updating when the system changes."
+]
+],
+"m49": [
+[
+"A P&ID shows a valve as normally closed but it's open in the field. What do you do?",
+"Report it: either the drawing or the field is wrong",
+[
+"Close it",
+"Ignore",
+"Change the drawing yourself"
+],
+"Discrepancies get resolved through management of change."
+],
+[
+"A loop sheet shows TT-101 wired to terminal 12 but it's on terminal 14. What do you do?",
+"Verify, then mark up the loop sheet for update",
+[
+"Move the wire",
+"Ignore",
+"Assume the sheet is right"
+],
+"Keep drawings current."
+]
+],
+"m50": [
+[
+"A 2-leg bridle lifts a 4,000 lb load at 30° from horizontal. Each leg sees how much?",
+"4,000 lb each: 2,000 × 2 load factor at 30°",
+[
+"2,000 lb",
+"1,000 lb",
+"8,000 lb"
+],
+"Load per leg = W/2 ÷ sin 30° = 4,000 lb."
+],
+[
+"A sling has a cut in the webbing. What do you do?",
+"Remove it from service and destroy it",
+[
+"Use it lighter",
+"Tape it",
+"Turn it over"
+],
+"Damaged slings come out of service."
+]
+],
+"m51": [
+[
+"A micrometer reads 0.0003 in with the anvils closed. What do you do?",
+"Zero it before measuring",
+[
+"Subtract later",
+"Ignore",
+"Throw it out"
+],
+"Check and zero micrometers."
+],
+[
+"A bearing seat measures 1.9995 in and the spec is 1.9998–2.0003. What do you do?",
+"Out of tolerance: don't fit the bearing; repair the shaft",
+[
+"Fit it",
+"Loctite it",
+"Knurl it"
+],
+"An undersize seat lets the inner ring creep."
+]
+],
+"m52": [
+[
+"A pneumatic cylinder moves jerkily at slow speed. What do you check?",
+"Meter-out flow control and the lubrication",
+[
+"Higher pressure",
+"Bigger cylinder",
+"Remove the regulator"
+],
+"Meter-out control smooths cylinder motion."
+],
+[
+"The FRL filter bowl is full of water. What do you do?",
+"Drain it and fix the auto drain",
+[
+"Ignore",
+"Add oil",
+"Turn up pressure"
+],
+"Water in air damages valves."
+]
+],
+"m53": [
+[
+"A baghouse's dP is very low and the stack is dusty. What's likely?",
+"A torn bag",
+[
+"Bags are clean",
+"Fan too slow",
+"Normal"
+],
+"Low dP with emissions means bypass through a hole."
+],
+[
+"The baghouse dP is high and climbing. What do you check?",
+"The pulse cleaning system: valves, timer, air pressure",
+[
+"Bigger fan",
+"Remove bags",
+"Ignore"
+],
+"High dP means the bags aren't being cleaned."
+]
+],
+"m54": [
+[
+"The gas meter reads 19.0% oxygen at a manway. Can you enter?",
+"No: below 19.5% oxygen is oxygen deficient",
+[
+"Yes, quickly",
+"Yes with a dust mask",
+"Yes, if ventilated later"
+],
+"Ventilate and retest."
+],
+[
+"The entrant in a tank stops answering. What does the attendant do?",
+"Call rescue and do not enter",
+[
+"Go in",
+"Wait",
+"Leave"
+],
+"Many deaths are would-be rescuers."
+]
+],
+"m55": [
+[
+"The bearing is heated with an induction heater to 400 °F. What's wrong?",
+"Too hot: over about 250 °F can change the bearing steel's hardness",
+[
+"Nothing",
+"Not hot enough",
+"Better fit"
+],
+"Keep induction heating to the bearing maker's limit."
+],
+[
+"The bearing goes halfway on and stops. What do you do?",
+"Pull it off, reheat it and push it fully against the shoulder",
+[
+"Hammer it",
+"Leave it",
+"Grind the shaft"
+],
+"A partly fitted bearing must be removed."
+]
+],
+"m56": [
+[
+"You lock the drive collar on a cartridge seal before setting the impeller clearance. What's the effect?",
+"Setting the clearance moves the shaft and changes the seal's working length",
+[
+"Nothing",
+"Better seal",
+"Quicker job"
+],
+"Set the impeller first, then lock the collar."
+],
+[
+"The setting clips are still on after start-up. What happens?",
+"They grind and damage the seal",
+[
+"Nothing",
+"Better",
+"Sealing"
+],
+"Remove clips before start-up."
+]
+],
+"m57": [
+[
+"A DP transmitter as-found reads 4.4 mA at zero. What do you do first?",
+"Record the as-found before adjusting",
+[
+"Adjust",
+"Replace",
+"Ignore"
+],
+"As-found data tells you about drift."
+],
+[
+"After calibration, the vent valve is left open. What's the effect?",
+"The transmitter reads wrong",
+[
+"Nothing",
+"Better",
+"Faster"
+],
+"Restore the manifold correctly."
+]
+],
+"m58": [
+[
+"You tighten new packing on a control valve hard to stop any leak. What's the effect?",
+"Friction makes the valve stick and slip",
+[
+"Better",
+"Nothing",
+"Faster"
+],
+"Tighten packing to the spec."
+],
+[
+"You reuse the old plug and seat that had wire-drawing grooves. What's the effect?",
+"It leaks through the closed valve",
+[
+"Nothing",
+"Better shutoff",
+"Faster"
+],
+"Replace worn trim."
+]
+],
+"m59": [
+[
+"A vibration spectrum shows a big peak at 1× running speed in the radial direction. What's most likely?",
+"Imbalance",
+[
+"Misalignment",
+"Bearing defect",
+"Looseness"
+],
+"1× radial dominant usually means imbalance."
+],
+[
+"High axial vibration at 1× and 2×. What's likely?",
+"Misalignment",
+[
+"Imbalance",
+"Bearing defect",
+"Gear mesh"
+],
+"Axial 1× and 2× is the misalignment signature."
+]
+],
+"m60": [
+[
+"An oil sample shows high silicon. What's the source?",
+"Dirt getting in: check breathers and seals",
+[
+"Wear",
+"Additive",
+"Water"
+],
+"Silicon is usually dirt."
+],
+[
+"Iron particles climb sharply between samples. What do you do?",
+"Resample to confirm and investigate wear",
+[
+"Ignore",
+"Change oil only",
+"Add oil"
+],
+"Rising wear metals mean something is wearing."
+]
+],
+"m61": [
+[
+"A pump seal has failed four times this year. What's the best next step?",
+"Root cause analysis",
+[
+"Buy more seals",
+"Change the brand",
+"Increase PM frequency"
+],
+"Fix the cause, not the symptom."
+],
+[
+"During an RCA someone blames the operator. What do you do?",
+"Keep asking why: what in the system let it happen",
+[
+"Stop there",
+"Discipline",
+"Close it"
+],
+"Look for system causes."
+]
+],
+"m62": [
+[
+"A bearing failure gives 3 months' warning from vibration. How often should you check?",
+"More often than the P-F interval, such as monthly",
+[
+"Yearly",
+"Every 6 months",
+"Never"
+],
+"Inspect well within the P-F interval."
+],
+[
+"Light bulbs fail randomly and are cheap. Best strategy?",
+"Run to failure",
+[
+"PM",
+"Predictive",
+"Redesign"
+],
+"Random failures with low cost suit run to failure."
+]
+],
+"m63": [
+[
+"The air header pressure keeps falling with all compressors loaded. What's the first check?",
+"A big leak or new demand",
+[
+"Raise setpoint",
+"Add compressor",
+"Replace dryer"
+],
+"Supply is maxed, so demand rose."
+],
+[
+"The dryer dew point climbs. What do you check?",
+"The dryer and its drains",
+[
+"Compressors",
+"Header",
+"Filters downstream"
+],
+"Check the dryer first."
+]
+],
+"m64": [
+[
+"Steam pressure is low and the stack O₂ is high. What's likely?",
+"A burner air/fuel ratio problem",
+[
+"Feed pump",
+"Trap",
+"Steam leak"
+],
+"High O₂ means excess air."
+],
+[
+"The low-water alarm sounds. What's first?",
+"Check the drum level and feedwater supply",
+[
+"Ignore",
+"Raise firing",
+"Blowdown"
+],
+"Low water is dangerous."
+]
+],
+"m65": [
+[
+"The packaging line's filler jams intermittently. Where do you look?",
+"The sensor and the timing",
+[
+"Replace",
+"Faster",
+"Slower"
+],
+"Intermittent jams are often sensors or timing."
+],
+[
+"The case packer stops and the HMI shows a guard open. What do you do?",
+"Check the guard switch",
+[
+"Bypass",
+"Restart",
+"Ignore"
+],
+"Check guard switches."
+]
+],
+"m66": [
+[
+"The welder sees lots of spatter with stick welding. What's likely?",
+"Too high amperage or a long arc",
+[
+"Low amps",
+"Short arc",
+"Wrong rod color"
+],
+"Lower the amps and hold a shorter arc."
+],
+[
+"The weld has porosity. What's likely?",
+"Contamination or wet rods",
+[
+"Too thick",
+"Too short",
+"Too slow"
+],
+"Clean the metal and use dry rods."
+]
+],
+"m67": [
+[
+"A weld symbol is on the bottom of the reference line. Which side gets welded?",
+"The arrow side",
+[
+"Other side",
+"Both",
+"Neither"
+],
+"Below the line = arrow side."
+],
+[
+"A flag on the weld symbol means what?",
+"Field weld",
+[
+"Shop weld",
+"All around",
+"Grind flush"
+],
+"A flag means weld in the field."
+]
+],
+"m68": [
+[
+"A fillet weld is 1/16 in undersize along its full length. What do you do?",
+"Reject it and add weld to bring it to size",
+[
+"Accept",
+"Grind",
+"Paint"
+],
+"Undersize over the limit is a reject."
+],
+[
+"Preheat is required but it's cold. What do you do?",
+"Preheat to spec and verify with a temperature crayon",
+[
+"Skip it",
+"Weld faster",
+"Use a bigger rod"
+],
+"Preheat prevents cracking."
+]
+],
+"m69": [
+[
+"A coworker turns acetylene up to 20 psig to get more heat for a thick cut. What do you say?",
+"Stop: acetylene over 15 psig can decompose; use a bigger tip at normal pressure",
+[
+"Good idea",
+"Fine if quick",
+"Fine outdoors"
+],
+"More heat comes from tip size, not over-pressure."
+],
+[
+"You need to cut 3/16 in stainless. Which process?",
+"Plasma",
+[
+"Oxy-fuel",
+"Oxy-fuel with more oxygen",
+"Either one"
+],
+"Oxy-fuel can't cut stainless."
+]
+],
+"m70": [
+[
+"You're on a 10 ft deck with a 6 ft lanyard tied to a beam 7 ft above the deck. Is that enough clearance?",
+"No: it needs about 10½ ft below the deck; use an SRL",
+[
+"Yes",
+"Yes if careful",
+"Yes with a longer lanyard"
+],
+"Work out the clearance before tying off."
+],
+[
+"Your ladder needs to reach a roof 16 ft up. What length extension ladder?",
+"24 ft: you need about 16½ ft of rail plus 3 ft above the edge, and a 20 ft ladder only reaches about 17 ft",
+[
+"16 ft",
+"20 ft",
+"Any length"
+],
+"Allow for the 3 ft extension and the section overlap."
+]
+],
+"m71": [
+[
+"During the pre-shift check the hook block doesn't stop when raised. What do you do?",
+"Stop and tag it out: the upper limit has failed",
+[
+"Use it carefully",
+"Lower it",
+"Report it at shift end"
+],
+"A failed upper limit leads to two-blocking."
+],
+[
+"A 4,000 lb crate is 72 in long on a 5,000 lb at 24 in forklift. Can you lift it?",
+"No: capacity at a 36 in load center is about 3,850 lb",
+[
+"Yes",
+"Yes if slow",
+"Yes with a counterweight"
+],
+"Work out capacity at the actual load center."
+]
+],
+"m72": [
+[
+"A welder needs to grind a bracket near a solvent drain. What permit?",
+"Hot work, with a gas test",
+[
+"None",
+"Line break",
+"Excavation"
+],
+"Grinding is hot work."
+],
+[
+"The job scope grows to include cutting a pipe. What do you do?",
+"Stop and amend the permit",
+[
+"Carry on",
+"Tell the operator later",
+"Ignore"
+],
+"Changes need a new permit or an amendment."
+]
+],
+"m73": [
+[
+"Grade 8 bolts with oiled threads. The chart is for dry. What torque?",
+"About 75% of the dry value",
+[
+"Dry value",
+"Double",
+"Half"
+],
+"Lubricated threads need about 25% less torque."
+],
+[
+"A JIC fitting is leaking. Someone adds PTFE tape. What's wrong?",
+"JIC seals on the flare, not the threads; tape can shred into the system",
+[
+"Nothing",
+"Better",
+"Faster"
+],
+"No sealant on JIC fittings."
+]
+],
+"m74": [
+[
+"You're drilling a 1 in hole in mild steel with an HSS drill. Roughly what RPM?",
+"About 340 rpm",
+[
+"1,750 rpm",
+"3,000 rpm",
+"100 rpm"
+],
+"90 × 3.82 ÷ 1 ≈ 344 rpm."
+],
+[
+"A tap broke in the hole. What's a likely cause?",
+"The tap drill was too small",
+[
+"Too much fluid",
+"Too slow",
+"Too big a drill"
+],
+"Too little clearance binds the tap."
+]
+],
+"m75": [
+[
+"A hole measures Ø.5015 with a position tolerance of Ø.010 at MMC (MMC = Ø.500). Actual position is Ø.0112. Good or reject?",
+"Good: the bonus is .0015, so Ø.0115 is allowed",
+[
+"Reject",
+"Good regardless",
+"Need more info"
+],
+"Bonus tolerance adds the departure from MMC."
+],
+[
+"The print shows rev B but the job is for rev C. What do you do?",
+"Get the current revision before you make or inspect anything",
+[
+"Use B",
+"Guess",
+"Ask the welder"
+],
+"Always work to the current revision."
+]
+],
+"m76": [
+[
+"A tank is 8 ft in diameter with 6 ft of water. Roughly how many gallons?",
+"About 2,250 gallons",
+[
+"300 gallons",
+"22,500 gallons",
+"48 gallons"
+],
+"0.7854 × 64 × 6 × 7.48 ≈ 2,256."
+],
+[
+"Motor 1,750 rpm, 6 in drive pulley, 12 in driven. Fan speed?",
+"875 rpm",
+[
+"3,500 rpm",
+"1,750 rpm",
+"437 rpm"
+],
+"1,750 × 6 ÷ 12 = 875."
+]
+]
+}

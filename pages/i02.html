@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bourdon Tube Pressure Gauge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Pressure · Page 02</div>
+    <h1>Bourdon Tube Pressure Gauge</h1>
+    <p class="lede">A liquid-filled, bottom-connected C-tube gauge, with the right half of the case, window and dial cut away to show the movement. Apply pressure to watch the tube uncurl and drive the pointer, then turn on pulsation to see why gauges get filled and restricted.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#physics">Tube physics</a><a href="#specs">Specs</a><a href="#select">Selection</a><a href="#cal">Calibration</a><a href="#trouble">Troubleshooting</a><a href="#install">Installation</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-122 -172 276 214" role="img" aria-label="Isometric cutaway of a Bourdon tube pressure gauge with 16 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="pr">Applied pressure, gauge range 0–200 psi</label>
+        <div class="ctl-row">
+          <input id="pr" type="range" min="0" max="260" step="1" value="90">
+          <button class="btn" id="vent" type="button">Vent to 0</button>
+        </div>
+        <div class="cfg">
+          <label for="pulse"><input id="pulse" type="checkbox"> Pulsating pressure (pump discharge)</label>
+          <label for="damp"><input id="damp" type="checkbox" checked> Liquid fill and restrictor</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Applied</span><b id="roAp">90 psi</b></div>
+          <div class="ro"><span>Indicated</span><b id="roInd">90 psi</b></div>
+          <div class="ro"><span>Percent of scale</span><b id="roPct">45 %</b></div>
+          <div class="ro"><span>Tip travel</span><b id="roTip">1.8 mm</b></div>
+        </div>
+        <div class="status ok" id="status" role="status">In the normal operating band</div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 8 of 16</div>
+          <h2 id="dName">Bourdon tube</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Pressure enters.</b> Process pressure comes in through the threaded connection <button class="ref" data-p="16" type="button">16</button>, passes the restrictor <button class="ref" data-p="15" type="button">15</button> and the socket <button class="ref" data-p="14" type="button">14</button>, and fills the Bourdon tube <button class="ref" data-p="8" type="button">8</button>.</p></li>
+        <li><p><b>The tube uncurls.</b> The tube has a flattened oval cross-section. Pressure pushes it toward round, which forces the curved tube to straighten. The sealed tip <button class="ref" data-p="9" type="button">9</button> moves a few millimetres.</p></li>
+        <li><p><b>The motion is amplified.</b> The link <button class="ref" data-p="10" type="button">10</button> turns the sector gear <button class="ref" data-p="11" type="button">11</button>, which spins the small pinion <button class="ref" data-p="12" type="button">12</button>. That turns a few millimetres into about 270° of pointer travel.</p></li>
+        <li><p><b>Backlash is taken up.</b> The hairspring <button class="ref" data-p="13" type="button">13</button> keeps light, constant tension on the gear mesh so the pointer does not wander in the gear clearance.</p></li>
+        <li><p><b>You read it.</b> The pointer <button class="ref" data-p="3" type="button">3</button> sweeps over the dial <button class="ref" data-p="4" type="button">4</button>. Fill liquid <button class="ref" data-p="7" type="button">7</button> damps vibration and pulsation and lubricates the movement.</p></li>
+      </ol>
+      <p class="note">There is no power, signal or electronics. A gauge is a local indicator only. Use a transmitter when the value has to reach a control system.</p>
+    </section>
+
+    <section class="card stack" id="physics">
+      <h2>Tube physics</h2>
+      <div class="pid">
+        <svg width="190" height="96" viewBox="0 0 190 96" aria-label="Tube cross-section at rest and under pressure">
+          <ellipse cx="48" cy="44" rx="34" ry="13" fill="none" stroke="#F07C1B" stroke-width="5"/>
+          <ellipse cx="48" cy="44" rx="30" ry="9" fill="#3E86C9" opacity=".75"/>
+          <ellipse cx="142" cy="44" rx="31" ry="17" fill="none" stroke="#F07C1B" stroke-width="5"/>
+          <ellipse cx="142" cy="44" rx="27" ry="13" fill="#3E86C9"/>
+          <text x="48" y="88" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">at rest</text>
+          <text x="142" y="88" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">pressurized</text>
+        </svg>
+        <p>The cross-section is a flattened oval. Internal pressure pushes the walls outward and makes the oval rounder. Because the tube is bent into a C, rounding the section opens the curve, so the free tip moves outward.</p>
+      </div>
+      <div class="eq">Tip travel ∝ applied pressure (within the elastic range)<br>
+      Pointer angle = 270° × P / P<sub>full scale</sub><br>
+      Gear ratio ≈ R<sub>sector</sub> / R<sub>pinion</sub> (often 6:1 or more)</div>
+      <p class="note">The tube behaves like a spring. As long as the metal stays below its yield point, the motion is proportional and returns to zero. Push it past yield and the tube takes a <b>permanent set</b>: it no longer returns to zero and the span is wrong.</p>
+      <p class="note"><b>Element types by range:</b> below about 10–15 psi, gauges use diaphragm or capsule elements, which have more area and more force. C-tubes cover roughly 15 to 10,000 psi. Higher ranges use helical or spiral tubes, which give more tip travel from a stiffer, heavier-walled tube.</p>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Accuracy grade (ASME B40.100)</td><td class="m">Grade B ±3-2-3 % to Grade 3A ±0.25 %</td></tr>
+          <tr><td>Common accuracy (process gauges)</td><td class="m">Grade 1A ±1 % or Grade 2A ±0.5 % of span</td></tr>
+          <tr><td>Dial sizes</td><td class="m">1½, 2, 2½, 4, 4½, 6 in</td></tr>
+          <tr><td>Connection</td><td class="m">¼ or ½ NPT, bottom or center back</td></tr>
+          <tr><td>Tube materials</td><td class="m">Phosphor bronze, 316 SS, Monel</td></tr>
+          <tr><td>Pointer travel</td><td class="m">≈ 270°</td></tr>
+          <tr><td>Fill: glycerin</td><td class="m">≈ −20 to 60 °C ambient</td></tr>
+          <tr><td>Fill: silicone</td><td class="m">≈ −40 to 60 °C ambient</td></tr>
+          <tr><td>Process temp at gauge</td><td class="m">≤ ≈ 60–100 °C; use a siphon or seal above</td></tr>
+          <tr><td>Case</td><td class="m">304 SS; solid-front with blowout back for safety</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Typical values for industrial process gauges. Check the datasheet and dial markings for the exact gauge.</p>
+    </section>
+
+    <section class="card stack" id="select">
+      <h2>Selecting a gauge</h2>
+      <ul class="tight">
+        <li><b>Range:</b> pick a full scale about twice the normal operating pressure. Normal pressure should sit in the middle half of the dial (25–75 %). Avoid continuous readings above 75 %.</li>
+        <li><b>Pulsation and vibration:</b> use liquid fill, a restrictor or snubber, or both. Pumps and compressors destroy dry gauge movements quickly.</li>
+        <li><b>Hot service:</b> steam needs a siphon (pigtail) so the tube sees condensate, not live steam.</li>
+        <li><b>Corrosive, viscous or plugging process:</b> use a diaphragm seal with fill fluid between it and the gauge.</li>
+        <li><b>Oxygen service:</b> the gauge must be cleaned for oxygen and marked "USE NO OIL". Oil or grease can ignite in pure oxygen.</li>
+        <li><b>Safety:</b> above about 1,000 psi, or on gas service, specify a solid-front case with a blowout back so a tube failure vents to the rear, away from the person reading it.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="cal">
+      <h2>Calibration</h2>
+      <div class="grid2">
+        <div class="stack">
+          <h3>Method and adjustments</h3>
+          <ul class="tight">
+            <li><b>Reference:</b> a deadweight tester, or a hand pump with a test gauge or calibrator at least 4 times more accurate than the gauge under test.</li>
+            <li><b>Reading:</b> mount the gauge in its working position. Read straight on to avoid parallax (a mirror band helps). Tap the case lightly before each reading to free any friction.</li>
+            <li><b>Zero:</b> reset the pointer on its shaft, or use the micro-adjust pointer if fitted.</li>
+            <li><b>Span:</b> slide the link along the slot in the sector arm. A longer lever gives less pointer travel, a shorter one more.</li>
+            <li><b>Linearity:</b> at mid-scale, the link and sector arm should sit at 90° to each other. Adjust by rotating the movement or bending the link per the manufacturer's method.</li>
+          </ul>
+          <p class="note">Check upscale and then downscale. Record as-found values first. A gauge that will not hold zero after overpressure has taken a permanent set and should be replaced.</p>
+        </div>
+        <div class="stack">
+          <h3>5-point check sheet</h3>
+          <div class="cfg"><label for="grade">Accuracy grade <select id="grade">
+            <option value="4A">4A ±0.1 %</option>
+            <option value="3A">3A ±0.25 %</option>
+            <option value="2A">2A ±0.5 %</option>
+            <option value="1A" selected>1A ±1 %</option>
+            <option value="A">A ±2-1-2 %</option>
+            <option value="B">B ±3-2-3 %</option>
+          </select></label></div>
+          <div class="tblwrap"><table>
+            <thead><tr><th>Point</th><th>Apply (psi)</th><th>Allowed (psi)</th><th>Pass band</th></tr></thead>
+            <tbody id="calBody"></tbody>
+          </table></div>
+          <p class="note">For a 0–200 psi gauge. Grades A and B allow more error in the first and last quarter of the scale than in the middle half.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Not on zero when vented</td><td>Permanent set from overpressure, impact, or pressure built up in a sealed liquid-filled case</td><td>Open the fill-plug vent. If it is still off, the tube has taken a set: replace the gauge.</td></tr>
+          <tr><td class="sym">Pointer shakes or blurs</td><td>Pulsation or vibration on a dry gauge</td><td>Add a restrictor or snubber, use a liquid-filled gauge, or remote-mount it off the vibrating pipe</td></tr>
+          <tr><td class="sym">Pointer sticks or jumps</td><td>Worn or dirty movement, bent pointer touching the dial or window</td><td>Tap test; look for rubbing; replace worn gauges rather than repair</td></tr>
+          <tr><td class="sym">Reads low or responds slowly</td><td>Plugged restrictor, socket or impulse line; leaking connection</td><td>Isolate, remove and check the bore; leak-check the threads</td></tr>
+          <tr><td class="sym">Pegged on the stop pin</td><td>Over-range; wrong range gauge; pressure surge</td><td>Verify the pressure with a test gauge; replace with a correctly ranged gauge</td></tr>
+          <tr><td class="sym">Fogged window, yellow fill, low fill level</td><td>Leaking case seal, aged glycerin, heat exposure</td><td>Replace the gauge; check process and ambient temperature limits</td></tr>
+          <tr><td class="sym">Blown-out back or bulged case</td><td>Tube rupture</td><td>Isolate the line, replace the gauge, and find out why: corrosion, overpressure or fatigue</td></tr>
+          <tr><td class="sym">Steam gauge erratic or failed</td><td>No siphon, so live steam reached the tube</td><td>Install a siphon and fill it with water before opening the valve</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Tighten with a wrench on the socket flats <button class="ref" data-p="16" type="button">16</button>, never by turning the case. Torque on the case twists the socket joint and the movement.</li>
+        <li>Use thread sealant or tape suited to the process, keeping it off the first thread so it cannot get into the bore.</li>
+        <li>Install an isolation valve (gauge cock or needle valve) so the gauge can be changed without shutting down the line.</li>
+        <li>Mount the dial vertical unless the dial says otherwise. Gauges are calibrated in a stated position.</li>
+        <li>On liquid-filled gauges, open the vent on the fill plug <button class="ref" data-p="6" type="button">6</button> after installing. This lets the case breathe so temperature and altitude changes do not push the pointer off zero.</li>
+        <li>Bring pressure up slowly when commissioning. A sudden pressure spike can damage the movement or take the tube past yield.</li>
+      </ul>
+      <p class="warnbox">Do not stand in front of a gauge while bringing it up to pressure. If the tube fails, the window is the weak point on a gauge without a solid front.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Case and body</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+        <li><i style="background:#E3B04B"></i>Fill liquid</li>
+        <li><i style="background:#F07C1B"></i>Sensing element</li>
+        <li><i style="background:#C9A227"></i>Movement (brass)</li>
+        <li><i style="background:#1B1D1F"></i>Seals</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="120" height="80" viewBox="0 0 120 80" aria-label="ISA symbol PI 102">
+          <line x1="60" y1="78" x2="60" y2="60" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="60" cy="38" r="22" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="60" y="36" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="currentColor">PI</text>
+          <text x="60" y="50" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">102</text>
+        </svg>
+        <p>A local gauge is tagged <b>PI</b>: P for pressure, I for indicator. The plain circle means it is mounted in the field. Gauges often appear on P&amp;IDs only as a tag, or not at all, depending on the site's drawing standard.</p>
+      </div>
+    </section>
+  </div>
+
+  <p class="note">Shown is a generic C-tube process gauge; designs, materials and values vary by manufacturer. Always work from the manufacturer's data and your site's lockout procedures.</p>
+</div>
+
+<script>
+(function(){
+const PARTS=[
+{n:1,name:'Window',c:'#BFE3F2',side:'L',a:[-30,0,96],
+does:'Clear front lens that protects the dial and pointer and seals the case. On liquid-filled gauges it also holds the fill in.',
+fails:'Cracks from impact, fogging from moisture or a leaking seal, and scratches that make the dial hard to read.',
+tip:'A fogged window on a liquid-filled gauge usually means the case seal is leaking. Replace the gauge rather than refilling it.',
+spec:'Polycarbonate, acrylic, safety glass or laminated glass. Safety glass or polycarbonate for anything near people.'},
+{n:2,name:'Bezel ring',c:'#A3ADB7',side:'L',a:[-36,0,106],
+does:'Clamps the window and its gasket to the case. On crimped bezels it is rolled on permanently; on bayonet or threaded bezels it can come off.',
+fails:'Loose bezels let moisture in and fill leak out. Crimped bezels cannot be reopened without damage.',
+tip:'If a gauge needs a pointer reset and has a crimped bezel, it is usually cheaper to replace the gauge.',
+spec:'Stainless steel; crimped, bayonet or threaded.'},
+{n:3,name:'Pointer',c:'#16181A',side:'L',a:[-7,-2,72],
+does:'Pressed onto the pinion shaft and sweeps about 270° over the dial. Its position is the reading.',
+fails:'Bent from impact so it rubs the dial or window, or slipped on its shaft so the zero is off.',
+tip:'Some gauges have a micro-adjust pointer with a small screw for zero. Otherwise the pointer is carefully pulled and re-pressed at the correct zero.',
+spec:'Balanced aluminum. Knife-edge tips and mirror bands on test gauges reduce parallax error.'},
+{n:4,name:'Dial',c:'#F7F7F2',side:'L',a:[-26,-4,58],
+does:'The printed scale. Shows units, range and often the accuracy grade, with optional colored bands for normal and danger zones.',
+fails:'Fading and discoloration from sunlight and old glycerin. A wrong-range dial is a common source of misreads.',
+tip:'Read the units every time. Dual-scale dials (psi and bar or kPa) are easy to misread.',
+spec:'Aluminum, white with black markings. 270° scale. May show the ASME accuracy grade and "USE NO OIL" for oxygen.'},
+{n:5,name:'Case',c:'#A3ADB7',side:'R',a:[0,-20,120],
+does:'Encloses the movement and holds the fill liquid. Safety-pattern cases have a solid wall between the tube and the dial and a blowout back.',
+fails:'Dents that bind the movement, corrosion, and seal failure.',
+tip:'Never use the case to tighten the gauge. Put the wrench on the socket flats.',
+spec:'304 stainless steel typical; phenolic or plastic on solid-front designs. Weatherproof to IP65 on many filled gauges.'},
+{n:6,name:'Fill plug and vent',c:'#1B1D1F',side:'L',a:[-14,-15,130],
+does:'Rubber plug used to fill the case. On many gauges its tip can be cut or opened to vent the case to atmosphere.',
+fails:'Left sealed, so changes in temperature or altitude pressurize the case and shift the zero. Leaks if damaged.',
+tip:'After installing a liquid-filled gauge, open the vent so the case can breathe. Close it again if the gauge will be moved or shipped.',
+spec:'Nitrile or other elastomer, with a cut-off or slide vent.'},
+{n:7,name:'Fill liquid',c:'#E3B04B',side:'L',a:[-20,-1,92],
+does:'Surrounds the movement and damps pointer swing from pulsation and vibration. It also lubricates the gears and keeps out moisture.',
+fails:'Darkens with age and UV, thickens in cold so the pointer lags, and expands in heat. Glycerin is not compatible with strong oxidizers.',
+tip:'Use silicone fill for cold climates. Never use a glycerin-filled gauge on oxygen or chlorine service.',
+spec:'Glycerin (most common) or silicone oil. Filled to about 75–80 %, leaving an air space for expansion.'},
+{n:8,name:'Bourdon tube',c:'#F07C1B',side:'R',a:[17,-14,99.4],
+does:'The sensing element. A flattened tube bent into a C, sealed at the tip and open at the socket end. Pressure inside makes it uncurl in proportion to the pressure.',
+fails:'Permanent set from overpressure, fatigue cracks from pulsation, corrosion from the process, and rupture.',
+tip:'A gauge that stays off zero after an overpressure event has a yielded tube. Replace it; do not just reset the pointer.',
+spec:'Phosphor bronze for general service, 316 stainless for corrosive or high-pressure service, Monel for some chemicals. C-type to about 10,000 psi.'},
+{n:9,name:'Tube tip',c:'#A3ADB7',side:'R',a:[31.9,-14,81.6],
+does:'The closed, free end of the tube. It moves only a few millimetres from zero to full scale.',
+fails:'Cracked tip weld or braze on fatigued gauges.',
+tip:'If the tip moves but the pointer does not, the problem is in the link or gears, not the tube.',
+spec:'Welded or brazed end block with a pin for the connecting link.'},
+{n:10,name:'Connecting link',c:'#A3ADB7',side:'R',a:[26,-12,60],
+does:'Transfers tip motion to the sector arm. Where it attaches in the sector slot sets the lever ratio.',
+fails:'Worn pivot holes cause lost motion and hysteresis.',
+tip:'Moving the link along the sector slot is the span adjustment.',
+spec:'Small flat link with pivot pins at each end.'},
+{n:11,name:'Sector gear',c:'#C9A227',side:'R',a:[14,-9,52],
+does:'A geared segment on a pivot. The link rocks its arm, and its teeth drive the pinion. The large radius against a tiny pinion gives the amplification.',
+fails:'Worn or dirty teeth, and loose pivots that cause sticking or jumping.',
+tip:'Linearity is best when the link and sector arm are at 90° at mid-scale.',
+spec:'Brass or stainless. The sector-to-pinion ratio is often 6:1 or more.'},
+{n:12,name:'Pinion',c:'#C9A227',side:'R',a:[2,-8,73],
+does:'Small gear on the pointer shaft, driven by the sector. Each degree of sector rotation becomes several degrees at the pointer.',
+fails:'Worn teeth, bent shaft, and binding from dirt or dried lubricant.',
+tip:'A pointer that jumps instead of moving smoothly often points to pinion or sector wear.',
+spec:'Brass or stainless; runs between the two movement plates.'},
+{n:13,name:'Hairspring',c:'#C9A227',side:'R',a:[6,-7,64],
+does:'A fine spiral spring on the pinion shaft. It applies light, constant torque so the gear teeth always stay in contact on the same side.',
+fails:'Tangled or overstretched springs after impact or overpressure cause hysteresis and a wandering zero.',
+tip:'Up and down readings that differ by more than the tolerance (hysteresis) often trace back to the hairspring or worn gears.',
+spec:'Phosphor bronze or beryllium copper spiral.'},
+{n:14,name:'Socket',c:'#A3ADB7',side:'R',a:[6,-14,28],
+does:'The solid block that the tube is brazed or welded into. It carries the process from the connection to the tube and anchors the whole movement.',
+fails:'Cracked tube joint, plugging with solids, and corrosion.',
+tip:'Twisting the case while tightening loads the socket-to-tube joint. Always wrench on the flats.',
+spec:'Brass or 316 stainless, matched to the tube material.'},
+{n:15,name:'Restrictor',c:'#C9A227',side:'L',a:[0,-14,-4],
+does:'A small orifice screw in the socket bore. It slows pressure spikes and pulsation before they reach the tube.',
+fails:'Plugs easily on dirty process, making the gauge read low or respond very slowly.',
+tip:'If a gauge is sluggish, check the restrictor first. Do not use one on viscous or dirty fluids.',
+spec:'Brass or stainless screw with an orifice of about 0.3–0.5 mm.'},
+{n:16,name:'Process connection',c:'#3E86C9',side:'L',a:[-7,-14,-16],
+does:'Threaded stem with wrench flats that screws into the gauge valve or tee.',
+fails:'Cracked or galled threads from overtightening, and leaks from the wrong sealant.',
+tip:'Wrench on the flats, never on the case. Use sealant suited to the process, kept off the first thread.',
+spec:'¼ or ½ NPT male, bottom (lower) or center-back mount.'}
+];
+
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',process:'#3E86C9',oil:'#E3B04B',sense:'#F07C1B',seal:'#1B1D1F',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254,GC=70;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const E='stroke="#2a2f35" stroke-width=".6" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${E}`);
+const rectAtY=(y,x0,x1,z0,z1)=>[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]];
+const gY=(y0,inner,extra)=>`<g transform="matrix(${K},0.5,0,-1,${r1(-K*y0)},${r1(0.5*y0)})" ${extra||''}>${inner}</g>`;
+const tY=(y0,x,z,txt,at)=>{const q=P(x,y0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalfC(cx,cy,r,z0,z1){
+  const a0=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],180,360,24),a1=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],180,360,24);
+  return {sil:hull(a0.concat(a1)),cut:rectAtY(cy,cx-r,cx+r,z0,z1)};
+}
+function vFull(cx,cy,r,z0,z1){
+  const c0=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,24),c1=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,24);
+  return {sil:hull(c0.concat(c1)),top:c1};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){ // visible: top, +x, +y (front)
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${E}`)+
+         poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${E}`);
+}
+const circ=(y,r,a0,a1,n)=>arc(a=>[r*Math.cos(a),y,GC+r*Math.sin(a)],a0,a1,n||48);
+
+let s=`<defs>
+<pattern id="hatch" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="rgba(30,35,40,.42)" stroke-width="1.1"/></pattern>
+<linearGradient id="glassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8F6FC" stop-opacity=".7"/><stop offset="1" stop-color="#8FC6DE" stop-opacity=".45"/></linearGradient>
+</defs>`;
+
+// 16 threaded stem and hex (sectioned on the tube plane y=-14)
+const TY=-14;
+{const st=vHalfC(0,TY,7,-24,0);
+ let zig='';for(let z=-23;z<=-3;z+=2.5){zig+=`M-7,${z} l1.4,1.25 l-1.4,1.25 M7,${z} l-1.4,1.25 l1.4,1.25 `;}
+ s+=part(16,poly(st.sil,`fill="${C.steelD}" ${E}`)+cut(st.cut)+box(-12,12,-24,TY,0,18,[C.steelL,C.steel])+cut(rectAtY(TY,-12,12,0,18))+gY(TY,`<path d="${zig}" fill="none" stroke="#2a2f35" stroke-width=".7"/>`));}
+s+=part(16,gY(TY,`<rect x="-2.5" y="-24" width="5" height="42" fill="${C.process}"/>`));
+s+=part(15,gY(TY,`<rect x="-3.6" y="-8" width="7.2" height="7" fill="${C.brass}" stroke="#2a2f35" stroke-width=".5"/><rect x="-0.5" y="-8" width="1" height="7" fill="${C.process}"/>`));
+
+// 5 case: back plate, left-half shell (right half cut away on x=0)
+{const bp=hull(circ(-32,52,0,360).concat(circ(-30,52,0,360)));
+ s+=part(5,poly(bp,`fill="${C.steelD}" ${E}`)+poly(circ(-30,50,0,360),`fill="#39414A" ${E}`));
+ s+=part(5,poly(hull(circ(-30,52,90,270,40).concat(circ(0,52,90,270,40))),`fill="#56606A" ${E}`));}
+
+// internals, clipped to what is visible through the window and the cut-away right half
+const clipPts=circ(0,46,90,270,40).concat([[0,0,24],[0,0,-60],[160,0,-60],[160,0,260],[0,0,260]]);
+s+=`<clipPath id="openClip"><polygon points="${toS(clipPts)}"/></clipPath>`;
+let ins='';
+ins+=part(14,box(-10,10,-24,TY,22,36,[C.steelL,C.steel])+cut(rectAtY(TY,-10,10,22,36))+gY(TY,`<rect x="-2.5" y="18" width="5" height="18" fill="${C.process}"/>`));
+ins+=part(8,gY(TY,`<path id="tubeO" fill="none" stroke="#7A3F0D" stroke-width="7.6"/><path id="tubeI" fill="none" stroke="${C.sense}" stroke-width="5.8"/><path id="tubeL" fill="none" stroke="#FFC48A" stroke-width=".8" opacity=".8"/>`));
+ins+=part(9,gY(TY,`<circle id="tip" r="4.2" fill="${C.steel}" stroke="#2a2f35" stroke-width=".6"/><circle id="tipPin" r="1.1" fill="#2a2f35"/>`));
+ins+=part(11,gY(-11,`<polygon points="-7,64 2,82 12,80 28,60 28,42 16,38 4,44" fill="${C.brassL}" stroke="#2a2f35" stroke-width=".6"/>`));
+ins+=part(10,gY(-12,`<line id="link" stroke="#5E6873" stroke-width="2.6" stroke-linecap="round"/><line id="link2" stroke="#C8D0D7" stroke-width=".8" stroke-linecap="round"/>`));
+ins+=part(11,gY(-9,`<path id="sector" fill="${C.brass}" stroke="#2a2f35" stroke-width=".6" stroke-linejoin="round"/><path id="slot" stroke="#4a3d12" stroke-width="1.2" stroke-linecap="round"/><circle cx="14" cy="52" r="2" fill="#E8D48A" stroke="#2a2f35" stroke-width=".5"/>`));
+ins+=part(12,gY(-8,`<polygon id="pinion" fill="#B08A1E" stroke="#2a2f35" stroke-width=".5"/>`));
+{let d='';for(let i=0;i<=180;i++){const a=i*6*D,r=3+i/180*7;d+=(i?'L':'M')+r1(r*Math.cos(a))+','+r1(GC+r*Math.sin(a));}
+ ins+=part(13,gY(-7,`<path d="${d}" fill="none" stroke="#B08A1E" stroke-width=".8"/>`));}
+// 4 dial, left half
+{let d=poly(circ(-4,46,90,270,40),`fill="#F7F7F2" ${E}`);
+ let tk='';
+ const band=(p0,p1,r0,r2,col)=>{const pts=[];for(let p=p0;p<=p1;p+=1){const a=(225-1.35*p)*D;pts.push([r2*Math.cos(a),r2*Math.sin(a)+GC]);}for(let p=p1;p>=p0;p-=1){const a=(225-1.35*p)*D;pts.push([r0*Math.cos(a),r0*Math.sin(a)+GC]);}return `<polygon points="${pts.map(q=>r1(q[0])+','+r1(q[1])).join(' ')}" fill="${col}"/>`;};
+ tk+=band(50,100,41,44,'#3E9B5C');
+ for(let p=0;p<=200;p+=5){const a=(225-1.35*p)*D;if(Math.cos(a)>0.001)continue;const maj=p%20===0,r0=maj?36:39.5;tk+=`<line x1="${r1(r0*Math.cos(a))}" y1="${r1(GC+r0*Math.sin(a))}" x2="${r1(44*Math.cos(a))}" y2="${r1(GC+44*Math.sin(a))}" stroke="#15181b" stroke-width="${maj?1.3:.6}"/>`;}
+ d+=gY(-4,tk+`<line x1="0" y1="24" x2="0" y2="116" stroke="#2a2f35" stroke-width="1"/>`);
+ for(let p=0;p<=80;p+=20){const a=(225-1.35*p)*D;d+=tY(-4,29*Math.cos(a),GC+29*Math.sin(a)-2.2,String(p),'text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="6.5" font-weight="600" fill="#15181b"');}
+ d+=tY(-4,-17,GC-12,'psi','text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="6" fill="#15181b"');
+ d+=tY(-4,-17,GC-19,'GRADE 1A','text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="3.6" fill="#59636d"');
+ d+=gY(-3.5,(()=>{const a=231*D;return `<circle cx="${r1(36*Math.cos(a))}" cy="${r1(GC+36*Math.sin(a))}" r="1.3" fill="#15181b"/>`;})());
+ ins+=part(4,d);}
+// 7 fill liquid, left half to ~80 % level
+{const lvl=arc(a=>[46*Math.cos(a),-1,GC+46*Math.sin(a)],124.3,270,30).concat([[0,-1,108]]);
+ ins+=part(7,`<g id="fillTint">${poly(lvl,`fill="${C.oil}" fill-opacity=".24"`)}${(()=>{const a=P(-25.9,-1,108),b=P(0,-1,108);return `<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="${C.oil}" stroke-width="1.4"/>`;})()}</g>`);}
+// 3 pointer
+ins+=part(3,gY(-2,`<polygon id="ptr" fill="#16181A"/><circle cx="0" cy="${GC}" r="3.4" fill="#16181A"/><circle cx="0" cy="${GC}" r="1.1" fill="#8C96A0"/>`));
+// 1 window, left half
+{const a=P(-30,0,100),b=P(-14,0,108);
+ ins+=part(1,poly(circ(0,46,90,270,40),`fill="url(#glassG)" stroke="#6f8a96" stroke-width=".6"`)+`<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>`);}
+s+=`<g clip-path="url(#openClip)">${ins}</g>`;
+
+// 5 case: outer top surface, 2 bezel, cut strips on x=0
+{const sl=arc(a=>[52*Math.cos(a),-30,GC+52*Math.sin(a)],90,135,10).concat(arc(a=>[52*Math.cos(a),0,GC+52*Math.sin(a)],135,90,10));
+ s+=part(5,poly(sl,`fill="${C.steelL}" ${E}`));}
+{const o=circ(0,52,90,270,40),i=circ(0,46,270,90,40);
+ s+=part(2,poly(o.concat(i),`fill="${C.steelL}" ${E}`));}
+const cutX=(y0,y1,z0,z1)=>cut([[0,y0,z0],[0,y1,z0],[0,y1,z1],[0,y0,z1]]);
+s+=part(5,cutX(-30,0,118,122)+cutX(-30,0,18,22));
+s+=part(2,cutX(-3,0,116,123)+cutX(-3,0,17,24));
+// 6 fill plug on top of the remaining half
+{const a=vFull(-14,-15,4.5,120,127),b=vFull(-14,-15,1.6,127,130.5);
+ s+=part(6,poly(a.sil,`fill="${C.seal}" ${E}`)+poly(a.top,`fill="#3a3d40" ${E}`)+poly(b.sil,`fill="${C.seal}" ${E}`)+poly(b.top,`fill="#4a4e52" ${E}`));}
+
+// callouts
+const colX={L:-100,R:130};
+let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;
+  list.forEach(o=>{o.y=Math.max(o.A[1],prev+19.5,-160);prev=o.y;});
+  const over=list.length?list[list.length-1].y-32:0;
+  if(over>0)list.forEach(o=>o.y-=over);
+  for(const o of list){
+    const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1];
+    const dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*9)}" y1="${r1(by+dy/L*9)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="2"/><circle cx="${bx}" cy="${r1(by)}" r="13" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="9"/><text x="${bx}" y="${r1(by+3)}" text-anchor="middle">${o.p.n}</text></g>`;
+  }
+}
+s+=co;
+const svg=document.getElementById('rig');
+svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+
+// mechanism
+const R0=34,PHI0=250,PV=[14,52],RS=19.6,BETA=Math.atan2(GC-52,0-14)/D,ARM=-52,ARML=17;
+function mech(fr){ // fr = fraction of full scale seen by the tube
+  const f=Math.max(0,Math.min(fr,1.3));
+  const R=R0*(1+0.05*f),cz=36+R,phi=PHI0*R0/R;
+  let d='';for(let i=0;i<=60;i++){const a=(-90-phi*i/60)*D;d+=(i?'L':'M')+r1(R*Math.cos(a))+','+r1(cz+R*Math.sin(a));}
+  ['tubeO','tubeI','tubeL'].forEach(id=>$(id).setAttribute('d',d));
+  const ta=(-90-phi)*D,tx=R*Math.cos(ta),tz=cz+R*Math.sin(ta);
+  $('tip').setAttribute('cx',r1(tx));$('tip').setAttribute('cy',r1(tz));$('tipPin').setAttribute('cx',r1(tx));$('tipPin').setAttribute('cy',r1(tz));
+  const pf=Math.min(f,1.1);
+  const al=41*pf;
+  // sector shape
+  const b=BETA+al;let sp=`M${PV[0]},${PV[1]}`;
+  const n=16;for(let i=0;i<=n;i++){const a=(b-22+44*i/n)*D,rr=RS+(i%2?1.4:0);sp+=` L${r1(PV[0]+rr*Math.cos(a))},${r1(PV[1]+rr*Math.sin(a))}`;}
+  sp+=' Z';
+  const aa=(ARM+al)*D,ux=Math.cos(aa),uz=Math.sin(aa),wx=-uz*2.4,wz=ux*2.4;
+  const ex=PV[0]+ux*ARML,ez=PV[1]+uz*ARML;
+  sp+=` M${r1(PV[0]+wx)},${r1(PV[1]+wz)} L${r1(ex+wx)},${r1(ez+wz)} L${r1(ex-wx)},${r1(ez-wz)} L${r1(PV[0]-wx)},${r1(PV[1]-wz)} Z`;
+  $('sector').setAttribute('d',sp);
+  $('slot').setAttribute('d',`M${r1(PV[0]+ux*7)},${r1(PV[1]+uz*7)} L${r1(PV[0]+ux*15)},${r1(PV[1]+uz*15)}`);
+  const lx=PV[0]+ux*13,lz=PV[1]+uz*13;
+  ['link','link2'].forEach(id=>{const l=$(id);l.setAttribute('x1',r1(tx));l.setAttribute('y1',r1(tz));l.setAttribute('x2',r1(lx));l.setAttribute('y2',r1(lz));});
+  // pointer
+  const pa=(225-270*pf)*D,cx=Math.cos(pa),cz2=Math.sin(pa),nx=-cz2,nz=cx;
+  const pts=[[cx*40,GC+cz2*40],[nx*1.6,GC+nz*1.6],[-cx*10+nx*1.2,GC-cz2*10+nz*1.2],[-cx*10-nx*1.2,GC-cz2*10-nz*1.2],[-nx*1.6,GC-nz*1.6]];
+  $('ptr').setAttribute('points',pts.map(q=>r1(q[0])+','+r1(q[1])).join(' '));
+  // pinion
+  const g=[];for(let i=0;i<16;i++){const a=pa+i*Math.PI/8,rr=i%2?2.1:3.1;g.push(r1(rr*Math.cos(a))+','+r1(GC+rr*Math.sin(a)));}
+  $('pinion').setAttribute('points',g.join(' '));
+}
+
+// legend and selection
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c}"></span></button></li>`).join('');
+let sel=8;
+function select(n,dim=true){
+  sel=n;const p=PARTS[n-1];
+  svg.classList.toggle('focus',dim);
+  svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',+g.dataset.p===n));
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;
+  $('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;
+}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// simulation
+const FS=200,pr=$('pr'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let shown=+pr.value,raf=null,t0=performance.now(),lastStatus=0;
+function status(ap){
+  const pct=ap/FS*100,st=$('status');
+  $('fillTint').style.display=$('damp').checked?'':'none';
+  if(pct>130){st.className='status warn';st.textContent='Far over range: the tube is past its elastic limit and will take a permanent set. Replace the gauge.';}
+  else if(pct>100){st.className='status warn';st.textContent='Over range: the pointer is past full scale. Check that it returns to zero when vented; if not, replace the gauge.';}
+  else if(pct>75){st.className='status warn';st.textContent='Above 75 % of scale: acceptable briefly, but continuous operation here shortens tube life. Consider a higher range.';}
+  else if(pct<25&&ap>0){st.className='status ok';st.textContent='Below 25 % of scale: readable, but resolution is poor. A lower range would read better.';}
+  else if(ap===0){st.className='status ok';st.textContent='Vented: the pointer should rest on zero against the stop pin.';}
+  else{st.className='status ok';st.textContent='In the normal operating band (25–75 % of scale).';}
+  if($('pulse').checked&&!$('damp').checked){st.className='status warn';st.textContent+=' Pulsation on a dry, unrestricted gauge: the pointer cannot be read and the movement wears out fast.';}
+  if($('pulse').checked&&reduce){st.textContent+=' (Animation is off because reduced motion is on.)';}
+}
+function readouts(ap,ind){
+  $('roAp').textContent=Math.round(ap)+' psi';
+  $('roInd').textContent=(ind>FS*1.1?'> '+Math.round(FS*1.1):Math.round(ind))+' psi';
+  $('roPct').textContent=Math.round(ap/FS*100)+' %';
+  $('roTip').textContent=(4*Math.min(ind/FS,1.3)).toFixed(1)+' mm';
+}
+function frame(now){
+  const ap=+pr.value,t=(now-t0)/1000;
+  const inst=Math.max(0,ap+(ap>0?Math.min(30,ap*0.35):0)*(Math.sin(2*Math.PI*6.5*t)+0.45*Math.sin(2*Math.PI*13.7*t+1)));
+  shown=$('damp').checked?shown+0.035*(inst-shown):inst;
+  mech(shown/FS);
+  if(now-lastStatus>200){readouts(ap,shown);lastStatus=now;}
+  raf=requestAnimationFrame(frame);
+}
+function update(){
+  const ap=+pr.value;
+  status(ap);
+  if($('pulse').checked&&!reduce){if(!raf){shown=ap;raf=requestAnimationFrame(frame);}return;}
+  if(raf){cancelAnimationFrame(raf);raf=null;}
+  shown=ap;mech(ap/FS);readouts(ap,ap);
+}
+pr.addEventListener('input',update);
+$('pulse').addEventListener('change',update);
+$('damp').addEventListener('change',update);
+$('vent').addEventListener('click',()=>{pr.value=0;update();});
+
+// calibration sheet
+const GR={'4A':[.1,.1,.1],'3A':[.25,.25,.25],'2A':[.5,.5,.5],'1A':[1,1,1],'A':[2,1,2],'B':[3,2,3]};
+function calTable(){
+  const g=GR[$('grade').value];
+  $('calBody').innerHTML=[0,25,50,75,100].map(q=>{const tol=q<25?g[0]:q>75?g[2]:g[1];const ap=FS*q/100,band=FS*tol/100;return `<tr><td class="m">${q} %</td><td class="m">${ap.toFixed(1)}</td><td class="m">± ${band.toFixed(2)} (${tol} %)</td><td class="m">${(ap-band).toFixed(2)} – ${(ap+band).toFixed(2)}</td></tr>`;}).join('');
+}
+$('grade').addEventListener('change',calTable);
+update();calTable();select(8,false);
+})();
+</script>
+</body>
+</html>

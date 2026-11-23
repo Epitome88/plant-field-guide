@@ -1,0 +1,124 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · System view · Page 36</div>
+    <h1>P&amp;ID Symbol Crosswalk</h1>
+    <p class="lede">One small process unit drawn two ways: as a P&amp;ID and as an isometric plant view, with the same numbers on both. Tap a number or a bubble to see how its tag decodes, what the symbol means, where the device is, and which guide pages explain it. A tag decoder and full symbol tables are below, plus a crosswalk from every page in the guide to its usual tags.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#read">Reading a P&amp;ID</a><a href="#decoder">Tag decoder</a><a href="#letters">Identification letters</a><a href="#bubbles">Bubbles</a><a href="#lines">Lines</a><a href="#valves">Valves and elements</a><a href="#cross">Guide crosswalk</a><a href="#mistakes">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="P&amp;ID and isometric views">
+      <div class="cfg">
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" data-v="both" aria-pressed="true">Both views</button>
+          <button type="button" data-v="pid" aria-pressed="false">P&amp;ID only</button>
+          <button type="button" data-v="iso" aria-pressed="false">Isometric only</button>
+        </div>
+        <label for="sig"><input id="sig" type="checkbox" checked> Colour signal lines by type</label>
+      </div>
+      <div class="figure" id="pidFig" style="overflow-x:auto">
+        <svg id="pid" viewBox="0 0 660 370" style="min-width:600px" role="img" aria-label="P&amp;ID of feed tank T-101, pump P-101 and heater E-101 with 14 numbered instruments"></svg>
+      </div>
+      <div class="figure" id="isoFig">
+        <svg id="rig" viewBox="-78 -106 226 140" role="img" aria-label="Isometric plant view of the same unit with the same 14 numbered instruments"></svg>
+      </div>
+      <p class="note" id="pidHint">On a narrow screen, swipe the P&amp;ID sideways to see all of it.</p>
+      <div class="status ok" id="status" role="status">Tap any number or bubble.</div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Item 1 of 14</div>
+          <h2 id="dName">LT-101</h2>
+        </div>
+        <dl>
+          <div><dt>Tag decoded</dt><dd id="dDoes"></dd></div>
+          <div><dt>Symbol on the P&amp;ID</dt><dd id="dFails"></dd></div>
+          <div><dt>In the plant</dt><dd id="dTip"></dd></div>
+          <div><dt>Guide pages</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous</button>
+          <button class="btn" id="next" type="button">Next →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Items</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="read">
+      <h2>Reading a P&amp;ID</h2>
+      <ol class="steps">
+        <li><p><b>Follow the process.</b> Thick solid lines are process piping. Start at the feed and follow it through equipment (tank, pump, exchanger) to the outlet.</p></li>
+        <li><p><b>Find the bubbles.</b> Each circle is an instrument or function. The letters say what is measured and what the device does; the number is the loop.</p></li>
+        <li><p><b>Check the bubble type.</b> A plain circle is in the field; a circle in a square is a function in the DCS; a diamond in a square is PLC or safety logic. A line across the middle means the operator can see it.</p></li>
+        <li><p><b>Trace the signal lines.</b> Dashed is electric (4–20 mA), hatched is pneumatic, small circles are software or data links. They show which transmitter feeds which controller and which valve it moves.</p></li>
+        <li><p><b>Read the notes.</b> Fail positions (FC, FO), set points, line sizes and specifications are written beside the symbols or in the notes block.</p></li>
+      </ol>
+      <p class="note">Symbols here follow ANSI/ISA-5.1. Many companies have their own legend sheet; always check the legend for the drawing you're using.</p>
+    </section>
+
+    <section class="card stack" id="decoder">
+      <h2>Tag decoder</h2>
+      <label for="tagIn">Type a tag (for example PDIT-210, LSHH-102, FY-105, TW-7, PSV-12)</label>
+      <div class="ctl-row"><input id="tagIn" type="text" value="PDIT-210" style="font:600 16px 'IBM Plex Mono',monospace;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;width:100%" autocomplete="off" spellcheck="false"></div>
+      <div class="eq" id="tagOut">—</div>
+      <ul class="tight" id="tagParts"></ul>
+      <p class="note">First letter = measured or initiating variable. An optional modifier (D, F, Q, K, J, or S for safety) can follow it. Then the function letters, then the loop number.</p>
+    </section>
+
+    <section class="card stack full" id="letters">
+      <h2>Identification letters (ISA-5.1)</h2>
+      <div class="tblwrap"><table id="letterTable"></table></div>
+      <p class="note">"User's choice" letters must be defined on the drawing legend. Common site uses: C = conductivity, D = density, M = moisture.</p>
+    </section>
+
+    <section class="card stack" id="bubbles">
+      <h2>Bubbles: where the function lives</h2>
+      <svg id="bubbleSvg" viewBox="0 0 520 250" width="100%" role="img" aria-label="Table of ISA bubble shapes for field, panel and behind-panel locations"></svg>
+      <ul class="tight">
+        <li>Solid horizontal line: accessible to the operator (front of panel or on the HMI). No line: field mounted. Dashed line: not normally accessible (behind the panel, or a hidden DCS function).</li>
+        <li>Double line: in a local panel or auxiliary location.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="lines">
+      <h2>Lines</h2>
+      <svg id="lineSvg" viewBox="0 0 520 250" width="100%" role="img" aria-label="ISA signal line types"></svg>
+    </section>
+
+    <section class="card stack full" id="valves">
+      <h2>Valves, actuators and primary elements</h2>
+      <svg id="valveSvg" viewBox="0 0 1040 200" width="100%" role="img" aria-label="Common valve, actuator and primary element symbols"></svg>
+    </section>
+
+    <section class="card stack full" id="cross">
+      <h2>Guide crosswalk: every page and its usual tags</h2>
+      <div class="tblwrap"><table id="crossTable"></table></div>
+    </section>
+
+    <section class="card stack full" id="mistakes">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Why it matters</th><th>Do instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reading the second letter as the measured variable</td><td>"FIC" is a flow controller, not an "indicating flow"; "PSV" is a pressure safety valve, not a "switch-valve"</td><td>Decode the first letter (plus modifier) first, then the function letters</td></tr>
+          <tr><td class="sym">Ignoring the bubble type</td><td>A circle-in-square is in the DCS, not a box on the pipe</td><td>Check bubble shape before going to the field</td></tr>
+          <tr><td class="sym">Assuming the P&amp;ID matches the field</td><td>Undocumented changes are common</td><td>Field-verify and red-line; work from the current revision</td></tr>
+          <tr><td class="sym">Missing the fail position</td><td>A valve marked FC closes on air or signal loss; the process must accept that</td><td>Read FC / FO / FL notes before isolating air or power</td></tr>
+          <tr><td class="sym">Confusing loop number with equipment number</td><td>FV-105 belongs to flow loop 105, not to pump P-105</td><td>Follow the signal lines, not just the numbers</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">A P&amp;ID is a controlled document. Use the latest revision for permits, isolations and loop checks, and confirm tags on the device nameplate before working on it.</p>
+    </section>
+  </div>
+  <p class="note">The unit shown (feed tank, pump, flow control, steam heater) is a generic teaching example. Symbol shapes are simplified from ANSI/ISA-5.1; your site legend takes precedence.</p>
+</div>

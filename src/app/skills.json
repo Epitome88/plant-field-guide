@@ -1,0 +1,442 @@
+[
+ [
+  "ldl",
+  "Live-dead-live voltage test",
+  "Verifies the meter on a known source, tests all phase combinations and to ground, re-verifies. Correct PPE and meter category.",
+  "m44",
+  "Electrical",
+  [
+   "Checks the meter is rated for the circuit (CAT, voltage) and leads are undamaged",
+   "Proves the meter on a known live source",
+   "Tests every phase-to-phase and phase-to-ground combination",
+   "Re-proves the meter on the known source",
+   "Wears the PPE the label calls for"
+  ],
+  12
+ ],
+ [
+  "loto",
+  "Lockout/tagout of a pump",
+  "Identifies every energy source, applies locks and tags, bleeds stored energy, tries the start and verifies zero energy before work.",
+  "m31",
+  "Safety",
+  [
+   "Identifies every energy source from the procedure and the equipment",
+   "Shuts down with the operator and isolates at each point",
+   "Applies own lock and tag at every point",
+   "Releases stored energy (pressure, heat, gravity, springs)",
+   "Tries the start and verifies zero energy before work"
+  ],
+  12
+ ],
+ [
+  "arc",
+  "Read an arc flash label and choose PPE",
+  "Reads incident energy, boundaries and PPE from the label and selects the matching arc-rated gear.",
+  "m48",
+  "Safety",
+  [
+   "Finds and reads the label: incident energy, boundaries, PPE",
+   "Says whether the task needs an energized work permit",
+   "Selects PPE rated at or above the incident energy",
+   "Inspects PPE before use",
+   "Stays outside the boundary when not needed"
+  ],
+  12
+ ],
+ [
+  "cse",
+  "Confined space attendant / entrant",
+  "Checks the permit, tests the atmosphere in the right order, sets ventilation, keeps the attendant role and knows the rescue plan.",
+  "m54",
+  "Safety",
+  [
+   "Checks the permit: isolations, blinds, rescue plan, attendant",
+   "Bump tests the gas meter",
+   "Tests O2, LEL, H2S, CO top, middle and bottom, in that order",
+   "Sets up ventilation with clean intake air",
+   "Keeps continuous monitoring and communication during entry"
+  ],
+  12
+ ],
+ [
+  "rig",
+  "Rig and lift a motor",
+  "Finds the weight and center of gravity, works out sling tension at the angle, inspects rigging and signals the lift.",
+  "m50",
+  "Millwright",
+  [
+   "Finds the load weight and center of gravity",
+   "Works out sling tension at the actual angle",
+   "Inspects slings, shackles and hooks; removes damaged gear",
+   "Uses tag lines and keeps everyone clear of the load path",
+   "Gives clear standard signals"
+  ],
+  24
+ ],
+ [
+  "align",
+  "Align a pump and motor",
+  "Checks soft foot, takes rim-and-face or laser readings, corrects to tolerance and records the as-left.",
+  "m09",
+  "Millwright",
+  [
+   "Checks and corrects soft foot first",
+   "Takes rim-and-face or laser readings with correct setup",
+   "Calculates and makes the moves at the feet",
+   "Gets within the tolerance for the speed",
+   "Records as-found and as-left"
+  ],
+  24
+ ],
+ [
+  "mic",
+  "Measure a bearing seat with a micrometer",
+  "Zeros the micrometer, reads to 0.0001 in, checks for taper and out-of-round, compares to the fit table.",
+  "m51",
+  "Millwright",
+  [
+   "Checks the micrometer on its standard and zeroes it",
+   "Reads to 0.0001 in correctly",
+   "Measures three positions and two angles at room temperature",
+   "Judges taper and out-of-round against the spec"
+  ],
+  24
+ ],
+ [
+  "grease",
+  "Grease a motor bearing correctly",
+  "Calculates the grease quantity and interval, cleans the fitting, opens the relief and avoids over-greasing.",
+  "m07",
+  "Millwright",
+  [
+   "Uses the specified grease from a labeled gun",
+   "Cleans the fitting first",
+   "Opens the relief and adds the calculated amount",
+   "Doesn't over-grease; records the job"
+  ],
+  24
+ ],
+ [
+  "brg",
+  "Replace a pump bearing",
+  "Removes through the inner ring, measures the seat, checks the part number, heats to about 230 °F, mounts to the shoulder, locks and greases.",
+  "m55",
+  "Millwright",
+  [
+   "Removes the old bearing through the inner ring",
+   "Measures the seat and judges it",
+   "Checks the new bearing number and every suffix",
+   "Heats to about 230 °F with a probe, never over 257 °F",
+   "Mounts to the shoulder, checks with a feeler, locks and lubricates"
+  ],
+  24
+ ],
+ [
+  "seal",
+  "Change a cartridge mechanical seal",
+  "Isolates and drains, removes the old seal, sets the cartridge with the setting clips, removes the clips and runs in with the right flush.",
+  "m56",
+  "Millwright",
+  [
+   "Checks shaft runout and endplay",
+   "Lubricates O-rings with the compatible lubricant",
+   "Slides the cartridge on with clips in",
+   "Tightens the gland evenly",
+   "Sets the impeller first, then locks the collar, then removes the clips",
+   "Fills and vents before start"
+  ],
+  24
+ ],
+ [
+  "flange",
+  "Make up and torque a flange",
+  "Checks faces and gasket, lubricates bolts, follows the star pattern in passes to final torque.",
+  "m26",
+  "Millwright",
+  [
+   "Inspects flange faces and uses a new gasket",
+   "Lubricates studs and nuts",
+   "Tightens in a star pattern in passes to final torque",
+   "Checks the gap is even all round"
+  ],
+  24
+ ],
+ [
+  "megger",
+  "Megger a motor",
+  "Isolates and discharges, picks the test voltage, takes IR and PI, corrects for temperature and judges the result.",
+  "m45",
+  "Electrical",
+  [
+   "Isolates, locks out and discharges the windings",
+   "Disconnects the drive and anything sensitive",
+   "Chooses the test voltage for the rating",
+   "Takes 1-minute IR and 10-minute PI",
+   "Corrects for temperature, judges the result, discharges again"
+  ],
+  24
+ ],
+ [
+  "ckt",
+  "Troubleshoot a control circuit",
+  "Reads the schematic and wire numbers, measures voltage along the rung to the open point, confirms the fix.",
+  "m43",
+  "Electrical",
+  [
+   "Reads the schematic: line numbers, wire numbers, cross-references",
+   "Measures voltage along the rung to find the open point",
+   "Confirms the cause before replacing anything",
+   "Tests the circuit after the repair"
+  ],
+  24
+ ],
+ [
+  "plc",
+  "Troubleshoot from the PLC",
+  "Goes online read-only, follows the rung, checks I/O status and forces nothing without permission.",
+  "m41",
+  "Controls",
+  [
+   "Goes online without changing the program",
+   "Follows the rung and finds the false condition",
+   "Checks the input or output at the I/O card and in the field",
+   "Uses no forces without permission and removes any it applied"
+  ],
+  24
+ ],
+ [
+  "cal",
+  "Calibrate a DP transmitter",
+  "Records as-found at five points, adjusts zero and span, records as-left and checks the loop at the DCS.",
+  "m57",
+  "Instruments",
+  [
+   "Gets permission and has the loop put in manual",
+   "Isolates with the manifold in the right order",
+   "Records the five-point as-found before adjusting",
+   "Sensor-trims only if needed and records the as-left",
+   "Returns to service with the manifold in the right order and hands back"
+  ],
+  12
+ ],
+ [
+  "loop",
+  "Check a 4-20 mA loop",
+  "Measures loop current without breaking the loop, checks loop power and compares mA to the displayed value.",
+  "i28",
+  "Instruments",
+  [
+   "Measures loop current without opening the loop",
+   "Checks loop supply voltage",
+   "Compares mA with the value on the DCS",
+   "Explains the result"
+  ],
+  24
+ ],
+ [
+  "pid",
+  "Trace a loop on a P&ID",
+  "Follows a loop from the instrument bubble to the valve, reads tags and line numbers, finds it on the loop sheet.",
+  "m49",
+  "Drawings",
+  [
+   "Finds the loop on the P&ID by tag",
+   "Follows the signal from instrument to valve",
+   "Finds the same loop on the loop sheet and terminals",
+   "Identifies fail position and line numbers"
+  ],
+  24
+ ],
+ [
+  "trap",
+  "Test a steam trap",
+  "Uses temperature and ultrasound to tell a working, blocked or blowing-through trap.",
+  "m13",
+  "Mechanical",
+  [
+   "Identifies the trap type",
+   "Uses temperature and ultrasound",
+   "Calls it working, blocked or blowing through correctly",
+   "Tags and reports failed traps"
+  ],
+  24
+ ],
+ [
+  "vtrim",
+  "Change control valve trim and repack",
+  "Isolates on the bypass, locks off the actuator, fits matched trim and new packing, sets the stem and stroke-tests.",
+  "m58",
+  "Instruments",
+  [
+   "Takes it out of service on the bypass with the operator",
+   "Locks off and vents the actuator",
+   "Breaks the bonnet joint with nuts still engaged",
+   "Fits matched trim, new gaskets and packing in the right orientation",
+   "Sets the stem and runs a stroke test"
+  ],
+  24
+ ],
+ [
+  "weld",
+  "Make a fillet weld to a WPS",
+  "Sets the machine to the WPS, preps and fits the joint, welds the required size with no visible defects, and checks it with a gauge.",
+  "m66",
+  "Welding",
+  [
+   "Sets the machine to the WPS",
+   "Preps and fits the joint, tacks it",
+   "Welds the required size with no visible defects",
+   "Cleans and checks the weld with a gauge"
+  ],
+  24
+ ],
+ [
+  "vt",
+  "Visually inspect a weld",
+  "Checks size, profile and surface defects with gauges and good light, and accepts or rejects against the code limits.",
+  "m68",
+  "Welding",
+  [
+   "Uses good light and the right gauges",
+   "Checks size at several places",
+   "Finds and measures undercut, porosity, craters and cracks",
+   "Accepts or rejects against the code limits and records it"
+  ],
+  24
+ ],
+ [
+  "cut",
+  "Make an oxy-fuel cut",
+  "Sets up the cylinders, regulators and arrestors, lights a neutral flame and makes a clean, square cut at the right speed.",
+  "m69",
+  "Welding",
+  [
+   "Checks cylinders chained, hoses, flashback arrestors and leaks",
+   "Sets pressures from the tip chart, acetylene 15 psig or less",
+   "Purges, lights with a striker and sets a neutral flame",
+   "Cuts at the right speed: near-vertical drag lines, slag knocks off",
+   "Shuts down and bleeds the lines"
+  ],
+  24
+ ],
+ [
+  "fall",
+  "Fit a harness and rig fall arrest",
+  "Inspects and fits a full-body harness, picks a rated overhead anchor and connector, and works out fall clearance and the rescue plan.",
+  "m70",
+  "Safety",
+  [
+   "Inspects harness, lanyard or SRL and hardware",
+   "Fits the harness: chest strap, leg straps, D-ring between shoulder blades",
+   "Picks a rated anchor, overhead where possible",
+   "Works out fall clearance for the connector",
+   "States the rescue plan"
+  ],
+  12
+ ],
+ [
+  "crane",
+  "Pre-shift check and run an overhead crane",
+  "Does the pre-shift checks, rigs and test-lifts, moves and lands a load safely.",
+  "m71",
+  "Safety",
+  [
+   "Does the pre-shift check including the upper limit",
+   "Centers the hook and test-lifts 2 in",
+   "Moves the load with a clear path and tag line, never over people",
+   "Lands it on blocking and parks the hook"
+  ],
+  24
+ ],
+ [
+  "fork",
+  "Operate a forklift",
+  "Does the pre-use check, works out capacity at the load center, and picks up, travels with and sets down a load safely.",
+  "m71",
+  "Safety",
+  [
+   "Does the pre-use inspection",
+   "Reads the data plate and works out capacity at the load center",
+   "Picks up, travels low and tilted back, and sets down a load",
+   "Handles ramps and turns safely",
+   "Parks: forks down, neutral, brake set, key off"
+  ],
+  36
+ ],
+ [
+  "permit",
+  "Walk down and issue a hot work permit",
+  "Walks the job with operations, gas-tests, clears combustibles, posts a fire watch and closes the permit out.",
+  "m72",
+  "Safety",
+  [
+   "Walks the job with operations and the crew",
+   "Gas-tests before the work starts",
+   "Clears or covers combustibles within 35 ft and openings",
+   "Posts a fire watch with an extinguisher",
+   "Closes out after the fire watch period"
+  ],
+  12
+ ],
+ [
+  "torque",
+  "Torque a bolted joint",
+  "Identifies the bolt grade and thread, sets the torque for the lube condition, and tightens in a cross pattern in steps.",
+  "m73",
+  "Millwright",
+  [
+   "Identifies grade and thread",
+   "Cleans and lubricates threads as the spec says",
+   "Sets and checks the torque wrench",
+   "Tightens in a cross pattern in steps, with a final pass",
+   "Marks and records the joint"
+  ],
+  24
+ ],
+ [
+  "hose",
+  "Make up and install a hydraulic hose",
+  "Bleeds pressure, identifies fittings and dash size, crimps and checks, installs without twist and leak-checks safely.",
+  "m73",
+  "Millwright",
+  [
+   "Locks out and bleeds pressure to zero",
+   "Identifies fitting type and dash size",
+   "Cuts, cleans and crimps; checks crimp diameter",
+   "Installs without twist, at or above minimum bend radius",
+   "Checks for leaks with cardboard, never a hand"
+  ],
+  24
+ ],
+ [
+  "drill",
+  "Drill and tap a hole",
+  "Lays out, clamps, sets the right speed, drills and taps a clean thread.",
+  "m74",
+  "Millwright",
+  [
+   "Lays out and center-punches",
+   "Clamps the work in a vise or to the table",
+   "Sets spindle speed for the size and material",
+   "Drills with cutting fluid, pecking and easing at breakthrough",
+   "Taps with the right tap drill, a guide and tapping fluid"
+  ],
+  24
+ ],
+ [
+  "insp",
+  "Inspect a part to a print",
+  "Reads the title block and revision, sets up on datums, measures size and GD&T features including bonus tolerance, and dispositions the part.",
+  "m75",
+  "Millwright",
+  [
+   "Checks the title block and revision",
+   "Sets up on datums A, B, C in order",
+   "Measures size features against their limits",
+   "Checks GD&T callouts, including bonus tolerance",
+   "Records results and tags the part good or reject"
+  ],
+  24
+ ]
+]

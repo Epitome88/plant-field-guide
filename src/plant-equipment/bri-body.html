@@ -1,0 +1,177 @@
+<body>
+<style>
+.pq{display:grid;gap:8px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:color-mix(in srgb,currentColor 3%,transparent)}
+.pq p{margin:0}.pqh{display:grid;gap:2px}.pqh b{font-size:17px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font:inherit;font-size:15px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel,#fff);cursor:pointer;color:inherit}
+.opt:hover:not(:disabled){border-color:currentColor}.opt:disabled{cursor:default;opacity:.75}
+.opt.good{border-color:#2F9E5B;background:color-mix(in srgb,#2F9E5B 14%,transparent);opacity:1}
+.opt.bad{border-color:#C8362A;background:color-mix(in srgb,#C8362A 10%,transparent);text-decoration:line-through}
+.fb{font-size:15px;border-radius:8px}.fb:empty{display:none}
+.fb.good{padding:8px 12px;background:color-mix(in srgb,#2F9E5B 12%,transparent);border-left:4px solid #2F9E5B}
+.fb.bad{padding:8px 12px;background:color-mix(in srgb,#C8362A 10%,transparent);border-left:4px solid #C8362A}
+.pnum{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pnum input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
+.rec{margin:0;padding-left:1.3em;font-size:14.5px;display:grid;gap:3px}
+#pNext{justify-self:start}
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Hands-on procedures · Page 55</div>
+    <h1>Procedure: Replacing a Pump Bearing with an Induction Heater</h1>
+    <p class="lede">Most bearings that fail early were damaged on the way in: hammered, overheated, cocked on the seat or packed solid with grease. Work through a real replacement of the inboard bearing on pump P-210's shaft, one decision at a time. Each step gives you the choices a tech actually has. Pick the wrong one and you'll see what it costs. The seat measurements are different every run, so read them.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#steps">The procedure</a><a href="#fits">Fits and heating</a><a href="#remove">Removal</a><a href="#tools">Tools</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Bearing replacement bench">
+      <div class="figure">
+        <svg id="rig" viewBox="-72 -58 148 98" role="img" aria-label="Isometric view of a workbench: the pump shaft on two V-blocks with its shoulder, bearing seat, thread and coupling end; the bearing; the locknut and lockwasher; a three-jaw puller; an induction bearing heater with its yoke bar and temperature probe; and the locked-out motor disconnect."></svg>
+      </div>
+      <div class="controls">
+        <div class="pq" id="pq" aria-live="polite"></div>
+        <div class="readouts four">
+          <div class="ro"><span>Step</span><b id="roStep">—</b></div>
+          <div class="ro"><span>Mistakes</span><b id="roMis">0</b></div>
+          <div class="ro"><span>Bearing temp</span><b id="roT">—</b></div>
+          <div class="ro"><span>Bore growth</span><b id="roG">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 170" width="100%" role="img" aria-label="Bearing temperature against the heater setpoint and the 257 °F limit, bore growth against the growth needed to slide on, and the seat measurement table"></svg>
+        <div class="stack"><h2 style="font-size:16px;margin:0">Work record</h2><ol class="rec" id="rec"></ol></div>
+        <div><button class="btn" type="button" id="pRestart">Start over</button></div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="steps">
+      <h2>The procedure</h2>
+      <ol class="steps">
+        <li><p><b>Isolate.</b> Lock out the motor, close and lock the suction and discharge valves, drain and vent the casing (page 31).</p></li>
+        <li><p><b>Remove the old bearing</b> with a puller or bearing separator that pushes on the inner ring, never on the outer ring or balls.</p></li>
+        <li><p><b>Clean and inspect</b> the seat and shoulder. Dress burrs and fretting with a fine stone. Look at the old bearing: it tells you why it failed.</p></li>
+        <li><p><b>Measure the seat</b> at three positions and two angles, at room temperature (page 51). Compare with the drawing or the bearing maker's fit table.</p></li>
+        <li><p><b>Check the new bearing</b>: same number and suffix (clearance, shields, cage). Leave it in its wrapper until you're ready; don't wash off the preservative.</p></li>
+        <li><p><b>Heat</b> the bearing on an induction heater to about 110 °C (230 °F) with the temperature probe on the inner ring. Never above 125 °C (257 °F).</p></li>
+        <li><p><b>Mount</b> in one smooth push with heat gloves, square to the shaft, and hold it against the shoulder until it grips.</p></li>
+        <li><p><b>Check it's seated</b> once cool: a 0.0015 in feeler must not enter between the inner ring and shoulder.</p></li>
+        <li><p><b>Lock it</b>: lockwasher and locknut, tighten, then bend a tab into a slot. Turn the nut further to line up; never back it off.</p></li>
+        <li><p><b>Lubricate</b> to the right fill, rotate by hand and record the job.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="fits">
+      <h2>Fits and heating</h2>
+      <ul class="tight">
+        <li>A pump bearing's inner ring rotates with the shaft, so it gets an <b>interference fit</b>: the seat is slightly bigger than the bore. A loose inner ring creeps, fretting the seat and wearing it undersize.</li>
+        <li>Example on this page: 6311-C3 bearing, 55 mm bore (2.1654 in, tolerance 0 / −0.0006 in), seat 2.1655 / 2.1659 in. Interference up to about 0.0011 in.</li>
+        <li>Steel grows about 0.0000065 in per inch per °F. To slide on with room to spare you want about 0.002 in of growth: roughly 140 °F above room temperature, so a setpoint near 230 °F.</li>
+        <li>Above 125 °C (257 °F) the ring steel can start to lose hardness, and seals, shields and plastic cages are damaged at lower temperatures. Never use a torch.</li>
+        <li>The outer ring sits in the housing with a light clearance or transition fit, so it slides in by hand.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="remove">
+      <h2>Removal</h2>
+      <ul class="tight">
+        <li>The force has to go through the ring that's tight: the inner ring. Pulling on the outer ring loads the balls sideways and wrecks the bearing, which matters if you need it for failure analysis.</li>
+        <li>If the puller jaws can't reach the inner ring, fit a bearing separator (split collar) behind it first.</li>
+        <li>Large bearings: induction heaters can heat an inner ring for removal, or use hydraulic removal on tapered seats.</li>
+        <li>Keep the old bearing. Look at the running track: off-center tracks, fretting on the bore, electrical fluting and dented raceways each point to a different root cause (ISO 15243).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="tools">
+      <h2>Tools</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Tool</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Three-jaw puller / bearing separator</td><td>Removal through the inner ring</td></tr>
+          <tr><td>Outside micrometer, 2–3 in</td><td>Seat diameter, taper, out of round</td></tr>
+          <tr><td>Induction bearing heater</td><td>Even, controlled heating with auto demagnetizing</td></tr>
+          <tr><td>Magnetic temperature probe</td><td>Heater control on the inner ring</td></tr>
+          <tr><td>Heat-resistant gloves</td><td>Handling at 230 °F</td></tr>
+          <tr><td>Fitting tool (impact sleeve)</td><td>Cold mounting small bearings through the inner ring</td></tr>
+          <tr><td>Hook spanner</td><td>Locknut</td></tr>
+          <tr><td>Feeler gauges</td><td>Shoulder contact check</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>References</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>Bearing maker's mounting guide</td><td>Heating limits, fits, locknut practice</td></tr>
+          <tr><td>ISO 15243</td><td>Rolling bearing damage and failure modes</td></tr>
+          <tr><td>ISO 286 / ABMA Std 7</td><td>Shaft and housing fits</td></tr>
+          <tr><td>Pump manufacturer's IOM</td><td>Bearing numbers, lubricant and fill</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>What it does</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Hammering on the outer ring</td><td>Brinells the raceways: noisy from day one</td><td>Heat it, or push only on the ring being fitted</td></tr>
+          <tr><td class="sym">Torch or oven with no control</td><td>Uneven heat, soft spots, ruined seals and grease</td><td>Induction heater with a probe, 110 °C</td></tr>
+          <tr><td class="sym">Not holding it to the shoulder</td><td>Bearing shrinks back off the shoulder, misloaded</td><td>Hold it until it grips, then feeler-check when cool</td></tr>
+          <tr><td class="sym">Mounting on a worn seat</td><td>Inner ring creeps again; repeat failure</td><td>Measure; sleeve or replace the shaft</td></tr>
+          <tr><td class="sym">Knurling or centre-punching the seat</td><td>Temporary grip that collapses</td><td>Repair the seat properly</td></tr>
+          <tr><td class="sym">Backing off the locknut to line up a tab</td><td>Bearing can walk off the shoulder</td><td>Tighten to the next slot</td></tr>
+          <tr><td class="sym">Packing the bearing full of grease</td><td>Churning, heat, grease breakdown</td><td>Fill about a third to a half of the free space</td></tr>
+          <tr><td class="sym">Wrong clearance suffix (C3 vs CN)</td><td>Runs too tight once hot</td><td>Match the number and every suffix</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Hot bearings burn: wear heat-resistant gloves. Induction heaters create strong magnetic fields: people with pacemakers must stay clear, and remove watches and rings. Follow the bearing and pump makers' instructions; the numbers on this page are an example.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Shaft and bearing steel</li>
+        <li><i style="background:#E08A2A"></i>Hot bearing</li>
+        <li><i style="background:#8C7D6A"></i>Failed bearing</li>
+        <li><i style="background:#E2C25A"></i>Bearing seat</li>
+        <li><i style="background:#2F9E5B"></i>Correct choice</li>
+        <li><i style="background:#C8362A"></i>Wrong choice</li>
+      </ul>
+      <div class="pid">
+        <svg width="230" height="60" viewBox="0 0 230 60" aria-label="Drawing callout for a bearing seat">
+          <text x="10" y="35" font-size="15" fill="currentColor" font-family="IBM Plex Mono, monospace">⌀ 2.1659/2.1655 (k5)</text>
+        </svg>
+        <p>Drawings often give the seat as limits plus the ISO fit letter. "k5" on a 55 mm shaft is a light interference fit, normal for a pump bearing inner ring.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model. Seat readings vary each run. Use the actual bearing and pump makers' data on the job.</p>
+</div>

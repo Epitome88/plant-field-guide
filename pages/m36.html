@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ladder Logic Basics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · PLC programming and operations · Page 36</div>
+    <h1>Ladder Logic Basics: Contacts, Coils, Seal-In and Interlocks</h1>
+    <p class="lede">Ladder logic draws a program like a relay wiring diagram: power flows from the left rail through contacts to a coil on the right. This reversing conveyor has start forward, start reverse, stop, an E-stop and an overload, and a live ladder program shows exactly which contacts are passing power. Press the buttons, then break the program the way people really do: take out the seal-in, delete the interlock, write the same coil twice, and wire the stop button normally open with a broken wire.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How ladder works</a><a href="#ins">Instructions</a><a href="#seal">Seal-in</a><a href="#intl">Interlocks</a><a href="#nonc">NO, NC, XIC, XIO</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Reversing conveyor drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -60 192 120" role="img" aria-label="Isometric view of a reversing conveyor system: operator station with start forward, start reverse, stop and E-stop buttons, a PLC with input and output LEDs, a starter panel with forward and reverse contactors joined by a mechanical interlock and an overload relay, the motor and conveyor with direction arrows, and run and fault stack lights."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="pF">Press START FWD</button>
+          <button class="btn" type="button" id="pR">Press START REV</button>
+          <button class="btn" type="button" id="pS">Press STOP</button>
+          <button class="btn" type="button" id="pE">E-stop</button>
+          <button class="btn" type="button" id="pOL">Trip overload</button>
+          <button class="btn" type="button" id="pRst">Reset all</button>
+        </div>
+        <div class="cfg">
+          <label for="hold"><input id="hold" type="checkbox"> Hold the start buttons down</label>
+        </div>
+        <div class="cfg">
+          <label for="ns"><input id="ns" type="checkbox"> Program: seal-in branch deleted</label>
+          <label for="ni"><input id="ni" type="checkbox"> Program: interlock contacts deleted</label>
+          <label for="dc"><input id="dc" type="checkbox"> Program: same coil written twice</label>
+          <label for="no"><input id="no" type="checkbox"> Stop button wired NO (not NC)</label>
+          <label for="bw"><input id="bw" type="checkbox"> Stop button wire broken</label>
+          <label for="mi"><input id="mi" type="checkbox" checked> Mechanical interlock on contactors</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Inputs (F R S E OL)</span><b id="roI">—</b></div>
+          <div class="ro"><span>Outputs (FWD REV)</span><b id="roO">—</b></div>
+          <div class="ro"><span>Conveyor</span><b id="roM">—</b></div>
+          <div class="ro"><span>Breaker</span><b id="roB">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 470" width="100%" role="img" aria-label="Live ladder program with five rungs: forward with seal-in and interlock, reverse with seal-in and interlock, run light, fault light, and an optional duplicate coil rung. Contacts and wires passing power are highlighted."></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How ladder works</h2>
+      <ol class="steps">
+        <li><p><b>Rails and rungs.</b> The left rail is "power"; each rung is a logic statement ending in an output.</p></li>
+        <li><p><b>Series = AND, parallel = OR.</b> Contacts in a line must all be true; branches give alternatives.</p></li>
+        <li><p><b>Top to bottom, left to right.</b> Rungs are solved in order each scan. A later rung sees results from earlier ones in the same scan.</p></li>
+        <li><p><b>Contacts examine bits.</b> They don't care what's wired; they look at the bit's state (1 or 0) in memory.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="ins">
+      <h2>Basic instructions</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symbol</th><th>Name</th><th>True when</th></tr></thead>
+        <tbody>
+          <tr><td>-] [-</td><td>XIC, examine if closed (NO contact)</td><td>Bit = 1</td></tr>
+          <tr><td>-]/[-</td><td>XIO, examine if open (NC contact)</td><td>Bit = 0</td></tr>
+          <tr><td>-( )-</td><td>OTE, output energize</td><td>Writes the rung result to the bit</td></tr>
+          <tr><td>-(L)- / -(U)-</td><td>OTL / OTU, latch and unlatch</td><td>Sets or clears the bit and leaves it</td></tr>
+          <tr><td>-[ONS]-</td><td>One-shot</td><td>True for one scan on a rising edge</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="seal">
+      <h2>Seal-in (latching with logic)</h2>
+      <ul class="tight">
+        <li>A contact of the output's own bit is put in parallel with the Start button, so once it's on it holds itself on.</li>
+        <li>Stop, E-stop status and overload contacts in series break the seal.</li>
+        <li>This is the software version of the three-wire starter circuit on page 24. A seal-in drops out on power loss (no automatic restart); an OTL latch would remember.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="intl">
+      <h2>Interlocks</h2>
+      <ul class="tight">
+        <li>An XIO of the reverse output in the forward rung, and vice versa, stops both coming on together.</li>
+        <li>Both contactors closed means a phase-to-phase short, and the breaker trips (or worse).</li>
+        <li>Add hardware interlocks too: a <b>mechanical interlock</b> between the contactors and NC auxiliary contacts in each coil circuit. Software alone isn't enough: a forced bit or a bad edit defeats it.</li>
+        <li>Many plants also add a short delay between directions to let the motor stop.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="nonc">
+      <h2>NO and NC devices vs XIC and XIO</h2>
+      <ul class="tight">
+        <li>Wire stop buttons, E-stops and limit switches <b>normally closed</b>. The input is ON when all is well, and the program uses XIC.</li>
+        <li>Then a broken wire, lost power or failed contact looks like "stop": fail-safe.</li>
+        <li>Wire a stop button NO and program XIO, and a broken wire means the stop button silently does nothing.</li>
+        <li>E-stops must act through a safety relay or safety PLC that drops power directly; the PLC only gets a status input.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>IEC 61131-3</td><td>Ladder diagram and other PLC languages</td></tr>
+          <tr><td>NFPA 79</td><td>Machine electrical: stop categories, control circuits</td></tr>
+          <tr><td>ISO 13850</td><td>Emergency stop function</td></tr>
+          <tr><td>ISO 13849-1 / IEC 62061</td><td>Safety-related control systems</td></tr>
+          <tr><td>ISA-88</td><td>Batch control models and terminology</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting logic</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Runs only while Start is held</td><td>Seal-in missing or uses the wrong bit</td><td>The parallel branch around Start</td></tr>
+          <tr><td class="sym">Rung is true but the output stays off</td><td>Duplicate OTE later in the program; output forced off; card fault</td><td>Cross-reference the output tag</td></tr>
+          <tr><td class="sym">Won't start, no fault shown</td><td>An NC input (stop, E-stop status, OL) is open</td><td>Each series contact on the rung, online</td></tr>
+          <tr><td class="sym">Stop doesn't stop</td><td>Stop wired NO with a broken wire; forced input</td><td>Wiring type vs instruction; forces</td></tr>
+          <tr><td class="sym">Breaker trips on reversing</td><td>Missing interlock; contactor welded</td><td>Interlock contacts in both rungs; mechanical interlock</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Online edits change a running machine: test edits offline or in test mode, and tell operations before you accept them. Never use the PLC program as the only means of stopping hazardous motion. E-stops, guard switches and light curtains belong in safety-rated circuits. Removing a seal-in or interlock "just to test" has hurt people.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#2F9E5B"></i>True / passing power</li>
+        <li><i style="background:#8E99A4"></i>False</li>
+        <li><i style="background:#E0533A"></i>Fault</li>
+        <li><i style="background:#E2C25A"></i>Mechanical interlock</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="70" viewBox="0 0 220 70" aria-label="Ladder symbols">
+          <g stroke="currentColor" stroke-width="2" fill="none"><line x1="5" y1="5" x2="5" y2="65"/><line x1="215" y1="5" x2="215" y2="65"/><line x1="5" y1="35" x2="40" y2="35"/><line x1="40" y1="22" x2="40" y2="48"/><line x1="52" y1="22" x2="52" y2="48"/><line x1="52" y1="35" x2="90" y2="35"/><line x1="90" y1="22" x2="90" y2="48"/><line x1="102" y1="22" x2="102" y2="48"/><line x1="88" y1="50" x2="104" y2="20"/><line x1="102" y1="35" x2="160" y2="35"/><path d="M160 22 q-8 13 0 26 M178 22 q8 13 0 26"/><line x1="178" y1="35" x2="215" y2="35"/></g>
+          <g font-size="9" fill="currentColor" text-anchor="middle"><text x="46" y="62">XIC</text><text x="96" y="62">XIO</text><text x="169" y="62">OTE</text></g>
+        </svg>
+        <p>Each instruction is labelled with a tag (e.g. Start_FWD, M_FWD). Good programs add rung comments and use the same names as the electrical drawings.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The PLC is shown solving the program every instant; real scans are a few milliseconds. The E-stop acts through a safety relay that also removes contactor power directly.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=3.0;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+initSvg(null);
+CO={L:-90,R:90,top:-54,bot:54,gap:14};
+const S={pF:0,pR:0,pS:0,hF:false,hR:false,est:false,ol:false,bits:{M_FWD:0,M_REV:0,Run_Lt:0,Flt_Lt:0},kF:0,kR:0,brk:false,t:0,pos:0,ev:null,lastRungs:null};
+const cfg=()=>({hold:$('hold').checked,ns:$('ns').checked,ni:$('ni').checked,dc:$('dc').checked,no:$('no').checked,bw:$('bw').checked,mi:$('mi').checked});
+PARTS=[
+{n:1,name:'Operator station',c:'#C8CDD2',a:()=>[-12,0,6.6],does:'Pushbutton enclosure at the conveyor with start forward, start reverse, stop and E-stop.',fails:'Contacts wear or fill with dust; legend plates swapped.',tip:'Most 22 mm buttons take stackable contact blocks: green NO, red NC.',spec:'NEMA 4X, 22 mm operators.'},
+{n:2,name:'START FWD',c:'#2F9E5B',a:()=>[-13.2,0.3,4.8],does:'Momentary NO pushbutton; input Start_FWD is ON only while pressed.',fails:'Stuck contact: starts the conveyor on its own.',tip:'Flush or guarded start buttons stop accidental starts.',spec:'Green, flush, 1 NO.'},
+{n:3,name:'START REV',c:'#2F9E5B',a:()=>[-11.2,0.3,4.8],does:'Momentary NO pushbutton for reverse.',fails:'—',tip:'Many plants make reverse a hold-to-run (jog) only.',spec:'Green, flush, 1 NO.'},
+{n:4,name:'STOP',c:'#C8362A',a:()=>[-13.2,0.3,2.6],does:'Momentary NC pushbutton; input Stop_OK is ON until pressed.',fails:'Wired NO: a broken wire makes it silently useless.',tip:'Stop buttons are always wired normally closed.',spec:'Red, extended head, 1 NC.'},
+{n:5,name:'E-stop and safety relay',c:'#D2342A',a:()=>[-11.2,0.3,2.4],does:'Latching mushroom head. A safety relay drops contactor power directly and gives the PLC a status input.',fails:'Bypassed or wired only to the PLC.',tip:'Reset is a deliberate separate action; releasing the E-stop must not restart anything.',spec:'Twist-to-release, 2 NC, safety relay PL d.'},
+{n:6,name:'PLC',c:'#3A4048',a:()=>[-4.6,0.6,5.6],does:'Reads the buttons and overload and solves the ladder program to drive the contactor coils.',fails:'Program errors (seal-in, interlock, duplicate coils) or forced bits.',tip:'Watch the I/O LEDs and the ladder online together.',spec:'Compact PLC, 16 DI / 12 DO.'},
+{n:7,name:'FWD contactor',c:'#4E7DB0',a:()=>[2,0.6,5.4],does:'Connects L1-L2-L3 to the motor in order.',fails:'Welded contacts; coil failed.',tip:'A pulled-in contactor shows its armature flag.',spec:'IEC AC-3, 25 A.'},
+{n:8,name:'REV contactor',c:'#4E7DB0',a:()=>[5,0.6,5.4],does:'Connects with two phases swapped to reverse the motor.',fails:'If it closes while FWD is closed: phase-to-phase short.',tip:'Reversing pairs come pre-wired with a mechanical interlock.',spec:'IEC AC-3, 25 A.'},
+{n:9,name:'Mechanical interlock',c:'#E2C25A',a:()=>[3.5,0.6,6.8],does:'A lever between the contactors that physically stops both closing at once.',fails:'Left off when one contactor is replaced.',tip:'Use it AND the electrical interlocks (NC aux contacts and PLC logic).',spec:'Clip-on interlock.'},
+{n:10,name:'Overload relay',c:'#C9A227',a:()=>[3.5,0.6,2.0],does:'Trips on motor overcurrent; its NC aux contact feeds the PLC input OL_OK.',fails:'Reset left on auto: motor restarts on its own.',tip:'Keep overloads on manual reset.',spec:'Class 10, manual reset.'},
+{n:11,name:'Motor and conveyor',c:'#5D8BBB',a:()=>[14,0,1.4],does:'Gearmotor drives the belt forward or reverse.',fails:'Reversing at full speed: big current and torque shock.',tip:'Add a stop delay before reversing.',spec:'2 hp gearmotor.'},
+{n:12,name:'Stack lights',c:'#2F9E5B',a:()=>[-7.6,0,9.2],does:'Green: running. Red: fault (E-stop or overload).',fails:'—',tip:'Lights driven by status bits help operators and techs see what the PLC sees.',spec:'24 VDC LED.'}
+];
+wireUI();legend();
+const press=(k,h)=>{if(cfg().hold&&h){S[h]=!S[h];}else S[k]=0.6;};
+$('pF').addEventListener('click',()=>press('pF','hF'));$('pR').addEventListener('click',()=>press('pR','hR'));$('pS').addEventListener('click',()=>{S.pS=0.6;});
+$('pE').addEventListener('click',()=>{S.est=!S.est;$('pE').textContent=S.est?'Release E-stop':'E-stop';});
+$('pOL').addEventListener('click',()=>{S.ol=true;});
+$('pRst').addEventListener('click',()=>{Object.assign(S,{pF:0,pR:0,pS:0,hF:false,hR:false,est:false,ol:false,brk:false,kF:0,kR:0});S.bits={M_FWD:0,M_REV:0,Run_Lt:0,Flt_Lt:0};$('pE').textContent='E-stop';});
+// ---------- logic ----------
+function inputs(c){const sp=S.pS>0;return {Start_FWD:(S.pF>0||S.hF)?1:0,Start_REV:(S.pR>0||S.hR)?1:0,Stop_PB:c.bw?0:(c.no?(sp?1:0):(sp?0:1)),EStop_OK:S.est?0:1,OL_OK:S.ol?0:1,Auto_Mode:0};}
+function rungs(c){const stopC={t:c.no?'XIO':'XIC',tag:'Stop_PB'};const seal=(o,s)=>c.ns?[{t:'XIC',tag:s}]:[{t:'BR',br:[[{t:'XIC',tag:s}],[{t:'XIC',tag:o}]]}];
+  const R=[{c:'Forward',e:[...seal('M_FWD','Start_FWD'),stopC,{t:'XIC',tag:'EStop_OK'},{t:'XIC',tag:'OL_OK'},...(c.ni?[]:[{t:'XIO',tag:'M_REV'}])],o:'M_FWD'},
+    {c:'Reverse',e:[...seal('M_REV','Start_REV'),stopC,{t:'XIC',tag:'EStop_OK'},{t:'XIC',tag:'OL_OK'},...(c.ni?[]:[{t:'XIO',tag:'M_FWD'}])],o:'M_REV'},
+    {c:'Run light',e:[{t:'BR',br:[[{t:'XIC',tag:'M_FWD'}],[{t:'XIC',tag:'M_REV'}]]}],o:'Run_Lt'},
+    {c:'Fault light',e:[{t:'BR',br:[[{t:'XIO',tag:'EStop_OK'}],[{t:'XIO',tag:'OL_OK'}]]}],o:'Flt_Lt'}];
+  if(c.dc)R.push({c:'Auto mode (copied rung, wrong coil!)',e:[{t:'XIC',tag:'Auto_Mode'}],o:'M_FWD'});return R;}
+function solve(c){const I=inputs(c);const B=S.bits;const val=tag=>tag in I?I[tag]:B[tag];const R=rungs(c);const trace=[];
+  const ev=(els,p)=>{const out=[];let q=p;for(const el of els){if(el.t==='BR'){const res=el.br.map(b=>ev(b,q));const o=res.some(r=>r.p);out.push({el,pin:q,res,p:o});q=o;}else{const v=val(el.tag);const pass=el.t==='XIC'?v===1:v===0;const o=q&&pass;out.push({el,pin:q,v,pass,p:o});q=o;}}return {p:q,out};};
+  R.forEach(r=>{const res=ev(r.e,true);B[r.o]=res.p?1:0;trace.push({r,res,coil:B[r.o]});});
+  S.I=I;return trace;}
+// ---------- model ----------
+function step(dt){const c=cfg();S.t+=dt;S.pF=Math.max(0,S.pF-dt);S.pR=Math.max(0,S.pR-dt);S.pS=Math.max(0,S.pS-dt);
+  S.trace=solve(c);const B=S.bits;const pw=!S.est&&!S.brk;
+  let wantF=B.M_FWD&&pw,wantR=B.M_REV&&pw;
+  if(wantF&&wantR){if(c.mi){if(S.kF&&!S.kR)wantR=0;else if(S.kR&&!S.kF)wantF=0;else wantR=0;}else{S.brk=true;S.bang=2.5;wantF=wantR=0;}}
+  S.kF=wantF?1:0;S.kR=wantR?1:0;if(S.ol){S.kF=S.kR=0;}
+  const dir=S.kF?1:S.kR?-1:0;S.dir=dir;if(!RM)S.pos+=dir*dt*2;S.bang=Math.max(0,(S.bang||0)-dt);}
+// ---------- chart (ladder) ----------
+function chart(){const c=cfg();if(!S.trace)return;let g=`<g font-family="IBM Plex Mono, monospace" font-size="8.5" fill="currentColor">`;
+  const L=28,Rr=548,ON='#2F9E5B',OFF='#9AA3AC';let y=46;
+  g+=`<line x1="${L}" y1="10" x2="${L}" y2="462" stroke="${ON}" stroke-width="3"/><line x1="${Rr}" y1="10" x2="${Rr}" y2="462" stroke="currentColor" stroke-width="3" opacity=".6"/>`;
+  const W=58;
+  function drawEls(below,res,x0,yy){let x=x0;let s='';res.out.forEach(o=>{if(o.el.t==='BR'){const bx=x;let maxw=0;o.res.forEach((rb,i)=>{const yb=yy+i*34;const w=rb.out.length*W;maxw=Math.max(maxw,w);if(i>0)s+=`<path d="M${bx} ${yy} V${yb} H${bx+6}" fill="none" stroke="${o.pin?ON:OFF}" stroke-width="2"/>`;s+=drawEls(i>0,rb,bx+(i>0?6:0),yb);});
+      o.res.forEach((rb,i)=>{const yb=yy+i*34;const end=bx+(i>0?6:0)+rb.out.length*W;s+=`<path d="M${end} ${yb} H${bx+maxw+12}${i>0?` V${yy}`:''}" fill="none" stroke="${rb.p?ON:OFF}" stroke-width="2"/>`;});x=bx+maxw+12;}
+    else{const col=o.pin?ON:OFF;s+=`<line x1="${x}" y1="${yy}" x2="${x+18}" y2="${yy}" stroke="${col}" stroke-width="2"/>`;const cc=o.pass?'#2F9E5B':'#8E99A4';s+=`<line x1="${x+18}" y1="${yy-9}" x2="${x+18}" y2="${yy+9}" stroke="${cc}" stroke-width="2.4"/><line x1="${x+30}" y1="${yy-9}" x2="${x+30}" y2="${yy+9}" stroke="${cc}" stroke-width="2.4"/>`+(o.el.t==='XIO'?`<line x1="${x+16}" y1="${yy+10}" x2="${x+32}" y2="${yy-10}" stroke="${cc}" stroke-width="1.6"/>`:'')+(o.pass?`<rect x="${x+18}" y="${yy-3}" width="12" height="6" fill="${o.pin?ON:'#B9E3C6'}"/>`:'')+`<line x1="${x+30}" y1="${yy}" x2="${x+W}" y2="${yy}" stroke="${o.p?ON:OFF}" stroke-width="2"/><text x="${x+24}" y="${below?yy+19:yy-13}" text-anchor="middle" font-size="7.5">${o.el.tag}</text><text x="${x+24}" y="${below?yy+28:yy+20}" text-anchor="middle" font-size="7" opacity=".7">${o.el.t} =${o.v}</text>`;x+=W;}});
+    return s;}
+  S.trace.forEach((tr,i)=>{const isDup=i===4;g+=`<text x="${L+6}" y="${y-28}" opacity=".75" ${isDup?'fill="#B4235A"':''}>${i+1}: ${tr.r.c}</text>`;let s=drawEls(null,tr.res,L,y);
+    // compute end x
+    const endX=(()=>{let x=L;tr.res.out.forEach(o=>{if(o.el.t==='BR'){x+=Math.max(...o.res.map(rb=>rb.out.length*W))+12;}else x+=W;});return x;})();
+    s+=`<line x1="${endX}" y1="${y}" x2="${470}" y2="${y}" stroke="${tr.res.p?ON:OFF}" stroke-width="2"/>`;
+    const cc=tr.res.p?ON:'#8E99A4';s+=`<path d="M${478} ${y-10} q-8 10 0 20 M${494} ${y-10} q8 10 0 20" fill="none" stroke="${cc}" stroke-width="2.4"/>`+(tr.res.p?`<circle cx="486" cy="${y}" r="5" fill="${ON}"/>`:'')+`<line x1="470" y1="${y}" x2="478" y2="${y}" stroke="${cc}" stroke-width="2"/><line x1="494" y1="${y}" x2="${Rr}" y2="${y}" stroke="currentColor" stroke-width="2" opacity=".4"/><text x="486" y="${y-14}" text-anchor="middle" font-size="7.5" ${isDup?'fill="#B4235A"':''}>${tr.r.o}</text><text x="486" y="${y+22}" text-anchor="middle" font-size="7" opacity=".7">OTE</text>`;
+    g+=s;const hasBr=tr.res.out.some(o=>o.el.t==='BR');y+=hasBr?100:60;});
+  g+=`<text x="${Rr}" y="12" text-anchor="end" opacity=".7">final bits: M_FWD=${S.bits.M_FWD} M_REV=${S.bits.M_REV}</text>`;
+  $('chart').innerHTML=g+'</g>';}
+// ---------- drawing ----------
+const btn=(x,z,col,pressed,r)=>polyS(circ(x,z,r||0.55,16).map(p=>[p[0],0.3+(pressed?-0.15:0),p[2]]),`fill="${col}" ${ES}`);
+function draw(){const c=cfg();let g='';const t=S.t;const B=S.bits;
+  g+=polyS([[-16,-4,-1],[22,-4,-1],[22,4,-1],[-16,4,-1]],`fill="currentColor" opacity=".05"`);
+  // operator station
+  g+=part(1,boxS(-14.4,-10,-1.2,0.3,0,6,['#DCE0E4','#A3ADB7','#C8CDD2'])+boxS(-12.6,-12,-0.6,0,-1,0,['#8E99A4','#5B6670','#6E7F90'])+tYp(-12.2,0.3,5.5,'CONVEYOR 1',0.9,'#3A4048'));
+  g+=part(2,btn(-13.2,4.4,(S.pF>0||S.hF)?'#1E6B3A':'#2F9E5B',S.pF>0||S.hF)+tYp(-13.2,0.3,3.6,'FWD',0.7,'#3A4048'));
+  g+=part(3,btn(-11.2,4.4,(S.pR>0||S.hR)?'#1E6B3A':'#2F9E5B',S.pR>0||S.hR)+tYp(-11.2,0.3,3.6,'REV',0.7,'#3A4048'));
+  g+=part(4,btn(-13.2,2.2,S.pS>0?'#7A1A1A':'#C8362A',S.pS>0)+tYp(-13.2,0.3,1.4,'STOP',0.7,'#3A4048')+(c.bw?tYp(-13.2,0.3,0.6,'WIRE BROKEN',0.6,'#B4235A'):''));
+  g+=part(5,btn(-11.2,2.0,S.est?'#8E2020':'#D2342A',S.est,0.8)+polyS(circ(-11.2,2.0,0.95,16).map(p=>[p[0],0.29,p[2]]),`fill="#E2C25A" stroke="none" opacity=".9"`).replace(/^/,'')+btn(-11.2,2.0,S.est?'#8E2020':'#D2342A',S.est,0.75));
+  // cable to PLC
+  g+=pipe([[-10,-0.5,1.5],[-6.6,-0.5,1.5]],'#7E8893',0.5);
+  // PLC
+  const I=S.I||{};g+=part(6,boxS(-6.6,-2.6,-1.2,0.6,2.5,8,['#5B6670','#2A3036','#3A4048'])+['Start_FWD','Start_REV','Stop_PB','EStop_OK','OL_OK'].map((k,i)=>polyS([[-6.2+i*0.6,0.62,6.8],[-5.8+i*0.6,0.62,6.8],[-5.8+i*0.6,0.62,7.2],[-6.2+i*0.6,0.62,7.2]],`fill="${I[k]?'#2F9E5B':'#1A1F24'}"`)).join('')+['M_FWD','M_REV','Run_Lt','Flt_Lt'].map((k,i)=>polyS([[-6.2+i*0.6,0.62,5.6],[-5.8+i*0.6,0.62,5.6],[-5.8+i*0.6,0.62,6.0],[-6.2+i*0.6,0.62,6.0]],`fill="${B[k]?'#E2C25A':'#1A1F24'}"`)).join('')+tYp(-4.6,0.62,4.6,'PLC',1.2,'#E3E6E9')+tYp(-4.6,0.62,7.5,'IN',0.6,'#C8D0D7')+tYp(-4.6,0.62,6.3,'OUT',0.6,'#C8D0D7'));
+  g+=pipe([[-2.6,-0.5,5],[0.6,-0.5,5]],'#E08A2A',0.5);
+  // starter panel
+  g+=boxS(0.4,7.6,-1.6,-1.2,0,8.4,['#DCE0E4','#A3ADB7','#E3E6E9']);
+  const ct=(x,on)=>boxS(x-1.2,x+1.2,-1.2,0.6,3.6,6.6,[on?'#6E9BC9':'#8E99A4',on?'#3D6A99':'#5B6670',on?'#4E7DB0':'#6E7F90'])+polyS([[x-0.4,0.62,4.6],[x+0.4,0.62,4.6],[x+0.4,0.62,5.3],[x-0.4,0.62,5.3]],`fill="${on?'#2F9E5B':'#2A3036'}"`);
+  g+=part(7,ct(2,S.kF)+tYp(2,0.62,4.0,'FWD',0.8,'#fff'));g+=part(8,ct(5,S.kR)+tYp(5,0.62,4.0,'REV',0.8,'#fff'));
+  g+=part(9,c.mi?boxS(3.2,3.8,-0.8,0.4,6.4,7.0,['#E2C25A','#9C7C17','#C9A227']):tYp(3.5,0.6,7.2,'NO MECH INTERLOCK',0.7,'#B4235A'));
+  g+=part(10,boxS(1.4,5.6,-1.2,0.4,1.0,2.8,[S.ol?'#E87A62':'#DCC06A','#9C7C17','#C9A227'])+tYp(3.5,0.42,1.6,S.ol?'TRIPPED':'OL',0.8,S.ol?'#B4235A':'#3A4048'));
+  if(S.brk)g+=tYp(4,0.8,8.8,'BREAKER TRIPPED',1.2,'#B4235A');
+  if(S.bang>0)g+=polyS(circ(3.5,5.2,1.5+Math.sin(t*30)*0.3,12).map(p=>[p[0],0.8,p[2]]),`fill="#F2C230" opacity=".7"`);
+  // motor + conveyor
+  g+=pipe([[7.6,-0.5,1],[11,-0.5,1]],'#3A4048',0.6);
+  g+=part(11,polyS(xCyl(11,13.6,-0.2,1.0,1.1),`fill="#5D8BBB" ${ES}`)+boxS(13.6,15,-1,0.8,0,2.2,['#6E9BC9','#3D6A99','#4E7DB0'])+boxS(15,22,-1.5,1.5,1.4,2.0,['#3A4048','#2A3036','#3A4048'])+(()=>{let d='';for(let k=0;k<4;k++){const x=15.5+((S.pos*1.2+k*1.8)%7+7)%7;d+=polyS([[x,-0.4,2.02],[x+0.6*(S.dir||1),0,2.02],[x,0.4,2.02]],`fill="${S.dir?'#E2C25A':'#5B6670'}"`);}return d;})()+boxS(17+((S.pos)%4+4)%4,18.4+((S.pos)%4+4)%4,-0.9,0.9,2.0,3.2,['#DCC06A','#9C7C17','#C9A227']));
+  // stack lights
+  g+=part(12,boxS(-7.8,-7.4,-0.2,0.2,8,8.6,['#8E99A4','#5B6670','#6E7F90'])+polyS(zCyl(-7.6,0,0.5,8.6,9.4),`fill="${B.Run_Lt?'#7CFF9E':'#24603A'}" ${ES}`)+polyS(zCyl(-7.6,0,0.5,9.4,10.2),`fill="${B.Flt_Lt?'#FF7A6A':'#6A1E1E'}" ${ES}`)+polyS(zEnd(-7.6,0,10.2,0.5),`fill="#5B6670"`));
+  $('dyn').innerHTML=g;}
+// ---------- ui ----------
+function ui(){const c=cfg();const I=S.I||{};const B=S.bits;
+  $('roI').textContent=[I.Start_FWD,I.Start_REV,I.Stop_PB,I.EStop_OK,I.OL_OK].join(' ');$('roO').textContent=B.M_FWD+' '+B.M_REV+' → '+(S.kF?'FWD closed':S.kR?'REV closed':'both open');$('roM').textContent=S.dir>0?'Forward':S.dir<0?'Reverse':'Stopped';$('roB').textContent=S.brk?'TRIPPED':'OK';
+  const ns=[];let cls='ok';const tr=S.trace||[];
+  if(S.brk){cls='warn';ns.push('Breaker tripped: both contactors closed together, shorting two phases. The interlock contacts were deleted and there was no mechanical interlock. Reset all after fixing the program.');}
+  if(c.dc){const r1=tr[0]&&tr[0].res.p;if(r1&&!B.M_FWD){cls='warn';ns.push('Rung 1 is true, but rung 5 writes M_FWD again (from a false Auto_Mode bit), and the last rung wins, so the output never turns on. Also, rung 2 saw M_FWD = 1 mid-scan, so reverse is blocked too. Search for duplicate OTEs with cross-reference.');}else{cls='warn';ns.push('Duplicate coil on M_FWD: pressing START FWD makes rung 1 true for a moment, but rung 5 writes M_FWD back to 0 every scan, so the conveyor never starts.');}}
+  if(c.ns&&(S.pF>0||S.hF||S.pR>0||S.hR))ns.push('No seal-in: the output only stays on while the start button is held.');
+  if(c.ns&&!(S.pF>0||S.hF||S.pR>0||S.hR)&&!B.M_FWD&&!B.M_REV)ns.push('Seal-in deleted: press START and the conveyor stops as soon as you let go.');
+  if(c.no&&c.bw){cls='warn';ns.push('Stop wired NO with a broken wire: the Stop_PB input reads 0, which the XIO treats as "not pressed". The conveyor runs, and STOP does nothing. With NC wiring the same broken wire would have stopped it (fail-safe).');}
+  else if(c.bw){cls='warn';ns.push('Stop wired NC with a broken wire: Stop_PB reads 0, the XIC is false, and the conveyor won\'t start. That\'s fail-safe: fix the wire.');}
+  if(S.est){cls='warn';ns.push('E-stop pressed: the safety relay has dropped contactor power and the PLC sees EStop_OK = 0. Releasing it does not restart the conveyor; press START again.');}
+  if(S.ol){cls='warn';ns.push('Overload tripped: OL_OK = 0 breaks both rungs and lights the fault lamp.');}
+  if(c.ni&&!S.brk&&!c.mi)ns.push('Interlocks deleted and no mechanical interlock: press FWD and REV together (hold mode) and see what happens.');
+  if(c.ni&&c.mi&&B.M_FWD&&B.M_REV){cls='warn';ns.push('Both outputs are on, but the mechanical interlock stops the second contactor closing. The program bug is still there.');}
+  if(!ns.length)ns.push(S.dir?`Running ${S.dir>0?'forward':'reverse'}: the ${S.dir>0?'M_FWD':'M_REV'} contact in the branch has sealed the rung in. The XIO of the other direction blocks it from starting.`:'Stopped. Press START FWD or START REV and follow the power through the ladder.');
+  setStatus(ns,cls);}
+startLoop(step,draw,chart,ui,1);
+select(6,false);
+})();
+
+</script>
+</body>
+</html>

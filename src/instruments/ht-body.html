@@ -1,0 +1,208 @@
+<body>
+<style>.lcd{font-family:var(--mono);font-size:13px;background:#C9D8B6;color:#1C2614;border-radius:8px;padding:10px 12px;line-height:1.45;white-space:pre-wrap;min-height:7.5em;border:2px solid #7E8893}
+.bytes{font-family:var(--mono);font-size:12px;display:flex;flex-wrap:wrap;gap:4px}.bytes span{border:1px solid var(--line);border-radius:4px;padding:2px 5px}.bytes span.on{background:#F2C230;color:#1B1D1F;border-color:#C99E0E}.bytes span.bad{background:#B4235A;color:#fff}
+.bytes small{display:block;font-size:9px;opacity:.7}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Signals and loops · Page 29</div>
+    <h1>HART Communication</h1>
+    <p class="lede">A HART transmitter on a 4–20 mA loop with a handheld communicator clipped on. The digital signal is a small tone riding on top of the analog current, so both work on the same two wires at once. Send commands, watch the tone and the bytes go by, and see why the loop needs resistance, why noise and long cables cause trouble, and how multidrop works.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#phy">Physical layer</a><a href="#frame">Message frame</a><a href="#cmds">Commands</a><a href="#load">Load and cable</a><a href="#masters">Masters and multidrop</a><a href="#uses">What HART is used for</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Loop drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-108 -92 220 132" role="img" aria-label="Isometric view of a HART transmitter, loop resistor, power supply and handheld communicator, 9 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="pv">Process value (range 0–10 bar)</label>
+        <div class="ctl-row"><input id="pv" type="range" min="0" max="100" step="0.5" value="62"><b class="result" id="pvV">—</b></div>
+        <div class="cfg">
+          <label for="cmd">Command <select id="cmd">
+            <option value="0">0 · Read unique identifier</option>
+            <option value="1">1 · Read primary variable</option>
+            <option value="3" selected>3 · Read current and dynamic variables</option>
+            <option value="48">48 · Read additional device status</option>
+          </select></label>
+          <button class="btn" type="button" id="send">Send</button>
+        </div>
+        <div class="cfg">
+          <label for="rl">Loop resistance <select id="rl">
+            <option value="250" selected>250 Ω input resistor</option>
+            <option value="100">100 Ω input</option>
+            <option value="50">50 Ω input</option>
+          </select></label>
+          <label for="cx">Communicator connected <select id="cx">
+            <option value="tx" selected>across transmitter terminals</option>
+            <option value="res">across the 250 Ω resistor</option>
+            <option value="psu">across the power supply only</option>
+          </select></label>
+          <label for="len">Cable <select id="len">
+            <option value="300" selected>300 m</option>
+            <option value="1500">1 500 m</option>
+            <option value="3500">3 500 m</option>
+          </select></label>
+        </div>
+        <div class="cfg">
+          <label for="md"><input id="md" type="checkbox"> Multidrop (3 devices, addresses 1–3)</label>
+          <label for="noise"><input id="noise" type="checkbox"> Noise on cable (VFD nearby)</label>
+          <label for="fix"><input id="fix" type="checkbox"> Transmitter left in fixed-current loop test (12 mA)</label>
+          <label for="rng"><input id="rng" type="checkbox"> DCS range 0–16 bar (transmitter 0–10)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Analog loop current</span><b id="roI">—</b></div>
+          <div class="ro"><span>DCS from analog</span><b id="roA">—</b></div>
+          <div class="ro"><span>HART signal at communicator</span><b id="roS">—</b></div>
+          <div class="ro"><span>Last transaction</span><b id="roT">—</b></div>
+        </div>
+        <svg id="wave" viewBox="0 0 560 190" width="100%" role="img" aria-label="Loop current with the HART FSK tone superimposed"></svg>
+        <div class="bytes" id="bytes"></div>
+        <div class="lcd" id="lcd" aria-live="polite"></div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 2 of 9</div>
+          <h2 id="dName">HART modem</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Analog keeps working.</b> The transmitter <button class="ref" data-p="1" type="button">1</button> still sets 4–20 mA for the process value; the control system reads it across the 250 Ω resistor <button class="ref" data-p="5" type="button">5</button>.</p></li>
+        <li><p><b>A master asks.</b> The handheld communicator <button class="ref" data-p="7" type="button">7</button> (or a HART-enabled input card) sends a command as a voltage tone across the loop through its clip leads <button class="ref" data-p="8" type="button">8</button>.</p></li>
+        <li><p><b>The device answers.</b> The modem <button class="ref" data-p="2" type="button">2</button> in the transmitter replies by adding ±0.5 mA tone to the loop current.</p></li>
+        <li><p><b>The tone averages to zero.</b> 1 200 Hz for a 1, 2 200 Hz for a 0. Over any whole bit the extra current averages out, so the analog reading is not disturbed.</p></li>
+        <li><p><b>The resistor makes it a voltage.</b> The tone current through the loop resistance makes a voltage the communicator can hear. No resistance, no signal.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="phy">
+      <h2>Physical layer</h2>
+      <ul class="tight">
+        <li>Bell 202 frequency-shift keying: mark (1) = 1 200 Hz, space (0) = 2 200 Hz, 1 200 bit/s.</li>
+        <li>Device transmits ±0.5 mA (1 mA peak-to-peak); a master transmits ≈ 400–600 mV peak-to-peak.</li>
+        <li>Receivers must detect ≥ 120 mV p-p and ignore ≤ 80 mV p-p.</li>
+        <li>Each byte is 11 bits: start bit, 8 data bits, odd parity bit, stop bit.</li>
+        <li>Phase-continuous switching keeps the signal clean; HART needs little bandwidth and tolerates typical analog filtering in I/O cards.</li>
+      </ul>
+      <div class="eq">Signal at receiver ≈ 1 mA p-p × R<sub>loop</sub><br>250 Ω → 250 mV p-p &nbsp;·&nbsp; 100 Ω → 100 mV p-p</div>
+    </section>
+
+    <section class="card stack" id="frame">
+      <h2>Message frame</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Field</th><th>Bytes</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Preamble</td><td class="m">5–20 × FF</td><td>Lets the receiver lock on</td></tr>
+          <tr><td>Start delimiter</td><td class="m">1</td><td>02 master→slave, 06 slave→master (short frame); 82/86 long frame</td></tr>
+          <tr><td>Address</td><td class="m">1 or 5</td><td>Short: polling address 0–15 (63 in HART 6+); long: unique ID from command 0</td></tr>
+          <tr><td>Command</td><td class="m">1</td><td>What to do</td></tr>
+          <tr><td>Byte count</td><td class="m">1</td><td>Number of data bytes that follow</td></tr>
+          <tr><td>Status</td><td class="m">2</td><td>Response only: communication and device status</td></tr>
+          <tr><td>Data</td><td class="m">0–25+</td><td>Floats are IEEE 754, units are code numbers</td></tr>
+          <tr><td>Checksum</td><td class="m">1</td><td>XOR of all bytes from the delimiter on</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">This page uses short frames for clarity. Real HART 5+ masters use command 0 once, then long-frame addressing with the device's unique ID.</p>
+    </section>
+
+    <section class="card stack" id="cmds">
+      <h2>Commands</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Class</th><th>Examples</th></tr></thead>
+        <tbody>
+          <tr><td>Universal (all devices)</td><td>0 identify · 1 read PV · 2 read current and % · 3 read current and 4 dynamic variables · 6 write polling address · 12–18 read/write tag, message, descriptor · 48 additional status</td></tr>
+          <tr><td>Common practice</td><td>35 write range values · 40 fixed current (loop test) · 41 self-test · 45/46 trim DAC zero/gain · 43 set PV zero</td></tr>
+          <tr><td>Device specific</td><td>Sensor setup, diagnostics, valve signatures, defined in the device description (DD / FDI)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Command 40 (loop test) forces a fixed current. Always return the device to normal mode before leaving: see the "fixed-current" fault.</p>
+    </section>
+
+    <section class="card stack" id="load">
+      <h2>Load resistance and cable</h2>
+      <ul class="tight">
+        <li>HART needs ≈ 230–600 Ω (up to 1 100 Ω) of loop resistance at HART frequencies between the device and the power supply.</li>
+        <li>Power supplies are near 0 Ω for AC: a communicator clipped only across the supply sees almost no signal.</li>
+        <li>If the input card is low-ohm (50–100 Ω), add a HART resistor (≈ 250 Ω) in series, then recheck the voltage budget (page 28).</li>
+        <li>Cable capacitance and loop resistance form a filter. Rule: R × C ≤ 65 µs. With 250 Ω and ≈ 100 pF/m, maximum ≈ 2 600 m.</li>
+        <li>Use twisted shielded pair; keep away from VFD and power cables.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="masters">
+      <h2>Masters, burst mode and multidrop</h2>
+      <ul class="tight">
+        <li>Two masters can share a loop: <b>primary</b> (control system / asset management) and <b>secondary</b> (handheld). They take turns.</li>
+        <li><b>Burst mode:</b> the device sends a chosen response continuously without being asked, ≈ 3–4 updates per second.</li>
+        <li><b>Multidrop:</b> up to 15 devices (63 in HART 6+) in parallel on one pair, each with its own polling address. Analog current is fixed at 4 mA per device; only digital values are used.</li>
+        <li>Multidrop saves wiring for slow monitoring (tank farms) but is too slow for fast control: ≈ 2 values per second total.</li>
+        <li><b>WirelessHART</b> (IEC 62591) carries the same commands over a 2.4 GHz mesh network.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="uses">
+      <h2>What HART is used for</h2>
+      <ul class="tight">
+        <li><b>Commissioning:</b> read tag, range, units and damping; set range (command 35) without applying pressure.</li>
+        <li><b>Loop checks:</b> command 40 forces 4, 12, 20 mA so the control-room reading can be checked end to end.</li>
+        <li><b>Mismatch detection:</b> compare digital PV with the analog value seen by the DCS: a difference means a range mismatch, a stuck output, a card problem or a fixed current left on.</li>
+        <li><b>Diagnostics:</b> device status bits, sensor and electronics alarms, valve positioner signatures (page 26), all without visiting the device.</li>
+        <li><b>Calibration:</b> trim the sensor (zero/span) and the DAC (output current) separately; they are different adjustments.</li>
+      </ul>
+      <p class="warnbox">A handheld can change ranges, force currents and put devices in test modes, which moves the analog signal the control system is using. Coordinate with operations, put the loop in manual, and use intrinsically safe communicators on IS loops.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">"No device found"</td><td>Too little loop resistance; clipped across the supply; device not powered; wrong polling address in multidrop</td><td>Clip across a point with ≥ 250 Ω to the supply; check loop current; poll all addresses</td></tr>
+          <tr><td class="sym">Intermittent communication, retries</td><td>Noise from VFDs or power cables; long cable (R × C too high); poor shield grounding</td><td>Look at the waveform with a HART-aware tester; reroute or shorten; ground shield at one end</td></tr>
+          <tr><td class="sym">Digital PV differs from DCS value</td><td>Range mismatch; device in fixed-current mode; DAC needs trim; input card calibration</td><td>Compare % range; exit loop test; trim the DAC with a reference meter</td></tr>
+          <tr><td class="sym">Analog reading noisy when HART active</td><td>Input card filtering too weak; HART on a non-HART-compatible card</td><td>Check card is HART compatible; add filtering</td></tr>
+          <tr><td class="sym">Device stuck at 4 mA</td><td>Polling address non-zero puts older devices into multidrop (fixed 4 mA)</td><td>Set polling address 0 for analog use (or enable loop current mode in HART 6+)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code</h2>
+      <ul class="keys">
+        <li><i style="background:#3E9B5C"></i>Electronics and modem</li>
+        <li><i style="background:#D23B3B"></i>+ conductor</li>
+        <li><i style="background:#1B1D1F"></i>− conductor</li>
+        <li><i style="background:#F2C230"></i>HART tone and active byte</li>
+        <li><i style="background:#F07C1B"></i>Communicator</li>
+        <li><i style="background:#B4235A"></i>Error or failed byte</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">The waveform is slowed down roughly 10× so the bits are visible. Noise, cable attenuation and retry behaviour are illustrative; frame contents follow the HART universal command layouts in simplified short-frame form.</p>
+</div>

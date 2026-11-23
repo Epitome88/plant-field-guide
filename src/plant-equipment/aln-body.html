@@ -1,0 +1,196 @@
+<body>
+<style>.movegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}.movegrid b{display:block;font-size:13px;margin-bottom:4px}.lbl{font-size:13px;opacity:.8;align-self:center}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Seals, bearings and couplings · Page 09</div>
+    <h1>Shaft Alignment: Dial Indicators and Laser</h1>
+    <p class="lede">Alignment means putting the motor's shaft centreline in line with the pump's while both are running. The pump stays put; the motor moves, with shims under its feet for height and jack bolts for side-to-side. Do a real job here: check soft foot, take reverse-rim dial readings at 12, 3, 6 and 9 o'clock (or let the laser do it), work out the foot corrections, shim and move, and check again until it's in tolerance. Misalignment in the drawing is exaggerated about 100×.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">The job, step by step</a><a href="#rev">Reverse-rim maths</a><a href="#laser">Laser systems</a><a href="#tol">Tolerances</a><a href="#pit">Pitfalls</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Shaft alignment drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-112 -62 202 124" role="img" aria-label="Isometric view of a motor and pump on a baseplate with the coupling guard removed: alignment brackets with dial indicators or laser heads on the coupling hubs, shims under the motor feet, jack bolts and hold-down bolts"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Method">
+            <button type="button" data-me="dial" aria-pressed="true">Dial indicators</button>
+            <button type="button" data-me="laser" aria-pressed="false">Laser</button>
+          </div>
+          <button class="btn" type="button" id="bNew">New job</button>
+          <button class="btn" type="button" id="bSoft">Check soft foot</button>
+        </div>
+        <div class="cfg">
+          <span class="lbl">Rotate shafts to</span>
+          <div class="seg" role="group" aria-label="Clock position">
+            <button type="button" data-ck="0" aria-pressed="true">12</button>
+            <button type="button" data-ck="90" aria-pressed="false">3</button>
+            <button type="button" data-ck="180" aria-pressed="false">6</button>
+            <button type="button" data-ck="270" aria-pressed="false">9</button>
+          </div>
+          <button class="btn" type="button" id="bZero">Zero dials here</button>
+        </div>
+        <div class="cfg">
+          <span class="lbl">Step</span>
+          <div class="seg" role="group" aria-label="Move step">
+            <button type="button" data-st="1" aria-pressed="false">1 mil</button>
+            <button type="button" data-st="5" aria-pressed="true">5 mils</button>
+            <button type="button" data-st="20" aria-pressed="false">20 mils</button>
+          </div>
+        </div>
+        <div class="movegrid">
+          <div><b>Front feet</b><div class="cfg"><button class="btn" type="button" data-mv="vf,1">Shim +</button><button class="btn" type="button" data-mv="vf,-1">Shim −</button><button class="btn" type="button" data-mv="hf,1">Toward you</button><button class="btn" type="button" data-mv="hf,-1">Away</button></div></div>
+          <div><b>Back feet</b><div class="cfg"><button class="btn" type="button" data-mv="vb,1">Shim +</button><button class="btn" type="button" data-mv="vb,-1">Shim −</button><button class="btn" type="button" data-mv="hb,1">Toward you</button><button class="btn" type="button" data-mv="hb,-1">Away</button></div></div>
+        </div>
+        <div class="cfg">
+          <label for="sag"><input id="sag" type="checkbox" checked> Correct dial readings for bracket sag (−6 mils)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Vertical: offset · angle</span><b id="roV">—</b></div>
+          <div class="ro"><span>Horizontal: offset · angle</span><b id="roH">—</b></div>
+          <div class="ro"><span>Shims: front · back</span><b id="roS">—</b></div>
+          <div class="ro"><span>Move sideways: front · back</span><b id="roM">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Dial faces and recorded readings, and a graphical alignment plot of the motor centreline relative to the pump in the vertical and horizontal planes"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>The job, step by step</h2>
+      <ol class="steps">
+        <li><p><b>Lock out</b> both machines and remove the coupling guard.</p></li>
+        <li><p><b>Rough align</b> with a straightedge and feeler gauges so the indicators stay on scale.</p></li>
+        <li><p><b>Check soft foot.</b> With an indicator on each motor foot, loosen one bolt at a time; any foot that rises more than 2 mils gets shimmed first.</p></li>
+        <li><p><b>Mount the brackets</b> and check bracket sag on a pipe so you can correct the 6 o'clock readings.</p></li>
+        <li><p><b>Take readings</b> at 12, 3, 6 and 9 o'clock, turning both shafts together. The 12 + 6 readings should equal 3 + 9 (validity rule).</p></li>
+        <li><p><b>Calculate</b> the offset and angle, then the corrections at the front and back feet.</p></li>
+        <li><p><b>Correct vertical first</b> with shims, then horizontal with jack bolts. Recheck, and repeat until in tolerance.</p></li>
+        <li><p><b>Torque the hold-down bolts</b>, take a final set of readings and record them.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="rev">
+      <h2>Reverse-rim maths</h2>
+      <ul class="tight">
+        <li>Indicator A, on the motor shaft, reads the pump hub rim; indicator B, on the pump shaft, reads the motor hub rim. The planes here are 8 in apart.</li>
+        <li>Half of each 6 o'clock reading (sag-corrected) is the centreline offset at that plane.</li>
+        <li>Two offsets in two planes define the motor's line: <span class="eq">slope = (offset at A − offset at B) / span</span>.</li>
+        <li>Project that line to each foot: <span class="eq">foot = offset at B + slope × (distance from B to the foot)</span>. Shim the opposite amount.</li>
+        <li>Or plot it: draw the pump line flat, plot the two offsets, extend the line to the feet. That's the graphical method shown in the chart.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="laser">
+      <h2>Laser systems</h2>
+      <ul class="tight">
+        <li>A laser head on one shaft and a detector on the other (or two transceivers) measure the beam's position as the shafts turn.</li>
+        <li>They need as little as a 60–90° sweep, calculate the corrections and show live values while you move the motor.</li>
+        <li>No bracket sag, but they still need soft foot fixed, clean mounting and stable temperatures (sunlight and heat haze bend the beam).</li>
+        <li>Most store the report for the work order.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="tol">
+      <h2>Tolerances (at the coupling)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>rpm</th><th>Offset, excellent / acceptable</th><th>Angle, excellent / acceptable</th></tr></thead>
+        <tbody>
+          <tr><td>900</td><td>3 / 6 mils</td><td>0.7 / 1.0 mil/in</td></tr>
+          <tr><td>1200</td><td>2.5 / 4 mils</td><td>0.5 / 0.8 mil/in</td></tr>
+          <tr><td>1800</td><td>2 / 3 mils</td><td>0.3 / 0.5 mil/in</td></tr>
+          <tr><td>3600</td><td>1 / 1.5 mils</td><td>0.2 / 0.3 mil/in</td></tr>
+        </tbody>
+      </table></div>
+      <p>This page uses 1800 rpm: 3 mils and 0.5 mil/in acceptable.</p>
+    </section>
+
+    <section class="card stack" id="pit">
+      <h2>Pitfalls</h2>
+      <ul class="tight">
+        <li>Soft foot: bolting down a rocking foot springs the frame and the readings won't repeat.</li>
+        <li>Bolt bound: the hold-down bolts hit the side of their holes before you've moved far enough. Move the pump instead or open the holes.</li>
+        <li>Too many or dirty shims; more than 3–4 per foot.</li>
+        <li>Pipe strain pulling the pump: watch an indicator on the pump while the flanges are unbolted.</li>
+        <li>Forgetting thermal growth targets on hot machines.</li>
+        <li>Turning only one shaft, or a loose bracket.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ANSI/ASA S2.75-2017</td><td>Shaft alignment methodology and tolerances</td></tr>
+          <tr><td>API 686</td><td>Machinery installation and alignment</td></tr>
+          <tr><td>HI 14.4</td><td>Pump installation, operation and maintenance</td></tr>
+          <tr><td>ISO 10816 / 20816</td><td>Vibration acceptance after alignment</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Readings don't repeat</td><td>Soft foot; loose bracket; bearing clearance; turning one shaft</td><td>Soft foot; bracket bolts</td></tr>
+          <tr><td class="sym">12 + 6 ≠ 3 + 9</td><td>Bad reading, sag, indicator sticking</td><td>Retake the set</td></tr>
+          <tr><td class="sym">Moves don't do what the maths says</td><td>Sign error; feet measured from the wrong plane</td><td>Write the dimensions on the job sheet</td></tr>
+          <tr><td class="sym">Can't move far enough sideways</td><td>Bolt bound</td><td>Move the stationary machine; drill the holes</td></tr>
+          <tr><td class="sym">Good cold, vibrates hot</td><td>Thermal growth; pipe strain</td><td>Hot check or target offsets</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out and verify both machines before removing the guard and turning shafts by hand. Lasers used for alignment are Class 2: don't stare into the beam. Keep fingers out from under the motor feet while lifting it to change shims; use jacks or lifting points, not a bar under the motor shaft.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#4E7DB0"></i>Motor (moveable)</li>
+        <li><i style="background:#A3ADB7"></i>Pump (stationary)</li>
+        <li><i style="background:#C9A227"></i>Shims</li>
+        <li><i style="background:#2F9E5B"></i>Brackets and indicators</li>
+        <li><i style="background:#E0533A"></i>Laser beam</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="70" viewBox="0 0 200 70" aria-label="Motor and pump joined by a shaft line">
+          <circle cx="45" cy="35" r="22" fill="none" stroke="currentColor" stroke-width="2"/><text x="45" y="40" font-size="14" text-anchor="middle" fill="currentColor">M</text>
+          <line x1="67" y1="35" x2="133" y2="35" stroke="currentColor" stroke-width="2"/><circle cx="155" cy="35" r="22" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <p>Alignment isn't shown on the P&amp;ID; record the as-left readings, method, temperatures and targets on the equipment record.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Indicator planes 8 in apart, 4 in either side of the coupling; motor front feet 12 in and back feet 30 in from the coupling. Readings rounded to 1 mil.</p>
+</div>

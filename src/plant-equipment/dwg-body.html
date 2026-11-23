@@ -1,0 +1,169 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Reading drawings · Page 49</div>
+    <h1>Reading Drawings: P&amp;ID, Piping Isometric and Loop Sheet</h1>
+    <p class="lede">Three drawings describe the same piece of plant in three different ways. The P&amp;ID shows what's connected to what and how it's controlled. The piping isometric shows how to build the pipe: dimensions, fittings, welds and the bill of materials. The loop sheet shows where every instrument wire lands. This page draws the pump discharge and flow loop from page 42 in 3D, next to all three drawings. Tap anything on a drawing to find it in the plant, then take the "find it" challenge.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#pid">Reading a P&amp;ID</a><a href="#tags">Tags and line numbers</a><a href="#iso">Reading an isometric</a><a href="#loop">Reading a loop sheet</a><a href="#which">Which drawing for which job</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="3D piping drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-70 -56 146 100" role="img" aria-label="Isometric 3D view of a pump discharge line: pump with pressure gauge and drain, 4-inch line through a magnetic flowmeter, block valve, control valve with positioner, second block valve and a bypass with a globe valve, a 4 by 3 reducer, 3-inch line to the heat exchanger nozzle, pipe supports and an instrument junction box."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Drawing</span>
+          <div class="seg" role="group" aria-label="Drawing type"><button type="button" data-dw="pid" aria-pressed="true">P&amp;ID</button><button type="button" data-dw="iso" aria-pressed="false">Piping isometric</button><button type="button" data-dw="loop" aria-pressed="false">Loop sheet</button></div>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="bQ">Find it: new question</button>
+          <span class="note" id="qText">Tap any item on the drawing to find it in 3D.</span>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Selected</span><b id="roS">—</b></div>
+          <div class="ro"><span>Right</span><b id="roR">0</b></div>
+          <div class="ro"><span>Wrong</span><b id="roW">0</b></div>
+          <div class="ro"><span>Questions</span><b id="roQ">0 of 10</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 330" width="100%" role="img" aria-label="The selected drawing: a P&amp;ID, a piping isometric with dimensions, welds and bill of materials, or a loop sheet with terminals and cables. Items can be tapped."></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="pid">
+      <h2>Reading a P&amp;ID</h2>
+      <ul class="tight">
+        <li>A P&amp;ID (piping and instrumentation diagram) is a map of connections, not a scale drawing. Distances and positions mean nothing.</li>
+        <li>Process lines are solid. Instrument signals are dashed (electrical) or hatched (pneumatic).</li>
+        <li>Instrument bubbles: a plain circle is field mounted; a circle in a square is a shared display or control function in the DCS or PLC.</li>
+        <li>Valves show their fail action (FC fail closed, FO fail open, FL fail last) and any normal position (NC, NO).</li>
+        <li>Follow a line from tag to tag and read the line number on each run.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="tags">
+      <h2>Tags and line numbers</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Example</th><th>Reads as</th></tr></thead>
+        <tbody>
+          <tr><td>FIC-101</td><td>Flow, Indicating, Controller, loop 101</td></tr>
+          <tr><td>FT-101 / FV-101</td><td>Flow transmitter / flow valve in the same loop</td></tr>
+          <tr><td>PI-101</td><td>Pressure indicator (gauge)</td></tr>
+          <tr><td>4"-PW-1001-CS1-IH</td><td>Size – service (process water) – line sequence – piping spec (carbon steel, class 150) – insulation (hot)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Line number formats vary by company; the legend sheet at the front of the P&amp;ID set defines them. Instrument letters follow ISA-5.1 (page I36).</p>
+    </section>
+
+    <section class="card stack" id="iso">
+      <h2>Reading a piping isometric</h2>
+      <ul class="tight">
+        <li>One line in 3D, drawn at 30°, with a north arrow. Not to scale, but fully dimensioned.</li>
+        <li>Dimensions are centre to centre or centre to face. Elevations (EL) give the centreline height.</li>
+        <li>Welds are marked: shop welds (done in the fabrication shop) and field welds (done on site) are numbered for inspection records.</li>
+        <li>The bill of materials (BOM) lists every pipe length, fitting, flange, gasket, bolt set and valve by item number.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="loop">
+      <h2>Reading a loop sheet</h2>
+      <ul class="tight">
+        <li>One sheet per loop, showing every wire from the field device to the controller I/O channel.</li>
+        <li>Columns run left to right by location: field, junction box, multipair cable, marshalling cabinet, PLC/DCS card.</li>
+        <li>Each landing has a terminal strip and number, and each cable a pair number and wire colour.</li>
+        <li>Use it with a meter to follow a 4–20 mA signal: the reading should be the same current everywhere in series.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="which">
+      <h2>Which drawing for which job</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Job</th><th>Drawing</th></tr></thead>
+        <tbody>
+          <tr><td>What does this valve do? What isolates this pump?</td><td>P&amp;ID</td></tr>
+          <tr><td>Lockout points for a task</td><td>P&amp;ID, plus electrical one-line</td></tr>
+          <tr><td>Fabricate or replace a spool</td><td>Piping isometric</td></tr>
+          <tr><td>Order gaskets and bolts</td><td>Isometric BOM, or the line spec</td></tr>
+          <tr><td>Find a broken instrument wire</td><td>Loop sheet</td></tr>
+          <tr><td>Motor control logic</td><td>Schematic (page 43)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ISA-5.1</td><td>Instrumentation symbols and identification</td></tr>
+          <tr><td>ISA-5.4</td><td>Instrument loop diagrams</td></tr>
+          <tr><td>ISO 10628</td><td>Diagrams for the process industry</td></tr>
+          <tr><td>ASME Y14 / company standards</td><td>Drawing practice, isometric conventions</td></tr>
+          <tr><td>ASME B31.3</td><td>Process piping (weld inspection records)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Consequence</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Using an old revision</td><td>Wrong valve isolated, wrong wire lifted</td><td>Check the revision block and the controlled copy</td></tr>
+          <tr><td class="sym">Reading distance off a P&amp;ID</td><td>Looking in the wrong place</td><td>Use the plot plan or isometric for location</td></tr>
+          <tr><td class="sym">Ignoring the bypass</td><td>Isolating the control valve but leaving the bypass open</td><td>Trace every path around the equipment</td></tr>
+          <tr><td class="sym">Assuming fail position</td><td>Valve goes the "wrong" way on loss of air</td><td>Read FC/FO on the P&amp;ID and check the actuator</td></tr>
+          <tr><td class="sym">Not updating drawings after a change</td><td>The next person is misled</td><td>Red-line markups through management of change</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Drawings are only as good as their last update. Before isolating or opening anything, confirm in the field that the plant matches the drawing: tags, valve positions and wire labels.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#2A3036"></i>Process line</li>
+        <li><i style="background:#3E86C9"></i>Signal line (dashed)</li>
+        <li><i style="background:#E2C25A"></i>Selected item</li>
+        <li><i style="background:#E0533A"></i>Field weld</li>
+      </ul>
+      <div class="pid">
+        <svg width="240" height="64" viewBox="0 0 240 64" aria-label="Field and shared display instrument symbols">
+          <g stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="50" cy="30" r="18"/><line x1="32" y1="30" x2="68" y2="30"/><rect x="150" y="12" width="36" height="36"/><circle cx="168" cy="30" r="18"/><line x1="150" y1="30" x2="186" y2="30"/></g>
+          <g font-size="9" text-anchor="middle" fill="currentColor"><text x="50" y="26">FT</text><text x="50" y="42">101</text><text x="168" y="26">FIC</text><text x="168" y="42">101</text><text x="100" y="60">field</text><text x="210" y="60">in PLC/DCS</text></g>
+        </svg>
+        <p>A plain circle is a field-mounted instrument; a circle inside a square is a shared display or control function in the control system.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A simplified example. Real drawing sets have legend sheets, title blocks and revision history that define the conventions used.</p>
+</div>

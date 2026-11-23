@@ -1,0 +1,184 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · PLC programming and operations · Page 35</div>
+    <h1>PLC Hardware and the Scan Cycle</h1>
+    <p class="lede">A programmable logic controller is a rugged computer that runs one loop forever: read every input, solve the program, write every output, then do housekeeping and communications. This rack has a power supply, CPU, digital and analog I/O and an Ethernet module, wired to a photo-eye counting boxes on a conveyor and a stack light. Slow the clock right down to watch individual scans, then make the scan longer, the boxes faster or the input filter slower, and see when the PLC starts missing boxes. Also try the hardware faults: lost field power, sinking/sourcing mismatch, a blown output fuse, a watchdog timeout and a dead battery.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">The scan</a><a href="#hw">Hardware</a><a href="#ss">Sinking and sourcing</a><a href="#resp">Response time</a><a href="#mem">Memory</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="PLC rack drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -60 192 120" role="img" aria-label="Isometric view of a PLC rack on a DIN rail in a control panel: power supply, CPU with keyswitch, display and status LEDs, a digital input card with its side cover removed to show the optocouplers, digital output, analog input and Ethernet modules, terminal blocks and field wiring, a 24 V supply with fuses, a photo-eye across a conveyor with boxes, and a stack light."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="CPU keyswitch">
+            <button type="button" data-ks="run" aria-pressed="true">RUN</button>
+            <button type="button" data-ks="rem" aria-pressed="false">REM</button>
+            <button type="button" data-ks="prog" aria-pressed="false">PROG</button>
+          </div>
+          <button class="btn" type="button" id="bPwr">Cycle power</button>
+          <button class="btn" type="button" id="bClr">Clear fault / reset count</button>
+        </div>
+        <label for="sc">Program scan time</label>
+        <div class="ctl-row"><input id="sc" type="range" min="2" max="140" step="1" value="10"><b class="result" id="scV">—</b></div>
+        <label for="pw">Box passing the photo-eye (pulse width)</label>
+        <div class="ctl-row"><input id="pw" type="range" min="2" max="80" step="1" value="40"><b class="result" id="pwV">—</b></div>
+        <label for="fl">Input filter</label>
+        <div class="ctl-row"><input id="fl" type="range" min="0" max="16" step="1" value="1"><b class="result" id="flV">—</b></div>
+        <label for="sl">Slow motion</label>
+        <div class="ctl-row"><input id="sl" type="range" min="5" max="200" step="5" value="40"><b class="result" id="slV">—</b></div>
+        <div class="cfg">
+          <label for="f24"><input id="f24" type="checkbox"> 24 V field supply off</label>
+          <label for="fss"><input id="fss" type="checkbox"> Sourcing sensor on a sourcing input card</label>
+          <label for="ffu"><input id="ffu" type="checkbox"> Output fuse blown</label>
+          <label for="fbt"><input id="fbt" type="checkbox"> Battery dead, no SD backup</label>
+          <label for="rly"><input id="rly" type="checkbox"> Relay output card (not transistor)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>CPU · scan</span><b id="roC">—</b></div>
+          <div class="ro"><span>Boxes passed / counted</span><b id="roN">—</b></div>
+          <div class="ro"><span>Input LED · output LED</span><b id="roI">—</b></div>
+          <div class="ro"><span>Worst response</span><b id="roR">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Timing diagram for the last part of a second: sensor signal, filtered input, scan boundaries with the input read and output write points, the input image bit, the program output and the physical output"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>The scan cycle</h2>
+      <ol class="steps">
+        <li><p><b>Read inputs.</b> The CPU copies every input point into the <b>input image table</b>. The program sees this snapshot, not the live wire.</p></li>
+        <li><p><b>Solve the program</b> top to bottom, rung by rung, writing results into the output image.</p></li>
+        <li><p><b>Write outputs.</b> The output image goes to the output cards at the end of the scan.</p></li>
+        <li><p><b>Housekeeping:</b> communications, diagnostics, then start again. The <b>watchdog</b> faults the CPU if a scan takes too long.</p></li>
+      </ol>
+      <p>Many modern controllers update I/O asynchronously or let you read inputs immediately, but the idea is the same: a signal shorter than the time between reads can be missed.</p>
+    </section>
+
+    <section class="card stack" id="hw">
+      <h2>Hardware</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Module</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><td>Power supply</td><td>Backplane power for the cards (not usually the field devices)</td></tr>
+          <tr><td>CPU</td><td>Runs the program; holds memory; keyswitch; status</td></tr>
+          <tr><td>Digital input (DI)</td><td>24 VDC or 120 VAC on/off signals, isolated by optocouplers</td></tr>
+          <tr><td>Digital output (DO)</td><td>Transistor (fast, DC), relay (any voltage, slow, wears) or triac (AC)</td></tr>
+          <tr><td>Analog input / output</td><td>4–20 mA, 0–10 V, RTD, thermocouple (page i30)</td></tr>
+          <tr><td>Communications</td><td>EtherNet/IP, PROFINET, Modbus TCP to HMIs, drives and remote I/O</td></tr>
+          <tr><td>Specialty</td><td>High-speed counter, motion, safety I/O</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="ss">
+      <h2>Sinking and sourcing</h2>
+      <ul class="tight">
+        <li>A <b>sourcing</b> (PNP) sensor switches +24 V to the input; it needs a <b>sinking</b> input card (current flows into the card to 0 V).</li>
+        <li>A <b>sinking</b> (NPN) sensor switches 0 V; it needs a <b>sourcing</b> input card.</li>
+        <li>Mismatch them and the input never turns on, even though the sensor's own LED does.</li>
+        <li>The same applies to outputs and their loads. Check the common terminals (COM, VDC) on the card wiring diagram.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="resp">
+      <h2>Response time</h2>
+      <ul class="tight">
+        <li>Worst case from a sensor change to an output change ≈ input filter + 2 scans + output delay.</li>
+        <li>To be sure of catching a pulse, it must last longer than the filter plus one scan (plus any I/O update interval).</li>
+        <li>For fast events use a <b>high-speed counter</b> card, input interrupts or event tasks, not the main scan.</li>
+        <li>Relay outputs add about 10 ms and wear out (around 100,000 operations at full load); transistor outputs switch in microseconds.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="mem">
+      <h2>Memory and backups</h2>
+      <ul class="tight">
+        <li>Program and data live in RAM backed by a battery or capacitor, or in non-volatile memory, depending on the model.</li>
+        <li>A low-battery LED means replace the battery with power <b>on</b>.</li>
+        <li>Keep a current copy on the SD card or in your version control, and load it on power-up if memory is lost.</li>
+        <li>Keyswitch: RUN locks out program changes, PROG stops the program (outputs off), REM lets the software choose.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>IEC 61131-2</td><td>PLC equipment requirements and tests (input types 1, 2, 3)</td></tr>
+          <tr><td>IEC 61131-3</td><td>Programming languages (ladder, ST, FBD, SFC, IL)</td></tr>
+          <tr><td>UL 508A / NFPA 79</td><td>Industrial control panels; machine electrical</td></tr>
+          <tr><td>IEC 61508 / 62061 / ISO 13849</td><td>Functional safety (safety PLCs)</td></tr>
+          <tr><td>ISA/IEC 62443</td><td>Industrial cybersecurity</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting from the LEDs</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Sensor LED on, input LED off</td><td>No field power; sinking/sourcing mismatch; broken wire; wrong common</td><td>Volts at the input terminal to its common</td></tr>
+          <tr><td class="sym">Input LED on, program doesn't see it</td><td>Wrong address; card not configured; input forced off</td><td>Online monitoring of the tag (page 41)</td></tr>
+          <tr><td class="sym">Output LED on, device off</td><td>Blown output fuse; field supply off; open wire; failed device</td><td>Volts at the output terminal and at the device</td></tr>
+          <tr><td class="sym">Fault LED solid red</td><td>Major fault: watchdog, I/O module lost, bad instruction</td><td>Controller fault log</td></tr>
+          <tr><td class="sym">Counts missing at speed</td><td>Pulse shorter than filter + scan</td><td>Filter setting; use a high-speed counter</td></tr>
+          <tr><td class="sym">Program gone after power loss</td><td>Dead battery, no backup</td><td>Battery LED; load from SD card</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">A PLC is not a safety device unless it's a rated safety PLC in a validated safety function: E-stops and guards need hard-wired or safety-rated circuits. Before going online or downloading, know what the outputs will do when the CPU goes to PROG (they normally turn off) and get permission from operations. Panels have 120/480 V inside alongside 24 V: follow NFPA 70E and lock out.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and addressing</h2>
+      <ul class="keys">
+        <li><i style="background:#2F9E5B"></i>LED on / RUN</li>
+        <li><i style="background:#E0533A"></i>Fault</li>
+        <li><i style="background:#3E86C9"></i>24 VDC (+)</li>
+        <li><i style="background:#2A3036"></i>0 VDC (common)</li>
+        <li><i style="background:#E2C25A"></i>Scan phase</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="80" viewBox="0 0 200 80" aria-label="PLC I/O on a P&amp;ID">
+          <g stroke="currentColor" stroke-width="2" fill="none"><rect x="70" y="20" width="60" height="40"/><line x1="10" y1="40" x2="70" y2="40" stroke-dasharray="6 4"/><line x1="130" y1="40" x2="190" y2="40" stroke-dasharray="6 4"/><line x1="70" y1="40" x2="130" y2="40"/></g>
+          <text x="100" y="45" font-size="11" text-anchor="middle" fill="currentColor">PLC</text>
+        </svg>
+        <p>On P&amp;IDs, functions in a PLC are drawn as a square with a diamond inside or a box with a horizontal line, and dashed lines are electrical signals. In the program, I/O is addressed by slot and point, e.g. Local:2:I.Data.0, or I:2/0 on older systems.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 16-point 24 VDC sinking input card and a transistor output card. Scan times and timing are shown in slow motion. Figures are illustrative.</p>
+</div>

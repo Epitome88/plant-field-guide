@@ -1,0 +1,187 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Hydraulics · Page 18</div>
+    <h1>Directional Valves and Cylinders</h1>
+    <p class="lede">A solenoid directional valve sends pump flow to one end of a cylinder and lets the other end drain to tank. Its spool's centre position decides what happens when nothing is energised: hold, unload the pump or let the load float. Lift and lower a load on a vertical cylinder, set a meter-out flow control, add a pilot-operated check or counterbalance valve, and see drift, runaway loads, pressure intensification and the faults that cause them.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#centers">Spool centres</a><a href="#speed">Speed control</a><a href="#hold">Holding a load</a><a href="#cyl">Cylinders</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Directional valve and cylinder drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-105 -68 192 136" role="img" aria-label="Isometric half-section of a 4/3 solenoid directional valve with spool, solenoids and centring springs, piped through a flow control and a load-holding valve to a vertical double-acting cylinder lifting a load, with pressure gauges on both cylinder ports"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bA">Raise (energise A)</button>
+          <button class="btn" type="button" id="bO">Release (centre)</button>
+          <button class="btn" type="button" id="bB">Lower (energise B)</button>
+        </div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Spool centre">
+            <button type="button" data-ce="closed" aria-pressed="true">Closed centre</button>
+            <button type="button" data-ce="tandem" aria-pressed="false">Tandem centre</button>
+            <button type="button" data-ce="float" aria-pressed="false">Float centre</button>
+          </div>
+          <div class="seg" role="group" aria-label="Load holding">
+            <button type="button" data-lh="none" aria-pressed="false">No holding valve</button>
+            <button type="button" data-lh="poc" aria-pressed="false">Pilot-operated check</button>
+            <button type="button" data-lh="cb" aria-pressed="true">Counterbalance valve</button>
+          </div>
+        </div>
+        <label for="wt">Load</label>
+        <div class="ctl-row"><input id="wt" type="range" min="0" max="30000" step="500" value="10000"><b class="result" id="wtV">—</b></div>
+        <label for="fc">Meter-out flow control (cap-end line)</label>
+        <div class="ctl-row"><input id="fc" type="range" min="5" max="100" step="1" value="60"><b class="result" id="fcV">—</b></div>
+        <div class="cfg">
+          <label for="ps"><input id="ps" type="checkbox"> Piston seal bypassing</label>
+          <label for="sw"><input id="sw" type="checkbox"> Spool worn (leaks in centre)</label>
+          <label for="st"><input id="st" type="checkbox"> Spool sticking (varnish)</label>
+          <label for="cb"><input id="cb" type="checkbox"> Solenoid A coil burned out</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Position · speed</span><b id="roX">—</b></div>
+          <div class="ro"><span>Cap end (A) pressure</span><b id="roA">—</b></div>
+          <div class="ro"><span>Rod end (B) pressure</span><b id="roB">—</b></div>
+          <div class="ro"><span>Pump</span><b id="roP">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Trends of cylinder position and of cap-end and rod-end pressures, with the valve state shown along the bottom"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Spool valve.</b> A ground spool <button class="ref" data-p="2" type="button">2</button> slides in a bore with ports P (pump), T (tank), A and B. Its lands open and close the paths between them.</p></li>
+        <li><p><b>Solenoids</b> <button class="ref" data-p="3" type="button">3</button> push the spool one way or the other; springs <button class="ref" data-p="5" type="button">5</button> centre it when both are off.</p></li>
+        <li><p><b>Raise:</b> P→A fills the cap end, B→T drains the rod end. <b>Lower:</b> P→B, A→T.</p></li>
+        <li><p><b>Force</b> = pressure × area. The cap end has the full bore area; the rod end loses the rod's area, so it pushes less but moves faster for the same flow.</p></li>
+        <li><p><b>Speed</b> = flow ÷ area: 10 gpm into a 4 in bore is about 3 in/s.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="centers">
+      <h2>Spool centres</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Centre</th><th>In neutral</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Closed</td><td>All ports blocked</td><td>Holds the cylinder; pump flow goes over the relief (or a PC pump de-strokes)</td></tr>
+          <tr><td>Tandem</td><td>P→T, A and B blocked</td><td>Unloads a fixed pump at low pressure while holding</td></tr>
+          <tr><td>Float</td><td>A and B → T, P blocked</td><td>Lets a motor coast or a cylinder be moved by hand; a vertical load falls</td></tr>
+          <tr><td>Open</td><td>All connected</td><td>Unloads pump; nothing held</td></tr>
+        </tbody>
+      </table></div>
+      <p>A spool always leaks a little across its lands, so spools alone never hold a load for long.</p>
+    </section>
+
+    <section class="card stack" id="speed">
+      <h2>Speed control</h2>
+      <ul class="tight">
+        <li><b>Meter-in</b> restricts flow into the cylinder; fine for loads that resist motion.</li>
+        <li><b>Meter-out</b> restricts flow leaving it; controls loads that try to run away (lowering, overrunning).</li>
+        <li>Meter-out on the rod end of a cylinder can <b>intensify</b> pressure: cap area ÷ annulus area × supply pressure can exceed the rating of the rod-end seals and hoses.</li>
+        <li>Flow controls have a free-flow check so they only restrict in one direction.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="hold">
+      <h2>Holding a load</h2>
+      <ul class="tight">
+        <li><b>Pilot-operated check:</b> leak-tight check valve in the cylinder line, opened by pilot pressure from the other line. Holds well but lowering can be jerky.</li>
+        <li><b>Counterbalance valve:</b> a pilot-assisted relief set above the load-induced pressure; it meters the oil out smoothly while lowering and holds when stopped.</li>
+        <li>Mount load-holding valves directly on the cylinder port: a burst hose then can't drop the load.</li>
+        <li>Neither saves you from a leaking piston seal on a cylinder with a load that can push oil across the piston.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="cyl">
+      <h2>Cylinders</h2>
+      <ul class="tight">
+        <li>Tie-rod (NFPA) and welded/mill-type construction; cushions slow the piston at the ends of stroke.</li>
+        <li>Seals: piston seals, rod seal, wiper (scraper) and bearing/wear bands.</li>
+        <li>Side loads and misalignment wear the rod bearing; use clevis or trunnion mounts that let it pivot.</li>
+        <li>Check rod straightness and chrome for pits that cut seals.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ISO 4401 (NFPA D03, D05…)</td><td>Valve mounting interfaces</td></tr>
+          <tr><td>ISO 1219</td><td>Graphic symbols</td></tr>
+          <tr><td>ISO 6020 / 6022, NFPA T3.6.7</td><td>Cylinder dimensions</td></tr>
+          <tr><td>ISO 4413</td><td>Safety, including load holding</td></tr>
+          <tr><td>EN ISO 13849</td><td>Safety-related control of hydraulic machines</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Cylinder drifts down in neutral</td><td>Piston seal bypass; spool leakage (no holding valve); holding valve leaking</td><td>Block the ports and watch; bypass test</td></tr>
+          <tr><td class="sym">Load drops or jerks when lowering</td><td>No counterbalance; flow control wide open; PO check chattering</td><td>Holding valve type and setting</td></tr>
+          <tr><td class="sym">Won't move one way</td><td>Coil dead or no voltage; spool stuck; flow control shut</td><td>Manual override; coil resistance</td></tr>
+          <tr><td class="sym">Slow under load, fine empty</td><td>Pump or relief worn; seal bypass</td><td>Pressure at the cylinder</td></tr>
+          <tr><td class="sym">Rod-end hose bursts</td><td>Pressure intensification with meter-out on the rod side</td><td>Calculate the area ratio</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Never work under a load held only by hydraulics: lower it or block it mechanically. Pressure can be trapped between a load-holding valve and a cylinder even with the pump off; bleed it through the right port before loosening fittings. Don't put your hand near a pressurised leak.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#E0533A"></i>Pressure</li>
+        <li><i style="background:#3E86C9"></i>Tank / return</li>
+        <li><i style="background:#E8B04A"></i>Trapped oil</li>
+        <li><i style="background:#C9A227"></i>Energised coil</li>
+      </ul>
+      <div class="pid">
+        <svg width="240" height="100" viewBox="0 0 240 100" aria-label="ISO 1219 4/3 closed-centre solenoid valve symbol">
+          <rect x="40" y="30" width="50" height="40" fill="none" stroke="currentColor" stroke-width="2"/><rect x="90" y="30" width="50" height="40" fill="none" stroke="currentColor" stroke-width="2"/><rect x="140" y="30" width="50" height="40" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M52,70 L52,30 M78,70 L78,30" stroke="currentColor" stroke-width="1.4"/><path d="M52,30 l-3,6 h6 Z M78,70 l-3,-6 h6 Z" fill="currentColor"/>
+          <path d="M102,40 h8 M106,40 v10 M128,40 h8 M132,40 v10 M102,62 h8 M106,62 v-10 M128,62 h8 M132,62 v-10" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M152,70 L178,30 M178,70 L152,30" stroke="currentColor" stroke-width="1.4"/>
+          <rect x="20" y="40" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M22,58 L38,42" stroke="currentColor" stroke-width="1.2"/><rect x="190" y="40" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M192,58 L208,42" stroke="currentColor" stroke-width="1.2"/>
+          <text x="104" y="92" font-size="9" fill="currentColor">P  T</text><text x="104" y="24" font-size="9" fill="currentColor">A  B</text>
+        </svg>
+        <p>ISO 1219: one box per spool position, arrows for flow paths, T-bars for blocked ports, solenoid boxes at each end and springs for centring.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">4 in bore, 2 in rod, 24 in stroke; 10 gpm at 2,000 psi supply; cylinder and hoses rated 3,000 psi. Figures are illustrative.</p>
+</div>

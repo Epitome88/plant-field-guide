@@ -1,0 +1,186 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · PLC programming and operations · Page 40</div>
+    <h1>Industrial Networks: EtherNet/IP, PROFINET and Modbus</h1>
+    <p class="lede">A modern PLC talks to its I/O, drives and HMIs over industrial Ethernet, and to older devices over serial Modbus. Cyclic I/O data has to arrive on time, every time: if it's late, the I/O faults. Run this small network as a star or a device-level ring, set the update rate, poll a chain of Modbus power meters, then break a cable, duplicate an IP address, leave off a terminator, swap the word order and plug an infected laptop into a flat network.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#proto">Protocols</a><a href="#topo">Topologies</a><a href="#modbus">Modbus RTU</a><a href="#sec">Segmentation</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Network drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -60 192 120" role="img" aria-label="Isometric view of an industrial network: PLC with Ethernet module, managed switch with port LEDs, a remote I/O rack, a VFD and an HMI on Ethernet, a ring cable, a Modbus gateway with an RS-485 daisy chain to three power meters and a terminating resistor, a firewall to the plant network, and a laptop that can be plugged in. Packets move along the cables."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Topology">
+            <button type="button" data-tp="star" aria-pressed="true">Star</button>
+            <button type="button" data-tp="ring" aria-pressed="false">Ring (DLR / MRP)</button>
+          </div>
+          <div class="seg" role="group" aria-label="Switch">
+            <button type="button" data-sw="un" aria-pressed="false">Unmanaged switch</button>
+            <button type="button" data-sw="mg" aria-pressed="true">Managed (IGMP snooping)</button>
+          </div>
+        </div>
+        <label for="rpi">I/O update rate (RPI)</label>
+        <div class="ctl-row"><input id="rpi" type="range" min="2" max="100" step="1" value="20"><b class="result" id="rpiV">—</b></div>
+        <label for="nm">Modbus meters on the RS-485 chain</label>
+        <div class="ctl-row"><input id="nm" type="range" min="1" max="16" step="1" value="3"><b class="result" id="nmV">—</b></div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Modbus baud">
+            <button type="button" data-bd="9600" aria-pressed="false">9,600 baud</button>
+            <button type="button" data-bd="19200" aria-pressed="true">19,200 baud</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <label for="cb"><input id="cb" type="checkbox"> Cable cut to the remote I/O</label>
+          <label for="dip"><input id="dip" type="checkbox"> HMI set to the PLC's IP address</label>
+          <label for="nt"><input id="nt" type="checkbox"> RS-485 terminator missing</label>
+          <label for="ws"><input id="ws" type="checkbox"> Float word order swapped</label>
+          <label for="lap"><input id="lap" type="checkbox"> Infected laptop plugged in</label>
+          <label for="fw"><input id="fw" type="checkbox" checked> Firewall between plant and control network</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Remote I/O connection</span><b id="roIO">—</b></div>
+          <div class="ro"><span>Packets/s · PLC comm load</span><b id="roL">—</b></div>
+          <div class="ro"><span>Modbus cycle · errors</span><b id="roM">—</b></div>
+          <div class="ro"><span>Meter 1 reading</span><b id="roV">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 260" width="100%" role="img" aria-label="Packet timeline for the remote I/O connection with the connection timeout, and a Modbus RTU frame decode showing slave address, function code, registers and CRC, with the floating-point value decoded in both word orders"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Connections.</b> The PLC opens a connection to each I/O adapter and drive and agrees on an update rate (RPI).</p></li>
+        <li><p><b>Cyclic data.</b> Inputs and outputs are exchanged every RPI as small UDP packets (implicit messaging). Inputs are often multicast.</p></li>
+        <li><p><b>Timeout.</b> If no packet arrives within the timeout (typically 4 × RPI, minimum 100 ms), the connection faults and the I/O goes to its configured fault state.</p></li>
+        <li><p><b>Explicit messages</b> (HMI reads, configuration) are request/response over TCP, and less time-critical.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="proto">
+      <h2>Protocols</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Protocol</th><th>Medium</th><th>Typical use</th></tr></thead>
+        <tbody>
+          <tr><td>EtherNet/IP (CIP)</td><td>Ethernet</td><td>Rockwell and many others; I/O, drives, HMIs</td></tr>
+          <tr><td>PROFINET</td><td>Ethernet</td><td>Siemens and many others; I/O, drives (RT/IRT)</td></tr>
+          <tr><td>Modbus TCP</td><td>Ethernet</td><td>Simple register reads; meters, gateways</td></tr>
+          <tr><td>Modbus RTU</td><td>RS-485 serial</td><td>Meters, VFDs, older devices; polled master/slave</td></tr>
+          <tr><td>PROFIBUS DP / DeviceNet</td><td>Fieldbus</td><td>Legacy plants</td></tr>
+          <tr><td>OPC UA / MQTT</td><td>Ethernet</td><td>IT/OT data exchange, historians, cloud</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="topo">
+      <h2>Topologies</h2>
+      <ul class="tight">
+        <li><b>Star:</b> each device on its own switch port. Simple, but one cable or port loses that device.</li>
+        <li><b>Linear:</b> devices with two-port embedded switches daisy-chained. A break isolates everything downstream.</li>
+        <li><b>Ring (DLR, MRP):</b> close the line into a loop. A supervisor blocks one port and opens it within milliseconds if the ring breaks.</li>
+        <li>Use <b>managed switches</b> with IGMP snooping so multicast I/O traffic only goes where it's wanted, plus VLANs and port diagnostics.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="modbus">
+      <h2>Modbus RTU on RS-485</h2>
+      <ul class="tight">
+        <li>One master polls each slave in turn: address, function code (03 = read holding registers), start register, count, CRC.</li>
+        <li>Wire as a daisy chain (not a star) with <b>120 Ω terminators at both ends</b> and bias resistors; shield grounded at one end.</li>
+        <li>All devices must match baud rate, parity and stop bits; every slave needs a unique address (1–247).</li>
+        <li>32-bit floats span two 16-bit registers, and vendors disagree on word order. A wrong order gives nonsense values.</li>
+        <li>Poll cycle grows with the number of devices and registers; slow baud rates add up fast.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="sec">
+      <h2>Segmentation and security</h2>
+      <ul class="tight">
+        <li>Use zones and conduits (ISA/IEC 62443): control network separate from the plant/business network, with a firewall and a DMZ for historians and remote access.</li>
+        <li>Lock down unused switch ports; no direct internet access; control USB and laptops.</li>
+        <li>Broadcast storms and malware scans can overwhelm PLC communication modules, which have little spare capacity.</li>
+        <li>Keep firmware current and back up configurations of switches and devices.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>IEC 61158 / 61784</td><td>Industrial communication networks (fieldbus profiles)</td></tr>
+          <tr><td>ODVA CIP specs</td><td>EtherNet/IP, DLR</td></tr>
+          <tr><td>IEC 61784-2 / PI specs</td><td>PROFINET, MRP (IEC 62439-2)</td></tr>
+          <tr><td>Modbus.org specs</td><td>Modbus application protocol, serial line (TIA/EIA-485)</td></tr>
+          <tr><td>ISA/IEC 62443</td><td>Industrial cybersecurity</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">I/O module faulted (connection timeout)</td><td>Cable, connector, switch port, power to the adapter, RPI too fast</td><td>Link LEDs; switch port counters</td></tr>
+          <tr><td class="sym">Intermittent drops, HMI freezes</td><td>Duplicate IP; multicast flooding; bad cable (CRC errors)</td><td>ARP table; switch diagnostics; cable tester</td></tr>
+          <tr><td class="sym">Modbus timeouts or CRC errors</td><td>Termination, bias, wiring polarity, baud/parity mismatch, duplicate addresses</td><td>Scope or serial analyser on the bus</td></tr>
+          <tr><td class="sym">Values look like garbage</td><td>Word or byte order; wrong register offset (0 vs 1 based); wrong data type</td><td>Read raw registers and decode by hand</td></tr>
+          <tr><td class="sym">Everything slows down at once</td><td>Broadcast storm, loop in an unmanaged switch, malware</td><td>Unplug new devices; check switch utilisation</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Pulling a network cable can drop I/O to its fault state and stop a process, or start things moving if outputs are configured to hold or go to a value. Know the fault states before you work on a live network, and coordinate with operations. Never plug unknown laptops or USB devices into control networks.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#2F9E5B"></i>Industrial Ethernet (green jacket, PROFINET often green)</li>
+        <li><i style="background:#3E86C9"></i>Plant / business network</li>
+        <li><i style="background:#8E6FC1"></i>RS-485 Modbus RTU</li>
+        <li><i style="background:#E2C25A"></i>Data packets</li>
+        <li><i style="background:#E0533A"></i>Fault</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="70" viewBox="0 0 200 70" aria-label="Communication link symbols">
+          <g stroke="currentColor" stroke-width="2" fill="none"><line x1="10" y1="20" x2="90" y2="20"/><circle cx="30" cy="20" r="3" fill="currentColor"/><circle cx="50" cy="20" r="3" fill="currentColor"/><circle cx="70" cy="20" r="3" fill="currentColor"/><line x1="110" y1="20" x2="190" y2="20" stroke-dasharray="8 3 2 3"/></g>
+          <g font-size="9" fill="currentColor" text-anchor="middle"><text x="50" y="45">data link (ISA-5.1)</text><text x="150" y="45">software / fieldbus</text></g>
+        </svg>
+        <p>P&amp;IDs show communication links as lines with small circles; network drawings show IP addresses, VLANs, switch ports and ring members.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Simplified traffic model: three EtherNet/IP connections, HMI polling and a Modbus RTU chain. Times shown in milliseconds. Figures are illustrative.</p>
+</div>

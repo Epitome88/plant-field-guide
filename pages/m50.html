@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rigging and Lifting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Millwright skills · Page 50</div>
+    <h1>Rigging and Lifting: Sling Angles, Center of Gravity and Capacity</h1>
+    <p class="lede">Moving a pump skid with an overhead crane is everyday millwright work, and the arithmetic matters. Sling tension rises fast as the angle flattens. A center of gravity that isn't centred puts more load on one leg and tilts the load. Chokers and bends cut a sling's capacity. This page rigs a skid in 3D: choose the hitch, sling length and size, shackles and a spreader bar, then lift and see every leg's tension and the tilt. Each job is a different load to rig safely.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#angle">Sling angle</a><a href="#cg">Center of gravity</a><a href="#hitch">Hitches</a><a href="#hw">Hardware</a><a href="#plan">Lift plan</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Rigging drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-77 -72 154 124" role="img" aria-label="Isometric view of a crane hook block lifting a pump-and-motor skid with a two-leg bridle or a spreader bar: slings with their angle marked, shackles on lifting lugs, the center of gravity marker, a tag line, and tension labels on each leg coloured by how close it is to its rated load."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New job</button>
+          <button class="btn" type="button" id="bLift">Lift it</button>
+          <button class="btn" type="button" id="bDown">Set it down</button>
+        </div>
+        <div class="cfg">
+          <span class="note">Rig</span>
+          <div class="seg" role="group" aria-label="Rigging"><button type="button" data-rg="br" aria-pressed="true">Two-leg bridle</button><button type="button" data-rg="sb" aria-pressed="false">Spreader bar</button></div>
+          <span class="note">Hitch</span>
+          <div class="seg" role="group" aria-label="Hitch"><button type="button" data-hc="v" aria-pressed="true">Vertical (to shackle)</button><button type="button" data-hc="c" aria-pressed="false">Choker</button><button type="button" data-hc="b" aria-pressed="false">Basket</button></div>
+        </div>
+        <div class="cfg">
+          <label for="L">Sling length</label><input type="range" id="L" min="4" max="16" step="0.5" value="6"><output id="LO">6 ft</output>
+          <label for="dL">Motor-end leg</label><input type="range" id="dL" min="-2" max="2" step="0.25" value="0"><output id="dLO">±0 ft</output>
+        </div>
+        <div class="cfg">
+          <label for="sl">Sling</label>
+          <select id="sl"><option value="3200">Web sling 2 in, 1-ply (3,200 lb vertical)</option><option value="2600">Round sling, purple (2,600 lb)</option><option value="5300" selected>Round sling, green (5,300 lb)</option><option value="8400">Round sling, yellow (8,400 lb)</option><option value="5200">Wire rope 1/2 in IWRC (5,200 lb)</option><option value="11200">Wire rope 3/4 in IWRC (11,200 lb)</option><option value="7100">Alloy chain 3/8 in Gr 80 (7,100 lb)</option></select>
+          <label for="sh">Shackles</label>
+          <select id="sh"><option value="4000">1/2 in (2 t / 4,000 lb)</option><option value="6500" selected>5/8 in (3.25 t / 6,500 lb)</option><option value="9500">3/4 in (4.75 t / 9,500 lb)</option></select>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Sling angle</span><b id="roA">—</b></div>
+          <div class="ro"><span>Leg tensions</span><b id="roT">—</b></div>
+          <div class="ro"><span>Tilt</span><b id="roTl">—</b></div>
+          <div class="ro"><span>Job</span><b id="roJ">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Load factor against sling angle chart with the current angle marked, a utilisation bar for each sling, shackle and the crane, and the lift log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="angle">
+      <h2>Sling angle</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Angle from horizontal</th><th>Load factor (1 / sin)</th><th>Each leg of a 2-leg lift</th></tr></thead>
+        <tbody>
+          <tr><td>90° (vertical)</td><td>1.000</td><td>50 % of the load</td></tr>
+          <tr><td>60°</td><td>1.155</td><td>58 %</td></tr>
+          <tr><td>45°</td><td>1.414</td><td>71 %</td></tr>
+          <tr><td>30°</td><td>2.000</td><td>100 %</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Below 30° the tension climbs steeply; most sites prohibit it. Aim for 60° or steeper. Quick check: tension = (share of load) × sling length ÷ height of the hook above the lug.</p>
+    </section>
+
+    <section class="card stack" id="cg">
+      <h2>Center of gravity</h2>
+      <ul class="tight">
+        <li>A freely hanging load turns until its CG is directly below the hook.</li>
+        <li>If the CG is closer to one lug, that leg carries more, and with equal slings the load tilts toward the heavy end.</li>
+        <li>Leg share for a 2-point lift: the leg nearer the CG carries (distance from the CG to the <i>other</i> lug) ÷ (distance between lugs).</li>
+        <li>Correct tilt with a shorter sling at the heavy end, an adjustable leg, or a spreader bar with the hook over the CG.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="hitch">
+      <h2>Hitches</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Hitch</th><th>Capacity vs vertical</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Vertical (eye to shackle)</td><td>100 %</td><td>Simplest; needs lugs or attachment points</td></tr>
+          <tr><td>Choker</td><td>About 75–80 % (at a choke angle of 120° or more)</td><td>Lower if the choke is pulled tighter; doesn't grip a smooth load well</td></tr>
+          <tr><td>Basket</td><td>Up to 200 % with vertical legs</td><td>Both legs share; still subject to the sling angle; the load can roll out</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Bending a wire rope around a small pin or edge also reduces its strength (D/d ratio). Protect slings from sharp edges with softeners.</p>
+    </section>
+
+    <section class="card stack" id="hw">
+      <h2>Hardware</h2>
+      <ul class="tight">
+        <li><b>Shackles:</b> rated working load stamped on the body; load in line with the bow, pin fully seated and moused or cotter-pinned.</li>
+        <li><b>Hooks:</b> safety latch closed; never tip-load.</li>
+        <li><b>Slings:</b> legible tag with WLL for each hitch; inspect before each use for cuts, broken wires, stretched links or heat damage. No tag, no lift.</li>
+        <li><b>Lugs:</b> designed for the direction of pull; side loading a lug or eye bolt cuts its capacity sharply.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="plan">
+      <h2>Lift plan</h2>
+      <ol class="steps">
+        <li><p>Know the weight (nameplate, drawing, or calculate) and where the CG is.</p></li>
+        <li><p>Add the rigging weight; check the crane's capacity at the radius.</p></li>
+        <li><p>Pick attachment points, hitch and sling angle; calculate each leg.</p></li>
+        <li><p>Select slings and hardware with margin over the calculated loads.</p></li>
+        <li><p>Clear the area, assign one signal person, use a tag line.</p></li>
+        <li><p>Lift a few inches, check balance and brakes, then continue.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ASME B30.9</td><td>Slings: ratings, inspection, removal criteria</td></tr>
+          <tr><td>ASME B30.26</td><td>Rigging hardware: shackles, hooks, eye bolts</td></tr>
+          <tr><td>ASME B30.2 / B30.17</td><td>Overhead cranes</td></tr>
+          <tr><td>OSHA 1910.184</td><td>Slings in general industry</td></tr>
+          <tr><td>ASME P30.1</td><td>Lift planning</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>What happens</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Short slings, flat angle</td><td>Leg tension doubles at 30° and keeps climbing</td><td>Longer slings or a spreader bar</td></tr>
+          <tr><td class="sym">Assuming the CG is in the middle</td><td>One leg overloaded; load tilts or swings</td><td>Find the CG; adjust leg lengths</td></tr>
+          <tr><td class="sym">Using vertical ratings for a choker</td><td>Sling overloaded by 25 % or more</td><td>Use the choker rating on the tag</td></tr>
+          <tr><td class="sym">Undersized shackle</td><td>The weakest link fails first</td><td>Rate every component for its leg load</td></tr>
+          <tr><td class="sym">Side-loading eye bolts</td><td>Capacity drops sharply; bolt bends or breaks</td><td>Shoulder eye bolts in line, or a spreader</td></tr>
+          <tr><td class="sym">Standing under the load</td><td>No margin if anything fails</td><td>Stay clear; guide it with a tag line</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Ratings on this page are generic, illustrative numbers. Always use the rated loads on the actual sling tags and hardware markings, the crane's load chart, and your site's lift plan requirements. Critical lifts need a written plan and a qualified rigger.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#2F9E5B"></i>Leg under 80 % of WLL</li>
+        <li><i style="background:#E2C25A"></i>80–100 %</li>
+        <li><i style="background:#C8362A"></i>Overloaded</li>
+        <li><i style="background:#2A3036"></i>CG marker</li>
+      </ul>
+      <div class="pid">
+        <svg width="80" height="70" viewBox="0 0 80 70" aria-label="Center of gravity symbol">
+          <circle cx="40" cy="35" r="20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M40 15 A20 20 0 0 1 60 35 L40 35 Z" fill="currentColor"/><path d="M40 55 A20 20 0 0 1 20 35 L40 35 Z" fill="currentColor"/>
+        </svg>
+        <p>The center of gravity symbol used on equipment drawings and load labels.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 2D statics model of a freely hanging load. Sling and hardware ratings shown are illustrative only.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=4.0;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+initSvg(null);
+CO={L:-70,R:72,top:-64,bot:42,gap:11.5};
+const JOBS=[
+{n:'Pump skid P-210',W:6800,a:4,c:0.67,d:1.2,note:'CG is 8 in toward the motor end.'},
+{n:'Gearbox from the conveyor drive',W:3400,a:1.5,c:0,d:0.8,note:'Lugs only 3 ft apart.'},
+{n:'Heat exchanger tube bundle',W:5600,a:6,c:-1.2,d:0.5,note:'Long and light at one end: CG 14 in toward the tubesheet end (the left).'},
+{n:'Fan and motor skid',W:8800,a:3.5,c:1.0,d:1.5,note:'Heavy motor end: CG 12 in toward the motor.'},
+{n:'125 hp motor',W:2100,a:1.2,c:0.3,d:0.9,note:'Two lifting eyes on top.'}];
+const S={j:0,rg:'br',hc:'v',L:6,dL:0,sl:5300,sh:6500,lifted:0,up:false,log:[],res:null,done:false,tries:0,t:0};
+PARTS=[
+{n:1,name:'Crane hook and block',c:'#E2C25A',a:()=>hookP(1.4),does:'Carries the total load. Safety latch closes the throat.',fails:'Tip-loading, latch missing or bent, throat opening stretched.',tip:'Centre the hook over the CG before taking the weight.',spec:'Crane rated 10,000 lb at this radius.'},
+{n:2,name:'Master link / top shackle',c:'#C9A227',a:()=>hookP(-0.4),does:'Gathers the sling legs onto the hook.',fails:'—',tip:'Each leg must sit in the bowl of the hook or master link, not on the tip.',spec:'—'},
+{n:3,name:'Sling leg 1 (pump end)',c:'#3E86C9',a:()=>legMid(0),does:'Carries its share of the load along its own line.',fails:'Cuts on sharp edges, overload, heat damage.',tip:'Leg tension = share × length ÷ height.',spec:'Tagged with vertical, choker and basket ratings.'},
+{n:4,name:'Sling leg 2 (motor end)',c:'#3E86C9',a:()=>legMid(1),does:'The leg nearer the CG carries more.',fails:'—',tip:'Shortening this leg levels a load whose CG is toward this end.',spec:'—'},
+{n:5,name:'Shackles on the lugs',c:'#C9A227',a:()=>lugP(0),does:'Join the sling eyes to the lifting lugs.',fails:'Undersized; pin not seated; side loaded.',tip:'The smallest rated component sets the limit.',spec:'Screw-pin anchor shackles.'},
+{n:6,name:'Lifting lugs',c:'#8E99A4',a:()=>lugP(1),does:'Designed attachment points on the skid.',fails:'Side loading or pulling at an angle they weren\'t designed for.',tip:'Use only marked lifting points.',spec:'—'},
+{n:7,name:'The load',c:'#4E7DB0',a:()=>bodyP(),does:'Skid with the equipment on it.',fails:'Loose parts that can fall; unknown weight.',tip:'Weigh it or take it from the nameplate or drawing, then add rigging.',spec:'—'},
+{n:8,name:'Center of gravity',c:'#2A3036',a:()=>cgP(),does:'Where the weight acts. The hanging load turns until this is under the hook.',fails:'Assumed centred when it isn\'t.',tip:'Motor end of a pump skid is usually the heavy end.',spec:'—'},
+{n:9,name:'Spreader bar',c:'#E08A2A',a:()=>S.rg==='sb'?barP():hookP(-3),does:'Holds the lower legs vertical so they pull straight up on the lugs.',fails:'Bar rating exceeded; top legs too flat.',tip:'Great for wide loads and lugs that can\'t take side load.',spec:'8 ft, 150 lb, rated 10,000 lb.'},
+{n:10,name:'Tag line',c:'#C9A227',a:()=>tagP(),does:'Lets a person control swing from a safe distance.',fails:'—',tip:'Never wrap it around your hand; never stand under the load.',spec:'—'}
+];
+// ---------- statics ----------
+const J=()=>JOBS[S.j];
+const rot=(p,th)=>[p[0]*Math.cos(th)-p[1]*Math.sin(th),p[0]*Math.sin(th)+p[1]*Math.cos(th)];
+function solve(){const j=J();const a=j.a,sb=S.rg==='sb';const Lb=sb?8/2:a;const top=sb?[[-Lb,2.2],[Lb,2.2]]:[[-a,0],[a,0]];const L1=S.L,L2=S.L+S.dL;
+  const cg=[j.c,-j.d];
+  const hookAt=th=>{const P1=rot(top[0],th),P2=rot(top[1],th);const dx=P2[0]-P1[0],dy=P2[1]-P1[1],D=Math.hypot(dx,dy);if(D>L1+L2-1e-6)return null;
+    const A=(L1*L1-L2*L2+D*D)/(2*D),h=Math.sqrt(Math.max(0,L1*L1-A*A));const mx=P1[0]+A*dx/D,my=P1[1]+A*dy/D;const H1=[mx-h*dy/D,my+h*dx/D],H2=[mx+h*dy/D,my-h*dx/D];return H1[1]>H2[1]?H1:H2;};
+  const f=th=>{const H=hookAt(th);if(!H)return NaN;const C=rot(cg,th);return H[0]-C[0];};
+  let lo=-1.2,hi=1.2,flo=f(lo),fhi=f(hi);let th=0;
+  if(isNaN(flo)||isNaN(fhi)||flo*fhi>0){th=0;}else{for(let i=0;i<60;i++){const m=(lo+hi)/2,fm=f(m);if(fm*flo>0){lo=m;flo=fm;}else hi=m;}th=(lo+hi)/2;}
+  const H=hookAt(th);if(!H)return {bad:'Slings too short to reach the hook.'};
+  const P1=rot(top[0],th),P2=rot(top[1],th);const u1=[P1[0]-H[0],P1[1]-H[1]],u2=[P2[0]-H[0],P2[1]-H[1]];const n1=Math.hypot(...u1),n2=Math.hypot(...u2);u1[0]/=n1;u1[1]/=n1;u2[0]/=n2;u2[1]/=n2;
+  const Wt=j.W+(sb?150:0);const det=u1[0]*u2[1]-u1[1]*u2[0];const T1=(0*u2[1]-(-Wt)*u2[0])/det,T2=(u1[0]*(-Wt)-u1[1]*0)/det;
+  const ang1=Math.asin(Math.abs(u1[1]))*180/Math.PI,ang2=Math.asin(Math.abs(u2[1]))*180/Math.PI;
+  let D1=null,D2=null;if(sb){const C=rot(cg,th);const x1=rot([-a,0],th)[0],x2=rot([a,0],th)[0];D2=j.W*(C[0]-x1)/(x2-x1);D1=j.W-D2;}
+  return {th,H,P1,P2,T1,T2,ang1,ang2,D1,D2,top,cg,sb};}
+function caps(){const mult={v:1,c:0.75,b:2}[S.hc];return {sling:S.sl*mult,sh:S.sh,crane:10000};}
+wireUI();legend();
+seg('data-rg',v=>{S.rg=v;S.up=false;});seg('data-hc',v=>{S.hc=v;});
+['L','dL'].forEach(id=>$(id).addEventListener('input',()=>{S.L=+$('L').value;S.dL=+$('dL').value;$('LO').textContent=S.L+' ft';$('dLO').textContent=(S.dL>0?'+':S.dL<0?'':'±')+S.dL+' ft';S.up=false;}));
+$('sl').addEventListener('change',()=>{S.sl=+$('sl').value;});$('sh').addEventListener('change',()=>{S.sh=+$('sh').value;});
+function newJob(i){S.j=i!=null?i:(S.j+1+Math.floor(Math.random()*(JOBS.length-1)))%JOBS.length;S.up=false;S.lifted=0;S.done=false;S.tries=0;const j=J();S.log=[`Job: ${j.n}, ${j.W.toLocaleString()} lb. Lugs ${(2*j.a).toFixed(0)} ft apart. ${j.note} Crane: 10,000 lb at this radius.`];}
+window.__rj=i=>newJob(i);
+$('bNew').addEventListener('click',()=>newJob());
+const addLog=m=>{S.log.push(m);if(S.log.length>7)S.log.shift();};
+$('bLift').addEventListener('click',()=>{const R=solve();S.tries++;if(R.bad){addLog('✘ '+R.bad);return;}const C=caps();const j=J();const prob=[];
+  const legs=[R.T1,R.T2];legs.forEach((T,i)=>{if(T>C.sling)prob.push(`leg ${i+1} sling at ${T.toFixed(0)} lb > ${C.sling.toFixed(0)} lb (${{v:'vertical',c:'choker',b:'basket'}[S.hc]} rating)`);});
+  const shl=R.sb?[R.D1,R.D2]:legs;shl.forEach((T,i)=>{if(T>C.sh)prob.push(`lug ${i+1} shackle at ${T.toFixed(0)} lb > ${C.sh} lb`);});
+  if(Math.min(R.ang1,R.ang2)<30)prob.push(`sling angle ${Math.min(R.ang1,R.ang2).toFixed(0)}° is under 30°`);
+  const tot=j.W+(R.sb?150:0)+120;if(tot>C.crane)prob.push(`total ${tot.toLocaleString()} lb over the crane's 10,000 lb`);
+  const tilt=Math.abs(R.th*180/Math.PI);
+  if(prob.length){addLog('✘ Lift stopped: '+prob.join('; ')+'.');S.up=false;return;}
+  S.up=true;if(tilt>3){addLog(`⚠ Load came up tilted ${tilt.toFixed(1)}° toward the ${R.th<0?'right (motor)':'left'} end. Set it down and adjust the leg lengths or the hook position.`);return;}
+  S.done=true;addLog(`✔ Clean lift: legs ${R.T1.toFixed(0)} / ${R.T2.toFixed(0)} lb at ${R.ang1.toFixed(0)}° / ${R.ang2.toFixed(0)}°, tilt ${tilt.toFixed(1)}°. ${S.tries===1?'First try.':S.tries+' tries.'}`);});
+$('bDown').addEventListener('click',()=>{S.up=false;});
+newJob(0);
+// ---------- geometry for drawing ----------
+let GEO=null;
+function place(){const R=solve();if(R.bad){GEO=null;return;}const j=J();const th=R.th;
+  const body=[[-j.a-0.6,-0.25],[j.a+0.6,-0.25],[j.a+0.6,-2*j.d-0.3],[-j.a-0.6,-2*j.d-0.3]].map(p=>rot(p,th));
+  const zmin=Math.min(...body.map(p=>p[1]));const lift=S.lifted;const Zh=-zmin+lift+0.1;
+  const W=p=>[p[0]-R.H[0],p[1]-R.H[1]+0]; // relative to hook
+  const toW=p=>[p[0]-R.H[0],0,p[1]-R.H[1]+Zh+R.H[1]-0];
+  // simpler: world = rotated point shifted so hook at (0,Zh+R.H[1]-?)
+  const hz=Zh+(R.H[1]-zmin)-(-zmin)-0;
+  const sh=[-R.H[0],Zh-zmin+zmin]; // x shift, z shift
+  const X=p=>[p[0]-R.H[0],0,p[1]-zmin+lift+0.1];
+  GEO={R,th,X,j,body};}
+const hookP=dz=>{if(!GEO)return [0,0,10];const h=GEO.X(GEO.R.H);return [h[0],0,h[2]+dz];};
+const legMid=i=>{if(!GEO)return [0,0,5];const h=GEO.X(GEO.R.H),p=GEO.X(i?GEO.R.P2:GEO.R.P1);return [(h[0]+p[0])/2,0,(h[2]+p[2])/2];};
+const lugP=i=>{if(!GEO)return [0,0,2];return GEO.X(rot([i?GEO.j.a:-GEO.j.a,0],GEO.th));};
+const bodyP=()=>{if(!GEO)return [0,0,1];return GEO.X(rot([-GEO.j.a*0.5,-GEO.j.d],GEO.th)).map((v,i)=>i===1?1.2:v);};
+const cgP=()=>{if(!GEO)return [0,0,1];const p=GEO.X(rot([GEO.j.c,-GEO.j.d],GEO.th));return [p[0],1.21,p[2]];};
+const barP=()=>{if(!GEO)return [0,0,4];return GEO.X(rot([0,2.2],GEO.th));};
+const tagP=()=>{if(!GEO)return [0,0,1];const p=GEO.X(rot([-GEO.j.a-0.6,-GEO.j.d],GEO.th));return [p[0]-2,2,0.6];};
+function step(dt){S.t+=dt;S.lifted+=((S.up?1.5:0)-S.lifted)*Math.min(1,dt*2);place();}
+// rotated prism in x-z plane, y from -w..w
+function prism(pts,w,cols){const F=pts.map(p=>[p[0],w,p[2]]),B=pts.map(p=>[p[0],-w,p[2]]);let s='';
+  // sides: for each edge, face; draw back to front by mean x+y+z
+  const faces=[];for(let i=0;i<pts.length;i++){const k=(i+1)%pts.length;const q=[B[i],B[k],F[k],F[i]];const ex=pts[k][0]-pts[i][0],ez=pts[k][2]-pts[i][2];const nx=ez,nz=-ex;faces.push({q,v:nx+nz,c:nz>Math.abs(nx)?cols[0]:cols[1]});}
+  faces.filter(f=>f.v>0).forEach(f=>s+=polyS(f.q,`fill="${f.c}" ${ES}`));s+=polyS(F,`fill="${cols[2]}" ${ES}`);return s;}
+function draw(){if(!GEO){$('dyn').innerHTML='';return;}let g='';const {R,th,X,j}=GEO;const C=caps();
+  g+=polyS([[-14,-4,0],[14,-4,0],[14,5,0],[-14,5,0]],`fill="currentColor" opacity=".06"`);
+  // load: skid base, pump, motor
+  const P=(x,z)=>X(rot([x,z],th));
+  const box=(x0,x1,z0,z1)=>[P(x0,z0),P(x1,z0),P(x1,z1),P(x0,z1)];
+  g+=part(7,prism(box(-j.a-0.6,j.a+0.6,-2*j.d-0.3,-2*j.d+0.1),1.3,['#8E99A4','#5B6670','#6E7F90'])+prism(box(-j.a-0.3,(j.c>=0?0.1:-0.4)*j.a,-2*j.d+0.1,-0.4),0.9,['#6E9BC9','#3D6A99','#4E7DB0'])+prism(box((j.c>=0?0.15:-0.35)*j.a,j.a+0.3,-2*j.d+0.1,-0.3),1.0,['#5D8BBB','#2E5C88','#3D6A99']));
+  // CG
+  const cg=X(rot([j.c,-j.d],th));g+=part(8,polyS(circ(cg[0],cg[2],0.35,16).map(p=>[p[0],1.32,p[2]]),`fill="#F4F4F2" stroke="#2A3036" stroke-width=".6"`)+polyS([[cg[0],1.33,cg[2]],[cg[0],1.33,cg[2]+0.35],[cg[0]+0.35,1.33,cg[2]]],`fill="#2A3036"`)+polyS([[cg[0],1.33,cg[2]],[cg[0],1.33,cg[2]-0.35],[cg[0]-0.35,1.33,cg[2]]],`fill="#2A3036"`));
+  // lugs + shackles
+  const lug=[P(-j.a,0),P(j.a,0)];
+  g+=part(6,lug.map(p=>boxS(p[0]-0.15,p[0]+0.15,-0.3,0.3,p[2]-0.5,p[2],['#A3ADB7','#5B6670','#8E99A4'])).join(''));
+  const util=(T,cap)=>T>cap?'#C8362A':T>0.8*cap?'#E2C25A':'#2F9E5B';
+  const shL=R.sb?[R.D1,R.D2]:[R.T1,R.T2];
+  g+=part(5,lug.map((p,i)=>polyS(circ(p[0],p[2]+0.25,0.28,12).map(q=>[q[0],0.32,q[2]]),`fill="none" stroke="${util(shL[i],C.sh)}" stroke-width="1.6"`)).join(''));
+  const H=X(R.H);
+  // spreader
+  if(R.sb){const b1=X(R.P1),b2=X(R.P2);g+=part(9,`<path d="${path3([b1,b2])}" stroke="#E08A2A" stroke-width="5" stroke-linecap="round"/>`+`<path d="${path3([b1,lug[0]])}" stroke="${util(R.D1,C.sling)}" stroke-width="1.8"/><path d="${path3([b2,lug[1]])}" stroke="${util(R.D2,C.sling)}" stroke-width="1.8"/>`);}
+  else g+=part(9,'');
+  const t1=R.sb?X(R.P1):lug[0],t2=R.sb?X(R.P2):lug[1];
+  g+=part(3,`<path d="${path3([H,t1])}" stroke="${util(R.T1,C.sling)}" stroke-width="2.4"/>`+tYp((H[0]+t1[0])/2-1.2,0,(H[2]+t1[2])/2,R.T1.toFixed(0)+' lb',2.2,util(R.T1,C.sling),'end'));
+  g+=part(4,`<path d="${path3([H,t2])}" stroke="${util(R.T2,C.sling)}" stroke-width="2.4"/>`+tYp((H[0]+t2[0])/2+1.2,0,(H[2]+t2[2])/2,R.T2.toFixed(0)+' lb',2.2,util(R.T2,C.sling),'start'));
+  // angle label
+  g+=tYp(t1[0]+1.6,0,t1[2]+0.5,R.ang1.toFixed(0)+'°',2,'#2A3036');
+  g+=part(2,polyS(circ(H[0],H[2]+0.3,0.35,12).map(q=>[q[0],0,q[2]]),`fill="none" stroke="#C9A227" stroke-width="1.6"`));
+  g+=part(1,`<path d="${path3([[H[0],0,H[2]+0.6],[H[0],0,H[2]+1.2]])}" stroke="#5B6670" stroke-width="2"/>`+boxS(H[0]-0.8,H[0]+0.8,-0.6,0.6,H[2]+1.2,H[2]+2.8,['#E2C25A','#B08D1C','#C9A227'])+`<path d="${path3([[H[0],0,H[2]+2.8],[H[0],0,H[2]+6]])}" stroke="#5B6670" stroke-width="1.2" stroke-dasharray="2 1"/>`);
+  // plumb line from hook
+  g+=`<path d="${path3([[H[0],0,H[2]],[H[0],0,0.05]])}" stroke="#8E99A4" stroke-width=".6" stroke-dasharray="3 3"/>`;
+  const tg=tagP();const end=X(rot([-j.a-0.6,-j.d],th));g+=part(10,`<path d="${path3([end,[end[0]-2,2.5,end[2]*0.5],[tg[0],tg[1],0.1]])}" fill="none" stroke="#C9A227" stroke-width="1"/>`);
+  $('dyn').innerHTML=g;}
+// ---------- chart ----------
+function chart(){const R=solve();let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  const x0=40,x1=260,y0=20,y1=170;const lx=a=>x0+(a-15)/(90-15)*(x1-x0),ly=f=>y1-(Math.min(4,f)-1)/3*(y1-y0);
+  g+=`<text x="${x0}" y="12" font-weight="700">Load factor vs sling angle</text><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="none" stroke="#A3ADB7"/>`;
+  g+=`<rect x="${x0}" y="${y0}" width="${lx(30)-x0}" height="${y1-y0}" fill="#C8362A" opacity=".1"/><text x="${x0+4}" y="${y1-6}" font-size="7.5" fill="#C8362A">&lt; 30°</text>`;
+  let d='';for(let a=15;a<=90;a++)d+=(d?'L':'M')+lx(a).toFixed(1)+','+ly(1/Math.sin(a*Math.PI/180)).toFixed(1);g+=`<path d="${d}" fill="none" stroke="#2A5F8F" stroke-width="2"/>`;
+  [30,45,60,90].forEach(a=>g+=`<text x="${lx(a)}" y="${y1+11}" text-anchor="middle" font-size="7.5">${a}°</text>`);[1,2,3,4].forEach(f=>g+=`<text x="${x0-4}" y="${ly(f)+3}" text-anchor="end" font-size="7.5">${f}×</text>`);
+  if(!R.bad){[[R.ang1,'1'],[R.ang2,'2']].forEach(([a,l])=>{if(a>=15)g+=`<circle cx="${lx(a)}" cy="${ly(1/Math.sin(a*Math.PI/180))}" r="4" fill="#C8362A"/><text x="${lx(a)+6}" y="${ly(1/Math.sin(a*Math.PI/180))-4}" font-size="8">${l}</text>`;});}
+  // utilisation bars
+  const C=caps();const bx=300;g+=`<text x="${bx}" y="12" font-weight="700">Capacity used</text>`;
+  if(!R.bad){const rows=[['Sling leg 1',R.T1,C.sling],['Sling leg 2',R.T2,C.sling],['Shackle 1',R.sb?R.D1:R.T1,C.sh],['Shackle 2',R.sb?R.D2:R.T2,C.sh],['Crane',J().W+(R.sb?150:0)+120,C.crane]];
+    rows.forEach((r,i)=>{const y=26+i*26,u=r[1]/r[2];g+=`<text x="${bx}" y="${y+8}" font-size="8.5">${r[0]}</text><rect x="${bx+86}" y="${y}" width="150" height="11" fill="#ECEEF0" stroke="#A3ADB7"/><rect x="${bx+86}" y="${y}" width="${Math.min(150,150*u)}" height="11" fill="${u>1?'#C8362A':u>0.8?'#E2C25A':'#2F9E5B'}"/><text x="${bx+240}" y="${y+9}" font-size="8">${(u*100).toFixed(0)}%</text><text x="${bx+86}" y="${y+21}" font-size="7" opacity=".7">${r[1].toFixed(0)} / ${r[2].toFixed(0)} lb</text>`;});
+    g+=`<text x="${bx}" y="164" font-size="8.5">Tilt ${Math.abs(R.th*180/Math.PI).toFixed(1)}° · hitch ${{v:'vertical',c:'choker ×0.75',b:'basket ×2'}[S.hc]}</text>`;}
+  else g+=`<text x="${bx}" y="40" fill="#C8362A">${R.bad}</text>`;
+  g+=`<text x="8" y="200" font-weight="700">Lift log</text>`;let yy=214;
+  const wrap=(s,n)=>{const out=[];let line='';s.split(' ').forEach(w=>{if((line+' '+w).length>n){out.push(line);line=w;}else line=line?line+' '+w:w;});if(line)out.push(line);return out;};
+  const lines=[];S.log.forEach(m=>wrap(m,102).forEach(l=>lines.push(l)));lines.slice(-7).forEach(l=>{g+=`<text x="8" y="${yy}" font-size="8.5">${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`;yy+=11;});
+  $('chart').innerHTML=g+'</g>';}
+// ---------- ui ----------
+function ui(){const R=solve();const C=caps();if(R.bad){$('roA').textContent='—';$('roT').textContent='—';$('roTl').textContent='—';}else{$('roA').textContent=R.ang1.toFixed(0)+'° / '+R.ang2.toFixed(0)+'°';$('roT').textContent=R.T1.toFixed(0)+' / '+R.T2.toFixed(0)+' lb';$('roTl').textContent=Math.abs(R.th*180/Math.PI).toFixed(1)+'°';}
+  $('roJ').textContent=J().n.split(' ').slice(0,2).join(' ')+(S.done?' ✔':'');
+  const n=[];let cls='ok';if(R.bad){cls='warn';n.push(R.bad);}else{const over=Math.max(R.T1,R.T2)>C.sling||Math.max(...(R.sb?[R.D1,R.D2]:[R.T1,R.T2]))>C.sh;if(over||Math.min(R.ang1,R.ang2)<30)cls='warn';
+    n.push(S.done?'Clean lift. Press New job for a different load.':over?'A sling or shackle is over its rating: longer slings, a bigger sling, the right hitch, or a spreader bar.':Math.min(R.ang1,R.ang2)<30?'Sling angle under 30°: lengthen the slings or use a spreader bar.':Math.abs(R.th)>0.05?'It will hang tilted: shorten the leg at the heavy end.':'Looks good on paper. Lift it.');}
+  setStatus(n,cls);}
+startLoop(step,draw,chart,ui,1);
+select(8,false);
+})();
+
+</script>
+</body>
+</html>

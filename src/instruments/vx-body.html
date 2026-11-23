@@ -1,0 +1,193 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Flow · Page 12</div>
+    <h1>Vortex Flowmeter</h1>
+    <p class="lede">A flanged vortex meter cut in half, with a horizontal slice through the flow to show the vortex street. A bluff bar across the pipe sheds vortices from alternate sides, at a frequency proportional to velocity. A sensor counts them. Change the fluid and velocity to find where the meter works, and where it stops.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#k">Strouhal and K-factor</a><a href="#signal">Sensor signal</a><a href="#limits">Limits</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-112 -122 250 210" role="img" aria-label="Isometric half-section of a vortex flowmeter with 11 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <label for="fluid">Fluid <select id="fluid">
+            <option value="w" selected>Water, 20 °C</option>
+            <option value="lo">Light oil (30 cP)</option>
+            <option value="vo">Viscous oil (300 cP)</option>
+            <option value="st">Saturated steam, 150 psig</option>
+            <option value="air">Air, 100 psig</option>
+          </select></label>
+          <label for="pipe">Size <select id="pipe"><option value="2.067">2 in</option><option value="3.068">3 in</option><option value="4.026" selected>4 in</option><option value="6.065">6 in</option></select></label>
+        </div>
+        <label for="v">Velocity in the meter</label>
+        <div class="ctl-row"><input id="v" type="range" min="0" max="30" step="0.1" value="8"><b class="result" id="vV">—</b></div>
+        <div class="cfg">
+          <label for="fault">Condition <select id="fault">
+            <option value="ok" selected>Correct installation</option>
+            <option value="vib">Pipe vibration (pump at 30 Hz)</option>
+            <option value="gask">Gasket protruding into the bore</option>
+            <option value="puls">Pulsating flow</option>
+          </select></label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Shedding frequency</span><b id="roF">—</b></div>
+          <div class="ro"><span>Reynolds number</span><b id="roRe">—</b></div>
+          <div class="ro"><span>Actual flow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Indicated flow</span><b id="roI">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 5 of 11</div>
+          <h2 id="dName">Shedder bar</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A bluff body blocks part of the flow.</b> The shedder bar <button class="ref" data-p="5" type="button">5</button> spans the pipe. Its sharp upstream edges make the flow separate cleanly.</p></li>
+        <li><p><b>Vortices peel off, side to side.</b> Above a minimum Reynolds number, vortices form behind the bar alternately on each side: the vortex street <button class="ref" data-p="9" type="button">9</button>, the same thing that makes flags flutter.</p></li>
+        <li><p><b>Frequency follows velocity.</b> Each vortex creates a small alternating pressure. The number of vortices per second is directly proportional to velocity.</p></li>
+        <li><p><b>A sensor counts them.</b> The pressure swings push a sensor wing <button class="ref" data-p="4" type="button">4</button> back and forth. A piezoelectric sensor <button class="ref" data-p="3" type="button">3</button> turns that into an AC signal.</p></li>
+        <li><p><b>Pulses become flow.</b> The transmitter <button class="ref" data-p="1" type="button">1</button> filters the signal, counts the frequency and divides by the K-factor to get volumetric flow.</p></li>
+      </ol>
+      <p class="note">No moving parts and no impulse lines. Vortex meters are widely used on steam, gases and clean liquids. Multivariable models add a temperature sensor <button class="ref" data-p="11" type="button">11</button> to calculate steam mass flow.</p>
+    </section>
+
+    <section class="card stack" id="k">
+      <h2>Strouhal number and K-factor</h2>
+      <div class="eq">f = St · v / d<br>Q = v · A<br>K = f / Q = St / (d · A) &nbsp;(pulses per unit volume)<br>Re = ρ v D / μ</div>
+      <svg id="stChart" viewBox="0 0 320 130" width="100%" style="max-width:420px" role="img" aria-label="Strouhal number versus Reynolds number"></svg>
+      <ul class="tight">
+        <li><b>d</b> is the shedder width (about a quarter of the bore), <b>A</b> the bore area.</li>
+        <li>The Strouhal number St is nearly constant (about 0.2–0.27, depending on shape) above a Reynolds number of roughly 20,000. That is the linear range, where K is a constant.</li>
+        <li>The factory measures K on a flow rig and stamps it on the tag. It does not change with density, viscosity or temperature in the linear range, which makes vortex meters stable over years.</li>
+        <li>This page uses St = 0.21 and d = 0.26 D, so the K-factors are typical but not any specific meter's.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="signal">
+      <h2>Sensor signal</h2>
+      <svg id="wave" viewBox="0 0 560 150" width="100%" role="img" aria-label="Sensor signal with trigger level"></svg>
+      <p class="note">The sensor sees a near-sine wave at the shedding frequency. Its amplitude grows with ρv² (dynamic pressure), so it is tiny for low-density gases at low velocity. The transmitter only counts cycles that cross its trigger level, and band-pass filters around the expected frequency. Pipe vibration at a similar frequency, with no flow, can be counted as flow if the trigger level is set too low.</p>
+    </section>
+
+    <section class="card stack" id="limits">
+      <h2>Operating limits</h2>
+      <ul class="tight">
+        <li><b>Minimum Reynolds number:</b> below about 10,000–20,000 shedding becomes irregular, and below about 5,000 it stops. Viscous liquids often never reach it.</li>
+        <li><b>Minimum velocity:</b> the signal must be strong enough, roughly ρv² above a threshold. Liquids need about 1 ft/s; steam and gas need roughly 10–20 ft/s or more.</li>
+        <li><b>Maximum velocity:</b> liquids about 25 ft/s (cavitation, erosion); gases about 250 ft/s.</li>
+        <li><b>Cavitation:</b> liquids need enough back pressure. A common rule is P<sub>downstream</sub> ≥ 2.9·ΔP + 1.3·P<sub>vapor</sub>.</li>
+        <li><b>Low-flow cutoff:</b> below the minimum, the transmitter forces the reading to zero. Turndown is typically 10:1 to 30:1 depending on fluid.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Accuracy, liquids</td><td class="m">±0.65–1 % of rate</td></tr>
+          <tr><td>Accuracy, gas/steam</td><td class="m">±1–1.35 % of rate</td></tr>
+          <tr><td>Repeatability</td><td class="m">±0.1–0.2 %</td></tr>
+          <tr><td>Turndown</td><td class="m">≈ 10:1 to 30:1</td></tr>
+          <tr><td>Process temperature</td><td class="m">up to ≈ 400 °C</td></tr>
+          <tr><td>Body styles</td><td class="m">wafer, flanged, dual-sensor, reducer</td></tr>
+          <tr><td>Outputs</td><td class="m">4–20 mA, pulse, HART, fieldbus</td></tr>
+          <tr><td>Pressure loss</td><td class="m">≈ 2 velocity heads</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Calibration and verification</h2>
+      <ul class="tight">
+        <li>The K-factor comes from the factory flow calibration. Enter it, the mating pipe ID and the process fluid exactly as on the tag and datasheet.</li>
+        <li>Field verification uses an internal or external signal generator to inject a known frequency and confirm the transmitter output.</li>
+        <li>The sensor can often be replaced without breaking the process seal; the K-factor stays with the meter body.</li>
+        <li>Check the low-flow cutoff and trigger (filter) settings after installation, with the line full and no flow, to make sure vibration is not being counted.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Straight run:</b> typically 10–35 diameters upstream depending on what is upstream, and 5 downstream. Put control valves downstream.</li>
+        <li><b>Size by velocity, not line size.</b> Vortex meters are often one or two sizes smaller than the line, with reducers, to stay above the minimum velocity.</li>
+        <li><b>Gaskets and alignment:</b> center the meter and keep gaskets out of the bore. Anything upstream that disturbs the flow shifts K.</li>
+        <li><b>Liquids:</b> keep the pipe full; mount so air does not collect at the sensor.</li>
+        <li><b>Steam and gas:</b> orient as the manufacturer recommends so condensate drains and the electronics stay cool.</li>
+        <li><b>Vibration:</b> support the pipe on both sides of the meter; avoid mounting right next to pumps and compressors.</li>
+      </ul>
+      <p class="warnbox">Vortex meters are common on steam. Never remove one, or its sensor if the design does not allow it under pressure, without isolating, venting and cooling the line.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reads flow with no flow</td><td>Pipe vibration or pump noise counted as vortices</td><td>Raise the trigger level or filter; add pipe supports; check with the line isolated</td></tr>
+          <tr><td class="sym">Drops to zero at low flow</td><td>Below minimum velocity or Reynolds number; low-flow cutoff</td><td>Compare actual velocity to the meter's minimum; consider a smaller meter</td></tr>
+          <tr><td class="sym">Reads high or low by a fixed percent</td><td>Wrong K-factor, wrong mating pipe ID, protruding gasket, upstream disturbance</td><td>Check configuration against the tag; inspect gaskets and straight run</td></tr>
+          <tr><td class="sym">Erratic on liquids at high flow</td><td>Cavitation from low back pressure</td><td>Check downstream pressure against the cavitation rule; move the meter upstream of valves</td></tr>
+          <tr><td class="sym">Steam mass flow wrong</td><td>Density not compensated, wet steam</td><td>Use a multivariable meter or pressure/temperature compensation; check steam quality</td></tr>
+          <tr><td class="sym">No signal</td><td>Failed sensor, cable, or coated shedder</td><td>Run the signal simulator test; inspect the sensor</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, pipe, shedder</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+        <li><i style="background:#F07C1B"></i>Sensor</li>
+        <li><i style="background:#E8F2FB;border-color:#3E86C9"></i>Vortices</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="180" height="90" viewBox="0 0 180 90" aria-label="Vortex flowmeter FT 112">
+          <line x1="0" y1="72" x2="66" y2="72" stroke="currentColor" stroke-width="2"/><line x1="114" y1="72" x2="180" y2="72" stroke="currentColor" stroke-width="2"/>
+          <rect x="66" y="60" width="48" height="24" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M80,66 q5,6 0,12 M90,66 q-5,6 0,12 M100,66 q5,6 0,12" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <line x1="90" y1="60" x2="90" y2="50" stroke="currentColor" stroke-width="1.3"/>
+          <circle cx="90" cy="28" r="22" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="90" y="26" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="currentColor">FT</text>
+          <text x="90" y="40" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">112</text>
+        </svg>
+        <p>Tagged <b>FE/FT</b> like other flowmeters. Symbols for the element vary by drawing standard; many sites simply annotate "VORTEX".</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic flanged vortex meter. Strouhal number, shedder ratio, signal threshold and fault effects are illustrative; check the manufacturer's data.</p>
+</div>

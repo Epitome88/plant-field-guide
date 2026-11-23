@@ -1,0 +1,155 @@
+<body>
+<style>.cks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}.cks label{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:14.5px;cursor:pointer}.cks label.good{border-color:#2F9E5B;background:color-mix(in srgb,#2F9E5B 12%,transparent)}.cks label.miss{border-color:#C8362A;background:color-mix(in srgb,#C8362A 10%,transparent)}.cks label.extra{border-color:#C9A227;background:color-mix(in srgb,#C9A227 14%,transparent)}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Working safely · Page 72</div>
+    <h1>Work Permits: Hot Work, Line Breaks, Excavation and More</h1>
+    <p class="lede">A permit is a written agreement between the people who own the equipment and the people doing the work. It says what the hazards are, what's been done about them, and who checked. You're on the permit desk. For each job, pick every permit and control it needs, then issue. Missing one can kill someone, and adding ones it doesn't need wastes time and teaches people to ignore permits.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#why">How permits work</a><a href="#hot">Hot work</a><a href="#line">Line breaks</a><a href="#dig">Excavation</a><a href="#other">Other permits</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Plant area with permit board">
+      <div class="figure">
+        <svg id="rig" viewBox="-74 -70 148 104" role="img" aria-label="Isometric view of a plant area: a permit board with permit cards, a pipe rack with a welding screen and fire extinguisher, a flanged process line with a blind and drain, a tank with a manway, a motor control center, and a shored trench with a buried line. Items that need a permit for the current job light up."></svg>
+      </div>
+      <div class="controls">
+        <div class="note" id="job" style="font-size:15px"></div>
+        <div class="cks" id="cks"></div>
+        <div class="cfg"><button class="btn pri" type="button" id="bIss">Issue the permits</button><button class="btn" type="button" id="bNew">Next job</button></div>
+        <div class="readouts four">
+          <div class="ro"><span>Job</span><b id="ro1">—</b></div>
+          <div class="ro"><span>Picked</span><b id="ro2">—</b></div>
+          <div class="ro"><span>Last call</span><b id="ro3">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">0 / 0</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 200" width="100%" role="img" aria-label="The permit you issued: each permit and control, whether it was needed, and the key conditions written on it"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="why">
+      <h2>How permits work</h2>
+      <ol class="tight">
+        <li><b>Request</b>: the work crew says what, where, when and how.</li>
+        <li><b>Hazard review</b>: operations and the crew walk the job together and list the hazards.</li>
+        <li><b>Prepare</b>: operations isolates, drains, purges and gas-tests; the crew puts its locks on.</li>
+        <li><b>Issue</b>: both sign. The permit is posted at the job, for one shift or a set time.</li>
+        <li><b>Change means stop</b>: a new task, a gas alarm or a shift change means re-check and re-sign.</li>
+        <li><b>Close out</b>: area clean, equipment returned to operations, permit signed off and filed.</li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="hot">
+      <h2>Hot work</h2>
+      <ul class="tight">
+        <li>Hot work is anything that makes a flame or sparks: welding, cutting, grinding, brazing, torch soldering, even a heat gun in some plants.</li>
+        <li>Move combustibles 35 ft away, or cover them with fire blankets. Cover floor and wall openings and drains.</li>
+        <li>Gas-test for flammables before starting and as the permit requires: usually below 10% of the LEL. Many sites require zero.</li>
+        <li>A fire watch with an extinguisher during the work and for at least 30 minutes after (many sites say 60).</li>
+        <li>Better: take the work to the shop, or use cold methods (bolting, cold cutting, saws).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="line">
+      <h2>Line breaks</h2>
+      <ul class="tight">
+        <li>Any opening of a line or vessel that held process material: unbolting a flange, removing a valve, opening a strainer.</li>
+        <li>Isolate (double block and bleed for hazardous fluids), drain, depressurize, flush or purge, then lock out (page 31).</li>
+        <li>Assume there's still material trapped: crack the bolts on the far side first so any spray goes away from you. Wear the PPE the permit lists.</li>
+        <li>Fit a blind if the line stays open, and track it on a blind list so nothing gets left in or out.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="dig">
+      <h2>Excavation</h2>
+      <ul class="tight">
+        <li>Call 811 (or your site's utility locate) and get buried lines marked before digging. Hand-dig near marks.</li>
+        <li>Trenches 5 ft deep or more need a protective system: sloping, shoring or a trench box. Over 20 ft it must be engineered.</li>
+        <li>A ladder within 25 ft of travel in trenches 4 ft or deeper. Spoil piles at least 2 ft back from the edge.</li>
+        <li>A competent person inspects daily and after rain. Water in a trench is a reason to stop.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="other">
+      <h2>Other permits</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Permit</th><th>When</th></tr></thead>
+        <tbody>
+          <tr><td>Confined space entry</td><td>Entering a space not designed for occupancy with a hazard (page 54)</td></tr>
+          <tr><td>Energized electrical work</td><td>Work on exposed live parts when shutting down isn't possible (page 48)</td></tr>
+          <tr><td>Working at height</td><td>Where the site requires it above 4 or 6 ft (page 70)</td></tr>
+          <tr><td>Critical lift</td><td>Lifts near capacity, over live process, with two cranes, or over people's work areas (page 71)</td></tr>
+          <tr><td>Lockout (LOTO)</td><td>Any servicing where unexpected energization or release could hurt someone (page 31)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>OSHA 1910.252 / NFPA 51B</td><td>Hot work fire prevention</td></tr>
+          <tr><td>OSHA 1910.119</td><td>Process safety management: hot work permits and safe work practices for covered processes</td></tr>
+          <tr><td>OSHA 1910.146 / 1910.147</td><td>Permit-required confined spaces; lockout/tagout</td></tr>
+          <tr><td>OSHA 1926 Subpart P</td><td>Excavations</td></tr>
+          <tr><td>NFPA 70E 130.2</td><td>Energized electrical work permit</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">"It's only grinding"</td><td>Sparks into a drain with solvent vapor: fire</td><td>Grinding is hot work</td></tr>
+          <tr><td class="sym">Permit signed in the office, nobody walked the job</td><td>Hazards missed</td><td>Walk it together, at the job</td></tr>
+          <tr><td class="sym">Job scope grows ("while we're here...")</td><td>New hazards with no controls</td><td>Stop and amend the permit</td></tr>
+          <tr><td class="sym">Fire watch leaves with the welder</td><td>Smoldering fire found hours later</td><td>Stay 30–60 minutes after</td></tr>
+          <tr><td class="sym">Every job gets every permit</td><td>Paperwork nobody reads</td><td>Match permits to the actual hazards</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Permit types and triggers vary by site. Your site's permit procedure governs; this page follows common US practice.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#C8362A"></i>Hot work</li>
+        <li><i style="background:#C9A227"></i>Line break and blinds</li>
+        <li><i style="background:#3D6A99"></i>Confined space</li>
+        <li><i style="background:#2F9E5B"></i>Permit issued for this job</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model. Follow your site's permit system.</p>
+</div>

@@ -1,0 +1,139 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Welding and fabrication · Page 67</div>
+    <h1>Weld Symbols: Reading What the Drawing Asks For</h1>
+    <p class="lede">A weld symbol packs the weld type, the side, the size, the length and pitch, the groove preparation, the contour and where it's made into a few lines on a drawing. Get the side wrong and the weld is on the wrong face of the part. Build symbols and watch the weld appear on a T-joint or a butt joint, then switch to the quiz and read symbols the way you'd meet them on a shop drawing.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#parts">Parts of the symbol</a><a href="#side">Arrow side and other side</a><a href="#basic">Basic weld symbols</a><a href="#supp">Supplementary symbols</a><a href="#trouble">Common misreads</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Weld on the joint">
+      <div class="figure">
+        <svg id="rig" viewBox="-72 -56 144 96" role="img" aria-label="Isometric view of a T-joint or butt joint with the weld drawn where the symbol calls for it: orange on the arrow side, blue on the other side, with the drawing's arrow pointing at the joint and the field weld flag when shown."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Mode</span>
+          <div class="seg" role="group" aria-label="Mode"><button type="button" data-md="build" aria-pressed="true">Build a symbol</button><button type="button" data-md="quiz" aria-pressed="false">Read the symbol (quiz)</button></div>
+        </div>
+        <div class="cfg" id="build"></div>
+        <div class="stack" id="quizW" hidden><div id="quiz" class="stack"></div><div><button class="btn" type="button" id="bNext">Next symbol</button></div></div>
+        <div class="readouts four">
+          <div class="ro"><span>Weld</span><b id="roT">—</b></div>
+          <div class="ro"><span>Side</span><b id="roSd">—</b></div>
+          <div class="ro"><span>Size</span><b id="roZ">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 180" width="100%" role="img" aria-label="The weld symbol: reference line, arrow, tail, weld symbol above or below the line, size, length and pitch, groove angle and root opening, contour and the field weld flag, and what it reads as"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="parts">
+      <h2>Parts of the symbol</h2>
+      <ul class="tight">
+        <li><b>Reference line</b>: the horizontal line everything hangs on. Always read it the same way, whichever end the arrow is on.</li>
+        <li><b>Arrow</b>: points to the joint. The side it touches is the <b>arrow side</b>.</li>
+        <li><b>Weld symbol</b>: the shape (triangle for fillet, V for V-groove and so on) on or across the reference line.</li>
+        <li><b>Dimensions</b>: size to the left of the symbol; length and pitch to the right (2-6 = 2 in welds, 6 in center to center).</li>
+        <li><b>Groove details</b>: root opening inside the symbol, groove angle outside it.</li>
+        <li><b>Tail</b>: process, procedure or other reference (for example "GMAW" or "WPS-12"). Left off when not needed.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="side">
+      <h2>Arrow side and other side</h2>
+      <ul class="tight">
+        <li>Symbol <b>below</b> the reference line: weld on the <b>arrow side</b>.</li>
+        <li>Symbol <b>above</b> the line: weld on the <b>other side</b>.</li>
+        <li>Symbols on both sides: weld both sides (they can have different sizes).</li>
+        <li>This is the AWS A2.4 convention. ISO 2553 uses a dashed second line instead; check which system the drawing uses.</li>
+        <li>On a bevel or J-groove, the arrow points at the member to be prepared, with a break in the arrow if it isn't obvious.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="basic">
+      <h2>Basic weld symbols</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Weld</th><th>Symbol shape</th><th>Size means</th></tr></thead>
+        <tbody>
+          <tr><td>Fillet</td><td>Triangle, vertical leg on the left</td><td>Leg size</td></tr>
+          <tr><td>Square groove</td><td>Two parallel lines</td><td>Depth of penetration</td></tr>
+          <tr><td>V-groove</td><td>V</td><td>Depth of preparation; (effective throat) in brackets</td></tr>
+          <tr><td>Bevel groove</td><td>Vertical line and slant, vertical on the left</td><td>Depth of preparation</td></tr>
+          <tr><td>J and U groove</td><td>Curved versions of bevel and V</td><td>As for grooves</td></tr>
+          <tr><td>Plug and slot</td><td>Rectangle</td><td>Hole diameter or slot width</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="supp">
+      <h2>Supplementary symbols</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symbol</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td>Flag at the junction</td><td>Field weld: made on site, not in the shop</td></tr>
+          <tr><td>Circle at the junction</td><td>Weld all around</td></tr>
+          <tr><td>Bar over the symbol</td><td>Flat contour</td></tr>
+          <tr><td>Arc over the symbol</td><td>Convex contour</td></tr>
+          <tr><td>Letter with the contour (G, M, C)</td><td>Finish by grinding, machining or chipping</td></tr>
+          <tr><td>Melt-through, backing, spacer</td><td>Root details on groove welds</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common misreads</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Misread</th><th>Result</th><th>Check</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Arrow side and other side swapped</td><td>Weld on the wrong face; often can't be fixed without cutting</td><td>Below the line = arrow side</td></tr>
+          <tr><td class="sym">Intermittent read as continuous</td><td>Extra weld, heat and distortion</td><td>Length-pitch to the right of the symbol</td></tr>
+          <tr><td class="sym">Groove size read as weld size</td><td>Wrong preparation depth</td><td>Effective throat is in brackets</td></tr>
+          <tr><td class="sym">Field flag missed</td><td>Shop welds a joint meant to be made at erection</td><td>Look at the junction of arrow and line</td></tr>
+          <tr><td class="sym">Tail notes ignored</td><td>Wrong process or procedure</td><td>Read the tail and the general notes</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">When a symbol is unclear, ask the engineer before welding. A wrong weld on a structural or pressure part is a rework at best and a failure at worst.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#E08A2A"></i>Arrow-side weld</li>
+        <li><i style="background:#3E86C9"></i>Other-side weld</li>
+        <li><i style="background:#C9A227"></i>Groove preparation</li>
+        <li><i style="background:#C8362A"></i>Field weld flag</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">Simplified to the common fillet and groove symbols of AWS A2.4. Use the standard and the drawing's general notes.</p>
+</div>

@@ -1,0 +1,211 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Flow · Page 11</div>
+    <h1>Magnetic Flowmeter</h1>
+    <p class="lede">A flanged electromagnetic flowmeter ("magmeter") with an integral transmitter, cut in half along the pipe. Coils above and below the tube make a magnetic field; a conductive liquid moving through it generates a voltage at the electrodes on the pipe wall. Change the velocity and the fluid, then try the installation problems that cause most magmeter complaints.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#faraday">Faraday's law</a><a href="#pulse">Pulsed DC</a><a href="#ground">Conductivity and grounding</a><a href="#size">Sizing</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-116 -124 256 226" role="img" aria-label="Isometric half-section of a magnetic flowmeter with 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="v">Flow velocity (negative = reverse flow)</label>
+        <div class="ctl-row"><input id="v" type="range" min="-10" max="33" step="0.1" value="8"><b class="result" id="vV">—</b></div>
+        <div class="cfg">
+          <label for="pipe">Size <select id="pipe"><option value="2.067">2 in</option><option value="3.068">3 in</option><option value="4.026" selected>4 in</option><option value="6.065">6 in</option><option value="7.981">8 in</option></select></label>
+          <label for="urv">URV <input id="urv" type="number" value="500" step="10" min="1"> gpm</label>
+          <label for="fluid">Fluid <select id="fluid">
+            <option value="500" selected>Tap water (≈ 500 µS/cm)</option>
+            <option value="2000">Wastewater (≈ 2,000 µS/cm)</option>
+            <option value="50000">Seawater (≈ 50,000 µS/cm)</option>
+            <option value="3">Condensate (≈ 3 µS/cm)</option>
+            <option value="0.1">Demineralized water (≈ 0.1 µS/cm)</option>
+            <option value="0">Hydrocarbon oil (non-conductive)</option>
+          </select></label>
+        </div>
+        <div class="cfg">
+          <label for="fault">Condition <select id="fault">
+            <option value="ok" selected>Correct installation</option>
+            <option value="part">Pipe partly full</option>
+            <option value="empty">Empty pipe</option>
+            <option value="gnd">No grounding rings on plastic pipe</option>
+            <option value="coat">Insulating coating on electrodes</option>
+            <option value="air">Entrained air</option>
+          </select></label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Electrode signal</span><b id="roE">—</b></div>
+          <div class="ro"><span>Actual flow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Indicated flow</span><b id="roI">—</b></div>
+          <div class="ro"><span>Output</span><b id="roM">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 7 of 12</div>
+          <h2 id="dName">Measuring electrodes</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A magnetic field crosses the pipe.</b> Coils <button class="ref" data-p="3" type="button">3</button> above and below the meter tube create a field <button class="ref" data-p="11" type="button">11</button> straight across the flow. The core <button class="ref" data-p="4" type="button">4</button> guides it around the outside.</p></li>
+        <li><p><b>The liquid is the conductor.</b> A conductive liquid <button class="ref" data-p="12" type="button">12</button> moving through the field is like a wire moving past a magnet: a voltage is generated across it.</p></li>
+        <li><p><b>Electrodes pick it up.</b> Two electrodes <button class="ref" data-p="7" type="button">7</button>, at the sides of the pipe and at right angles to both the field and the flow, touch the liquid and read that voltage. It is only microvolts to millivolts.</p></li>
+        <li><p><b>Voltage is proportional to velocity.</b> With the field and the pipe diameter fixed, the voltage depends only on average velocity. Multiply by the pipe area and you have volumetric flow.</p></li>
+        <li><p><b>The liner insulates.</b> The non-conductive liner <button class="ref" data-p="6" type="button">6</button> keeps the signal from shorting through the metal tube <button class="ref" data-p="5" type="button">5</button>. Grounding rings <button class="ref" data-p="9" type="button">9</button> tie the liquid to the meter's reference.</p></li>
+      </ol>
+      <p class="note">There is nothing in the flow path: no restriction, no moving parts, almost no pressure loss. A magmeter handles slurries, sludge and corrosive liquids, as long as they conduct electricity.</p>
+    </section>
+
+    <section class="card stack" id="faraday">
+      <h2>Faraday's law</h2>
+      <div class="eq">E = k · B · D · v<br>
+      Q = v · A = v · π D² / 4<br>
+      E ∝ Q / D</div>
+      <ul class="tight">
+        <li><b>E</b> is the electrode voltage, <b>B</b> the field strength, <b>D</b> the inside diameter between the electrodes, <b>v</b> the average velocity, and <b>k</b> a factory calibration constant.</li>
+        <li>The result does not depend on density, viscosity, temperature or pressure. Only conductivity has to be above a minimum.</li>
+        <li>The factory wet-calibrates each sensor and stamps its calibration number on the tag. The transmitter must be programmed with that number.</li>
+        <li>The flow profile matters much less than for an orifice, so straight-run needs are short, but a badly distorted profile still causes a few tenths of a percent of error.</li>
+      </ul>
+      <p class="note">Signal size here is computed with an illustrative field of 5 mT; real meters vary. The point is the scale: tens to hundreds of microvolts per ft/s, which is why grounding and noise matter so much.</p>
+    </section>
+
+    <section class="card stack full" id="pulse">
+      <h2>Pulsed DC excitation</h2>
+      <svg id="wave" viewBox="0 0 560 170" width="100%" role="img" aria-label="Coil current and electrode signal waveforms"></svg>
+      <p class="note">Most meters drive the coils with DC that reverses direction several times a second (for example 5 or 37 Hz). The transmitter samples the electrode voltage at the end of each half-cycle, after the switching spike has settled, and subtracts the two halves. That cancels the electrode polarization voltage and stray DC offsets, which can be thousands of times larger than the flow signal. Higher frequencies give faster response and better noise rejection on slurries; lower frequencies give a more stable zero.</p>
+    </section>
+
+    <section class="card stack" id="ground">
+      <h2>Conductivity and grounding</h2>
+      <ul class="tight">
+        <li><b>Minimum conductivity:</b> typically 5 µS/cm for standard meters; some reach 0.1–2 µS/cm with special electronics. Hydrocarbons, oils, gases and pure demineralized water cannot be measured.</li>
+        <li><b>Grounding:</b> the liquid must be at the same potential as the meter's signal reference. On bare metal pipe, the pipe does this through bonding straps across the flanges. On plastic or lined pipe, grounding rings (or a ground electrode) contact the liquid directly.</li>
+        <li><b>Cathodic protection or stray currents</b> on the pipe need isolated installation with special grounding. Follow the manufacturer's method.</li>
+        <li><b>Shielded cable</b> between remote sensor and transmitter, kept away from VFD and power cables. Coil drive and electrode cables are often separate.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="size">
+      <h2>Sizing</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Size</th><th>1 ft/s</th><th>3 ft/s</th><th>10 ft/s</th><th>33 ft/s</th></tr></thead>
+        <tbody id="sizeBody"></tbody>
+      </table></div>
+      <p class="note">Values in gpm for Sch 40 ID. Aim for about 3–15 ft/s (1–5 m/s) at normal flow: high enough for good accuracy and to keep electrodes clean, low enough to avoid liner wear on abrasive slurries. It is common to use a meter one size smaller than the line, with reducers, to raise velocity.</p>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Accuracy</td><td class="m">±0.2–0.5 % of rate (above ≈ 1 ft/s)</td></tr>
+          <tr><td>Turndown</td><td class="m">often 100:1 or more</td></tr>
+          <tr><td>Velocity range</td><td class="m">≈ 0.1–33 ft/s (0.03–10 m/s)</td></tr>
+          <tr><td>Min. conductivity</td><td class="m">5 µS/cm typical</td></tr>
+          <tr><td>Liners</td><td class="m">PTFE, PFA, hard/soft rubber, polyurethane, ceramic</td></tr>
+          <tr><td>Electrodes</td><td class="m">316L, Hastelloy C, titanium, tantalum, platinum</td></tr>
+          <tr><td>Bidirectional</td><td class="m">yes, with separate totalizers</td></tr>
+          <tr><td>Straight run</td><td class="m">≈ 5 D upstream, 2 D downstream</td></tr>
+          <tr><td>Pressure loss</td><td class="m">same as a pipe of equal length</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Calibration and verification</h2>
+      <ul class="tight">
+        <li>The sensor is <b>wet-calibrated at the factory</b> on a flow rig. In the field you verify, not recalibrate.</li>
+        <li><b>Built-in verification</b> checks coil resistance and inductance, electrode resistance, and the transmitter's internal reference against the factory baseline, without removing the meter.</li>
+        <li><b>Zero check:</b> with the pipe full and the flow stopped (valves closed), the reading should be zero. Never zero a magmeter with flow present or a partly empty pipe.</li>
+        <li><b>Transmitter check:</b> a magmeter simulator replaces the sensor and injects a known signal.</li>
+        <li>For custody or critical applications, compare in place against a portable clamp-on or a prover.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Keep it full.</b> Install in a vertical line with flow upward, or in a low point of a horizontal line. Never at a high point, on a downhill line to an open outlet, or right after a pump suction where air collects.</li>
+        <li><b>Electrode axis horizontal</b> in horizontal pipe, so air bubbles at the top and sediment at the bottom do not cover the electrodes.</li>
+        <li><b>Straight run:</b> about 5 diameters upstream and 2 downstream of elbows and valves. Keep control valves downstream of the meter.</li>
+        <li><b>Grounding:</b> grounding rings or electrodes on plastic and lined pipe; bonding straps across flanges on metal pipe.</li>
+        <li><b>Gaskets</b> must not protrude into the bore, and the liner faces must not be damaged when bolting up.</li>
+        <li>Keep away from large motors, transformers and VFD cables.</li>
+      </ul>
+      <p class="warnbox">Many magmeters sit on wastewater and chemical lines. Isolate, drain and decontaminate before removing a meter, and never pry flanges apart against the liner faces.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reads flow with pumps off</td><td>Pipe not full, electrodes uncovered, zero set with flow present</td><td>Check empty-pipe diagnostic; redo zero with a full, still pipe</td></tr>
+          <tr><td class="sym">Noisy, unstable reading</td><td>Poor grounding, entrained air, low conductivity, slurry noise</td><td>Check grounding rings and straps; check conductivity; try a higher coil frequency</td></tr>
+          <tr><td class="sym">Reads high</td><td>Partly full pipe, entrained air or gas, wrong calibration number</td><td>Confirm the pipe stays full; check the cal number against the sensor tag</td></tr>
+          <tr><td class="sym">Reads low or drifts down</td><td>Electrode coating (grease, scale), liner swelling, wrong pipe size configured</td><td>Electrode resistance diagnostic; inspect and clean</td></tr>
+          <tr><td class="sym">"Coil open" or "electrode" alarm</td><td>Damaged cable, water in the junction box, failed coil</td><td>Run verification; measure coil resistance</td></tr>
+          <tr><td class="sym">Reads negative</td><td>Meter installed backwards, or flow direction configured wrong</td><td>Check the arrow on the body; change the direction setting</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, tube, flanges</li>
+        <li><i style="background:#3E86C9"></i>Process liquid</li>
+        <li><i style="background:#EDE6D6"></i>Liner</li>
+        <li><i style="background:#C87533"></i>Coils</li>
+        <li><i style="background:#F07C1B"></i>Electrodes</li>
+        <li><i style="background:#B4235A"></i>Magnetic field</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="180" height="90" viewBox="0 0 180 90" aria-label="Magnetic flowmeter symbol FE/FT 111">
+          <line x1="0" y1="72" x2="60" y2="72" stroke="currentColor" stroke-width="2"/><line x1="120" y1="72" x2="180" y2="72" stroke="currentColor" stroke-width="2"/>
+          <rect x="60" y="60" width="60" height="24" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="90" y="76" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">M</text>
+          <line x1="90" y1="60" x2="90" y2="50" stroke="currentColor" stroke-width="1.3"/>
+          <circle cx="90" cy="28" r="22" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="90" y="26" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="currentColor">FT</text>
+          <text x="90" y="40" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">111</text>
+        </svg>
+        <p>The meter body is the flow element (<b>FE</b>), often drawn as an in-line box marked M or MAG; the transmitter is the <b>FT</b>. With an integral transmitter they share one tag.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic flanged magmeter. Signal magnitudes and fault effects are illustrative; check the manufacturer's data for the exact meter.</p>
+</div>

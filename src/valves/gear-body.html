@@ -1,0 +1,188 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Operators · Page 17</div>
+    <h1>Manual Operators and Gearboxes</h1>
+    <p class="lede">A butterfly valve with a worm-gear operator, top cover cut away so you can see the worm and the worm wheel quadrant. The gearbox trades turns for force: a 60:1 worm means 15 handwheel turns for a quarter turn of the valve, but a fraction of the effort. Change the valve size, pressure, gear ratio and handwheel, compare it with a plain lever, and see what bad stop settings, a dry gearbox and a worn worm wheel do.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#types">Operator types</a><a href="#size">Sizing</a><a href="#stops">Travel stops</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Gear operator drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-86 -90 200 140" role="img" aria-label="Isometric cutaway of a worm-gear operator on a butterfly valve: valve body, disc, stem, mounting adapter, gearbox housing, worm wheel quadrant, worm, input shaft and bearings, handwheel, travel stops and position indicator; or a lever and notch plate"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Operator">
+            <button type="button" data-op="lever" aria-pressed="false">Lever</button>
+            <button type="button" data-op="worm" aria-pressed="true">Worm gear</button>
+          </div>
+          <div class="seg" role="group" aria-label="Gear ratio">
+            <button type="button" data-ra="30" aria-pressed="false">30:1</button>
+            <button type="button" data-ra="60" aria-pressed="true">60:1</button>
+            <button type="button" data-ra="120" aria-pressed="false">120:1 (two-stage)</button>
+          </div>
+          <div class="seg" role="group" aria-label="Valve size">
+            <button type="button" data-sz="8" aria-pressed="true">8 in</button>
+            <button type="button" data-sz="16" aria-pressed="false">16 in</button>
+            <button type="button" data-sz="24" aria-pressed="false">24 in</button>
+          </div>
+        </div>
+        <label for="pos">Turn the valve to (degrees open)</label>
+        <div class="ctl-row"><input id="pos" type="range" min="0" max="90" step="1" value="0"><b class="result" id="posV">—</b></div>
+        <label for="dp">Pressure differential across the closed valve</label>
+        <div class="ctl-row"><input id="dp" type="range" min="10" max="150" step="5" value="100"><b class="result" id="dpV">—</b></div>
+        <label for="dia">Handwheel diameter</label>
+        <div class="ctl-row"><input id="dia" type="range" min="8" max="30" step="1" value="12"><b class="result" id="diaV">—</b></div>
+        <div class="cfg">
+          <label for="over"><input id="over" type="checkbox"> Closed stop backed out too far</label>
+          <label for="short"><input id="short" type="checkbox"> Closed stop screwed in too far</label>
+          <label for="dry"><input id="dry" type="checkbox"> Gearbox dry and rusted</label>
+          <label for="lash"><input id="lash" type="checkbox"> Worn worm wheel (backlash)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Disc angle · handwheel turns</span><b id="roA">—</b></div>
+          <div class="ro"><span>Valve torque needed</span><b id="roT">—</b></div>
+          <div class="ro"><span id="roFL">Force on the rim</span><b id="roF">—</b></div>
+          <div class="ro"><span>Full stroke</span><b id="roN">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 210" width="100%" role="img" aria-label="Force needed at the handwheel rim or lever across the stroke, with the 80 lbf guideline and the current point"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Handwheel turns the worm.</b> The handwheel <button class="ref" data-p="9" type="button">9</button> spins the input shaft <button class="ref" data-p="8" type="button">8</button> and the worm <button class="ref" data-p="7" type="button">7</button>, a screw-like gear.</p></li>
+        <li><p><b>Worm drives the wheel.</b> Each turn of the worm moves the worm wheel quadrant <button class="ref" data-p="6" type="button">6</button> by one tooth. A 60-tooth wheel gives 60:1, so a quarter turn of the valve takes 15 handwheel turns.</p></li>
+        <li><p><b>Torque goes up, minus friction.</b> Output torque = input torque × ratio × efficiency. Worm gears are only about 30–40% efficient, because the worm slides across the teeth.</p></li>
+        <li><p><b>Self-locking.</b> Below about 50% efficiency the wheel can't drive the worm backwards, so flow torque can't move the disc <button class="ref" data-p="2" type="button">2</button>: the valve stays where you left it, with no latch.</p></li>
+        <li><p><b>Stops and indicator.</b> Adjustable travel stops <button class="ref" data-p="10" type="button">10</button> end the stroke at closed and open; the indicator <button class="ref" data-p="11" type="button">11</button> shows the disc position.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Operator types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Operator</th><th>Used on</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Lever</td><td>Small ball, plug and butterfly valves</td><td>Fast, shows position; no self-locking, so butterflies need a notch plate or latch</td></tr>
+          <tr><td>Worm gear (quarter-turn)</td><td>Butterfly, ball, plug</td><td>Self-locking, adjustable stops, slow; the standard step up from a lever</td></tr>
+          <tr><td>Bevel gear (multi-turn)</td><td>Large gate and globe valves</td><td>Turns the stem nut through 90°; ratios 2:1–6:1; handwheel on the side</td></tr>
+          <tr><td>Spur gear</td><td>Gate and globe valves</td><td>Inline handwheel, efficient (90%+), not self-locking</td></tr>
+          <tr><td>Chainwheel</td><td>Valves high overhead</td><td>Chain loop to floor level; secure the chain so it can't swing into people</td></tr>
+          <tr><td>Extension stem / floor stand</td><td>Buried or pit valves</td><td>Operated from grade with a T-key or stand</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="size">
+      <h2>Sizing</h2>
+      <ul class="tight">
+        <li><b>Rim force</b> = valve torque ÷ (ratio × efficiency × handwheel radius). Many owner specifications limit it to about 80 lbf (350 N) for one person.</li>
+        <li>Size for the <b>highest</b> torque: on a butterfly that's usually breaking it off the seat, or the flow torque near 70–80° open at full ΔP. Add the valve maker's safety factor.</li>
+        <li>A bigger ratio means less force but more turns: 120:1 is 30 turns per stroke, which is slow in an emergency.</li>
+        <li>A bigger handwheel helps, but there's a practical limit (about 24–30 in) before it's awkward to reach and turn.</li>
+        <li>Choose the operator rating with margin: the gearbox must also survive someone heaving on it against a stop.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="stops">
+      <h2>Travel stops</h2>
+      <ul class="tight">
+        <li>Stops set where the gearbox (not the valve) stops turning. On a butterfly the closed stop sets how far the disc goes into the seat.</li>
+        <li><b>Set the closed stop first</b>, with the valve out of the line or depressurised: close until the disc is centred in the seat, then bring the stop bolt in to touch and lock it.</li>
+        <li>Backed out too far: the disc overtravels past centre and leaks, and can damage a resilient seat. Screwed in too far: the disc never reaches the seat and leaks.</li>
+        <li>Then set the open stop at 90° and check the indicator agrees.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ISO 5211</td><td>Part-turn actuator mounting flanges and drives</td></tr>
+          <tr><td>ISO 5210</td><td>Multi-turn actuator attachments</td></tr>
+          <tr><td>MSS SP-91</td><td>Guidelines for manual operation of valves</td></tr>
+          <tr><td>EN 12570</td><td>Sizing the operating element (handwheel, lever)</td></tr>
+          <tr><td>AWWA C504 / C517</td><td>Waterworks butterfly and plug valves, including their manual actuators and stop strength</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Check the grease and the input shaft seal; water in a worm gearbox rusts the worm and seizes it.</li>
+        <li>Exercise rarely used valves on a schedule so they turn when needed.</li>
+        <li>Check stop bolts are locked and the indicator matches the disc after any removal.</li>
+        <li>Never use a cheater bar or valve wrench on a handwheel: it breaks stops, wheels and stems. If it needs more force, find out why.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Too hard to turn</td><td>Gearbox dry or rusted; ratio or handwheel too small for the valve; packing tight; debris in the valve</td><td>Grease; torque the valve alone; operator rating vs valve torque</td></tr>
+          <tr><td class="sym">Valve leaks when "closed"</td><td>Closed stop set wrong; indicator off; seat damaged</td><td>Stop setting with the valve depressurised</td></tr>
+          <tr><td class="sym">Handwheel turns freely, valve doesn't move</td><td>Stripped worm wheel; sheared key or pin; adapter slipping on the stem</td><td>Mark the stem and watch it</td></tr>
+          <tr><td class="sym">Disc drifts or knocks</td><td>Worn worm wheel (backlash); lever not latched</td><td>Free play at the handwheel</td></tr>
+          <tr><td class="sym">Indicator disagrees with flow</td><td>Indicator fitted wrong; adapter on the wrong flat</td><td>Disc position through an open flange or by flow</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Depressurise and lock out before adjusting stops or removing a gearbox: with the gearbox off, flow torque can swing a butterfly disc or ball. Don't stand in line with a chainwheel, and never leave a lever unlatched on a butterfly in flowing service.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Valve, housing, adapter</li>
+        <li><i style="background:#C9A227"></i>Bronze worm wheel</li>
+        <li><i style="background:#7E8893"></i>Steel worm, shaft, stops</li>
+        <li><i style="background:#B4235A"></i>Handwheel and lever</li>
+        <li><i style="background:#3E86C9"></i>Process (dark = higher pressure)</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="100" viewBox="0 0 220 100" aria-label="Manual valve with handwheel symbol">
+          <line x1="10" y1="70" x2="70" y2="70" stroke="currentColor" stroke-width="2"/><line x1="150" y1="70" x2="210" y2="70" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,54 L70,86 L150,54 L150,86 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="110" y1="70" x2="110" y2="34" stroke="currentColor" stroke-width="1.4"/><line x1="92" y1="34" x2="128" y2="34" stroke="currentColor" stroke-width="2"/>
+          <circle cx="110" cy="70" r="3" fill="currentColor"/>
+        </svg>
+        <p>Manual valves usually carry no operator symbol. Where shown, a T on the stem means a handwheel; some drawings add "GO" (gear operator) or "CW" (chainwheel) as a note.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A double-offset butterfly valve. Torques scale roughly with size; worm efficiency is taken as 35% (25% for two-stage, 16% when dry). The 80 lbf rim-force line is a common owner guideline, not a universal limit. Numbers are illustrative.</p>
+</div>

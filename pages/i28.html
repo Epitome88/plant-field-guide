@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 4–20 mA Loop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Signals and loops · Page 28</div>
+    <h1>The 4–20 mA Loop</h1>
+    <p class="lede">A complete two-wire analog input loop, from the field transmitter through the junction box and home-run cable to the power supply, barrier and input card in the control room. One current flows round the whole loop. Change the process, supply, cable length and barrier, break or short the wiring, and check it with a meter the way you would in the field.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#why">Why current</a><a href="#budget">Voltage budget</a><a href="#namur">NAMUR NE43</a><a href="#meter">Checking a loop</a><a href="#ground">Shields and grounding</a><a href="#types">Loop types</a><a href="#specs">Specs</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Loop drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-122 -86 244 142" role="img" aria-label="Isometric view of a 4–20 mA loop from field transmitter to control room cabinet, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="pv">Process value at the transmitter (range 0–10 bar)</label>
+        <div class="ctl-row"><input id="pv" type="range" min="-5" max="110" step="0.5" value="50"><b class="result" id="pvV">—</b></div>
+        <label for="vs">Power supply voltage</label>
+        <div class="ctl-row"><input id="vs" type="range" min="16" max="30" step="0.5" value="24"><b class="result" id="vsV">—</b></div>
+        <label for="len">Cable length, field to cabinet (1.0 mm², ≈ 18 Ω/km per conductor)</label>
+        <div class="ctl-row"><input id="len" type="range" min="50" max="3000" step="50" value="400"><b class="result" id="lenV">—</b></div>
+        <div class="cfg">
+          <label for="bar">Barrier <select id="bar">
+            <option value="0" selected>None (safe area)</option>
+            <option value="340">Zener barrier (≈ 340 Ω)</option>
+            <option value="iso">Active isolator (≈ 6 V drop)</option>
+          </select></label>
+          <label for="meter">Meter <select id="meter">
+            <option value="series" selected>mA in series at junction box</option>
+            <option value="clamp">mA clamp meter (no break)</option>
+            <option value="vr">V across 250 Ω at input card</option>
+            <option value="vt">V at transmitter terminals</option>
+          </select></label>
+        </div>
+        <div class="cfg">
+          <label for="fault">Fault <select id="fault">
+            <option value="none" selected>None</option>
+            <option value="open">Broken wire (open circuit)</option>
+            <option value="short">Cable short at junction box</option>
+            <option value="rev">Wires reversed at transmitter</option>
+            <option value="corr">Corroded terminal (+300 Ω)</option>
+            <option value="gnd">Second ground on shield (ground loop)</option>
+            <option value="sfail">Sensor failure in transmitter</option>
+          </select></label>
+          <label for="alm">Transmitter failure alarm <select id="alm">
+            <option value="lo" selected>Downscale (≤ 3.6 mA)</option>
+            <option value="hi">Upscale (≥ 21 mA)</option>
+          </select></label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Loop current</span><b id="roI">—</b></div>
+          <div class="ro"><span>Transmitter terminal voltage</span><b id="roV">—</b></div>
+          <div class="ro"><span>Input card (250 Ω)</span><b id="roR">—</b></div>
+          <div class="ro"><span>Control system reads</span><b id="roD">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Transmitter load diagram: allowed loop resistance against supply voltage"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 10 of 12</div>
+          <h2 id="dName">Analog input card</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>The supply pushes.</b> The 24 VDC power supply <button class="ref" data-p="7" type="button">7</button> drives current out of its + terminal through the fuse <button class="ref" data-p="8" type="button">8</button> and any barrier <button class="ref" data-p="9" type="button">9</button>.</p></li>
+        <li><p><b>The cable carries it out.</b> Through the home-run <button class="ref" data-p="5" type="button">5</button>, junction box <button class="ref" data-p="4" type="button">4</button> and field pair <button class="ref" data-p="3" type="button">3</button> to the transmitter + terminal <button class="ref" data-p="2" type="button">2</button>.</p></li>
+        <li><p><b>The transmitter sets the current.</b> The two-wire transmitter <button class="ref" data-p="1" type="button">1</button> runs itself on less than 4 mA and regulates the total loop current to 4–20 mA for 0–100 % of its range.</p></li>
+        <li><p><b>The card measures it.</b> Current returns to the input card <button class="ref" data-p="10" type="button">10</button> and flows through a 250 Ω resistor: 4 mA = 1 V, 20 mA = 5 V. The card digitizes that voltage.</p></li>
+        <li><p><b>Same current everywhere.</b> In a series loop the current is the same at every point. Voltage is not: each resistance takes its share.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="why">
+      <h2>Why 4–20 mA current</h2>
+      <ul class="tight">
+        <li><b>Current does not drop with cable resistance:</b> the transmitter adjusts its voltage to keep the current exact, as long as there is enough voltage.</li>
+        <li><b>Live zero:</b> 4 mA is 0 %, so 0 mA means a fault (open loop, dead instrument), not "empty".</li>
+        <li><b>Two wires:</b> the same pair powers the transmitter and carries the signal.</li>
+        <li><b>Noise immunity:</b> a low-impedance current loop picks up much less interference than a voltage signal.</li>
+        <li><b>HART:</b> a digital signal (±0.5 mA at 1 200/2 200 Hz) rides on the same pair (next page).</li>
+      </ul>
+      <div class="eq">I = 4 + 16 × (PV − LRV) / (URV − LRV) mA</div>
+    </section>
+
+    <section class="card stack" id="budget">
+      <h2>Voltage budget</h2>
+      <div class="eq">V<sub>supply</sub> ≥ V<sub>tx,min</sub> + I<sub>max</sub> × (R<sub>sense</sub> + R<sub>cable</sub> + R<sub>barrier</sub> + …)<br>
+      R<sub>max</sub> = (V<sub>supply</sub> − V<sub>tx,min</sub>) / I<sub>max</sub></div>
+      <ul class="tight">
+        <li>Transmitter minimum ("lift-off") voltage here: 10.5 V. HART-capable transmitters often need 10.5–12 V.</li>
+        <li>Use I<sub>max</sub> = 22 mA so that the upscale alarm current can still flow.</li>
+        <li>At 24 V: R<sub>max</sub> = (24 − 10.5) / 0.022 = 614 Ω. A 250 Ω input and a 340 Ω barrier leave only 24 Ω for cable.</li>
+        <li>Add every series device: indicators (≈ 1 V each), I/P converters (≈ 4–5 V), barriers, isolators, HART resistors.</li>
+        <li>The load diagram below the controls is the same chart printed on transmitter data sheets.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="namur">
+      <h2>NAMUR NE43 signal levels</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Current</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td class="m">&lt; 3.6 mA</td><td>Failure, downscale (open wire, transmitter alarm low)</td></tr>
+          <tr><td class="m">3.6–3.8 mA</td><td>Below range; not a valid measurement</td></tr>
+          <tr><td class="m">3.8–4.0 mA</td><td>Under-range saturation (process below LRV)</td></tr>
+          <tr><td class="m">4.0–20.0 mA</td><td>Measurement, 0–100 %</td></tr>
+          <tr><td class="m">20.0–20.5 mA</td><td>Over-range saturation (process above URV)</td></tr>
+          <tr><td class="m">20.5–21.0 mA</td><td>Above range; not valid</td></tr>
+          <tr><td class="m">&gt; 21.0 mA</td><td>Failure, upscale (transmitter alarm high, short)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Choose the alarm direction so a failed transmitter drives the loop toward the safe action. Configure the control system to the same thresholds.</p>
+    </section>
+
+    <section class="card stack full" id="meter">
+      <h2>Checking a loop with a meter</h2>
+      <ul class="tight">
+        <li><b>Current in series:</b> open the loop at a disconnect terminal and put the meter in (mA range). Accurate, but the loop is broken while you connect: put the control loop in manual first.</li>
+        <li><b>Test terminals:</b> many transmitters have TEST terminals across a diode, so a meter can read current without breaking the loop.</li>
+        <li><b>Clamp meter:</b> mA clamp meters read loop current without breaking it; accuracy ≈ ±0.2 % plus a few µA.</li>
+        <li><b>Voltage across the 250 Ω:</b> 1–5 V means 4–20 mA; quick check from the cabinet.</li>
+        <li><b>Voltage at the transmitter:</b> confirms it has enough to run. Less than the lift-off voltage at high output means the loop is starved.</li>
+        <li><b>Open loop:</b> full supply voltage appears across the break and 0 V across everything else.</li>
+        <li><b>Loop calibrator:</b> can source current (simulate a transmitter) or power and read a transmitter (simulate the DCS).</li>
+      </ul>
+      <p class="warnbox">Breaking a loop removes the signal from the control system and can trip interlocks. Get permission, put loops in manual or bypass, and use the correct procedure for intrinsically safe and hazardous-area circuits: only approved meters and calibrators on IS loops.</p>
+    </section>
+
+    <section class="card stack" id="ground">
+      <h2>Shields and grounding</h2>
+      <ul class="tight">
+        <li>Use twisted pairs with an overall or individual shield.</li>
+        <li>Ground the shield at one end only, normally the control-room end, at the instrument ground bar <button class="ref" data-p="11" type="button">11</button>.</li>
+        <li>In the field, cut back and insulate the shield; carry it through junction boxes on its own terminal.</li>
+        <li>Grounding the shield (or a signal wire) at both ends creates a ground loop: different ground potentials drive current through the circuit and add offset and noise.</li>
+        <li>Loops are usually floating or grounded at one point (often power supply −). A second ground fault on a signal wire changes the reading or blows the fuse.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Loop types</h2>
+      <ul class="tight">
+        <li><b>2-wire (loop powered):</b> shown. Most transmitters.</li>
+        <li><b>4-wire:</b> transmitter has its own power and sources the current. Do not power the loop from the card as well.</li>
+        <li><b>Active vs passive input card:</b> an active card supplies loop power; a passive card expects an externally powered loop.</li>
+        <li><b>Analog output (AO) loop:</b> the card sources 4–20 mA to an I/P or positioner (pages 26–27). The receiver is the load.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical values</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Supply</td><td class="m">24 VDC (±10 %)</td></tr>
+          <tr><td>Input resistor</td><td class="m">250 Ω (1–5 V); some cards 50–100 Ω</td></tr>
+          <tr><td>HART minimum load</td><td class="m">≈ 230–250 Ω</td></tr>
+          <tr><td>Cable</td><td class="m">1.0–1.5 mm² (18–16 AWG) twisted shielded pair</td></tr>
+          <tr><td>Zener barrier</td><td class="m">≈ 300–350 Ω end-to-end</td></tr>
+          <tr><td>Card resolution</td><td class="m">16 bit, ≈ 0.1 % accuracy</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reads 0 mA / BAD low</td><td>Open wire, blown fuse, transmitter dead, reversed polarity</td><td>Supply voltage at the transmitter; continuity of each wire; fuse</td></tr>
+          <tr><td class="sym">Reads &gt; 21 mA / BAD high</td><td>Short in cable or JB; transmitter alarm high</td><td>Disconnect at JB and see if current drops; check transmitter diagnostics</td></tr>
+          <tr><td class="sym">Fine at low values, stuck below full scale</td><td>Loop starved: too much resistance or low supply</td><td>Terminal voltage at the transmitter at high output; add up loop resistances</td></tr>
+          <tr><td class="sym">Noisy or offset reading</td><td>Ground loop; shield grounded both ends; induced noise</td><td>Lift field shield ground; check for second grounds with an insulation tester (disconnected)</td></tr>
+          <tr><td class="sym">Intermittent drop-outs</td><td>Corroded or loose terminal; water in JB</td><td>Tug test and inspect terminals; measure voltage drop across each joint</td></tr>
+          <tr><td class="sym">Reading differs from transmitter display</td><td>Range mismatch between transmitter and DCS; card calibration</td><td>Compare LRV/URV in both; measure mA directly</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and loop drawing symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#D23B3B"></i>+ conductor</li>
+        <li><i style="background:#1B1D1F"></i>− conductor</li>
+        <li><i style="background:#F2C230"></i>Cable jacket (signal)</li>
+        <li><i style="background:#3E86C9"></i>IS barrier (blue = intrinsically safe)</li>
+        <li><i style="background:#3E9B5C"></i>Electronics, input card</li>
+        <li><i style="background:#3B8C3B"></i>Shield / ground</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="80" viewBox="0 0 220 80" aria-label="Loop drawing: transmitter PT 128 to input PI 128 with dashed electric signal">
+          <circle cx="30" cy="40" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="30" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">PT</text><text x="30" y="49" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">128</text>
+          <path d="M48,40 H152" stroke="currentColor" stroke-width="1.2" stroke-dasharray="7 3"/>
+          <rect x="152" y="22" width="40" height="36" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="172" cy="40" r="16" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="152" y1="40" x2="192" y2="40" stroke="currentColor"/>
+          <text x="172" y="36" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="currentColor">PI</text><text x="172" y="51" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="currentColor">128</text>
+          <text x="100" y="32" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">4–20 mA</text>
+        </svg>
+        <p>On P&amp;IDs the loop is a dashed electric signal line from the field bubble to the shared display (circle in a square = DCS). The loop drawing (ISA-5.4) shows every terminal, cable, JB and cabinet in between.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Values shown are typical: 10.5 V transmitter lift-off, 250 Ω input, 18 Ω/km per conductor, 340 Ω Zener barrier, 6 V isolator drop, 28 mA card current limit. Ground-loop and corrosion effects are illustrative.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const VMIN=10.5,RS=250,RPM=0.018,FY=10.15;
+const path3=pts=>pts.map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const cylZ=(cx,cy,r,z0,z1,n=24)=>{const c0=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,n),c1=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,n);return {sil:hull(c0.concat(c1)),top:c1};};
+const F=pts=>pts.map(([x,z])=>[x,FY,z]);
+const rF=(x0,z0,x1,z1,attr)=>poly(F([[x0,z0],[x1,z0],[x1,z1],[x0,z1]]),attr);
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x,y,z);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="600" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const wire=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1.3}" stroke-linejoin="round" stroke-linecap="round"/>`;
+// ---- routes ----
+const off=(pts,d)=>pts.map(([x,y,z])=>[x+d,y+d,z]);
+const FIELD_C=[[78,FY,18],[78,FY,1],[78,24,1],[-24,24,1],[-24,24,12]];
+const JB_T=[[-36,24,12],[-36,24,1],[-73,26,1],[-73,26,26]];
+const PLUS_FACE=[[49,FY,42],[49,FY,38],[54,FY,38]],PLUS_FACE2=[[62,FY,38],[64,FY,38]],PLUS_FACE3=[[70,FY,34],[76,FY,34],[76,FY,24]];
+const MINUS_FACE=[[80,FY,24],[80,FY,12],[52,FY,12],[52,FY,16]],MINUS_FACE2=[[39,FY,36],[39,FY,42]];
+const LOOP=[...PLUS_FACE,...PLUS_FACE2,[70,FY,34],...PLUS_FACE3.slice(1),...off(FIELD_C,0.8),...off(JB_T,0.8),...off(JB_T,-0.8).reverse(),...off(FIELD_C,-0.8).reverse(),...MINUS_FACE,[39,FY,16],...MINUS_FACE2];
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+// floor grid hint
+s+=poly([[-96,-20,0],[96,-20,0],[96,40,0],[-96,40,0]],`fill="currentColor" opacity=".035"`);
+// cabinet (door open: front face shows backplate)
+s+=part(6,box(30,88,-14,10,0,58,[C.steelL,C.steel,'#B9C1C9'])+rF(32,2,86,56,`fill="#F2EFE6" ${ES}`)+poly([[88,10,0],[88,32,0],[88,32,58],[88,10,58]],`fill="#C8D0D7" opacity=".85" ${ES}`));
+// DIN rails
+s+=rF(34,46.5,86,48,`fill="#C8D0D7"`)+rF(34,24.5,86,26,`fill="#C8D0D7"`);
+// PSU
+s+=part(7,box(36,52,4,FY,42,54,['#E6E9EC','#AEB7C0','#C8D0D7'])+tYp(44,FY+0.1,49.5,'24 VDC',2.6,'#1B1D1F')+tYp(49,FY+0.1,43.4,'+',2.6,'#D23B3B')+tYp(39,FY+0.1,43.4,'−',2.6,'#1B1D1F'));
+// fuse terminal
+s+=part(8,box(54,62,6,FY,35,41,['#9AA4AE','#6E7882','#7E8893'])+rF(56,37,60,39,`fill="#F4F4F2"`));
+// barrier
+s+=part(9,`<g id="barG"></g>`);
+// field terminal strip
+s+=part(5,box(72,86,6,FY,18,25,['#9AA4AE','#6E7882','#7E8893'])+tYp(76,FY+0.1,26,'+',2.6,'#D23B3B')+tYp(80,FY+0.1,26,'−',2.6,'#1B1D1F')+tYp(84,FY+0.1,26,'S',2.6,'#3B8C3B'));
+// AI card
+s+=part(10,box(36,52,2,FY,14,36,['#5DB57A','#2E7A47','#3E9B5C'])+rF(40,22,48,26,`fill="#F4F4F2" ${ES}`)+wire(F([[40,24],[41,24],[41.7,25.2],[43,22.8],[44.3,25.2],[45.6,22.8],[46.3,24],[48,24]]),'#1B1D1F',0.7)+tYp(44,FY+0.1,27.5,'250 Ω',2.4,'#F4F4F2')+tYp(44,FY+0.1,31,'AI 4–20',2.6,'#F4F4F2'));
+// ground bar
+s+=part(11,box(36,62,6,FY,6,9,['#9BC48F','#3B8C3B','#5FA35F'])+wire(F([[84,18],[84,8],[62,8]]),'#3B8C3B',1));
+// cabinet face wiring
+s+=part(7,wire(F(PLUS_FACE.map(p=>[p[0],p[2]])),'#D23B3B')+wire(F(MINUS_FACE2.map(p=>[p[0],p[2]])),'#1B1D1F'));
+s+=part(8,wire(F(PLUS_FACE2.map(p=>[p[0],p[2]])),'#D23B3B'));
+s+=part(10,wire(F(MINUS_FACE.map(p=>[p[0],p[2]])),'#1B1D1F'));
+s+=part(9,wire(F(PLUS_FACE3.map(p=>[p[0],p[2]])),'#D23B3B'));
+// cables
+s+=part(5,wire(FIELD_C,'#F2C230',3.6)+wire(off(FIELD_C,0.8),'#D23B3B',0.9)+wire(off(FIELD_C,-0.8),'#1B1D1F',0.9));
+s+=part(3,wire(JB_T,'#F2C230',3.6)+wire(off(JB_T,0.8),'#D23B3B',0.9)+wire(off(JB_T,-0.8),'#1B1D1F',0.9));
+// junction box
+s+=part(4,box(-36,-24,16,30,4,22,['#C8D0D7','#9AA4AE','#B9C1C9'])+poly([[-35,30.05,5],[-25,30.05,5],[-25,30.05,21],[-35,30.05,21]],`fill="#3A4249" ${ES}`));
+s+=part(4,[-33,-30.5,-28].map((x,i)=>box(x-1,x+1,29,30.2,10,15,['#E6E9EC','#AEB7C0',i==2?'#5FA35F':'#C8D0D7'])).join('')+poly([[-24,30,22],[-24,40,26],[-24,40,8],[-24,30,4]],`fill="#C8D0D7" opacity=".7" ${ES}`));
+// transmitter on stand
+s+=part(1,poly(cylZ(-80,26,1.6,0,20,12).sil,`fill="#7E8893" ${ES}`)+box(-86,-74,20,32,20,23,['#9AA4AE','#6E7882','#7E8893'])+box(-85,-75,22,30,23,30,['#5DB57A','#2E7A47','#3E9B5C'])+poly(cylZ(-80,26,5,30,36,20).sil,`fill="#3E9B5C" ${ES}`)+poly(cylZ(-80,26,5,30,36,20).top,`fill="#5DB57A" ${ES}`));
+s+=part(2,box(-75,-71,23,29,24,30,['#E6E9EC','#AEB7C0','#C8D0D7'])+tYp(-73,29.1,28,'+ −',2.2,'#1B1D1F'));
+s+=`<g id="dots"></g><g id="vlab"></g><g id="brk"></g><g id="meterG"></g>`;
+
+const PARTS=[
+{n:1,name:'Field transmitter (2-wire)',c:'#3E9B5C',side:'L',a:[-85,26,33],does:'Measures the process and regulates loop current to 4–20 mA. Powers itself from the loop.',fails:'Needs at least its lift-off voltage; draws alarm current when it detects a fault.',tip:'Read the transmitter display and the DCS together: if they agree in % but not in units, ranges differ.',spec:'Lift-off 10.5 V; NAMUR NE43 alarms.'},
+{n:2,name:'Transmitter terminals',c:'#E6E9EC',side:'L',a:[-71,26,27],does:'+ and − loop connections; often a TEST pair across a diode for in-loop current measurement.',fails:'Water in the terminal compartment; reversed wires (no current).',tip:'Measure voltage here at 20 mA to confirm the transmitter has enough.',spec:'—'},
+{n:3,name:'Field cable',c:'#F2C230',side:'L',a:[-55,25,1],does:'Twisted shielded pair from the transmitter to the junction box.',fails:'Damaged jacket lets water in; cuts open the loop or short the pair.',tip:'Twisting cancels induced noise; keep the twist right up to the terminals.',spec:'1.0 mm² / 18 AWG TSP.'},
+{n:4,name:'Junction box',c:'#C8D0D7',side:'L',a:[-36,23,18],does:'Field terminals where single pairs join the multi-pair home-run cable.',fails:'Corroded terminals, water ingress, crossed pairs.',tip:'A JB is the best place to split a loop and test each direction.',spec:'Terminals for +, − and shield on every pair.'},
+{n:5,name:'Home-run cable and marshalling terminals',c:'#F2C230',side:'L',a:[20,24,1],does:'Multi-pair cable to the control room and the field terminal strip in the cabinet.',fails:'Wrong pair landed; shield grounded twice.',tip:'Check tag numbers on both ends; loop drawings (ISA-5.4) show every termination.',spec:'—'},
+{n:6,name:'Marshalling / I/O cabinet',c:'#A3ADB7',side:'R',a:[88,0,50],does:'Holds power supplies, fuses, barriers and I/O cards. Door shown open.',fails:'Heat, dust and loose connections.',tip:'Label every terminal; keep IS and non-IS wiring separated by 50 mm or barriers.',spec:'—'},
+{n:7,name:'24 VDC power supply',c:'#C8D0D7',side:'R',a:[52,FY,50],does:'Provides loop voltage. Usually redundant supplies with diode or MOSFET coupling.',fails:'Low output under load starves loops; one failed redundant supply goes unnoticed.',tip:'Measure supply under load at the cabinet, not just at no load.',spec:'24 VDC ±10 %.'},
+{n:8,name:'Fuse / disconnect terminal',c:'#9AA4AE',side:'R',a:[62,FY,40],does:'Protects the loop wiring and lets you open the loop for testing.',fails:'Blown fuse gives 0 mA.',tip:'Open this terminal (with permission) to insert a meter in series.',spec:'≈ 50–100 mA.'},
+{n:9,name:'IS barrier or isolator',c:'#3E86C9',side:'R',a:[70,FY,40],does:'Limits the energy that can reach the hazardous area (Zener barrier) or galvanically isolates the loop (active isolator).',fails:'Adds resistance or voltage drop that eats the voltage budget.',tip:'Zener barriers need a dedicated, high-integrity IS earth.',spec:'Zener ≈ 340 Ω; isolator ≈ 6 V drop.'},
+{n:10,name:'Analog input card',c:'#3E9B5C',side:'R',a:[52,FY,22],does:'Turns loop current into a measured value by reading the voltage across a 250 Ω resistor (1–5 V).',fails:'Card calibration drift; wrong range configured.',tip:'1 V across the resistor is 4 mA; 5 V is 20 mA. Quick check without breaking the loop.',spec:'250 Ω, 16-bit.'},
+{n:11,name:'Instrument ground bar',c:'#3B8C3B',side:'R',a:[60,FY,7],does:'Single-point ground for cable shields, isolated from the safety (power) ground except at one bond.',fails:'Shields grounded at both ends cause ground loops.',tip:'Ground shields here only; insulate them at the transmitter.',spec:'—'},
+{n:12,name:'Multimeter',c:'#F07C1B',side:'L',a:[-20,30,30],does:'Moves to wherever you choose to measure; shows what a meter would read there.',fails:'A meter on the wrong range (V on mA jacks) can short or open the loop.',tip:'Use a loop calibrator or mA clamp where you can, so the loop is never opened.',spec:'—'}
+];
+const colX={L:-112,R:114};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+19,-78);prev=o.y;});
+  const over=list.length?list[list.length-1].y-46:0;if(over>0)list.forEach(o=>o.y-=over);
+  if(list.length&&list[0].y<-78){const n=list.length;list.forEach((o,i)=>o.y=-78+i*(124/(n-1)));}
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" id="lead${o.p.n}" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}" data-bx="${bx}" data-by="${r1(by)}"/><circle class="dot" id="dot${o.p.n}" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=10;
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+function moveLead(n,pt){const ld=$('lead'+n),dt=$('dot'+n);if(!ld)return;const q=P(...pt),bx=+ld.dataset.bx,by=+ld.dataset.by,dx=q[0]-bx,dy=q[1]-by,L=Math.hypot(dx,dy)||1;
+  ld.setAttribute('x1',r1(bx+dx/L*8.5));ld.setAttribute('y1',r1(by+dy/L*8.5));ld.setAttribute('x2',r1(q[0]));ld.setAttribute('y2',r1(q[1]));dt.setAttribute('cx',r1(q[0]));dt.setAttribute('cy',r1(q[1]));}
+
+// ---------- model ----------
+let T=0;
+function model(){
+  const pv=+$('pv').value,Vs=+$('vs').value,L=+$('len').value,bv=$('bar').value,fault=$('fault').value,alm=$('alm').value;
+  const Rc=2*L*RPM,Rb=bv==='340'?340:0,Viso=bv==='iso'?6:0,Rcorr=fault==='corr'?300+40*Math.max(0,Math.sin(T*0.9)*Math.sin(T*2.3)):0;
+  const Rtot=RS+Rc+Rb+Rcorr;
+  let want=fault==='sfail'?(alm==='lo'?3.6:21.6):Math.max(3.8,Math.min(20.5,4+16*pv/100));
+  const Iavail=(Vs-Viso-VMIN)/Rtot*1000;
+  let I,starved=false,Vt;
+  if(fault==='open'||fault==='rev'){I=0;Vt=fault==='rev'?-(Vs-Viso):0;}
+  else if(fault==='short'){const Rh=RS+Rb+2*L*0.85*RPM;I=Math.min((Vs-Viso)/Rh*1000,28);Vt=0;}
+  else{I=want;if(Iavail<want){starved=true;I=Math.max(0,Iavail);}Vt=Vs-Viso-I/1000*Rtot;
+    if(fault==='gnd')I+=0.35+0.18*Math.sin(T*6.3)+0.08*Math.sin(T*17);}
+  const VR=I*0.25;
+  const pct=(I-4)/16*100;let stt='GOOD';if(I<3.65)stt='BAD LOW';else if(I<3.8)stt='UNCERTAIN LOW';else if(I>21)stt='BAD HIGH';else if(I>20.5)stt='UNCERTAIN HIGH';
+  return {pv,Vs,L,Rc,Rb,Viso,Rcorr,Rtot,want,Iavail,I,starved,Vt,VR,pct,stt,fault,alm,bv};
+}
+// ---------- drawing ----------
+const segs=[];let TL=0;for(let i=1;i<LOOP.length;i++){const a=P(...LOOP[i-1]),b=P(...LOOP[i]);const l=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push([a,b,l]);TL+=l;}
+function at(d){d=((d%TL)+TL)%TL;for(const [a,b,l] of segs){if(d<=l){const t=l?d/l:0;return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];}d-=l;}return segs[segs.length-1][1];}
+let ph=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawDynamic(m,dt){
+  if(!RM)ph+=dt*m.I*2.2;
+  let g='';if(m.I>0.05){const n=46;for(let i=0;i<n;i++){const q=at(ph+i*TL/n);g+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r=".9" fill="#FFE27A" stroke="#7A5F10" stroke-width=".25"/>`;}}
+  $('dots').innerHTML=g;
+}
+function drawStatic(m){
+  // barrier block
+  const bc=m.bv==='0'?'#C8D0D7':'#3E86C9';
+  $('barG').innerHTML=box(64,70,6,FY,30,44,[m.bv==='0'?'#E6E9EC':'#7FB4E6',m.bv==='0'?'#AEB7C0':'#2F6EA8',bc])+tYp(67,FY+0.1,39.5,m.bv==='0'?'link':m.bv==='iso'?'ISO':'Ex i',2.3,m.bv==='0'?'#1B1D1F':'#fff');
+  // voltage labels
+  const lab=(x,y,z,t,c)=>{const q=P(x,y,z);return `<g><rect x="${r1(q[0]-1)}" y="${r1(q[1]-4.4)}" width="${(t.length*2.35+2).toFixed(1)}" height="5.6" rx="1" fill="var(--panel)" opacity=".9"/><text x="${r1(q[0])}" y="${r1(q[1])}" font-family="IBM Plex Mono, monospace" font-size="4" font-weight="600" fill="${c}">${t}</text></g>`;};
+  let v=lab(36,FY,57,`${m.Vs.toFixed(1)} V`,'#D23B3B')+lab(-78,26,41,`${m.Vt.toFixed(1)} V`,m.fault==='none'&&!m.starved?'#2E7A47':'#B4235A')+lab(54,FY,30,`${m.VR.toFixed(2)} V`,'#2E7A47');
+  $('vlab').innerHTML=v;
+  // break or short marks
+  let b='';
+  if(m.fault==='open'){const q=P(-55,24.8,1);b=`<g><path d="M${r1(q[0]-3)},${r1(q[1]-3)} l6,6 M${r1(q[0]+3)},${r1(q[1]-3)} l-6,6" stroke="#B4235A" stroke-width="1.6"/></g>`;}
+  if(m.fault==='short'){const q=P(-26,24,6);b=`<path d="M${r1(q[0]-2)},${r1(q[1]-4)} l4,3 l-3,1 l4,3" fill="none" stroke="#B4235A" stroke-width="1.4"/>`;}
+  if(m.fault==='rev'){const q=P(-73,29,31);b=`<text x="${r1(q[0])}" y="${r1(q[1])}" font-family="IBM Plex Mono, monospace" font-size="4.4" fill="#B4235A" font-weight="700">⇄</text>`;}
+  if(m.fault==='corr'){const q=P(-30.5,30.3,12.5);b=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="2.6" fill="#8C5A2B" opacity=".85"/>`;}
+  if(m.fault==='gnd'){const q=P(-73,26,1),q2=P(-73,26,-6);b=`<path d="M${r1(q[0])},${r1(q[1])} L${r1(q2[0])},${r1(q2[1])} M${r1(q2[0]-3)},${r1(q2[1])} h6 M${r1(q2[0]-2)},${r1(q2[1]+1.5)} h4 M${r1(q2[0]-1)},${r1(q2[1]+3)} h2" stroke="#3B8C3B" stroke-width="1"/>`;}
+  $('brk').innerHTML=b;
+  // meter
+  const mt=$('meter').value;let pos,val,unit,leads;
+  if(mt==='series'||mt==='clamp'){pos=[-14,34,30];val=m.I;unit='mA';leads=[[-24,24.8,12],[-24,24.8,16]];}
+  else if(mt==='vr'){pos=[58,22,40];val=m.VR;unit='V';leads=[[40,FY,24],[48,FY,24]];}
+  else{pos=[-54,8,44];val=m.Vt;unit='V';leads=[[-72,28,28],[-72,25,28]];}
+  if(mt==='series'&&m.fault!=='open')val=m.I;
+  const q=P(...pos);let mg=`<g class="part" data-p="12">`;
+  for(const l of leads){const a=P(...l);mg+=`<path d="M${r1(q[0])},${r1(q[1]+5)} Q${r1((q[0]+a[0])/2)},${r1(Math.max(q[1],a[1])+8)} ${r1(a[0])},${r1(a[1])}" fill="none" stroke="${l===leads[0]?'#D23B3B':'#1B1D1F'}" stroke-width=".8"/>`;}
+  if(mt==='clamp'){const a=P(-24,24,6);mg+=`<circle cx="${r1(a[0])}" cy="${r1(a[1])}" r="3.4" fill="none" stroke="#F07C1B" stroke-width="1.6"/>`;}
+  mg+=`<rect x="${r1(q[0]-9)}" y="${r1(q[1]-7)}" width="18" height="13" rx="2" fill="#F07C1B" stroke="#7A3D0B" stroke-width=".5"/><rect x="${r1(q[0]-7.5)}" y="${r1(q[1]-5.5)}" width="15" height="6" rx="1" fill="#C9D8B6"/><text x="${r1(q[0]+6.5)}" y="${r1(q[1]-1.2)}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="4.2" font-weight="700" fill="#1C2614">${val.toFixed(mt==='vt'?1:2)}</text><text x="${r1(q[0])}" y="${r1(q[1]+4.6)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="3" fill="#2A1405">${unit}${mt==='clamp'?' clamp':''}</text></g>`;
+  $('meterG').innerHTML=mg;moveLead(12,[pos[0]-6,pos[1],pos[2]+4]);
+}
+let last=performance.now(),uiT=-1;
+function frame(ts){const dt=Math.min(0.05,(ts-last)/1000);last=ts;T+=dt;const m=model();drawDynamic(m,dt);if(T-uiT>0.12){uiT=T;drawStatic(m);ui(m);}requestAnimationFrame(frame);}
+function ui(m){
+  $('pvV').textContent=m.pv.toFixed(1)+' % ('+(m.pv/10).toFixed(2)+' bar)';$('vsV').textContent=m.Vs.toFixed(1)+' V';$('lenV').textContent=m.L+' m ('+m.Rc.toFixed(0)+' Ω loop)';
+  $('roI').textContent=m.I.toFixed(2)+' mA';$('roV').textContent=m.Vt.toFixed(1)+' V';$('roR').textContent=m.VR.toFixed(3)+' V';
+  $('roD').textContent=(m.stt==='GOOD'?(m.pct/10).toFixed(2)+' bar':m.stt)+(m.stt==='GOOD'||m.stt.startsWith('UNC')?' · '+m.pct.toFixed(1)+' %':'');
+  const st=$('status'),notes=[];let cls='ok';
+  const Rmax=(m.Vs-m.Viso-VMIN)/0.022;
+  let msg=`Loop resistance ${m.Rtot.toFixed(0)} Ω (250 input + ${m.Rc.toFixed(0)} cable${m.Rb?' + 340 barrier':''}${m.Rcorr?' + '+m.Rcorr.toFixed(0)+' corrosion':''})${m.Viso?' plus 6 V isolator drop':''}. Maximum allowed at ${m.Vs} V for 22 mA: ${Rmax.toFixed(0)} Ω.`;
+  if(m.fault==='none'||m.fault==='corr'||m.fault==='gnd'||m.fault==='sfail'){
+    msg+=` At ${m.I.toFixed(2)} mA the loop drops ${(m.I/1000*m.Rtot+m.Viso).toFixed(1)} V, leaving ${m.Vt.toFixed(1)} V for the transmitter (needs ${VMIN} V).`;}
+  if(m.starved){cls='warn';notes.push(`Starved loop: the transmitter wants ${m.want.toFixed(2)} mA but can only reach ${m.I.toFixed(2)} mA before its terminal voltage falls to ${VMIN} V. The DCS reads low near the top of the range and the upscale alarm cannot be signalled. Shorten the loop, raise the supply, or remove series load.`);}
+  else if(Rmax<m.Rtot*1.0+1&&m.fault==='none'){cls='warn';}
+  if(Rmax<m.Rtot&&!m.starved&&m.fault==='none'){cls='warn';notes.push(`Works now, but over the 22 mA budget: an upscale alarm or 20.5 mA saturation would starve the loop.`);}
+  if(m.fault==='open'){cls='warn';notes.push(`Broken wire: 0 mA everywhere, 0 V across the 250 Ω and at the transmitter; the full ${(m.Vs-m.Viso).toFixed(1)} V appears across the break. The DCS sees < 3.6 mA: BAD LOW (open loop).`);}
+  if(m.fault==='short'){cls='warn';notes.push(`Cable short at the JB bypasses the transmitter: current is set only by the input resistor${m.Rb?' and barrier':''} and cable, limited by the card at ${m.I.toFixed(1)} mA. The DCS sees > 21 mA: BAD HIGH. Disconnect the field side at the JB: if the current stays high, the short is on the control-room side.`);}
+  if(m.fault==='rev'){cls='warn';notes.push(`Reversed polarity: the transmitter's protection diode blocks current. 0 mA, and a meter at the transmitter reads ${m.Vt.toFixed(1)} V (negative). Swap the wires.`);}
+  if(m.fault==='corr'){cls='warn';notes.push('Corroded terminal adds ≈ 300 Ω that wanders: the loop still works at low current but runs out of voltage sooner, and readings can drop out at high output. Measure the voltage across each joint at high current.');}
+  if(m.fault==='gnd'){cls='warn';notes.push(`Ground loop: a second ground lets current from a ground potential difference flow through part of the loop, adding ≈ ${(m.I-m.want).toFixed(2)} mA of offset and noise. Ground the shield at one end only.`);}
+  if(m.fault==='sfail'){cls='warn';notes.push(`Transmitter detected a sensor failure and drives ${m.alm==='lo'?'downscale to 3.6 mA':'upscale to 21.6 mA'}: the DCS sees ${m.stt}. Make sure the alarm direction matches the safe action.`);}
+  if(m.fault==='none'&&!m.starved&&(m.pv<0||m.pv>100))notes.push(`Process outside 0–100 %: the transmitter saturates at ${m.pv<0?'3.8':'20.5'} mA (NE43), still marked ${m.stt}.`);
+  const mt=$('meter').value;if(mt==='series')notes.push('Series meter: the loop had to be opened at the junction box to connect it; put the control loop in manual first.');
+  if(mt==='clamp')notes.push('Clamp meter: reads loop current without breaking the circuit.');
+  st.className='status '+cls;st.textContent=msg+' '+notes.join(' ');
+  chart(m);reSel();
+}
+function chart(m){
+  const x0=52,x1=545,y0=16,y1=176,X=v=>x0+(v-10)/26*(x1-x0),Y=r=>y1-r/1400*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let r=0;r<=1400;r+=200)g+=`<line x1="${x0}" y1="${Y(r)}" x2="${x1}" y2="${Y(r)}" stroke="currentColor" opacity=".08"/><text x="${x0-4}" y="${Y(r)+3}" text-anchor="end">${r}</text>`;
+  for(let v=10;v<=36;v+=2)g+=`<text x="${X(v)}" y="${y1+13}" text-anchor="middle">${v}</text>`;
+  g+=`<text x="${x1}" y="${y1+26}" text-anchor="end" opacity=".7">supply voltage (after isolator drop), V</text><text x="4" y="${y0-4}" opacity=".7">loop resistance, Ω</text>`;
+  const rl=v=>Math.max(0,(v-VMIN)/0.022);
+  g+=`<path d="M${X(VMIN)},${Y(0)} L${X(36)},${Y(Math.min(1400,rl(36)))} L${X(36)},${Y(0)} Z" fill="#3E9B5C" opacity=".12"/>`;
+  g+=`<line x1="${X(VMIN)}" y1="${Y(0)}" x2="${X(36)}" y2="${Y(Math.min(1400,rl(36)))}" stroke="#3E9B5C" stroke-width="2"/><text x="${X(30)}" y="${Y(rl(30))-6}" text-anchor="middle" fill="#2E7A47">max load = (V − 10.5) / 0.022 A</text><text x="${X(26)}" y="${Y(120)}" fill="#2E7A47" opacity=".8">operating region</text>`;
+  g+=`<line x1="${X(24)}" y1="${y0}" x2="${X(24)}" y2="${y1}" stroke="currentColor" stroke-dasharray="2 3" opacity=".3"/>`;
+  const v=m.Vs-m.Viso,ok=m.Rtot<=rl(v);
+  g+=`<circle cx="${X(Math.max(10,v))}" cy="${Y(Math.min(1400,m.Rtot))}" r="5" fill="${ok?'#3E86C9':'#B4235A'}" stroke="#fff" stroke-width="1.5"/><text x="${X(Math.max(10,v))+8}" y="${Y(Math.min(1400,m.Rtot))+3}" fill="${ok?'#2F6EA8':'#B4235A'}">this loop ${m.Rtot.toFixed(0)} Ω</text>`;
+  g+=`</g>`;$('chart').innerHTML=g;
+}
+requestAnimationFrame(frame);
+select(10,false);
+})();
+</script>
+</body>
+</html>

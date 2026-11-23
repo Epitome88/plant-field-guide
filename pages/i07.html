@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermowell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Temperature · Page 07</div>
+    <h1>Thermowell</h1>
+    <p class="lede">A tapered, threaded thermowell installed in a pipe, with the pipe and well cut in half. A thermowell lets you remove a temperature sensor without opening the process, but it sits in the flow and sheds vortices like a flag pole in the wind. Raise the velocity and watch the well approach resonance.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#wake">Wake frequency</a><a href="#types">Types</a><a href="#response">Immersion and response</a><a href="#trouble">Inspection</a><a href="#install">Installation</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-108 -110 236 176" role="img" aria-label="Isometric half-section of a thermowell in a pipe with 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="vel">Fluid velocity past the well</label>
+        <div class="ctl-row"><input id="vel" type="range" min="0" max="200" step="1" value="30"><b class="result" id="velV">30 ft/s</b></div>
+        <div class="form">
+          <label for="U">Unsupported length U (in) <input id="U" type="number" value="7.5" step="0.25" min="1"></label>
+          <label for="A">Root diameter A (in) <input id="A" type="number" value="0.875" step="0.0625" min="0.3"></label>
+          <label for="B">Tip diameter B (in) <input id="B" type="number" value="0.625" step="0.0625" min="0.3"></label>
+          <label for="bore">Bore d (in) <input id="bore" type="number" value="0.26" step="0.01" min="0.1"></label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Shedding frequency f<sub>s</sub></span><b id="roS">—</b></div>
+          <div class="ro"><span>Natural frequency f<sub>n</sub></span><b id="roN">—</b></div>
+          <div class="ro"><span>Ratio f<sub>s</sub> / f<sub>n</sub></span><b id="roR">—</b></div>
+          <div class="ro"><span>Tip motion</span><b id="roM">—</b></div>
+        </div>
+        <svg id="bar" viewBox="0 0 320 54" width="100%" role="img" aria-label="Frequency ratio against resonance zones"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 6 of 12</div>
+          <h2 id="dName">Root</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>It is part of the pipe.</b> The well is machined from solid bar and threaded <button class="ref" data-p="4" type="button">4</button> into a coupling <button class="ref" data-p="5" type="button">5</button> on the pipe. It holds full process pressure.</p></li>
+        <li><p><b>The sensor goes inside.</b> The RTD or thermocouple <button class="ref" data-p="1" type="button">1</button> slides into the bore <button class="ref" data-p="8" type="button">8</button> and is spring-loaded against the bottom, never touching the process.</p></li>
+        <li><p><b>Heat conducts through.</b> Process heat passes through the tip <button class="ref" data-p="9" type="button">9</button> wall to the sensor. The well slows the response but protects the sensor.</p></li>
+        <li><p><b>Flow loads it.</b> Fluid flowing past the shank <button class="ref" data-p="7" type="button">7</button> pushes it downstream and sheds vortices from alternate sides <button class="ref" data-p="12" type="button">12</button>, which shake it back and forth.</p></li>
+        <li><p><b>The root takes the stress.</b> All of that bending ends at the root <button class="ref" data-p="6" type="button">6</button>. If the shedding frequency approaches the well's natural frequency, the stress multiplies and the well can crack and break off.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="wake">
+      <h2>Wake frequency</h2>
+      <div class="eq">f<sub>s</sub> = St × V / B &nbsp;&nbsp;(St ≈ 0.22 over a wide range of flow)<br>
+      f<sub>n</sub> = (1.875² / 2π) × √(E·I / m) / U²<br>
+      I = π (D⁴ − d⁴) / 64 · m = ρ π (D² − d²) / 4</div>
+      <ul class="tight">
+        <li><b>Transverse resonance</b> (side to side, the big one) happens when f<sub>s</sub> ≈ f<sub>n</sub>.</li>
+        <li><b>In-line resonance</b> (back and forth with the flow) happens when f<sub>s</sub> ≈ f<sub>n</sub>/2, because the drag pulses twice per shedding cycle.</li>
+        <li><b>ASME PTC 19.3 TW-2016</b> requires f<sub>s</sub> &lt; 0.8 f<sub>n</sub>. Operating above 0.4 f<sub>n</sub> means passing through in-line resonance, which is allowed only if the stress and Scruton-number checks pass.</li>
+      </ul>
+      <p class="note">This page uses a simplified model: a straight hollow cylinder at the average diameter, fixed rigidly at the root, 316 SS (E = 193 GPa, ρ = 8,000 kg/m³). A real PTC 19.3 calculation adds taper, mounting compliance, fluid added mass, sensor mass and the stress checks. Use it to understand the trends, then run the real calculation with the manufacturer's tool.</p>
+      <p class="note"><b>The levers:</b> natural frequency rises with stiffness and falls with length squared. A shorter or thicker-rooted well is far safer. A support collar to stop vibration is no longer recommended by PTC 19.3, because its fit is unreliable.</p>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Types and profiles</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Connection</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Threaded</td><td>Most common in general service, up to moderate pressure. ¾ or 1 in NPT.</td></tr>
+          <tr><td class="sym">Socket-weld / weld-in</td><td>High pressure and temperature where a threaded joint could leak. Permanent.</td></tr>
+          <tr><td class="sym">Flanged</td><td>Corrosive or high-pressure service; removable; welded or one-piece forged.</td></tr>
+          <tr><td class="sym">Van Stone</td><td>Lap-joint style flanged well; corrosive service with lined or exotic piping.</td></tr>
+          <tr><td class="sym">Sanitary</td><td>Tri-Clamp, polished, crevice-free for food and pharma.</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li><b>Straight:</b> same diameter full length. Simple and strong, but slower to respond and with a lower natural frequency than a taper with the same root.</li>
+        <li><b>Tapered</b> (shown): thick at the root for strength, thin at the tip for response. The best wake-frequency performance.</li>
+        <li><b>Stepped:</b> thick upper section, thin tip. Fast response, but the step is a stress point.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="response">
+      <h2>Immersion and response</h2>
+      <ul class="tight">
+        <li><b>Immersion:</b> aim for at least 10 times the tip diameter in the fluid (more in gas), so heat conducted down the well from the cooler pipe wall does not pull the reading. In practice, place the tip in the middle third of the pipe.</li>
+        <li><b>Response:</b> a well can turn a sensor response of a few seconds into tens of seconds. A thin tip, a tight sensor fit and spring-loading all help.</li>
+        <li><b>Fit:</b> the standard bore is 0.260 in for a ¼ in sensor. A loose fit leaves an insulating air gap; some sites add a heat-transfer compound at the tip, where the process temperature allows.</li>
+        <li><b>The trade-off:</b> longer is better for accuracy but worse for wake frequency. Shorter and thicker is better for strength but slower. That is why the calculation matters.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Inspection and troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reading slow or lagging</td><td>Sensor not bottomed, air gap, oversized bore, thick tip</td><td>Check spring-loading and that sensor length matches well depth</td></tr>
+          <tr><td class="sym">Reads low in a hot line</td><td>Too little immersion; conduction loss to the pipe wall and outside</td><td>Compare immersion to tip diameter; insulate the nozzle</td></tr>
+          <tr><td class="sym">Process leaking at the connection</td><td>Threads, gasket or weld</td><td>Isolate the line before tightening a well</td></tr>
+          <tr><td class="sym">Process in the bore or head</td><td>Cracked or eroded well</td><td>Treat as a pressure boundary failure: isolate the line, replace the well</td></tr>
+          <tr><td class="sym">Sensor seized or bent</td><td>Corrosion in the bore, well bent by flow</td><td>Inspect the well; a bent well has seen high flow loads</td></tr>
+          <tr><td class="sym">Noisy reading at high flow</td><td>Well vibrating near resonance</td><td>Run a wake-frequency calculation for actual flow; consider a shorter well</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">During shutdowns, inspect wells in erosive or corrosive service for wall loss at the tip and cracks at the root. Root cracks usually start on the upstream and downstream faces.</p>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation and safety</h2>
+      <ul class="tight">
+        <li>Check the well's pressure-temperature rating and material against the pipe spec. The well is part of the pressure boundary.</li>
+        <li>Run a wake-frequency calculation (ASME PTC 19.3 TW-2016) for the maximum flow, including startup, upsets and blow-down.</li>
+        <li>Where the pipe is too small for adequate immersion, install in an elbow facing into the flow, or at an angle.</li>
+        <li>Wrench on the well's hex, never on the sensor or head. Seal-weld threaded wells where the pipe spec requires it.</li>
+        <li>Do not add support collars to fix vibration. Shorten the well, increase the root diameter, or move it.</li>
+      </ul>
+      <p class="warnbox">Always confirm a thermowell is actually present before removing a sensor. Sensors are sometimes installed directly in compression fittings with no well. Removing one releases the process.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Well, pipe and fittings</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+        <li><i style="background:#F07C1B"></i>Sensor tip</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="140" height="80" viewBox="0 0 140 80" aria-label="ISA symbol TW 107">
+          <line x1="0" y1="70" x2="140" y2="70" stroke="currentColor" stroke-width="2"/>
+          <line x1="70" y1="70" x2="70" y2="58" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="70" cy="36" r="22" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="70" y="34" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="currentColor">TW</text>
+          <text x="70" y="48" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">107</text>
+        </svg>
+        <p>A thermowell is tagged <b>TW</b>, usually with the same loop number as the element (TE) and transmitter (TT) that use it.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic tapered threaded thermowell. The frequency model is simplified for teaching; use ASME PTC 19.3 TW-2016 for design.</p>
+</div>
+
+<script>
+(function(){
+const PARTS=[
+{n:1,name:'Sensor',c:'#F07C1B',side:'R',a:[3,0,20],
+does:'The RTD or thermocouple, slid into the bore and spring-loaded so its tip presses on the bottom of the well.',
+fails:'Too short, so the tip hangs in air; too long, so it cannot bottom and the springs do nothing.',
+tip:'Sensor length must match well depth. Measure the bore depth before ordering a replacement.',
+spec:'¼ in (6 mm) sheath for a 0.260 in bore.'},
+{n:2,name:'Nipple to head',c:'#A3ADB7',side:'L',a:[-7,0,72],
+does:'Connects the well to the sensor head and spaces the head away from hot piping and insulation.',
+fails:'Too short on insulated lines, so the head is buried in insulation or too hot.',
+tip:'The lagging length (the extension above the process connection) should clear the pipe insulation.',
+spec:'½ NPT; often a nipple-union-nipple for easy sensor removal.'},
+{n:3,name:'Hex',c:'#A3ADB7',side:'L',a:[-13,0,58],
+does:'Wrench flats for installing and removing the well.',
+fails:'Rounded flats from the wrong wrench size.',
+tip:'Always wrench on the well hex, never on the sensor, nipple or head.',
+spec:'Sized to the thread; e.g. 1-1/16 in hex for ¾ NPT.'},
+{n:4,name:'Process thread',c:'#A3ADB7',side:'R',a:[10,0,46],
+does:'Tapered pipe thread that seals the well into the coupling and holds process pressure.',
+fails:'Galling (especially stainless on stainless), leaks, cracked couplings from overtightening.',
+tip:'Use a thread lubricant or sealant rated for the service. Seal-weld if the pipe spec calls for it.',
+spec:'¾ or 1 in NPT typical.'},
+{n:5,name:'Coupling',c:'#A3ADB7',side:'R',a:[14,-6,50],
+does:'Threaded fitting welded to the pipe to receive the well (a threadolet or half coupling).',
+fails:'Weld cracks, thread damage.',
+tip:'Its height adds to the distance the well must reach. Account for it when choosing U length.',
+spec:'Forged steel or stainless, class 3000 or 6000.'},
+{n:6,name:'Root',c:'#A3ADB7',side:'L',a:[-10,0,36],
+does:'Where the well leaves its support and enters the flow. All bending from drag and vibration ends here, so it carries the highest stress.',
+fails:'Fatigue cracks from flow-induced vibration, starting on the upstream and downstream faces. A cracked root can let the well break off into the line.',
+tip:'A larger root diameter raises both strength and natural frequency. This is the number to increase if the wake check fails.',
+spec:'Root diameter A, for example 0.875 in on a ¾ NPT tapered well.'},
+{n:7,name:'Shank',c:'#A3ADB7',side:'R',a:[9,0,10],
+does:'The tapered body that sits in the flow. Thick at the root for strength, thin at the tip for response.',
+fails:'Erosion from solids or high velocity, corrosion, bending from extreme flow.',
+tip:'The unsupported length U is measured from the root to the tip. Natural frequency falls with U², so short wells are much safer.',
+spec:'Drilled from solid bar stock: 316 SS, 304 SS, carbon steel, Alloy C-276, Monel.'},
+{n:8,name:'Bore',c:'#262D34',side:'L',a:[-3.3,0,24],
+does:'The drilled hole that holds the sensor.',
+fails:'Corrosion or debris that seizes the sensor; moisture that collects in the bottom.',
+tip:'If the sensor will not come out, do not force it. Penetrating oil and patience, or remove the well during a shutdown.',
+spec:'0.260 in for ¼ in sensors, 0.385 in for 3/8 in.'},
+{n:9,name:'Tip',c:'#A3ADB7',side:'R',a:[7,0,-8],
+does:'The closed bottom of the well. Its wall thickness sets how quickly heat reaches the sensor.',
+fails:'Erosion or corrosion thinning the tip until it leaks.',
+tip:'Inspect tip wall thickness on wells in erosive service during shutdowns.',
+spec:'Typically ¼ in (6 mm) thick at the bottom.'},
+{n:10,name:'Pipe wall',c:'#A3ADB7',side:'L',a:[-40,0,-38],
+does:'The process line. The well must reach far enough into it for good heat transfer.',
+fails:'In small pipes, a well long enough for accurate readings may block too much of the flow.',
+tip:'In pipes under about 4 in, install the well in an elbow or at an angle to get enough immersion.',
+spec:'Schedule and material per the piping spec.'},
+{n:11,name:'Process flow',c:'#3E86C9',side:'L',a:[-55,0,10],
+does:'Flowing fluid carries heat to the well and also drags and shakes it.',
+fails:'Velocity above the design case: startups, blowdowns, steam-out and upsets are when wells fail.',
+tip:'Do the wake check at the highest velocity the well will ever see, not normal flow.',
+spec:'Liquids typically under 10 ft/s; gas and steam can be 50–150 ft/s.'},
+{n:12,name:'Vortex wake',c:'#7FB4E6',side:'R',a:[46,0,18],
+does:'Vortices shed from alternate sides of the well, pushing it side to side at the shedding frequency.',
+fails:'When the shedding frequency matches the well’s natural frequency, motion and stress grow rapidly.',
+tip:'Shedding frequency rises with velocity and falls with diameter. A thicker tip sheds more slowly.',
+spec:'Strouhal number about 0.22 for a cylinder over the common Reynolds number range.'}
+];
+
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',process:'#3E86C9',sense:'#F07C1B'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner,extra)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})" ${extra||''}>${inner}</g>`;
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalfT(r0,r1_,z0,z1){
+  const a0=arc(a=>[r0*Math.cos(a),r0*Math.sin(a),z0],180,360,24),a1=arc(a=>[r1_*Math.cos(a),r1_*Math.sin(a),z1],180,360,24);
+  return {sil:hull(a0.concat(a1)),top:a1};
+}
+
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FA7DA"/><stop offset="1" stop-color="#3E86C9"/></linearGradient>
+<marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#E8F2FB"/></marker></defs>`;
+
+// pipe along x, centre z=0, cut on y=0 (keep y<=0)
+const PR=40,PT=4,X0=-70,X1=70;
+{const ring=x=>arc(a=>[x,PR*Math.cos(a),PR*Math.sin(a)],90,270,28);
+ const sil=hull(ring(X0).concat(ring(X1)));
+ const sl=arc(a=>[X0,PR*Math.cos(a),PR*Math.sin(a)],90,135,8).concat(arc(a=>[X1,PR*Math.cos(a),PR*Math.sin(a)],135,90,8));
+ s+=part(10,poly(sil,`fill="${C.steel}" ${ES}`)+poly(sl,`fill="${C.steelL}" ${ES}`));
+ // pipe end at X1: half annulus
+ const o=arc(a=>[X1,PR*Math.cos(a),PR*Math.sin(a)],90,270,24),i=arc(a=>[X1,(PR-PT)*Math.cos(a),(PR-PT)*Math.sin(a)],270,90,24);
+ s+=part(10,poly(o.concat(i),`fill="${C.steelL}" ${ES}`));
+ s+=part(11,poly(arc(a=>[X1,(PR-PT)*Math.cos(a),(PR-PT)*Math.sin(a)],90,270,24),`fill="#5C97D0" ${ES}`));}
+// fluid on the cut plane
+s+=part(11,poly(rectY(X0,X1,-(PR-PT),PR-PT),`fill="url(#water)"`));
+s+=part(11,gY([-12,6,24].map(z=>`<line x1="-66" y1="${z}" x2="-40" y2="${z}" stroke="#E8F2FB" stroke-width="1.6" marker-end="url(#arw)"/>`).join('')+`<line x1="-66" y1="-24" x2="-40" y2="-24" stroke="#E8F2FB" stroke-width="1.6" marker-end="url(#arw)"/>`));
+// 12 vortex wake (animated)
+s+=part(12,`<g id="wake"></g>`);
+// pipe wall cut strips (gap in top wall for the coupling)
+s+=part(10,cut(rectY(X0,-14,PR-PT,PR))+cut(rectY(14,X1,PR-PT,PR))+cut(rectY(X0,X1,-PR,-(PR-PT))));
+// 5 coupling
+{const c=vHalfT(14,14,PR-PT,54);
+ let zig='';for(let z=40;z<=52;z+=2){zig+=`M-10,${z} l1.2,1 l-1.2,1 M10,${z} l-1.2,1 l1.2,1 `;}
+ s+=part(5,poly(c.sil,`fill="${C.steelD}" ${ES}`)+poly(c.top,`fill="${C.steelL}" ${ES}`)+cut(rectY(-14,-10,PR-PT,54))+cut(rectY(10,14,PR-PT,54)));
+ s+=part(4,gY(`<path d="${zig}" fill="none" stroke="#2a2f35" stroke-width=".6"/>`));}
+
+// the well (wrapped so it can vibrate about the root)
+const ROOT=36,TIPZ=-8,RA=10,RB=7,BORE=3.3;
+let w='';
+{const sh=vHalfT(RB,RA,TIPZ,ROOT),tipCap=arc(a=>[RB*0.8*Math.cos(a),RB*0.8*Math.sin(a),TIPZ-2],180,360,12);
+ w+=part(7,poly(hull(sh.sil.concat(tipCap.map(p=>P(...p)))),`fill="${C.steel}" ${ES}`));
+ // cut profile of shank with bore
+ const outline=[[-RA,0,ROOT],[-RB,0,TIPZ],[-RB*0.8,0,TIPZ-2],[RB*0.8,0,TIPZ-2],[RB,0,TIPZ],[RA,0,ROOT]];
+ w+=part(7,cut(outline));
+ w+=part(9,cut([[-RB,0,TIPZ],[-RB*0.8,0,TIPZ-2],[RB*0.8,0,TIPZ-2],[RB,0,TIPZ],[RB*0.97,0,TIPZ+4],[-RB*0.97,0,TIPZ+4]]));}
+s+=`<g id="well">${w}`;
+// 4 threaded section, 3 hex, root ring (6)
+{const th=vHalfT(RA,RA,ROOT,54),hx=vHalfT(13.5,13.5,54,61);
+ s+=part(4,cut(rectY(-RA,RA,ROOT,54)));
+ s+=part(3,poly(hx.sil,`fill="${C.steel}" ${ES}`)+poly(hx.top,`fill="${C.steelL}" ${ES}`)+cut(rectY(-13.5,13.5,54,61)));
+ s+=part(6,gY(`<line x1="-${RA+2}" y1="${ROOT}" x2="${RA+2}" y2="${ROOT}" stroke="#B4235A" stroke-width="1.2" stroke-dasharray="2 1.4"/>`));}
+// 8 bore and 1 sensor
+s+=part(8,gY(`<rect x="${-BORE}" y="${TIPZ+4}" width="${2*BORE}" height="${61-TIPZ-4}" fill="${C.interior}"/>`));
+s+=part(1,gY(`<rect x="-2.8" y="${TIPZ+4.2}" width="5.6" height="${78-TIPZ-4}" rx="1.2" fill="#B9C1C9" stroke="#2a2f35" stroke-width=".4"/><rect x="-2.8" y="${TIPZ+4.2}" width="5.6" height="5" rx="1.2" fill="${C.sense}"/><path d="M-1.2,${TIPZ+9} V78 M1.2,${TIPZ+9} V78" stroke="#7E8893" stroke-width=".5"/>`));
+s+=`</g>`;
+// 2 nipple (cut), above the hex
+{const n=vHalfT(7,7,61,78);s+=part(2,poly(n.sil,`fill="${C.steel}" ${ES}`)+poly(n.top,`fill="${C.steelL}" ${ES}`)+cut(rectY(-7,-3.3,61,78))+cut(rectY(3.3,7,61,78))+gY(`<rect x="-2.8" y="61" width="5.6" height="17" fill="#B9C1C9" stroke="#2a2f35" stroke-width=".4"/>`));
+ const q=P(0,0,86);s+=`<text class="figlabel base" x="${r1(q[0])}" y="${r1(q[1])}" text-anchor="middle" style="font-size:5px">to sensor head</text>`;}
+
+// callouts
+const colX={L:-92,R:112};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+19,-102);prev=o.y;});
+  const over=list.length?list[list.length-1].y-58:0;if(over>0)list.forEach(o=>o.y-=over);
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.2"/><text x="${bx}" y="${r1(by+2.8)}" text-anchor="middle" style="font-size:8px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+
+// legend and selection
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c}"></span></button></li>`).join('');
+let sel=6;
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);
+  svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',+g.dataset.p===n));
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// wake-frequency model
+const IN=0.0254,E_=193e9,RHO=8000,ST=0.22;
+let state={ratio:0,amp:0,V:0};
+function calc(){
+  const Vft=+$('vel').value,V=Vft*0.3048;
+  const U=Math.max(0.5,parseFloat($('U').value)||7.5)*IN,A=(parseFloat($('A').value)||0.875)*IN,B=(parseFloat($('B').value)||0.625)*IN,d=(parseFloat($('bore').value)||0.26)*IN;
+  const Dm=(A+B)/2,I=Math.PI*(Dm**4-d**4)/64,m=RHO*Math.PI*(Dm**2-d**2)/4;
+  const fn=(1.875**2/(2*Math.PI))*Math.sqrt(E_*I/m)/(U*U);
+  const fs=ST*V/B,r=fs/fn,z=0.02;
+  const tr=1/Math.sqrt((1-r*r)**2+(2*z*r)**2),il=0.35/Math.sqrt((1-(2*r)**2)**2+(2*z*2*r)**2);
+  const q=(V/30)**2; // drag scales with V²
+  const amp=Math.min(1,0.04*q*(tr+il));
+  state={ratio:r,amp,V:Vft};
+  $('velV').textContent=Vft+' ft/s ('+V.toFixed(1)+' m/s)';
+  $('roS').textContent=fs.toFixed(0)+' Hz';$('roN').textContent=fn.toFixed(0)+' Hz';$('roR').textContent=r.toFixed(2);
+  $('roM').textContent=amp<0.08?'small':amp<0.3?'noticeable':amp<0.7?'large':'severe';
+  const st=$('status');
+  if(!(B<A)&&B!==A){st.className='status warn';st.textContent='Tip diameter is larger than the root: check the inputs.';}
+  else if(r<0.4){st.className='status ok';st.textContent='Below in-line resonance (fs < 0.4 fn). Passes the frequency limit; a full PTC 19.3 check also verifies stress and pressure.';}
+  else if(r<0.8){st.className='status warn';st.textContent=`Passing through in-line resonance (around fs ≈ 0.5 fn). PTC 19.3 allows up to 0.8 fn only if the in-line stress and Scruton-number checks pass. Consider a shorter or thicker well.`;}
+  else{st.className='status warn';st.textContent='Fails: fs is at or near the well’s natural frequency (transverse resonance). The well can crack at the root and break off. Shorten the well, increase the root diameter, or relocate it.';}
+  bar(r);if(!anim)drawStatic();
+}
+function bar(r){
+  const X=v=>10+Math.min(v,1.5)/1.5*300;
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">
+  <rect x="${X(0)}" y="14" width="${X(0.4)-X(0)}" height="14" fill="#3E9B5C" opacity=".35"/>
+  <rect x="${X(0.4)}" y="14" width="${X(0.8)-X(0.4)}" height="14" fill="#E0A100" opacity=".35"/>
+  <rect x="${X(0.8)}" y="14" width="${X(1.5)-X(0.8)}" height="14" fill="#E5484D" opacity=".35"/>
+  <line x1="${X(0.5)}" y1="10" x2="${X(0.5)}" y2="32" stroke="currentColor" stroke-dasharray="2 2"/><line x1="${X(1)}" y1="10" x2="${X(1)}" y2="32" stroke="currentColor" stroke-dasharray="2 2"/>
+  <text x="${X(0.5)}" y="8" text-anchor="middle">in-line</text><text x="${X(1)}" y="8" text-anchor="middle">transverse</text>
+  ${[0,0.4,0.8,1.2].map(v=>`<text x="${X(v)}" y="44" text-anchor="middle">${v}</text>`).join('')}<text x="${X(1.5)}" y="44" text-anchor="end">fs/fn</text>
+  <path d="M${X(r)},30 l-5,9 h10 z" fill="#B4235A"/></g>`;
+  $('bar').innerHTML=g;
+}
+// animation: well rocks about its root, vortices drift downstream
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let anim=null,t0=performance.now();
+const root=P(0,0,ROOT);
+function wakeShapes(phase){
+  let g='';const n=5;
+  for(let i=0;i<n;i++){const x=12+((i*13+phase*13)%65),side=i%2?1:-1,yy=side*6,rr=2.4+x/30,op=Math.max(0,0.75-x/90);
+    for(const z of [6,22]){g+=gZ(z,`<path d="M${r1(x+rr)},${yy} a${r1(rr)},${r1(rr)} 0 1,${side>0?1:0} ${r1(-rr*1.6)},${r1(-side*rr*0.6)} a${r1(rr*0.6)},${r1(rr*0.6)} 0 1,${side>0?1:0} ${r1(rr*0.9)},${r1(side*rr*0.3)}" fill="none" stroke="#E8F2FB" stroke-width="1.2" opacity="${op.toFixed(2)}"/>`);}}
+  return g;
+}
+function drawStatic(){
+  $('wake').innerHTML=state.V>0?wakeShapes(0):'';
+  $('well').setAttribute('transform','');
+}
+function frame(now){
+  const t=(now-t0)/1000,{amp,V}=state;
+  const ang=amp*5*Math.sin(2*Math.PI*5*t);
+  $('well').setAttribute('transform',`rotate(${ang.toFixed(2)} ${r1(root[0])} ${r1(root[1])})`);
+  $('wake').innerHTML=V>0?wakeShapes((t*V/40)%5):'';
+  anim=requestAnimationFrame(frame);
+}
+['vel','U','A','B','bore'].forEach(id=>{$(id).addEventListener('input',calc);$(id).addEventListener('change',calc);});
+calc();
+if(!reduce)anim=requestAnimationFrame(frame);
+select(6,false);
+})();
+</script>
+</body>
+</html>

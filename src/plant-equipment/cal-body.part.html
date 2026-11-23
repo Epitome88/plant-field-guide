@@ -1,0 +1,142 @@
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Hands-on procedures · Page 57</div>
+    <h1>Procedure: Calibrating a DP Transmitter, As-Found and As-Left</h1>
+    <p class="lede">A calibration is a measurement first and an adjustment second. Take FT-210, a 0–100 inH₂O flow transmitter on an orifice, out of service with its three-valve manifold, check it at five points against a calibrator, record what you found, trim it only if it needs it, check it again and put it back without upsetting the process. The as-found error is different every run.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#steps">The procedure</a><a href="#manifold">The three-valve manifold</a><a href="#trim">Trim vs re-range</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Transmitter calibration setup">
+      <div class="figure">
+        <svg id="rig" viewBox="-76 -82 152 124" role="img" aria-label="Isometric view of a DP flow transmitter on a pipe stand with its three-valve manifold (high and low side block valves and the equalizing valve), impulse lines up to the orifice flange taps on the process pipe, a hand pump and pressure calibrator hosed to the high side test port, and a HART communicator and milliamp meter on the transmitter terminals."></svg>
+      </div>
+      <div class="controls">
+        <div class="pq" id="pq" aria-live="polite"></div>
+        <div class="readouts four">
+          <div class="ro"><span>Step</span><b id="roStep">—</b></div>
+          <div class="ro"><span>Mistakes</span><b id="roMis">0</b></div>
+          <div class="ro"><span>Applied</span><b id="roP">—</b></div>
+          <div class="ro"><span>Output</span><b id="roA">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 190" width="100%" role="img" aria-label="Calibration table at 0, 25, 50, 75 and 100 percent with expected and measured milliamps, and an error plot in percent of span against the ±0.25 percent tolerance band, as-found and as-left"></svg>
+        <div class="stack"><h2 style="font-size:16px;margin:0">Work record</h2><ol class="rec" id="rec"></ol></div>
+        <div><button class="btn" type="button" id="pRestart">Start over</button></div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="steps">
+      <h2>The procedure</h2>
+      <ol class="steps">
+        <li><p><b>Get permission</b>: the operator puts the loop in manual, and any trip it feeds is bypassed under the plant's procedure.</p></li>
+        <li><p><b>Isolate with the manifold</b>: close the high side, open the equalizer, close the low side. Vent.</p></li>
+        <li><p><b>Connect</b> the calibrator to the high side test port (low side vented to atmosphere) and a meter on the loop.</p></li>
+        <li><p><b>As-found</b>: apply 0, 25, 50, 75 and 100 % and record the output at each point before touching anything.</p></li>
+        <li><p><b>Judge</b> against the tolerance (here ±0.25 % of span, ±0.04 mA).</p></li>
+        <li><p><b>Adjust only if needed</b>: sensor trim with the calibrator as the reference.</p></li>
+        <li><p><b>As-left</b>: repeat the five points and record them.</p></li>
+        <li><p><b>Return to service</b>: open the high side, close the equalizer, open the low side. Compare with the DCS, then hand the loop back.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="manifold">
+      <h2>The three-valve manifold</h2>
+      <ul class="tight">
+        <li>Two block valves (high and low side) and an equalizing valve between them.</li>
+        <li>The rule: <b>never let the transmitter see full static pressure on one side only</b>, and never let the process flow through the manifold from one tap to the other.</li>
+        <li>Out of service: close high, open equalizer, close low.</li>
+        <li>Back in service: with the equalizer open, open high, close equalizer, open low.</li>
+        <li>Five-valve manifolds add vent valves; the order of the block and equalizer valves is the same.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="trim">
+      <h2>Trim vs re-range</h2>
+      <ul class="tight">
+        <li><b>Sensor trim</b> corrects how the transmitter reads pressure, using an accurate reference. That's calibration.</li>
+        <li><b>Re-ranging</b> (changing LRV and URV) changes which pressures it calls 4 and 20 mA. Done to hide an error, it leaves the transmitter's range different from the DCS's, so the flow reads wrong.</li>
+        <li><b>Output (D/A) trim</b> corrects the milliamp circuit, checked with an accurate meter. Use it only if the PV is right but the mA is off.</li>
+        <li>Your calibrator should be at least four times more accurate than the tolerance you're checking (4:1).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="math">
+      <h2>The numbers</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>% span</th><th>Applied</th><th>Expected</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>0 inH₂O</td><td>4.00 mA</td></tr>
+          <tr><td>25</td><td>25 inH₂O</td><td>8.00 mA</td></tr>
+          <tr><td>50</td><td>50 inH₂O</td><td>12.00 mA</td></tr>
+          <tr><td>75</td><td>75 inH₂O</td><td>16.00 mA</td></tr>
+          <tr><td>100</td><td>100 inH₂O</td><td>20.00 mA</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Error % of span = (measured − expected) ÷ 16 mA × 100. On a square-root flow loop the DCS extracts the root, so a small DP error near zero becomes a large flow error. See pages i01 and i28.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>What it does</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Adjusting before recording as-found</td><td>The history shows no drift; nobody knows how long it was wrong</td><td>Record first, always</td></tr>
+          <tr><td class="sym">Closing the low side first</td><td>Full static on one side: overrange, shifted zero</td><td>High side first, then equalize</td></tr>
+          <tr><td class="sym">Opening the equalizer with both blocks open</td><td>Process flows through the manifold; impulse lines can drain or blow down</td><td>Close high first</td></tr>
+          <tr><td class="sym">Re-ranging to hide an error</td><td>Transmitter and DCS ranges disagree</td><td>Sensor trim</td></tr>
+          <tr><td class="sym">Calibrating while the loop is in auto</td><td>The valve moves and the process upsets</td><td>Operator puts it in manual first</td></tr>
+          <tr><td class="sym">Only checking zero and span</td><td>Misses non-linearity in the middle</td><td>Five points, up (and down for hysteresis)</td></tr>
+          <tr><td class="sym">Calibrator no better than the device</td><td>Can't tell good from bad</td><td>4:1 accuracy ratio, in-date cert</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Impulse lines can hold hot, toxic or flammable process fluid at full pressure. Vent to a safe place, wear the PPE on the permit, and check that a transmitter isn't part of a safety instrumented function before taking it out; if it is, follow the plant's bypass procedure.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#2F9E5B"></i>Valve open / within tolerance</li>
+        <li><i style="background:#C8362A"></i>Valve closed / out of tolerance</li>
+        <li><i style="background:#3E86C9"></i>Process side, impulse lines</li>
+        <li><i style="background:#E2C25A"></i>Calibrator hose and test leads</li>
+      </ul>
+      <div class="pid">
+        <svg width="120" height="80" viewBox="0 0 120 80" aria-label="ISA symbol for a field-mounted flow transmitter FT-210">
+          <circle cx="60" cy="40" r="24" fill="none" stroke="currentColor" stroke-width="2"/>
+          <text x="60" y="37" text-anchor="middle" font-size="13" font-family="IBM Plex Mono, monospace" fill="currentColor">FT</text>
+          <text x="60" y="53" text-anchor="middle" font-size="12" font-family="IBM Plex Mono, monospace" fill="currentColor">210</text>
+        </svg>
+        <p>A field-mounted flow transmitter on a P&amp;ID (page 49). The loop sheet shows its range, the DCS input and any trip it feeds.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model. The as-found error varies each run. Follow the plant's calibration procedure and the transmitter manual.</p>
+</div>

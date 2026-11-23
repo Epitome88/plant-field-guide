@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orifice Plate Flow Meter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Flow · Page 10</div>
+    <h1>Orifice Plate Flow Meter</h1>
+    <p class="lede">A concentric square-edged orifice plate clamped between flanges, with flange taps feeding a 3-valve manifold and DP transmitter. The pipe and plate are cut in half to show the flow squeezing through the bore. Change the flow, pipe size and beta ratio, then try the installation mistakes that cause most orifice errors.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#eq">Flow equation</a><a href="#profile">Pressure profile</a><a href="#turn">Turndown</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-122 -132 262 226" role="img" aria-label="Isometric half-section of an orifice meter run with 14 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="q">Flow (water)</label>
+        <div class="ctl-row"><input id="q" type="range" min="0" max="100" step="0.5" value="70"><b class="result" id="qV">—</b></div>
+        <div class="cfg">
+          <label for="pipe">Pipe <select id="pipe"><option value="2.067">2 in Sch 40</option><option value="3.068">3 in Sch 40</option><option value="4.026" selected>4 in Sch 40</option><option value="6.065">6 in Sch 40</option></select></label>
+          <label for="qmax">Max flow <input id="qmax" type="number" value="300" step="10" min="1"> gpm</label>
+          <label for="beta">β <input id="beta" type="number" value="0.60" step="0.05" min="0.2" max="0.75"></label>
+        </div>
+        <div class="cfg">
+          <label for="fault">Installation <select id="fault">
+            <option value="ok" selected>Correct</option>
+            <option value="rev">Plate installed backwards</option>
+            <option value="worn">Bore edge worn round</option>
+            <option value="run">Too little straight pipe upstream</option>
+            <option value="hl">H and L lines swapped</option>
+          </select></label>
+          <label for="cut"><input id="cut" type="checkbox" checked> Low-flow cutoff (2 %)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Differential pressure</span><b id="roDP">—</b></div>
+          <div class="ro"><span>Transmitter output</span><b id="roMA">—</b></div>
+          <div class="ro"><span>Indicated flow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Permanent loss</span><b id="roL">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 8 of 14</div>
+          <h2 id="dName">Bore</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A restriction.</b> The orifice plate <button class="ref" data-p="7" type="button">7</button> is a flat disc with a precise round hole, the bore <button class="ref" data-p="8" type="button">8</button>, clamped between two flanges.</p></li>
+        <li><p><b>Fluid speeds up.</b> To get the same flow through a smaller hole, the fluid must go faster. It keeps narrowing just past the plate, to the vena contracta <button class="ref" data-p="13" type="button">13</button>.</p></li>
+        <li><p><b>Pressure drops.</b> Faster fluid means lower pressure (Bernoulli). Upstream pressure is higher than downstream, and the difference is measured at the flange taps <button class="ref" data-p="4" type="button">4</button>.</p></li>
+        <li><p><b>DP is measured.</b> Impulse lines <button class="ref" data-p="3" type="button">3</button> carry both pressures through the manifold <button class="ref" data-p="2" type="button">2</button> to the DP transmitter <button class="ref" data-p="1" type="button">1</button>.</p></li>
+        <li><p><b>Square root gives flow.</b> Differential pressure rises with the square of flow. The transmitter or the control system takes the square root to get a reading that is linear with flow.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="eq">
+      <h2>Flow equation (ISO 5167)</h2>
+      <div class="eq">q<sub>v</sub> = C · ε · (π/4) d² · √(2 ΔP / ρ) / √(1 − β⁴)<br>
+      β = d / D<br>
+      q ∝ √ΔP &nbsp;⇔&nbsp; ΔP ∝ q²</div>
+      <ul class="tight">
+        <li><b>C</b>, the discharge coefficient, is about 0.60 for a sharp-edged plate with flange taps. It depends slightly on β and Reynolds number (Reader-Harris/Gallagher equation in ISO 5167-2).</li>
+        <li><b>ε</b>, the expansibility factor, is 1 for liquids and a little under 1 for gas and steam.</li>
+        <li><b>ρ</b>, density at flowing conditions. If density changes (temperature, pressure, composition), the flow reading is wrong unless it is compensated.</li>
+        <li>This page uses C = 0.605, ε = 1 and water at 998 kg/m³. Real sizing uses the full ISO 5167 or AGA 3 calculation.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="profile">
+      <h2>Pressure profile along the pipe</h2>
+      <svg id="prof" viewBox="0 0 560 190" width="100%" role="img" aria-label="Pressure along the pipe through the orifice"></svg>
+      <p class="note">Pressure falls sharply through the plate to a minimum at the vena contracta, then partly recovers over about 4–8 pipe diameters. The part that never comes back is the permanent pressure loss, roughly (1 − β<sup>1.9</sup>) × ΔP. That loss is energy the pump has to supply forever, which is why low-loss meters (venturi, magnetic, ultrasonic) are chosen for large lines.</p>
+    </section>
+
+    <section class="card stack" id="turn">
+      <h2>Turndown</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Flow</th><th>DP</th><th>Flow error from ±0.1 % DP span</th></tr></thead>
+        <tbody id="turnBody"></tbody>
+      </table></div>
+      <p class="note">Because ΔP ∝ q², at 10 % flow the DP is only 1 % of span. A small DP error becomes a large flow error, so a single orifice and transmitter is usually good for about <b>3:1 to 4:1</b> turndown. Wider ranges need stacked transmitters (two ranges) or a different meter.</p>
+      <p class="note"><b>Low-flow cutoff:</b> near zero, the square root of a small noisy DP swings wildly (the slope of √x is infinite at zero). A cutoff forces the reading to zero below a few percent of flow.</p>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Uncertainty (of C, calculated)</td><td class="m">≈ ±0.5–0.7 % of rate</td></tr>
+          <tr><td>Practical system accuracy</td><td class="m">≈ ±1–2 % of rate in range</td></tr>
+          <tr><td>β ratio</td><td class="m">0.2–0.75 (0.4–0.6 common)</td></tr>
+          <tr><td>Turndown</td><td class="m">≈ 3:1 to 4:1 per transmitter</td></tr>
+          <tr><td>Design DP at max flow</td><td class="m">often 100–200 inH₂O</td></tr>
+          <tr><td>Permanent loss</td><td class="m">≈ 40–90 % of ΔP</td></tr>
+          <tr><td>Plate thickness</td><td class="m">⅛–½ in, by size and DP</td></tr>
+          <tr><td>Materials</td><td class="m">316 SS standard; Hastelloy, Monel</td></tr>
+          <tr><td>Taps</td><td class="m">flange (1 in), corner, D and D/2</td></tr>
+          <tr><td>Standards</td><td class="m">ISO 5167, AGA 3, ASME MFC-3M</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Direction:</b> the sharp, square edge of the bore faces upstream; the bevel faces downstream. The tab is usually stamped with size, β and "INLET" or an arrow.</li>
+        <li><b>Straight run:</b> typically 10–40 pipe diameters upstream and about 5 downstream, depending on β and what is upstream (elbows, valves, reducers). A flow conditioner can shorten it.</li>
+        <li><b>Centering and gaskets:</b> the bore must be concentric with the pipe, and gaskets must not protrude into the bore. A protruding gasket acts as a second restriction.</li>
+        <li><b>Tap orientation:</b> for liquids, taps at the side (up to 45° below horizontal) so gas does not collect; for gas, on top; for steam, at the side with condensate pots.</li>
+        <li><b>Transmitter position:</b> below the taps for liquid and steam, above for gas. Slope impulse lines at least 1 in per foot.</li>
+        <li><b>Drain and vent holes:</b> some plates have a small hole at the bottom (gas, to drain liquid) or top (liquid, to vent gas). These must be included in the sizing.</li>
+      </ul>
+      <p class="warnbox">Changing a plate means breaking flanges on a live process line. Isolate, depressurize, drain and follow lockout before loosening any studs, or use a dual-chamber fitting that allows plate removal under pressure.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reads low, steadily</td><td>Plate backwards, worn or rounded edge, gasket protrusion, leaking H line</td><td>Pull and inspect the plate and gaskets; leak-check impulse lines</td></tr>
+          <tr><td class="sym">Reads high</td><td>Bore dirty or coated (smaller hole), leaking L line, partially plugged bore</td><td>Inspect the plate; check the L side</td></tr>
+          <tr><td class="sym">Reads zero or negative with flow</td><td>H and L swapped, closed block valve, open equalizer</td><td>Check tap labels and the manifold valve positions</td></tr>
+          <tr><td class="sym">Noisy, jumping reading</td><td>Gas in liquid lines, liquid in gas lines, pulsation, too little straight run</td><td>Vent or drain; check line slopes; check upstream fittings</td></tr>
+          <tr><td class="sym">Erratic near zero</td><td>Square root of noise; no low-flow cutoff</td><td>Set a cutoff; check zero with the manifold equalized</td></tr>
+          <tr><td class="sym">Drifts with process temperature</td><td>Density change not compensated</td><td>Add temperature and pressure compensation in the DCS or a multivariable transmitter</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Pipe, flanges, plate</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+        <li><i style="background:#1B1D1F"></i>Gaskets</li>
+        <li><i style="background:#3E9B5C"></i>Transmitter</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="90" viewBox="0 0 200 90" aria-label="Orifice FE with FT">
+          <line x1="0" y1="76" x2="200" y2="76" stroke="currentColor" stroke-width="2"/>
+          <line x1="100" y1="66" x2="100" y2="86" stroke="currentColor" stroke-width="2"/>
+          <line x1="94" y1="66" x2="94" y2="86" stroke="currentColor" stroke-width="1.2"/><line x1="106" y1="66" x2="106" y2="86" stroke="currentColor" stroke-width="1.2"/>
+          <line x1="86" y1="76" x2="78" y2="50" stroke="currentColor" stroke-width="1.2"/><line x1="114" y1="76" x2="122" y2="50" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="100" cy="30" r="22" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="100" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="currentColor">FT</text>
+          <text x="100" y="42" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">110</text>
+          <text x="128" y="70" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">FE 110</text>
+        </svg>
+        <p>The plate is the flow element <b>FE</b>, drawn as a short bar across the line between flanges. Its DP transmitter is tagged <b>FT</b> (some sites use FDT or PDT).</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic flanged orifice run. Values are typical; real sizing follows ISO 5167, AGA 3 or ASME MFC-3M. Fault effects shown are illustrative magnitudes.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const xHalf=(x0,x1,r)=>{const c=x=>arc(a=>[x,r*Math.cos(a),r*Math.sin(a)],90,270,24);return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};};
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FA7DA"/><stop offset="1" stop-color="#3E86C9"/></linearGradient></defs>`;
+const R=26,RW=29,RF=44,PX=80;
+// pipes and flanges, back halves, upstream to downstream
+{const up=xHalf(-PX,-14,RW),fu=xHalf(-14,-1,RF),fd=xHalf(1,14,RF),dn=xHalf(14,PX,RW);
+ s+=part(14,poly(up.sil,`fill="${C.steel}" ${ES}`));
+ s+=part(5,poly(fu.sil,`fill="${C.steel}" ${ES}`)+poly(fu.cap,`fill="${C.steelL}" ${ES}`));
+ // plate tab (half, y<=0) between flanges
+ s+=part(10,poly([[-1,-6,RF],[1,-6,RF],[1,-6,60],[-1,-6,60]],`fill="${C.steelD}" ${ES}`)+poly([[1,-6,60],[1,0,60],[1,0,RF],[1,-6,RF]],`fill="${C.steelL}" ${ES}`)+poly([[-1,-6,60],[1,-6,60],[1,0,60],[-1,0,60]],`fill="${C.steelL}" ${ES}`));
+ s+=part(6,poly(fd.sil,`fill="${C.steel}" ${ES}`)+poly(fd.cap,`fill="${C.steelL}" ${ES}`));
+ s+=part(14,poly(dn.sil,`fill="${C.steel}" ${ES}`));
+ const o=arc(a=>[PX,RW*Math.cos(a),RW*Math.sin(a)],90,270,24),i=arc(a=>[PX,R*Math.cos(a),R*Math.sin(a)],270,90,24);
+ s+=part(14,poly(o.concat(i),`fill="${C.steelL}" ${ES}`)+poly(arc(a=>[PX,R*Math.cos(a),R*Math.sin(a)],90,270,24),`fill="#5C97D0" ${ES}`));}
+// fluid on the cut plane
+s+=part(13,poly([[-PX,0,-R],[PX,0,-R],[PX,0,R],[-PX,0,R]],`fill="url(#water)"`));
+s+=part(13,gY(`<g id="stream"></g><ellipse id="vc" cx="13" cy="0" rx="2" ry="10" fill="none" stroke="#FFD27A" stroke-width=".9" stroke-dasharray="1.5 1"/>`));
+// pipe wall and flange cut faces, with taps
+s+=part(14,cut([[-PX,0,R],[-14,0,R],[-14,0,RW],[-PX,0,RW]])+cut([[14,0,R],[PX,0,R],[PX,0,RW],[14,0,RW]])+cut([[-PX,0,-RW],[-14,0,-RW],[-14,0,-R],[-PX,0,-R]])+cut([[14,0,-RW],[PX,0,-RW],[PX,0,-R],[14,0,-R]]));
+s+=part(5,cut([[-14,0,R],[-1.6,0,R],[-1.6,0,RF],[-14,0,RF]])+cut([[-14,0,-RF],[-1.6,0,-RF],[-1.6,0,-R],[-14,0,-R]]));
+s+=part(6,cut([[1.6,0,R],[14,0,R],[14,0,RF],[1.6,0,RF]])+cut([[1.6,0,-RF],[14,0,-RF],[14,0,-R],[1.6,0,-R]]));
+s+=part(4,gY(`<rect x="-8.2" y="${R}" width="2.4" height="${RF-R}" fill="#3E86C9"/><rect x="5.8" y="${R}" width="2.4" height="${RF-R}" fill="#3E86C9"/>`));
+// 11 gaskets
+s+=part(11,gY(`<rect x="-1.6" y="${R+0.3}" width="0.6" height="${RF-R-6}" fill="${C.seal||'#1B1D1F'}"/><rect x="1" y="${R+0.3}" width="0.6" height="${RF-R-6}" fill="#1B1D1F"/><rect x="-1.6" y="${-RF+6}" width="0.6" height="${RF-R-6}" fill="#1B1D1F"/><rect x="1" y="${-RF+6}" width="0.6" height="${RF-R-6}" fill="#1B1D1F"/>`));
+// 7 plate cut profile (bevel downstream) — redrawn when beta changes
+s+=`<g id="plateCut"></g>`;
+// 12 studs and nuts (bottom, in the cut plane)
+s+=part(12,cut([[-20,0,-41.6],[20,0,-41.6],[20,0,-38.4],[-20,0,-38.4]])+poly([[-22,0,-43.5],[-14,0,-43.5],[-14,0,-36.5],[-22,0,-36.5]],`fill="${C.steelD}" ${ES}`)+poly([[14,0,-43.5],[22,0,-43.5],[22,0,-36.5],[14,0,-36.5]],`fill="${C.steelD}" ${ES}`));
+// 3 impulse lines, tap valves
+{const tube=(x)=>{const a=P(x,0,RF),b=P(x,0,72),c=P(x*1.6,-4,80);return `<path d="M${r1(a[0])},${r1(a[1])} L${r1(b[0])},${r1(b[1])} L${r1(c[0])},${r1(c[1])}" fill="none" stroke="#5E6873" stroke-width="3"/><path d="M${r1(a[0])},${r1(a[1])} L${r1(b[0])},${r1(b[1])} L${r1(c[0])},${r1(c[1])}" fill="none" stroke="#C8D0D7" stroke-width="1.6"/>`;};
+ const valve=x=>box(x-3,x+3,-3,3,52,58,[C.steelL,C.steel,'#B9C1C9'])+box(x-0.8,x+0.8,-0.8,0.8,58,63,['#B4235A','#8E1D47','#A22050']);
+ s+=part(3,tube(-7)+tube(7)+valve(-7)+valve(7));
+ const h=P(-14,0,64),l=P(1,0,64);s+=`<text class="figlabel base" x="${r1(h[0])}" y="${r1(h[1])}" style="font-size:6px;font-weight:600">H</text><text class="figlabel base" x="${r1(l[0]+6)}" y="${r1(l[1])}" style="font-size:6px;font-weight:600">L</text>`;}
+// 2 manifold, 1 transmitter
+s+=part(2,box(-16,16,-10,4,80,90,[C.steelL,C.steel,'#B9C1C9'])+[-10,0,10].map(x=>box(x-1,x+1,-4,-2,90,95,['#B4235A','#8E1D47','#A22050'])).join(''));
+s+=part(1,box(-13,13,-12,2,95,106,[C.steelL,C.steel,'#B9C1C9'])+poly(hull(arc(a=>[-18,-5+10*Math.cos(a),116+10*Math.sin(a)],0,360,24).concat(arc(a=>[18,-5+10*Math.cos(a),116+10*Math.sin(a)],0,360,24))),`fill="${C.steel}" ${ES}`)+poly(arc(a=>[18,-5+10*Math.cos(a),116+10*Math.sin(a)],0,360,24),`fill="${C.steelL}" ${ES}`)+poly(arc(a=>[18,-5+6*Math.cos(a),116+6*Math.sin(a)],0,360,20),`fill="#B7C79C" ${ES}`)+poly([[-6,2,97],[6,2,97],[6,2,103],[-6,2,103]],`fill="#3E9B5C" ${ES}`));
+// flow arrow
+{const a=P(-70,0,40),b=P(-48,0,40);s+=`<g class="base"><line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#fa)"/><text x="${r1(a[0])}" y="${r1(a[1]-4)}" class="figlabel" style="font-size:6px">FLOW</text></g>`;
+ s=s.replace('</defs>','<marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker></defs>');}
+
+const PARTS=[
+{n:1,name:'DP transmitter',c:'#3E9B5C',side:'R',a:[18,-5,108],does:'Measures the difference between upstream (H) and downstream (L) tap pressure and sends it as 4–20 mA.',fails:'Zero drift, wrong range, square root applied twice (once in the transmitter and again in the DCS).',tip:'Decide where the square root is taken, transmitter or DCS, and make sure it is done only once.',spec:'Range usually 0–100 to 0–200 inH₂O; see page 01.'},
+{n:2,name:'3-valve manifold',c:'#A3ADB7',side:'L',a:[-16,-3,85],does:'Two block valves and an equalizer between the taps and the transmitter.',fails:'Equalizer left open (reads zero), a block valve closed or passing.',tip:'Never open the equalizer with both blocks open. Zero check: close H, open equalizer, read zero, then reverse.',spec:'Direct-mount to coplanar transmitters; 5-valve versions add vents.'},
+{n:3,name:'Impulse lines',c:'#C8D0D7',side:'L',a:[-7,0,66],does:'Small tubing that carries tap pressure to the manifold, with a root valve at each tap.',fails:'Leaks, plugging, gas or liquid trapped, freezing.',tip:'Keep both lines the same length, slope and temperature so their liquid heads cancel.',spec:'½ in tubing typical; slope at least 1 in per foot.'},
+{n:4,name:'Flange taps',c:'#3E86C9',side:'R',a:[7,0,40],does:'Pressure holes drilled through the flanges exactly 1 in upstream and 1 in downstream of the plate faces.',fails:'Burrs or plugging at the tap hole.',tip:'Orifice flanges come with the taps already drilled. Install them with the taps at the correct orientation for the fluid.',spec:'½ NPT; flange taps per ASME B16.36.'},
+{n:5,name:'Upstream flange',c:'#A3ADB7',side:'L',a:[-10,-20,RF],does:'Orifice flange on the inlet side: carries the H tap.',fails:'Misalignment with the downstream flange, which offsets the plate.',tip:'Weld-neck orifice flanges must be bored to match the pipe ID; a step at the face disturbs flow.',spec:'Class 300 orifice flanges typical, with jack screws to spread the flanges.'},
+{n:6,name:'Downstream flange',c:'#A3ADB7',side:'R',a:[14,-30,10],does:'Orifice flange on the outlet side: carries the L tap.',fails:'Same as upstream.',tip:'Use the jack screws to spread the flanges for plate changes instead of prying.',spec:'Matches upstream flange.'},
+{n:7,name:'Orifice plate',c:'#A3ADB7',side:'L',a:[0,0,32],does:'The flow element: a flat, rigid disc with a precisely machined hole, clamped between the flanges.',fails:'Bending from overpressure or water hammer, installed backwards, wrong plate for the service.',tip:'Measure the bore with a calibrated gauge and check it against the stamped size and the calculation sheet.',spec:'316 SS, flat within 0.5 %, ⅛–½ in thick.'},
+{n:8,name:'Bore',c:'#A3ADB7',side:'R',a:[0,0,-16],does:'The precise hole that sets β = d/D. Its upstream edge must be sharp and square.',fails:'Edge rounding from erosion, deposits, nicks. A rounded edge raises C, so the meter reads low.',tip:'Inspect the edge under a light: it should not reflect a bright line. Any visible rounding means replace.',spec:'Bore tolerance typically ±0.0005 in per inch of diameter.'},
+{n:9,name:'Bevel',c:'#A3ADB7',side:'R',a:[1.5,0,24],does:'On thicker plates, the downstream side of the bore is chamfered at about 45° so the sharp edge is thin.',fails:'A plate installed backwards puts the bevel upstream: the meter reads very low.',tip:'Bevel always faces downstream. The square edge meets the flow first.',spec:'45° bevel; straight bore length ≤ 2 % of D.'},
+{n:10,name:'Plate tab',c:'#7E8893',side:'R',a:[1,-3,58],does:'Handle that sticks out between the flanges, stamped with line size, bore, β, material and "INLET".',fails:'Unstamped or unreadable tabs lead to wrong plates being installed.',tip:'Read the tab before and after installation, and record it. The tab tells you the plate is there and which one.',spec:'Paddle type; universal plates fit several flange classes.'},
+{n:11,name:'Gaskets',c:'#1B1D1F',side:'L',a:[-1.3,0,30],does:'Seal the plate between the flange faces.',fails:'Gaskets protruding into the bore act as an extra restriction and shift the reading.',tip:'Gasket ID must not be smaller than the pipe ID, and must be centered.',spec:'Spiral-wound or sheet gaskets per piping spec.'},
+{n:12,name:'Flange studs',c:'#7E8893',side:'L',a:[-18,0,-40],does:'Clamp the flanges and plate together.',fails:'Uneven torque bends the plate.',tip:'Tighten in a star pattern and center the plate before final torque.',spec:'B7 studs with 2H nuts, typical.'},
+{n:13,name:'Vena contracta',c:'#FFD27A',side:'R',a:[13,0,8],does:'Where the jet is narrowest and fastest, just downstream of the plate. Pressure is lowest here.',fails:'Cavitation and flashing in liquids if the pressure here drops below vapor pressure.',tip:'If you hear crackling or the meter gets noisy at high flow, check for cavitation at the vena contracta.',spec:'Located about ½ D downstream, depending on β.'},
+{n:14,name:'Meter run pipe',c:'#A3ADB7',side:'L',a:[-55,-20,RW],does:'The straight pipe before and after the plate that lets the flow profile settle.',fails:'Elbows, valves or reducers too close upstream distort the profile and shift C.',tip:'Count pipe diameters upstream and downstream; compare with the ISO 5167 tables for your β.',spec:'Typically 10–40 D upstream and about 5 D downstream, or less with a flow conditioner.'}
+];
+const colX={L:-100,R:124};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+20,-122);prev=o.y;});
+  const over=list.length?list[list.length-1].y-86:0;if(over>0)list.forEach(o=>o.y-=over);
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=8;
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);
+  svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',+g.dataset.p===n));
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// plate and streamlines for a given beta
+function plate(beta,rev){
+  const rb=Math.max(4,Math.min(0.8*R,beta*R)),bev=1.6;
+  // profile in the y=0 plane: upstream face at x=-1, square edge, bevel on the downstream face
+  const prof=(sg)=>rev?[[1,0,sg*rb],[1,0,sg*36],[-1,0,sg*36],[-1,0,sg*(rb+bev)],[-0.4,0,sg*rb]]:[[-1,0,sg*rb],[-1,0,sg*36],[1,0,sg*36],[1,0,sg*(rb+bev)],[0.4,0,sg*rb]];
+  $('plateCut').innerHTML=`<g class="part" data-p="7">${cut(prof(1))+cut(prof(-1))}</g><g class="part" data-p="9">${gY(`<line x1="${rev?-1:1}" y1="${r1(rb+bev)}" x2="${rev?-0.4:0.4}" y2="${r1(rb)}" stroke="#B4235A" stroke-width="1.1"/><line x1="${rev?-1:1}" y1="${r1(-rb-bev)}" x2="${rev?-0.4:0.4}" y2="${r1(-rb)}" stroke="#B4235A" stroke-width="1.1"/>`)}</g>`;
+  let g='';
+  for(const h of [-0.82,-0.55,-0.27,0,0.27,0.55,0.82]){const z0=h*R*0.95,zc=h*rb*0.82;
+    g+=`<path class="sl" d="M-80,${r1(z0)} L-24,${r1(z0)} C-8,${r1(z0)} -6,${r1(zc)} 13,${r1(zc)} C34,${r1(zc)} 44,${r1(z0)} 78,${r1(z0)}" fill="none" stroke="#E8F2FB" stroke-width=".7" stroke-dasharray="3 3" opacity=".9"/>`;}
+  for(const sgn of [1,-1]){const zz=sgn*(rb+(R-rb)*0.55);g+=`<path d="M8,${r1(zz)} a5,${r1((R-rb)*0.32)} 0 1,${sgn>0?0:1} 10,0 a4,${r1((R-rb)*0.22)} 0 1,${sgn>0?0:1} -6,0" fill="none" stroke="#C9DEF2" stroke-width=".6" opacity=".8"/>`;}
+  $('stream').innerHTML=g;
+  $('vc').setAttribute('ry',r1(rb*0.85));
+}
+// physics
+const RHO=998,Cd=0.605,GPM=15850.3,INWC=249.089;
+function dpFor(qgpm,D_in,beta){const D=D_in*0.0254,d=beta*D,Ad=Math.PI*d*d/4,q=qgpm/GPM;const v=q*Math.sqrt(1-beta**4)/(Cd*Ad);return v*v*RHO/2/INWC;}
+let t0=performance.now(),noise=0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function update(){
+  const pct=+$('q').value,qmax=Math.max(1,parseFloat($('qmax').value)||300),D=+$('pipe').value;
+  let beta=parseFloat($('beta').value);if(isNaN(beta))beta=0.6;beta=Math.max(0.2,Math.min(0.8,beta));
+  const fault=$('fault').value,cutoff=$('cut').checked;
+  plate(beta,fault==='rev');
+  const q=qmax*pct/100,dp=dpFor(q,D,beta),dpmax=dpFor(qmax,D,beta);
+  const urv=Math.ceil(dpmax/5)*5;
+  const fac={ok:1,rev:0.86,worn:0.97,run:1+noise,hl:1}[fault];
+  let dpm=dp*fac*fac;if(fault==='hl')dpm=-dp;
+  const mA=Math.max(3.8,Math.min(20.5,4+16*dpm/urv));
+  let ind=dpm>0?qmax*Math.sqrt(Math.min(dpm,urv*1.03)/dpmax):0;
+  const indPct=ind/qmax*100;let cut=false;if(cutoff&&indPct<2){ind=0;cut=true;}
+  const loss=(1-Math.pow(beta,1.9))*dp*0.03613;
+  const vel=(q/GPM)/(Math.PI*(D*0.0254)**2/4)/0.3048;
+  $('qV').textContent=q.toFixed(0)+' gpm ('+pct.toFixed(0)+' %)';
+  $('roDP').textContent=dpm.toFixed(1)+' inH₂O';$('roMA').textContent=mA.toFixed(2)+' mA';
+  $('roQ').textContent=ind.toFixed(0)+' gpm';$('roL').textContent=loss.toFixed(2)+' psi';
+  const err=q>0?(ind-q)/q*100:0;const st=$('status');
+  const base=`Transmitter range 0–${urv} inH₂O (sized for ${qmax} gpm). Pipe velocity ${vel.toFixed(1)} ft/s.`;
+  if(beta<0.2||beta>0.75){st.className='status warn';st.textContent='β outside the usual 0.2–0.75 range covered by ISO 5167. '+base;}
+  else if(fault==='rev'){st.className='status warn';st.textContent=`Plate backwards: the bevel meets the flow first, C rises, and DP drops. Reads about ${Math.abs(err).toFixed(0)} % low (illustrative). `+base;}
+  else if(fault==='worn'){st.className='status warn';st.textContent=`Rounded edge: C rises a few percent, so the meter reads about ${Math.abs(err).toFixed(1)} % low and keeps getting worse as it erodes (illustrative).`;}
+  else if(fault==='run'){st.className='status warn';st.textContent=`Distorted flow profile from an upstream fitting: the reading wanders and is biased by a few percent (illustrative). Add straight run or a flow conditioner.`;}
+  else if(fault==='hl'){st.className='status warn';st.textContent='H and L swapped: DP is negative, the output saturates at 3.8 mA and indicated flow is zero even though fluid is moving.';}
+  else if(cut&&q>0){st.className='status ok';st.textContent=`Below the 2 % low-flow cutoff: reading forced to zero. ${base}`;}
+  else if(pct<25&&pct>0){st.className='status warn';st.textContent=`Low end of the range: DP is only ${(dp/urv*100).toFixed(1)} % of span, so a ±0.1 % DP error is about ±${(0.05/(dp/urv)).toFixed(1)} % of flow. `+base;}
+  else{const qurv=qmax*Math.sqrt(urv/dpmax);st.className='status ok';st.textContent=`DP = ${dp.toFixed(1)} inH₂O = ${(dp/urv*100).toFixed(1)} % of span. √ of that = ${(Math.sqrt(dp/urv)*100).toFixed(1)} % of the ${qurv.toFixed(0)} gpm flow that matches the ${urv} inH₂O URV → ${ind.toFixed(0)} gpm. Pipe velocity ${vel.toFixed(1)} ft/s.`;}
+  profile(dp,beta,urv);
+  svg.querySelectorAll('#plateCut .part').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));
+}
+function profile(dp,beta,urv){
+  const W=560,H=190,x0=50,x1=545,y0=24,y1=150;
+  const X=v=>x0+(v+2)/10*(x1-x0);
+  const scale=Math.max(urv*1.2,1);const Y=p=>y0+(-p)/scale*(y1-y0);
+  const vcDrop=dp*1.15,loss=(1-Math.pow(beta,1.9))*dp;
+  const pf=x=>x<-0.2?0:x<0.5?-vcDrop*(0.5-0.5*Math.cos(Math.PI*(x+0.2)/0.7)):x<6?-vcDrop+(vcDrop-loss)*(0.5-0.5*Math.cos(Math.PI*(x-0.5)/5.5)):-loss;
+  let d='';for(let i=0;i<=200;i++){const x=-2+i*0.05;d+=(i?'L':'M')+X(x).toFixed(1)+','+Y(pf(x)).toFixed(1);}
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">`;
+  g+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="currentColor" opacity=".25"/>`;
+  g+=`<line x1="${X(0)}" y1="12" x2="${X(0)}" y2="${y1+8}" stroke="currentColor" stroke-width="2"/><text x="${X(0)}" y="10" text-anchor="middle">plate</text>`;
+  g+=`<path d="${d}" fill="none" stroke="#3E86C9" stroke-width="2.4"/>`;
+  g+=`<line x1="${X(-2)}" y1="${Y(-loss)}" x2="${X(8)}" y2="${Y(-loss)}" stroke="#E0A100" stroke-dasharray="4 3"/>`;
+  g+=`<text x="${X(8)}" y="${Y(-loss)-5}" text-anchor="end" fill="#B37E00">permanent loss ${loss.toFixed(0)} inH₂O</text>`;
+  g+=`<circle cx="${X(-0.25)}" cy="${Y(0)}" r="4" fill="#B4235A"/><text x="${X(-0.25)-6}" y="${Y(0)+16}" text-anchor="end">H tap</text>`;
+  const lx=0.25;g+=`<circle cx="${X(lx)}" cy="${Y(pf(lx))}" r="4" fill="#B4235A"/><text x="${X(lx)+8}" y="${Y(pf(lx))+4}">L tap</text>`;
+  g+=`<text x="${X(0.8)}" y="${Y(-vcDrop)+16}">vena contracta</text>`;
+  g+=`<text x="${x0-6}" y="${y0+4}" text-anchor="end">P₁</text>`;
+  for(const v of [-2,0,2,4,6,8])g+=`<text x="${X(v)}" y="${H-6}" text-anchor="middle" opacity=".7">${v}</text>`;
+  g+=`<text x="${x1}" y="${H-20}" text-anchor="end" opacity=".7">pipe diameters from plate</text></g>`;
+  $('prof').innerHTML=g;
+}
+// turndown table (static)
+$('turnBody').innerHTML=[100,75,50,25,10,5].map(q=>{const dpp=q*q/100;return `<tr><td class="m">${q} %</td><td class="m">${dpp.toFixed(dpp<1?2:1)} %</td><td class="m">±${(0.5*0.1/dpp*100).toFixed(2)} %</td></tr>`;}).join('');
+// stream animation and short-run noise
+let off=0,last=performance.now();
+function tick(now){const dt=(now-last)/1000;last=now;const pct=+$('q').value;off-=dt*pct*0.25;svg.querySelectorAll('.sl').forEach(p=>p.setAttribute('stroke-dashoffset',off.toFixed(1)));
+  if($('fault').value==='run'){noise=0.02+0.025*Math.sin(now/700)+0.01*Math.sin(now/230);if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))update();}
+  requestAnimationFrame(tick);}
+['q','pipe','qmax','beta','fault','cut'].forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update);});
+if($('fault').value==='run')noise=0.02;
+update();if(!reduce)requestAnimationFrame(tick);
+select(8,false);
+})();
+</script>
+</body>
+</html>

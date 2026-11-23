@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reciprocating Air Compressor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Compressed air · Page 11</div>
+    <h1>Reciprocating Air Compressor</h1>
+    <p class="lede">The shop compressor: a two-stage, air-cooled piston pump on top of a receiver tank. The low-pressure piston takes in air and squeezes it to about 40 psi, the intercooler cools it, and the smaller high-pressure piston finishes the job. Watch the pistons and valves work, read the live pressure-volume diagram for each cylinder, and see what leaking valves, worn rings, a fouled intercooler, a stuck unloader, a welded pressure switch and an undrained tank do.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#pv">The P-V diagram</a><a href="#two">Why two stages</a><a href="#duty">Duty cycle and control</a><a href="#inst">Installation</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Reciprocating compressor drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-85 -48 192 144" role="img" aria-label="Isometric half-section of a two-stage tank-mounted reciprocating compressor: low- and high-pressure cylinders and pistons with rings, suction and discharge valves in the heads, finned intercooler, connecting rods, crankshaft, crankcase with oil, flywheel and belt, motor, receiver tank, pressure switch, safety valve and drain"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Switch on</button>
+          <button class="btn" type="button" id="bDrain">Open tank drain</button>
+        </div>
+        <label for="dem">Air use at the tools</label>
+        <div class="ctl-row"><input id="dem" type="range" min="0" max="45" step="1" value="15"><b class="result" id="demV">—</b></div>
+        <div class="cfg">
+          <label for="dl"><input id="dl" type="checkbox"> LP discharge valve leaking</label>
+          <label for="sl"><input id="sl" type="checkbox"> LP suction valve leaking</label>
+          <label for="dh"><input id="dh" type="checkbox"> HP discharge valve leaking</label>
+          <label for="rg"><input id="rg" type="checkbox"> Worn piston rings</label>
+          <label for="ic"><input id="ic" type="checkbox"> Intercooler fins clogged</label>
+          <label for="un"><input id="un" type="checkbox"> Unloader valve stuck</label>
+          <label for="ps"><input id="ps" type="checkbox"> Pressure switch contacts welded</label>
+          <label for="wt"><input id="wt" type="checkbox"> Tank never drained</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Tank · intercooler</span><b id="roP">—</b></div>
+          <div class="ro"><span>Output · power</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Discharge temp LP · HP</span><b id="roT">—</b></div>
+          <div class="ro"><span>Duty cycle · water in tank</span><b id="roD">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 200" width="100%" role="img" aria-label="Live pressure-volume diagrams for the low- and high-pressure cylinders with the current crank position, and a tank pressure trend showing the pressure switch cycling"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Suction stroke.</b> The piston moves down; the suction valve <button class="ref" data-p="4" type="button">4</button> opens and the cylinder fills.</p></li>
+        <li><p><b>Compression.</b> The piston rises with both valves shut, squeezing the air and heating it.</p></li>
+        <li><p><b>Discharge.</b> When cylinder pressure passes the line pressure the discharge valve <button class="ref" data-p="5" type="button">5</button> opens and the air is pushed out.</p></li>
+        <li><p><b>Re-expansion.</b> Air left in the clearance space expands again before the suction valve can open. More clearance, or a leaking discharge valve, means less fresh air per stroke.</p></li>
+        <li><p><b>Two stages.</b> The LP cylinder <button class="ref" data-p="1" type="button">1</button> feeds the intercooler <button class="ref" data-p="6" type="button">6</button> and then the HP cylinder <button class="ref" data-p="2" type="button">2</button>.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="pv">
+      <h2>Reading the P-V diagram</h2>
+      <ul class="tight">
+        <li>Each loop is one revolution of that cylinder; the area inside is the work done on the air.</li>
+        <li>The bottom line is suction, the top line discharge; the right curve is compression and the left curve is re-expansion.</li>
+        <li><b>Leaking discharge valve:</b> hot air flows back in on the suction stroke; the re-expansion curve stretches right and capacity falls.</li>
+        <li><b>Leaking suction valve:</b> compression starts late and the loop gets thin.</li>
+        <li>Interstage pressure tells you which stage is sick: low = LP problem, high = HP problem.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="two">
+      <h2>Why two stages</h2>
+      <ul class="tight">
+        <li>Compressing in one go from atmospheric to 175 psi would heat the air to over 600 °F; two stages with intercooling keep each under about 350 °F.</li>
+        <li>Intercooling saves 10–15% power and lets each cylinder run a sensible pressure ratio (about 3.5:1).</li>
+        <li>Single-stage units are fine up to about 125 psi.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="duty">
+      <h2>Duty cycle and control</h2>
+      <ul class="tight">
+        <li>Small air-cooled units are start/stop: the pressure switch starts the motor at cut-in (140 psi here) and stops it at cut-out (175).</li>
+        <li>The unloader vents the pump head and line when it stops so the motor can restart unloaded.</li>
+        <li>Most are rated for 50–75% duty; running continuously overheats the valves and cokes the oil.</li>
+        <li>Larger units run continuously and unload the cylinders (suction valve lifters) instead of stopping.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="inst">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Level the tank on vibration pads; don't bolt it rigidly to a floor that isn't flat.</li>
+        <li>Keep the flywheel side 12 in or more from the wall for cooling air.</li>
+        <li>Use a flexible hose from the tank to the piping.</li>
+        <li>Fit an automatic drain on the tank if nobody will drain it daily.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 618</td><td>Process reciprocating compressors</td></tr>
+          <tr><td>ASME Section VIII</td><td>Receiver tank</td></tr>
+          <tr><td>ASME / UL safety valves</td><td>Tank relief, ASME stamped</td></tr>
+          <tr><td>OSHA 1910.169</td><td>Receivers: drain, gauge and safety valve</td></tr>
+          <tr><td>ISO 1217</td><td>Performance testing</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Drain the tank daily (or fit an auto drain).</li>
+        <li>Check the oil level weekly; change it per hours with compressor oil (not motor oil).</li>
+        <li>Inlet filter, belt tension and guard; blow dust off the fins and intercooler.</li>
+        <li>Pull the safety valve ring to test it.</li>
+        <li>Pump-up test: time how long it takes from cut-in to cut-out with no load and compare with new.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Slow to pump up, runs all the time</td><td>Leaking valves, worn rings, leaks downstream, clogged filter</td><td>Pump-up time; interstage pressure</td></tr>
+          <tr><td class="sym">Intercooler safety valve pops</td><td>HP valve leaking or stuck: interstage pressure too high</td><td>HP valves</td></tr>
+          <tr><td class="sym">Head very hot, oil coking</td><td>Over duty cycle; leaking discharge valve; clogged fins</td><td>Duty cycle; valves</td></tr>
+          <tr><td class="sym">Motor hums, won't start, trips</td><td>Unloader not venting; low voltage; seized</td><td>Hiss from the unloader at stop</td></tr>
+          <tr><td class="sym">Tank safety valve lifting</td><td>Pressure switch failed closed</td><td>Pressure switch</td></tr>
+          <tr><td class="sym">Oil in the air</td><td>Worn rings; overfilled; wrong oil</td><td>Crankcase breather</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Drain the tank and lock out before working on the pump; the head and tubes can stay hot enough to burn for a long time. Never adjust or plug a safety valve. Inspect old tanks: internal rust from undrained water has caused tanks to rupture.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#BFD9EE"></i>Air (darker = higher pressure)</li>
+        <li><i style="background:#E0533A"></i>Hot</li>
+        <li><i style="background:#D9A43A"></i>Oil</li>
+        <li><i style="background:#3E86C9"></i>Water in tank</li>
+      </ul>
+      <div class="pid">
+        <svg width="170" height="90" viewBox="0 0 170 90" aria-label="Reciprocating compressor symbol">
+          <circle cx="85" cy="45" r="32" fill="none" stroke="currentColor" stroke-width="2"/><rect x="72" y="25" width="26" height="24" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="85" y1="49" x2="85" y2="68" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <p>A circle with a piston and cylinder inside; receivers are drawn as vessels with their PSV, PI and drain.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 7.5 hp two-stage unit on an 80 gal tank: about 30 cfm at 175 psi. Tank pressure changes about 4× fast; figures are illustrative.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=2.9;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+const OIL='#D9A43A',WAT='#3E86C9';
+initSvg([[-20,-12,-21],[22,-12,-21],[22,8,-21],[-20,8,-21]]);
+CO={L:-75,R:97,top:-41,bot:89,gap:16};
+const S={run:false,P:150,Pi:50,th:0,t:0,trip:'',head:0,water:0.05,Th:80,TdL:70,TdH:70,q:0,hp:0,drain:0,sv:false,tr:[],dut:[],trT:0,lastRun:false};
+const cfg=()=>({dem:+$('dem').value,dl:$('dl').checked,sl:$('sl').checked,dh:$('dh').checked,rg:$('rg').checked,ic:$('ic').checked,un:$('un').checked,ps:$('ps').checked,wt:$('wt').checked});
+const LX=-6,HX=5,RL=3.3,RH=2.0,CR=1.5,ROD=5,CZ=-7;
+PARTS=[
+{n:1,name:'LP cylinder and piston',c:'#B9C1C9',a:()=>[LX-2,0,1.5],does:'Large first-stage cylinder: atmospheric air to about 40 psi.',fails:'Scored bore from dirt; overheating.',tip:'Fins must be clean: they carry most of the heat away.',spec:'Cast iron, 4 in bore.'},
+{n:2,name:'HP cylinder and piston',c:'#B9C1C9',a:()=>[HX+1.5,0,1.5],does:'Small second-stage cylinder: interstage pressure to 175 psi.',fails:'—',tip:'—',spec:'2.5 in bore.'},
+{n:3,name:'Piston rings',c:'#3A3F45',a:()=>[LX+RL,0,pistonZ(0)+0.4],does:'Seal the piston in the bore and scrape oil back down.',fails:'Worn: blow-by, lower output, oil carried into the air.',tip:'Oil in the air and a breather puffing = rings.',spec:'2 compression + 1 oil ring.'},
+{n:4,name:'Suction valves',c:'#2F9E5B',a:()=>[LX-1.6,0,4.2],does:'Thin spring-steel reeds or plates that open when cylinder pressure falls below inlet pressure.',fails:'Leaking: air pushed back out on compression; thin P-V loop.',tip:'A warm suction side or air blowing back out of the filter = leaking suction valve.',spec:'—'},
+{n:5,name:'Discharge valves',c:'#E0533A',a:()=>[LX+1.6,0,4.2],does:'Open when cylinder pressure beats line pressure.',fails:'Carbon holds them open: hot air comes back; temperature and run time climb.',tip:'Change valve plates as a set; carbon means overheating or wrong oil.',spec:'—'},
+{n:6,name:'Intercooler',c:'#7FA9CC',a:()=>[0,0,8.6],does:'Finned tube between stages: cools the air back towards ambient before the HP cylinder.',fails:'Clogged fins: hot HP inlet, more power and higher HP temperature.',tip:'There is a small safety valve on it; if it pops, suspect the HP valves.',spec:'—'},
+{n:7,name:'Connecting rods',c:'#8E99A4',a:()=>[LX,0,-3.8],does:'Join the pistons to the crankshaft.',fails:'Bearing knock if oil is low.',tip:'—',spec:'—'},
+{n:8,name:'Crankshaft',c:'#7E8893',a:()=>[-11,0,CZ],does:'Turns rotation into up-and-down motion; throws 180° apart balance the two pistons.',fails:'—',tip:'—',spec:'—'},
+{n:9,name:'Crankcase and oil',c:OIL,a:()=>[2,0,-10.4],does:'Splash lubrication: a dipper on the rod flings oil onto the bearings and cylinder walls.',fails:'Low oil: bearings seize. Overfilled: oil carryover.',tip:'Check the sight glass with the unit level and stopped.',spec:'Non-detergent compressor oil.'},
+{n:10,name:'Flywheel fan and belt',c:'#5B6670',a:()=>[12.4,0,-1],does:'Smooths the pulsing load and blows cooling air over the fins.',fails:'Loose belt: slip and heat.',tip:'Keep the belt guard on.',spec:'—'},
+{n:11,name:'Motor',c:'#4E7DB0',a:()=>[13,-9,-4],does:'Drives the pump through the belt.',fails:'Trips on overload starting against pressure.',tip:'—',spec:'7.5 hp, single or three phase.'},
+{n:12,name:'Receiver tank',c:'#A3ADB7',a:()=>[-15,0,-13.5],does:'Stores air so the compressor can stop and start rather than run continuously.',fails:'Rusts from the inside when not drained; can fail violently.',tip:'Drain daily; inspect old tanks with ultrasonic thickness testing.',spec:'80 gal, ASME stamped.'},
+{n:13,name:'Pressure switch and unloader',c:'#2F9E5B',a:()=>[13,0,-10],does:'Starts the motor at 140 psi, stops it at 175, and vents the pump line when it stops.',fails:'Contacts weld (won\'t stop); unloader sticks (won\'t restart).',tip:'Listen for the hiss at shutdown: that\'s the unloader working.',spec:'140/175 psi.'},
+{n:14,name:'Safety valve',c:'#C9A227',a:()=>[-13,0,-9.3],does:'Lifts at 200 psi if the switch fails, so the tank can\'t over-pressure.',fails:'Corroded shut.',tip:'Pull the ring to test it; never plug or adjust it.',spec:'ASME, set 200 psi.'},
+{n:15,name:'Tank drain',c:WAT,a:()=>[0,0,-20],does:'Lets out the water that condenses in the tank.',fails:'Never opened: water fills the tank and rusts it.',tip:'Drain with some pressure in the tank so the water blows out.',spec:'—'}];
+wireUI();legend();
+function pistonZ(ph){const a=S.th+ph;return CZ+CR*Math.cos(a)+Math.sqrt(ROD*ROD-(CR*Math.sin(a))**2);}
+$('bRun').addEventListener('click',()=>{S.on=!S.on;if(S.on){S.trip='';}btn();});
+$('bDrain').addEventListener('click',()=>{S.drain=4;});
+function btn(){$('bRun').textContent=S.on?'Switch off':'Switch on';}
+// ---------- model ----------
+const n=1.35,PS=14.7,TS=530,VDL=40,VDH=12;
+function stage(c,Pd){const cL=c.dl?0.3:0.05,cH=c.dh?0.35:0.07,kic=c.ic?0.6:0.12;
+  const at=Pi=>{const rL=Pi/PS;let evL=(1-cL*(Math.pow(rL,1/n)-1))*(c.sl?0.65:1)*(c.rg?0.88:1);evL=Math.max(0,evL);
+    const TdLR=TS*Math.pow(rL,(n-1)/n)+(c.dl?80:0),Ti=TS+kic*(TdLR-TS),rH=Pd/Pi;let evH=(1-cH*(Math.pow(rH,1/n)-1))*(c.rg?0.9:1);evH=Math.max(0,evH);
+    return {Pi,rL,rH,evL,evH,TdLR,Ti,mL:VDL*evL*PS/TS,mH:VDH*evH*Pi/Ti};};
+  let lo=PS*1.01,hi=Pd;for(let i=0;i<40;i++){const m=(lo+hi)/2,r=at(m);if(r.mL>r.mH)lo=m;else hi=m;}
+  const r=at((lo+hi)/2);r.TdHR=r.Ti*Math.pow(r.rH,(n-1)/n)+(c.dh?80:0);
+  const W=(P,V,rr)=>n/(n-1)*P*144*V*(Math.pow(rr,(n-1)/n)-1)/33000;r.hp=(W(PS,VDL*r.evL,r.rL)+W(r.Pi,VDH*r.evH,r.rH))/0.85+0.6;r.q=VDL*r.evL;r.cL=cL;r.cH=cH;return r;}
+function step(dt){const c=cfg();const sdt=dt*4;S.t+=sdt;
+  if(c.wt)S.water=Math.min(0.6,S.water+sdt*0.0015*(S.run?1:0.3));
+  if(S.drain>0){S.drain-=dt;S.water=Math.max(0,S.water-dt*0.25);S.P=Math.max(0,S.P-dt*1.2);}
+  // switch logic
+  if(S.on){if(!S.run&&!S.trip&&S.P<140){if(S.head>30){S.trip='start';}else S.run=true;}if(S.run&&S.P>=175&&!c.ps){S.run=false;}}
+  else S.run=false;
+  if(S.run&&!S.lastRun)S.startT=S.t;
+  if(!S.run&&S.lastRun)S.head=c.un?S.P:0;
+  if(!c.un&&!S.run)S.head=Math.max(0,S.head-sdt*20);
+  S.lastRun=S.run;
+  const r=stage(c,Math.max(S.P,20)+PS+2);S.r=r;
+  S.q=S.run?r.q:0;S.hp=S.run?r.hp:0;S.Pi=S.run?r.Pi-PS:Math.max(0,S.Pi-sdt*20);
+  const V=10.7*(1-S.water);
+  let out=c.dem*Math.sqrt((S.P+PS)/(150+PS))+(S.sv?60:0);
+  S.P=Math.max(0,S.P+(S.q-out)/60*PS/V*sdt);
+  if(S.P>200)S.sv=true;if(S.sv&&S.P<185)S.sv=false;
+  S.TdL=S.run?r.TdLR-460:S.TdL+(70-S.TdL)*Math.min(1,sdt*0.05);S.TdH=S.run?r.TdHR-460:S.TdH+(70-S.TdH)*Math.min(1,sdt*0.05);
+  const tgt=S.run?70+(Math.max(S.TdL,S.TdH)-70)*0.8:70;S.Th+=(tgt-S.Th)*Math.min(1,sdt*0.02);
+  if(!RM&&S.run)S.th+=dt*2*Math.PI*1.1;
+  if(S.t-S.trT>0.5){S.trT=S.t;S.tr.push(S.P);if(S.tr.length>140)S.tr.shift();S.dut.push(S.run?1:0);if(S.dut.length>140)S.dut.shift();}}
+// ---------- chart ----------
+function pvLoop(Pin,Pout,cl,vscale){const pts=[];const v1=1+cl,v0=cl;let v=v1;
+  for(let i=0;i<=20;i++){const vv=v1-(v1-v0)*i/20,p=Pin*Math.pow(v1/vv,n);if(p>=Pout){pts.push([vv,Pout]);break;}pts.push([vv,p]);}
+  pts.push([v0,Pout]);const ve=v0*Math.pow(Pout/Pin,1/n);for(let i=0;i<=20;i++){const vv=v0+(ve-v0)*i/20;pts.push([vv,Pout*Math.pow(v0/vv,n)]);}
+  pts.push([v1,Pin]);return pts.map(p=>[p[0]*vscale,p[1]]);}
+function chart(){const c=cfg();let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  const x0=50,x1=320,y0=14,y1=170,PM=220,X=v=>x0+v/1.05*(x1-x0),Y=p=>y1-Math.min(PM,p)/PM*(y1-y0);
+  for(const p of [0,50,100,150,200])g+=`<line x1="${x0}" y1="${Y(p)}" x2="${x1}" y2="${Y(p)}" stroke="currentColor" opacity=".07"/><text x="${x0-4}" y="${Y(p)+3}" text-anchor="end">${p}</text>`;
+  g+=`<text x="${x0-4}" y="${y0-4}" text-anchor="end">psia</text><text x="${(x0+x1)/2}" y="${y1+14}" text-anchor="middle" opacity=".7">cylinder volume (LP stroke = 1)</text>`;
+  const r=S.r;if(r){const L=pvLoop(PS,r.Pi,r.cL,1),H=pvLoop(r.Pi,Math.max(S.P,20)+PS+2,r.cH,VDH/VDL*1.6);
+    const dp=pts=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')+'Z';
+    g+=`<path d="${dp(L)}" fill="#3E86C9" fill-opacity=".15" stroke="#3E86C9" stroke-width="2" opacity="${S.run?1:0.35}"/><path d="${dp(H)}" fill="#E08A2A" fill-opacity=".15" stroke="#E08A2A" stroke-width="2" opacity="${S.run?1:0.35}"/>`;
+    // crank marker on LP loop
+    if(S.run){const k=((S.th%(2*Math.PI))+2*Math.PI)%(2*Math.PI)/(2*Math.PI),idx=Math.floor(k*(L.length-1));const pp=L[idx];g+=`<circle cx="${X(pp[0])}" cy="${Y(pp[1])}" r="4" fill="#3E86C9" stroke="#fff"/>`;const ih=Math.floor(((k+0.5)%1)*(H.length-1)),ph=H[ih];g+=`<circle cx="${X(ph[0])}" cy="${Y(ph[1])}" r="4" fill="#E08A2A" stroke="#fff"/>`;}
+    g+=`<text x="${x1-90}" y="${y0+12}" fill="#3E86C9">LP cylinder</text><text x="${x1-90}" y="${y0+24}" fill="#E08A2A">HP cylinder</text>`;}
+  // tank trend
+  const tx0=360,tx1=545,ty0=20,ty1=150,YT=p=>ty1-Math.min(210,p)/210*(ty1-ty0);
+  g+=`<text x="${tx0}" y="${ty0-6}">tank psi</text>`;for(const [p,l,col] of [[140,'cut-in','#2F9E5B'],[175,'cut-out','#C9A227'],[200,'safety','#B4235A']])g+=`<line x1="${tx0}" y1="${YT(p)}" x2="${tx1}" y2="${YT(p)}" stroke="${col}" stroke-dasharray="3 3"/><text x="${tx1}" y="${YT(p)-2}" text-anchor="end" fill="${col}">${l} ${p}</text>`;
+  g=trend(g,S.tr,tx0,tx1,ty0,ty1,0,210,'#3E86C9',2);
+  let dd='';S.dut.forEach((d,i)=>{if(d)dd+=`<rect x="${(tx0+i/139*(tx1-tx0)).toFixed(1)}" y="${ty1+8}" width="1.5" height="10" fill="#E0533A"/>`;});g+=dd+`<text x="${tx0}" y="${ty1+32}">motor running (red)</text>`;
+  $('chart').innerHTML=g+'</g>';}
+// ---------- drawing ----------
+function draw(){const c=cfg();let g='';const ac=p=>lerpC('#E3EFF8','#5D8BBB',Math.min(1,p/190));const hot=t=>t>150?lerpC('#B9C1C9','#E0533A',(t-150)/250):'#B9C1C9';
+  // tank (cut)
+  const tz=-16,tr=3.6,wl=tz-tr+2*tr*S.water;
+  g+=part(12,polyS(xH(-17,17,tr,tz),`fill="${C.steel}" ${ES}`)+rY(-16.4,16.4,tz-tr+0.4,tz+tr-0.4,`fill="${ac(S.P)}"`)+(S.water>0.01?rY(-16.4,16.4,tz-tr+0.4,Math.min(tz+tr-0.4,wl),`fill="${lerpC(WAT,'#8B5A2B',S.water)}" opacity=".85"`):'')+cutY(-17,17,tz+tr-0.4,tz+tr)+cutY(-17,17,tz-tr,tz-tr+0.4)+cutY(-17,-16.4,tz-tr,tz+tr)+cutY(16.4,17,tz-tr,tz+tr));
+  g+=part(12,boxS(-14,-12,-2,1,tz-tr-1.4,tz-tr+0.2,DARK3)+boxS(12,14,-2,1,tz-tr-1.4,tz-tr+0.2,DARK3));
+  g+=part(15,pipe([[0,0,tz-tr],[0,0,tz-tr-1.6]],'#5B6670',1.2)+(S.drain>0?pipe([[0,0,tz-tr-1.6],[0.3,0,tz-tr-4]],S.water>0.02?'#8B5A2B':'#E3EFF8',1):''));
+  g+=part(14,pipe([[-13,0,tz+tr],[-13,0,-10.4]],STL2(),1.4)+boxS(-13.7,-12.3,-0.7,0.7,-10.4,-8.6,YEL3)+(S.sv?`<path d="${path3([[-13,0,-8.4],[-14,0,-6],[-12.5,0,-4]])}" stroke="#C9D2DA" stroke-width="2" fill="none"/>`+tYp(-13,0.1,-3.6,'SAFETY VALVE LIFTING',1.4,'#B4235A'):''));
+  g+=part(13,pipe([[13,0,tz+tr],[13,0,-11]],STL2(),1.2)+boxS(12,15,-1.5,0.5,-11,-8.6,GREEN3)+polyS(arc(a=>[16,0.6+1.2*Math.cos(a),-9.8+1.2*Math.sin(a)],0,360,18),`fill="#F4F1EA" ${ES}`)+(()=>{const f=Math.min(1,S.P/250),a=(225-270*f)*D;return `<path d="${path3([[16,0.6,-9.8],[16,0.6+0.9*Math.cos(a),-9.8+0.9*Math.sin(a)]])}" stroke="#B4235A" stroke-width=".8"/>`;})()+tYp(13.5,0.6,-7.6,Math.round(S.P)+' psi',1.5,'currentColor'));
+  // motor and belt
+  g+=part(11,boxS(6,15,-11,-7,-12,-10.6,BLUE3)+polyS(xCyl(6,14,-9,-7,2.6),`fill="#4E7DB0" ${ES}`)+polyS(xEnd(14,-9,-7,2.6),`fill="#6E9BC9" ${ES}`));
+  g+=part(10,`<path d="${path3([[13.6,-9,-5.2],[12.2,0,-2],[12.2,0,-12+0]])}" fill="none"/>`+pipe([[13.6,-9,-4.6],[12.4,0,-1.6]],'#2a2f35',0.8)+pipe([[13.6,-9,-9.2],[12.4,0,-12.2]],'#2a2f35',0.8));
+  // crankcase back + section
+  g+=part(9,boxS(-11,10,-5,0,-12.2,-3.4,STEEL3)+cutY(-11,10,-12.2,-3.4)+rY(-10.4,9.4,-11.6,-4,`fill="#F2EFE8"`)+rY(-10.4,9.4,-11.6,-10.2,`fill="${OIL}"`));
+  // crankshaft
+  g+=part(8,rY(-11.5,12.2,CZ-0.6,CZ+0.6,`fill="#7E8893" ${ES}`));
+  for(const [cx,ph,R,pn] of [[LX,0,RL,1],[HX,Math.PI,RH,2]]){const a=S.th+ph,py=CR*Math.sin(a),pz=CZ+CR*Math.cos(a),wz=pistonZ(ph);
+    g+=part(8,polyS([[cx-1.2,0,CZ-0.9],[cx+1.2,0,CZ-0.9],[cx+1.2,py,pz+0.5],[cx-1.2,py,pz+0.5]],`fill="#8E99A4" ${ES}`)+polyS(circ(cx,pz,0.5,10).map(p=>[p[0],py,p[2]]),`fill="#5B6670"`));
+    g+=part(7,`<path d="${path3([[cx,py,pz],[cx,0,wz]])}" stroke="#5B6670" stroke-width="${G*1.1}" stroke-linecap="round"/>`);
+    // cylinder walls with fins
+    const ztop=2.6,zbot=-3.4;let fins='';for(let z=zbot+0.6;z<ztop;z+=0.9)fins+=rY(cx-R-1.6,cx-R-0.4,z,z+0.35,`fill="${hot(S.Th)}" ${ES}`)+rY(cx+R+0.4,cx+R+1.6,z,z+0.35,`fill="${hot(S.Th)}" ${ES}`);
+    const pr=pn===1?(S.run?(Math.cos(a)>0?S.Pi*0.6:S.Pi*0.1):0):(S.run?(Math.cos(a)>0?S.P*0.8:S.Pi):0);
+    g+=part(pn,rY(cx-R,cx+R,wz+1.2,ztop,`fill="${ac(pr)}"`)+cutY(cx-R-0.4,cx-R,zbot,ztop)+cutY(cx+R,cx+R+0.4,zbot,ztop)+fins+rY(cx-R+0.05,cx+R-0.05,wz-0.8,wz+1.2,`fill="#B9C1C9" ${ES}`)+rY(cx-0.5,cx+0.5,wz-0.5,wz+0.1,`fill="#5B6670"`));
+    g+=part(3,rY(cx-R+0.05,cx+R-0.05,wz+0.75,wz+0.9,`fill="#3A3F45"`)+rY(cx-R+0.05,cx+R-0.05,wz+0.4,wz+0.55,`fill="#3A3F45"`)+(c.rg&&S.run?polyS(circ(cx-R+0.4,wz-1.2,0.25,6),`fill="${OIL}"`):''));
+    // head with valves
+    const hz0=ztop,hz1=ztop+2.6,suc=S.run&&Math.sin(a)<0&&Math.cos(a)<0.3,dis=S.run&&Math.sin(a)>0&&Math.cos(a)>0.5;
+    g+=part(pn,cutY(cx-R-0.4,cx+R+0.4,hz1-0.4,hz1)+cutY(cx-R-0.4,cx-R,hz0,hz1)+cutY(cx+R,cx+R+0.4,hz0,hz1)+cutY(cx-0.25,cx+0.25,hz0+0.4,hz1));
+    g+=part(4,rY(cx-R,cx-0.25,hz0+0.4,hz1-0.4,`fill="${ac(pn===1?0:S.Pi)}"`)+rY(cx-R+0.3,cx-0.6,hz0+(suc?0.1:0.4),hz0+(suc?0.3:0.6),`fill="#2F9E5B"`));
+    g+=part(5,rY(cx+0.25,cx+R,hz0+0.4,hz1-0.4,`fill="${ac(pn===1?S.Pi:S.P)}"`)+rY(cx+0.6,cx+R-0.3,hz0+(dis?0.9:0.4),hz0+(dis?1.1:0.6),`fill="#E0533A"`)+((pn===1&&c.dl)||(pn===2&&c.dh)?rY(cx+0.6,cx+R-0.3,hz0+0.7,hz0+0.85,`fill="#3A3F45"`):''));}
+  // intercooler & lines
+  const icc=c.ic?'#8E7F62':'#7FA9CC';
+  g+=part(6,pipe([[LX+1.6,0,5.2],[LX+1.6,0,8],[HX-1.0,0,8],[HX-1.0,0,5.2]],ac(S.Pi),1.8)+(()=>{let s='';for(let x=LX+2.4;x<HX-1.6;x+=0.55)s+=polyS(arc(a=>[x,0.9*Math.cos(a),8+0.9*Math.sin(a)],0,360,10),`fill="none" stroke="${icc}" stroke-width=".6"`);return s;})());
+  g+=part(5,pipe([[HX+1.2,0,5.2],[HX+1.2,0,6.6],[9.6,0,6.6],[9.6,0,-12.4]],ac(S.P),1.4));
+  g+=part(4,polyS(zCyl(LX-1.6,0,1.1,5.2,7.6),`fill="#E8D9A8" ${ES}`));
+  // flywheel
+  g+=part(10,polyS(arc(a=>[12.2,4.8*Math.cos(a),CZ+4.8*Math.sin(a)],0,360,28),`fill="#6E7F90" ${ES}`)+(()=>{let s='';for(let k=0;k<5;k++){const a=S.th+k*2*Math.PI/5;s+=`<path d="${path3([[12.25,0,CZ],[12.25,4.3*Math.cos(a),CZ+4.3*Math.sin(a)]])}" stroke="#C8D0D7" stroke-width="1.4"/>`;}return s;})());
+  if(S.trip)g+=tYp(-16,0.1,13,'MOTOR WON\'T START: TRIPPED',1.8,'#B4235A','start');
+  $('dyn').innerHTML=g;}
+function STL2(){return '#8E99A4';}
+function ui(){const c=cfg();$('demV').textContent=c.dem+' cfm';const r=S.r||{};
+  $('roP').textContent=S.P.toFixed(0)+' · '+S.Pi.toFixed(0)+' psi';$('roQ').textContent=S.q.toFixed(1)+' cfm · '+S.hp.toFixed(1)+' hp';
+  $('roT').textContent=Math.round(S.TdL)+' · '+Math.round(S.TdH)+' °F';const du=S.dut.reduce((a,b)=>a+b,0)/Math.max(1,S.dut.length);$('roD').textContent=Math.round(du*100)+'% · '+Math.round(S.water*100)+'%';
+  const n=[];let cls='ok';
+  if(S.trip){cls='warn';n.push(`Motor hums and trips: the unloader didn't vent the pump line at shutdown, so it is trying to start against ${Math.round(S.head)} psi. ${c.un?'Fix the unloader valve, then switch off and on.':'Switch off and on to retry.'}`);if(!c.un&&S.head<1){S.trip='';}}
+  if(S.on&&!S.trip){
+    if(S.run)n.push(`Running: ${S.q.toFixed(1)} cfm into the tank, interstage ${S.Pi.toFixed(0)} psi.`);else n.push(`Stopped at cut-out; restarts at 140 psi.`);
+    if(c.dl){cls='warn';n.push('LP discharge valve leaking: hot interstage air flows back into the LP cylinder; its loop re-expands far to the right, output and interstage pressure drop, and the LP head runs hot.');}
+    if(c.sl){cls='warn';n.push('LP suction valve leaking: some of each charge is pushed back out of the inlet; the LP loop is thin and interstage pressure is low.');}
+    if(c.dh){cls='warn';n.push('HP discharge valve leaking: tank air leaks back into the HP cylinder, so interstage pressure rises and the HP head overheats.');}
+    if(c.rg){cls='warn';n.push('Worn rings: blow-by into the crankcase, oil carried into the air, about 12% less output.');}
+    if(c.ic){cls='warn';n.push(`Intercooler clogged: HP inlet is hot, HP discharge ${Math.round(S.TdH)} °F, more power for the same air.`);}
+    if(S.sv){cls='warn';n.push(c.ps?'Pressure switch contacts welded: the motor never stops, the tank reached 200 psi and the safety valve is lifting. Shut it off and replace the switch.':'Safety valve lifting.');}
+    const du=S.dut.reduce((a,b)=>a+b,0)/Math.max(1,S.dut.length);
+    if(S.dut.length>60&&du>0.8){cls='warn';n.push(`Duty cycle ${Math.round(du*100)}%: over the 75% this unit is built for. Valves and oil will overheat and coke up. Reduce air use, fix leaks or add capacity.`);}
+    if(S.water>0.15){cls='warn';n.push(`Tank ${Math.round(S.water*100)}% full of rusty water: less storage, so it cycles more often, and the tank is rusting from inside. Open the drain.`);}
+    if(c.dem>(S.r?S.r.q:30)+1&&S.P<140){cls='warn';n.push('Air use is more than the pump can supply: pressure keeps dropping.');}}
+  else if(!S.on)n.push('Off. Switch on, then set the air use.');
+  setStatus(n,cls);}
+startLoop(step,draw,chart,ui);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

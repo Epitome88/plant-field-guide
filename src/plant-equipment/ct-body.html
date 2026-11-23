@@ -1,0 +1,177 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Fans and HVAC · Page 34</div>
+    <h1>Cooling Tower</h1>
+    <p class="lede">A counterflow, induced-draft cooling tower: hot water is sprayed over the fill, air is pulled up through it, and a little evaporation carries the heat away. Cold water temperature depends on the wet-bulb temperature, the heat load and how much air the fan moves. Evaporation leaves minerals behind, so blowdown and makeup keep the water chemistry in check. Change the weather, the load and fan control, then scale the fill, plug the nozzles, pull out the drift eliminators, run the gearbox low on oil and jam the makeup valve.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#terms">Range and approach</a><a href="#water">Water balance</a><a href="#ctl">Fan control</a><a href="#maint">Maintenance</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cooling tower drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-92 -76 196 114" role="img" aria-label="Isometric half-section of a counterflow induced-draft cooling tower: cold water basin with makeup float valve, air inlet louvers, rain zone, film fill, spray distribution with nozzles, drift eliminators, fan deck, fan stack with fan and gearbox, motor and drive shaft, hot water riser, circulating pump and heat load, and blowdown. Droplets fall, air rises, plume leaves the stack."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Fan control">
+            <button type="button" data-fm="off" aria-pressed="false">Fan off</button>
+            <button type="button" data-fm="half" aria-pressed="false">Half speed</button>
+            <button type="button" data-fm="full" aria-pressed="false">Full speed</button>
+            <button type="button" data-fm="vfd" aria-pressed="true">VFD on 85 °F</button>
+          </div>
+          <button class="btn" type="button" id="bRst">Reset fan trip</button>
+        </div>
+        <label for="wb">Outdoor wet-bulb temperature</label>
+        <div class="ctl-row"><input id="wb" type="range" min="20" max="82" step="1" value="74"><b class="result" id="wbV">—</b></div>
+        <label for="ld">Heat load</label>
+        <div class="ctl-row"><input id="ld" type="range" min="30" max="120" step="5" value="90"><b class="result" id="ldV">—</b></div>
+        <label for="cy">Cycles of concentration (blowdown setting)</label>
+        <div class="ctl-row"><input id="cy" type="range" min="2" max="10" step="0.5" value="4"><b class="result" id="cyV">—</b></div>
+        <div class="cfg">
+          <label for="sc"><input id="sc" type="checkbox"> Scaled / fouled fill</label>
+          <label for="pn"><input id="pn" type="checkbox"> Plugged spray nozzles</label>
+          <label for="de"><input id="de" type="checkbox"> Drift eliminators missing</label>
+          <label for="go"><input id="go" type="checkbox"> Gearbox low on oil</label>
+          <label for="mv"><input id="mv" type="checkbox"> Makeup valve stuck shut</label>
+          <label for="wt"><input id="wt" type="checkbox"> Water treatment off</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Hot / cold water</span><b id="roT">—</b></div>
+          <div class="ro"><span>Range · approach</span><b id="roR">—</b></div>
+          <div class="ro"><span>Fan speed · power</span><b id="roF">—</b></div>
+          <div class="ro"><span>Makeup · basin level</span><b id="roM">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Tower performance: cold water temperature against wet bulb for fan off, half and full speed, with the operating point; and a water balance bar showing evaporation, blowdown and drift adding up to makeup"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Distribute.</b> Hot water from the process is sprayed evenly over the fill by the <button class="ref" data-p="7" type="button">nozzles</button>.</p></li>
+        <li><p><b>Contact.</b> The <button class="ref" data-p="6" type="button">fill</button> spreads it into thin films with huge surface area.</p></li>
+        <li><p><b>Evaporate.</b> The <button class="ref" data-p="10" type="button">fan</button> pulls air up through the fill. About 1% of the water evaporates for every 10 °F of cooling, and that carries most of the heat.</p></li>
+        <li><p><b>Collect.</b> Cold water falls through the rain zone into the <button class="ref" data-p="1" type="button">basin</button> and goes back to the process.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="terms">
+      <h2>Range and approach</h2>
+      <ul class="tight">
+        <li><b>Range</b> = hot water − cold water. It's set by the heat load and the flow, not by the tower.</li>
+        <li><b>Approach</b> = cold water − wet bulb. This is the tower's performance: 5–10 °F is typical.</li>
+        <li>The tower can never cool below the wet bulb, however big the fan. Dry bulb doesn't matter much.</li>
+        <li>Heat load (Btu/h) = gpm × 500 × range.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="water">
+      <h2>Water balance</h2>
+      <ul class="tight">
+        <li><b>Evaporation</b> ≈ 0.001 × gpm × range (°F).</li>
+        <li><b>Cycles of concentration (C)</b> = makeup conductivity ÷ basin conductivity.</li>
+        <li><b>Blowdown</b> = evaporation ÷ (C − 1) − drift.</li>
+        <li><b>Makeup</b> = evaporation + blowdown + drift.</li>
+        <li>Higher cycles save water but raise the scaling and corrosion risk; the treatment program sets the limit.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ctl">
+      <h2>Fan control</h2>
+      <ul class="tight">
+        <li>Fan power varies with speed cubed, so a VFD holding the cold water setpoint saves most of the fan energy at part load or in cool weather.</li>
+        <li>Two-speed motors and fan cycling are cheaper but swing the water temperature.</li>
+        <li><b>Winter:</b> run the fan slower (or reverse it to de-ice), keep the water flow up, bypass to the basin, and use basin heaters. Don't let the cold water fall much below 40 °F.</li>
+        <li>A vibration switch trips the fan on high vibration (blade or gearbox failure).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Check gearbox oil level and condition; replace per the maker. Check the driveshaft couplings.</li>
+        <li>Clean the distribution nozzles and basin strainers; look for dry spots on the fill.</li>
+        <li>Inspect fill for scale, biofilm and sagging; eliminators for gaps.</li>
+        <li>Keep the water treatment program running: scale, corrosion and biological control (<b>Legionella</b>).</li>
+        <li>Check the makeup float and the blowdown controller calibration.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>CTI ATC-105 / STD-201</td><td>Thermal performance testing and certification</td></tr>
+          <tr><td>ASHRAE 188</td><td>Legionellosis risk management for water systems</td></tr>
+          <tr><td>CTI Guideline WTB-148</td><td>Legionella control in cooling towers</td></tr>
+          <tr><td>OSHA 1910.23 / .28</td><td>Fan deck walking surfaces and fall protection</td></tr>
+          <tr><td>CTI STD-111</td><td>Gear speed reducers for cooling towers</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Cold water too warm (big approach)</td><td>Scaled or fouled fill; plugged nozzles; fan slow or off; recirculation of plume</td><td>Approach vs design at this wet bulb; fill and nozzle inspection</td></tr>
+          <tr><td class="sym">High water use</td><td>Blowdown too high; drift; overflow (float set high); leaks</td><td>Cycles; eliminators; overflow</td></tr>
+          <tr><td class="sym">White deposits on fill and louvers</td><td>Cycles too high; treatment off</td><td>Conductivity and chemistry</td></tr>
+          <tr><td class="sym">Slime, algae</td><td>Biocide program off; sunlight on the basin</td><td>Treatment; Legionella testing</td></tr>
+          <tr><td class="sym">Fan vibration trip</td><td>Gearbox failing (low oil), blade pitch uneven, ice</td><td>Oil level; blade angles</td></tr>
+          <tr><td class="sym">Basin level low, pump cavitating</td><td>Makeup valve stuck or supply off</td><td>Float valve</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out the fan motor and confirm the fan can't windmill before going on the fan deck or into the plenum. Wind can spin a stopped fan. Wear respiratory protection where drift or aerosols could carry Legionella, and follow the water management plan. Fan decks and basins are fall and confined-space hazards; ice makes them worse.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#E0533A"></i>Hot water</li>
+        <li><i style="background:#3E86C9"></i>Cold water</li>
+        <li><i style="background:#C8D0D7"></i>Fill</li>
+        <li><i style="background:#F2F0EA"></i>Scale / plume</li>
+        <li><i style="background:#5FA35A"></i>Biofilm</li>
+      </ul>
+      <div class="pid">
+        <svg width="140" height="90" viewBox="0 0 140 90" aria-label="Cooling tower symbol">
+          <g stroke="currentColor" stroke-width="2" fill="none"><path d="M30 85 L40 20 L100 20 L110 85 Z"/><line x1="50" y1="20" x2="90" y2="20"/><circle cx="70" cy="12" r="8"/><line x1="30" y1="70" x2="110" y2="70"/></g>
+        </svg>
+        <p>A cooling tower is a tapered box with the fan drawn on top, tagged CT-1, with supply (CWS) and return (CWR) lines.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 3,000 gpm counterflow tower, design 95 → 85 °F at 78 °F wet bulb (7 °F approach), 30 hp fan. Figures are illustrative.</p>
+</div>

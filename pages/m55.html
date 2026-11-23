@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procedure: Replacing a Pump Bearing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<style>
+.pq{display:grid;gap:8px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:color-mix(in srgb,currentColor 3%,transparent)}
+.pq p{margin:0}.pqh{display:grid;gap:2px}.pqh b{font-size:17px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font:inherit;font-size:15px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel,#fff);cursor:pointer;color:inherit}
+.opt:hover:not(:disabled){border-color:currentColor}.opt:disabled{cursor:default;opacity:.75}
+.opt.good{border-color:#2F9E5B;background:color-mix(in srgb,#2F9E5B 14%,transparent);opacity:1}
+.opt.bad{border-color:#C8362A;background:color-mix(in srgb,#C8362A 10%,transparent);text-decoration:line-through}
+.fb{font-size:15px;border-radius:8px}.fb:empty{display:none}
+.fb.good{padding:8px 12px;background:color-mix(in srgb,#2F9E5B 12%,transparent);border-left:4px solid #2F9E5B}
+.fb.bad{padding:8px 12px;background:color-mix(in srgb,#C8362A 10%,transparent);border-left:4px solid #C8362A}
+.pnum{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pnum input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
+.rec{margin:0;padding-left:1.3em;font-size:14.5px;display:grid;gap:3px}
+#pNext{justify-self:start}
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Hands-on procedures · Page 55</div>
+    <h1>Procedure: Replacing a Pump Bearing with an Induction Heater</h1>
+    <p class="lede">Most bearings that fail early were damaged on the way in: hammered, overheated, cocked on the seat or packed solid with grease. Work through a real replacement of the inboard bearing on pump P-210's shaft, one decision at a time. Each step gives you the choices a tech actually has. Pick the wrong one and you'll see what it costs. The seat measurements are different every run, so read them.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#steps">The procedure</a><a href="#fits">Fits and heating</a><a href="#remove">Removal</a><a href="#tools">Tools</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Bearing replacement bench">
+      <div class="figure">
+        <svg id="rig" viewBox="-72 -58 148 98" role="img" aria-label="Isometric view of a workbench: the pump shaft on two V-blocks with its shoulder, bearing seat, thread and coupling end; the bearing; the locknut and lockwasher; a three-jaw puller; an induction bearing heater with its yoke bar and temperature probe; and the locked-out motor disconnect."></svg>
+      </div>
+      <div class="controls">
+        <div class="pq" id="pq" aria-live="polite"></div>
+        <div class="readouts four">
+          <div class="ro"><span>Step</span><b id="roStep">—</b></div>
+          <div class="ro"><span>Mistakes</span><b id="roMis">0</b></div>
+          <div class="ro"><span>Bearing temp</span><b id="roT">—</b></div>
+          <div class="ro"><span>Bore growth</span><b id="roG">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 170" width="100%" role="img" aria-label="Bearing temperature against the heater setpoint and the 257 °F limit, bore growth against the growth needed to slide on, and the seat measurement table"></svg>
+        <div class="stack"><h2 style="font-size:16px;margin:0">Work record</h2><ol class="rec" id="rec"></ol></div>
+        <div><button class="btn" type="button" id="pRestart">Start over</button></div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="steps">
+      <h2>The procedure</h2>
+      <ol class="steps">
+        <li><p><b>Isolate.</b> Lock out the motor, close and lock the suction and discharge valves, drain and vent the casing (page 31).</p></li>
+        <li><p><b>Remove the old bearing</b> with a puller or bearing separator that pushes on the inner ring, never on the outer ring or balls.</p></li>
+        <li><p><b>Clean and inspect</b> the seat and shoulder. Dress burrs and fretting with a fine stone. Look at the old bearing: it tells you why it failed.</p></li>
+        <li><p><b>Measure the seat</b> at three positions and two angles, at room temperature (page 51). Compare with the drawing or the bearing maker's fit table.</p></li>
+        <li><p><b>Check the new bearing</b>: same number and suffix (clearance, shields, cage). Leave it in its wrapper until you're ready; don't wash off the preservative.</p></li>
+        <li><p><b>Heat</b> the bearing on an induction heater to about 110 °C (230 °F) with the temperature probe on the inner ring. Never above 125 °C (257 °F).</p></li>
+        <li><p><b>Mount</b> in one smooth push with heat gloves, square to the shaft, and hold it against the shoulder until it grips.</p></li>
+        <li><p><b>Check it's seated</b> once cool: a 0.0015 in feeler must not enter between the inner ring and shoulder.</p></li>
+        <li><p><b>Lock it</b>: lockwasher and locknut, tighten, then bend a tab into a slot. Turn the nut further to line up; never back it off.</p></li>
+        <li><p><b>Lubricate</b> to the right fill, rotate by hand and record the job.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="fits">
+      <h2>Fits and heating</h2>
+      <ul class="tight">
+        <li>A pump bearing's inner ring rotates with the shaft, so it gets an <b>interference fit</b>: the seat is slightly bigger than the bore. A loose inner ring creeps, fretting the seat and wearing it undersize.</li>
+        <li>Example on this page: 6311-C3 bearing, 55 mm bore (2.1654 in, tolerance 0 / −0.0006 in), seat 2.1655 / 2.1659 in. Interference up to about 0.0011 in.</li>
+        <li>Steel grows about 0.0000065 in per inch per °F. To slide on with room to spare you want about 0.002 in of growth: roughly 140 °F above room temperature, so a setpoint near 230 °F.</li>
+        <li>Above 125 °C (257 °F) the ring steel can start to lose hardness, and seals, shields and plastic cages are damaged at lower temperatures. Never use a torch.</li>
+        <li>The outer ring sits in the housing with a light clearance or transition fit, so it slides in by hand.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="remove">
+      <h2>Removal</h2>
+      <ul class="tight">
+        <li>The force has to go through the ring that's tight: the inner ring. Pulling on the outer ring loads the balls sideways and wrecks the bearing, which matters if you need it for failure analysis.</li>
+        <li>If the puller jaws can't reach the inner ring, fit a bearing separator (split collar) behind it first.</li>
+        <li>Large bearings: induction heaters can heat an inner ring for removal, or use hydraulic removal on tapered seats.</li>
+        <li>Keep the old bearing. Look at the running track: off-center tracks, fretting on the bore, electrical fluting and dented raceways each point to a different root cause (ISO 15243).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="tools">
+      <h2>Tools</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Tool</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Three-jaw puller / bearing separator</td><td>Removal through the inner ring</td></tr>
+          <tr><td>Outside micrometer, 2–3 in</td><td>Seat diameter, taper, out of round</td></tr>
+          <tr><td>Induction bearing heater</td><td>Even, controlled heating with auto demagnetizing</td></tr>
+          <tr><td>Magnetic temperature probe</td><td>Heater control on the inner ring</td></tr>
+          <tr><td>Heat-resistant gloves</td><td>Handling at 230 °F</td></tr>
+          <tr><td>Fitting tool (impact sleeve)</td><td>Cold mounting small bearings through the inner ring</td></tr>
+          <tr><td>Hook spanner</td><td>Locknut</td></tr>
+          <tr><td>Feeler gauges</td><td>Shoulder contact check</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>References</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>Bearing maker's mounting guide</td><td>Heating limits, fits, locknut practice</td></tr>
+          <tr><td>ISO 15243</td><td>Rolling bearing damage and failure modes</td></tr>
+          <tr><td>ISO 286 / ABMA Std 7</td><td>Shaft and housing fits</td></tr>
+          <tr><td>Pump manufacturer's IOM</td><td>Bearing numbers, lubricant and fill</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>What it does</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Hammering on the outer ring</td><td>Brinells the raceways: noisy from day one</td><td>Heat it, or push only on the ring being fitted</td></tr>
+          <tr><td class="sym">Torch or oven with no control</td><td>Uneven heat, soft spots, ruined seals and grease</td><td>Induction heater with a probe, 110 °C</td></tr>
+          <tr><td class="sym">Not holding it to the shoulder</td><td>Bearing shrinks back off the shoulder, misloaded</td><td>Hold it until it grips, then feeler-check when cool</td></tr>
+          <tr><td class="sym">Mounting on a worn seat</td><td>Inner ring creeps again; repeat failure</td><td>Measure; sleeve or replace the shaft</td></tr>
+          <tr><td class="sym">Knurling or centre-punching the seat</td><td>Temporary grip that collapses</td><td>Repair the seat properly</td></tr>
+          <tr><td class="sym">Backing off the locknut to line up a tab</td><td>Bearing can walk off the shoulder</td><td>Tighten to the next slot</td></tr>
+          <tr><td class="sym">Packing the bearing full of grease</td><td>Churning, heat, grease breakdown</td><td>Fill about a third to a half of the free space</td></tr>
+          <tr><td class="sym">Wrong clearance suffix (C3 vs CN)</td><td>Runs too tight once hot</td><td>Match the number and every suffix</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Hot bearings burn: wear heat-resistant gloves. Induction heaters create strong magnetic fields: people with pacemakers must stay clear, and remove watches and rings. Follow the bearing and pump makers' instructions; the numbers on this page are an example.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Shaft and bearing steel</li>
+        <li><i style="background:#E08A2A"></i>Hot bearing</li>
+        <li><i style="background:#8C7D6A"></i>Failed bearing</li>
+        <li><i style="background:#E2C25A"></i>Bearing seat</li>
+        <li><i style="background:#2F9E5B"></i>Correct choice</li>
+        <li><i style="background:#C8362A"></i>Wrong choice</li>
+      </ul>
+      <div class="pid">
+        <svg width="230" height="60" viewBox="0 0 230 60" aria-label="Drawing callout for a bearing seat">
+          <text x="10" y="35" font-size="15" fill="currentColor" font-family="IBM Plex Mono, monospace">⌀ 2.1659/2.1655 (k5)</text>
+        </svg>
+        <p>Drawings often give the seat as limits plus the ISO fit letter. "k5" on a 55 mm shaft is a light interference fit, normal for a pump bearing inner ring.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model. Seat readings vary each run. Use the actual bearing and pump makers' data on the job.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=3.0;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+// ---------- procedure engine (shared by the hands-on procedure pages) ----------
+const PR={i:0,steps:[],mist:0,done:false,ok:false,rec:[],t0:0,ord:[]};
+function procInit(steps){PR.steps=steps;$('pRestart').addEventListener('click',procReset);procReset();}
+function procReset(){PR.i=0;PR.mist=0;PR.done=false;PR.rec=[];PR.t0=Date.now();if(typeof onReset==='function')onReset();procShow();}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const tv=v=>typeof v==='function'?v():v;
+function procRec(){$('rec').innerHTML=PR.rec.length?PR.rec.map(r=>`<li>${r}</li>`).join(''):'<li class="note">Nothing recorded yet.</li>';}
+function procShow(){const q=$('pq');procRec();
+  if(PR.i>=PR.steps.length){if(!PR.done){const B=document.body.dataset;B.pjob=(+(B.pjob||0))+1;B.pclean=(+(B.pclean||0))+(PR.mist===0?1:0);}PR.done=true;const m=Math.round((Date.now()-PR.t0)/60000);
+    q.innerHTML=`<div class="pqh"><span class="note">Job complete</span><b>${PR.mist===0?'Clean job: no mistakes':PR.mist+' mistake'+(PR.mist>1?'s':'')+' along the way'}</b></div><p>${tv(PROC_DONE)}</p><p class="note">${m<1?'Under a minute':m+' min'} · ${PR.steps.length} steps. The work record below is what goes on the work order.</p>`;
+    if(typeof onStep==='function')onStep();return;}
+  const s=PR.steps[PR.i];PR.ok=false;
+  let h=`<div class="pqh"><span class="note">Step ${PR.i+1} of ${PR.steps.length}</span><b>${tv(s.t)}</b></div><p>${tv(s.ctx)}</p>`;
+  if(s.num)h+=`<div class="pnum"><label for="pIn">${s.num.label}</label><input id="pIn" type="text" inputmode="decimal" style="width:6em"><span class="note">${s.num.unit}</span><button class="btn" type="button" id="pGo">Set</button></div>`;
+  else{PR.ord=shuf(tv(s.opts).map((o,k)=>Object.assign({k},o)));h+=`<div class="opts">${PR.ord.map(o=>`<button type="button" class="opt" data-k="${o.k}">${o.t}</button>`).join('')}</div>`;}
+  h+=`<div class="fb" id="fb" role="status"></div><button class="btn pri" type="button" id="pNext" hidden>Next step →</button>`;
+  q.innerHTML=h;
+  const right=why=>{PR.ok=true;$('fb').className='fb good';$('fb').innerHTML='✔ '+why;if(s.go)s.go();if(s.rec)PR.rec.push(tv(s.rec));procRec();$('pNext').hidden=false;procWait();};
+  const wrong=why=>{PR.mist++;$('fb').className='fb bad';$('fb').innerHTML='✘ '+why;};
+  if(s.num){const go=()=>{const v=parseFloat($('pIn').value);if(isNaN(v))return;const r=s.num.check(v);if(r[0]){$('pIn').disabled=true;$('pGo').disabled=true;right(r[1]);}else wrong(r[1]);};
+    $('pGo').addEventListener('click',go);$('pIn').addEventListener('keydown',e=>{if(e.key==='Enter')go();});}
+  else q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const o=PR.ord.find(x=>x.k===+b.dataset.k);
+    if(o.ok){q.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('good');right(o.why);}else{b.classList.add('bad');b.disabled=true;wrong(o.why);}}));
+  $('pNext').addEventListener('click',()=>{PR.i++;procShow();$('pq').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});});
+  if(typeof onStep==='function')onStep();}
+function procWait(){const b=$('pNext');if(!b||b.hidden)return;const s=PR.steps[PR.i];const w=s&&s.wait&&s.wait();b.disabled=!!w;b.textContent=w?tv(s.waitT||'Wait…'):(PR.i===PR.steps.length-1?'Finish the job →':'Next step →');}
+// test hook: answer the current step correctly
+window.__pj=()=>{const s=PR.steps[PR.i];if(!s)return false;if(s.num){$('pIn').value=s.num.good;$('pGo').click();}else{const o=PR.ord.find(x=>x.ok);document.querySelector(`.opt[data-k="${o.k}"]`).click();}return true;};
+
+initSvg(null);
+CO={L:-63,R:68,top:-50,bot:34,gap:10.5};
+const LO=2.1655,HI=2.1659,W=1.27,RO=2.4,RI=1.1,HB=[-0.6,-8,6.35];
+const S={bear:'old',bx:0,pull:0,mv:0,T:70,Tset:230,heating:false,cond:'good',meas:null,lock:false,probe:false,nut:false,grease:false,spare:false,find:''};
+const FIND={good:'Spalling (flaking) in the inner raceway, a centered running track, clean bore: normal fatigue after a long run.',under:'The bore is polished with brown fretting marks, and so is the seat: the inner ring has been creeping on the shaft.',taper:'The running track is pushed to one side and one end of the bore shows fretting: the ring was rocking on the seat.'};
+PARTS=[
+{n:1,name:'Pump shaft',c:'#A3ADB7',a:()=>[-5,0,4.5],does:'Carries the impeller at one end and the coupling at the other. The inboard bearing sits next to the coupling end.',fails:'Worn bearing seats, bent shaft, damaged threads and keyways.',tip:()=>S.spare?'This is the spare shaft from stores. The worn one is tagged for repair.':'Support it on V-blocks, never on the seat or a seal surface.',spec:'Seat ⌀ 2.1655 / 2.1659 in.'},
+{n:2,name:'Shaft shoulder',c:'#7E8893',a:()=>[0,0,4.35],does:'Locates the bearing axially. The inner ring clamps against it.',fails:'Burrs or a damaged corner cock the bearing.',tip:'The shoulder corner radius must be smaller than the bearing\'s chamfer, or the ring rides up on it.',spec:'Square to the axis.'},
+{n:3,name:'Bearing seat',c:'#E2C25A',a:()=>[0.7,0,4.1],does:'Ground diameter for the inner ring, slightly bigger than the bore for an interference fit.',fails:'Fretting and wear from a creeping ring; taper; out of round.',tip:'Measure 3 positions × 2 angles at room temperature.',spec:'⌀ 2.1655 / 2.1659 in (k5).'},
+{n:4,name:'Bearing 6311-C3',c:()=>S.bear==='old'||S.bear==='bench'?'#8C7D6A':lerpC('#A3ADB7','#E08A2A',(S.T-70)/180),a:()=>{const b=bPos();return [b[0]+W/2,b[1],b[2]+RO];},does:'Deep-groove ball bearing: 55 mm bore, 120 mm OD, 29 mm wide. Carries the radial load and some thrust.',fails:'Fatigue spalling, contamination, brinelling from mounting, overheating, lubrication failure.',tip:'C3 = more internal clearance than normal, for a shaft that runs hotter than the housing.',spec:'Mount at about 230 °F (110 °C), never over 257 °F (125 °C).'},
+{n:5,name:'Locknut and lockwasher',c:'#5B6670',a:()=>[1.75,0,4.6],does:'Clamp the inner ring to the shoulder so it can\'t walk under thrust.',fails:'Nut backed off to line up a tab; tab not bent; tang not in the keyway.',tip:'Tighten to the next slot, never back off.',spec:'KM11 nut / MB11 washer (M55 × 2).'},
+{n:6,name:'Three-jaw puller and separator',c:'#3A4048',a:()=>[10.8,0,4.2],does:'Pulls the old bearing off through the inner ring.',fails:'Jaws on the outer ring wreck the bearing and the evidence.',tip:'Center the screw on the shaft end; protect the center with a pad.',spec:'—'},
+{n:7,name:'Induction bearing heater',c:'#2E6FA8',a:()=>[3.8,-8.3,1.6],does:'Heats the bearing evenly by induced current, holds a set temperature, then demagnetizes it.',fails:'Bearing touching the base gets uneven heat; no probe means no control.',tip:'Keep watches, phones and pacemakers away from the yoke.',spec:'Setpoint about 230 °F.'},
+{n:8,name:'Temperature probe',c:'#E08A2A',a:()=>{const b=bPos();return [b[0]+W+0.1,b[1],b[2]+1.3];},does:'Magnetic thermocouple on the inner ring: the heater controls to it.',fails:'On the outer ring: the inner ring is cooler than you think.',tip:'Always on the inner ring, the one that needs to grow.',spec:'—'},
+{n:9,name:'V-blocks',c:'#8E99A4',a:()=>[-6,1.4,1],does:'Support the shaft on its body without marking the seats.',fails:'Shaft on a seat or a seal surface gets marked.',tip:'—',spec:'—'},
+{n:10,name:'Lock and tag on the motor disconnect',c:'#C8362A',a:()=>[-11,-6,5.4],does:'Proves the motor can\'t be started while the pump is apart.',fails:'A tagged stop button is not an isolation.',tip:'Try the start after locking out.',spec:'Page 31.'}
+];
+function bPos(){if(S.bear==='heater')return HB;if(S.bear==='bench')return [-9.5,4.6,RO];if(S.bear==='move'){const t=S.mv;if(t<0.5){const u=t/0.5;return [HB[0]+(10.5-HB[0])*u,HB[1]*(1-u),HB[2]+(3-HB[2])*u+3*Math.sin(Math.PI*u)];}return [10.5-10.5*(t-0.5)/0.5,0,3];}return [S.bx,0,3];}
+wireUI();legend();
+function seatRead(c){const t={good:[2.1657,2.1657,2.1658,2.1657,2.1656,2.1657],under:[2.1650,2.1648,2.1649,2.1647,2.1650,2.1649],taper:[2.1658,2.1657,2.1654,2.1653,2.1650,2.1649]}[c];
+  return t.map(v=>Math.round((v+(Math.random()<0.5?0:(Math.random()<0.5?-1:1)*0.0001))*10000)/10000).map((v,i)=>c==='good'?Math.min(HI,Math.max(LO,v)):v);}
+function onReset(){const r=Math.random();Object.assign(S,{bear:'old',bx:0,pull:0,mv:0,T:70,Tset:230,heating:false,meas:null,lock:false,probe:false,nut:false,grease:false,spare:false,cond:r<0.55?'good':r<0.8?'under':'taper'});S.find=FIND[S.cond];coDue=true;}
+window.__bj=c=>{procReset();S.cond=c;S.find=FIND[c];procShow();};
+const growth=T=>6.5e-6*2.1654*(T-70);
+const fmt=v=>v.toFixed(4);
+const mStr=()=>S.meas?`A ${fmt(S.meas[0])}/${fmt(S.meas[1])}, B ${fmt(S.meas[2])}/${fmt(S.meas[3])}, C ${fmt(S.meas[4])}/${fmt(S.meas[5])}`:'';
+const PROC_DONE='The shaft is ready to go back into the power end. Next: reassemble, align the pump and motor (page 09), return the locks with the permit holder, and do a run-in with bearing temperature and vibration readings.';
+const verdict=k=>{const lo=Math.min(...S.meas),hi=Math.max(...S.meas),c=S.cond;
+  if(k===c)return {good:'All six readings are inside 2.1655–2.1659. The seat is round, straight and in tolerance.',under:`Everything reads ${fmt(lo)}–${fmt(hi)}: below the 2.1655 minimum all along the seat. The ring would creep again. A spare shaft is issued; the worn one is tagged for metal spray and regrind.`,taper:`The readings fall from ${fmt(S.meas[0])} at A to ${fmt(S.meas[5])} at C: worn at one end. The ring would rock and creep. A spare shaft is issued; the worn one is tagged for repair.`}[k];
+  return c==='good'?`Look again: the lowest reading is ${fmt(lo)} and the highest ${fmt(hi)}, all inside 2.1655–2.1659.`:c==='under'?`Look again: every reading is below 2.1655 (lowest ${fmt(lo)}).`:`Look again: A reads ${fmt(S.meas[0])} but C reads ${fmt(S.meas[5])}. It changes along the seat.`;};
+procInit([
+{t:'Isolate the pump',ctx:'Pump P-210\'s inboard bearing was flagged on the vibration route (page 07) and the job is scheduled for today\'s window. What comes first?',opts:[
+  {t:'Lock and tag the motor disconnect and try the start; close and lock the suction and discharge valves; drain and vent the casing',ok:true,why:'Zero energy: electrical, plus the pressure and fluid in the casing. Now the power end can come out to the bench.'},
+  {t:'Press stop at the local station and hang a tag on it',why:'A stop button is a control, not an isolation. The pump can be restarted from the DCS or another station.'},
+  {t:'Close the discharge valve and pull the motor fuses',why:'Partial: suction is still open, so the casing can be full and under pressure, and nobody has proved the motor won\'t start.'}],
+  go:()=>{S.lock=true;},rec:'LOTO: motor disconnect locked and start tried; suction and discharge locked closed; casing drained and vented.'},
+{t:'Remove the old bearing',ctx:'The power end is on the bench and the shaft is on V-blocks. The old 6311 sits on its seat against the shoulder. How do you get it off?',opts:[
+  {t:'Fit a bearing separator behind the inner ring and pull with the three-jaw puller',ok:true,why:'The force goes through the ring that\'s tight. The bearing comes off whole, so you can read the damage.'},
+  {t:'Grip the outer ring with the puller jaws and pull',why:'The pull goes through the balls into the inner ring: it dents the raceways, can tear the bearing apart and destroys the evidence.'},
+  {t:'Heat the inner ring with a torch and drive it off with a drift',why:'A torch overheats the shaft locally and can soften or distort the seat, and the drift can nick it.'},
+  {t:'Cut it off with a cutoff wheel',why:'A last resort, and far too risky right next to the seat: one slip and the shaft is scrap.'}],
+  go:()=>{S.bear='pull';S.pull=0;},wait:()=>S.bear!=='bench',waitT:'Pulling…',rec:'Old bearing removed with separator and puller, kept whole for inspection.'},
+{t:'Inspect and clean',ctx:()=>`The old bearing is on the bench. ${S.find} What do you do to the shaft before measuring it?`,opts:[
+  {t:'Clean the seat and shoulder, dress burrs and raised fretting with a fine stone, and check the shoulder is square and undamaged',ok:true,why:'A burr makes the micrometer read high, and a burr on the shoulder cocks the new bearing.'},
+  {t:'Polish the seat with emery cloth until it shines',why:'Emery takes metal off unevenly and can take the seat undersize. Stone only the high spots.'},
+  {t:'Wipe it with a rag and go straight to mounting',why:'Dirt and burrs left on the seat end up under the inner ring: the bearing cocks or won\'t go fully home.'}],
+  rec:()=>'Old bearing: '+S.find+' Seat and shoulder cleaned and stoned.'},
+{t:'Measure the seat',ctx:'The seat is ⌀ 2.1655 / 2.1659 in. How do you measure it?',opts:[
+  {t:'2–3 in micrometer checked on its standard; three positions along the seat, two angles at each, with the shaft at room temperature',ok:true,why:'That catches undersize, taper and out-of-round. The six readings are in the table under the drawing.'},
+  {t:'One reading in the middle of the seat',why:'One number can\'t show taper or ovality, and seats rarely wear evenly.'},
+  {t:'Dial caliper across the seat',why:'A caliper resolves 0.001 in. The whole tolerance band is 0.0004 in: it can\'t tell good from bad here.'},
+  {t:'Measure right away while the shaft is still warm from running',why:'A warm shaft reads oversize: 70 °F of extra heat is about 0.001 in on this seat, more than twice the tolerance band (page 51).'}],
+  go:()=>{S.meas=seatRead(S.cond);},rec:()=>'Seat measured (in, 0°/90°): '+mStr()+'.'},
+{t:'Judge the seat',ctx:'Compare the six readings in the table with 2.1655 / 2.1659 in.',opts:()=>[
+  {t:'All six are within 2.1655–2.1659: the seat is good',ok:S.cond==='good',why:verdict('good')},
+  {t:'Undersize: the seat is worn. Repair it (metal spray and grind, or a sleeve) or use a spare shaft',ok:S.cond==='under',why:verdict('under')},
+  {t:'Tapered: one end is worn. Repair it or use a spare shaft',ok:S.cond==='taper',why:verdict('taper')},
+  {t:'A little loose: knurl the seat or use retaining compound to take up the gap',why:'Knurled peaks flatten within hours and the ring creeps again. Retaining compound is not a repair for a worn pump seat.'}],
+  go:()=>{if(S.cond!=='good'){S.spare=true;S.was=S.cond;S.cond='good';S.meas=seatRead('good');}},
+  rec:()=>S.spare?`Seat ${S.was==='under'?'undersize':'tapered'}. Spare shaft issued from stores and measured ${mStr()}: in tolerance. Worn shaft tagged for repair.`:'Seat in tolerance; no repair needed.'},
+{t:'Check the new bearing',ctx:'Stores issued a box marked 6311-2Z. The pump parts list calls for 6311-C3, open, grease lubricated.',opts:[
+  {t:'Send it back and get a 6311-C3 open bearing that matches the parts list',ok:true,why:'2Z means steel shields and, with no C suffix, normal (CN) clearance. Shields keep the housing grease out, and CN can run too tight when the shaft is hotter than the housing.'},
+  {t:'Use it: the size is the same',why:'Same envelope, different bearing. The suffixes set clearance, seals, cage and precision.'},
+  {t:'Use it, but pry the shields out first',why:'Prying distorts the shield groove and drops debris into the bearing, and it still has CN clearance.'}],
+  rec:'6311-2Z from stores rejected; correct 6311-C3 issued and kept in its wrapper until mounting.'},
+{t:'Choose the mounting method',ctx:'The 6311-C3 is out of its wrapper. The seat can be up to 0.0011 in bigger than the bore. How do you get it on?',opts:[
+  {t:'Induction heater with the probe on the inner ring, then slide it on hot',ok:true,why:'Even, controlled heat grows the inner ring so it slides on with no force through the balls, and the heater demagnetizes it at the end.'},
+  {t:'Drive it on with a brass drift against the outer ring',why:'Each blow goes from the outer ring through the balls into the inner ring and dents the raceways (brinelling). It\'s noisy from day one.'},
+  {t:'Heat it with a rosebud torch',why:'No control: hot spots go well past 257 °F and soften the steel, and uneven growth lets it jam half on.'},
+  {t:'Push it on in the shop press, pressing on the outer ring',why:'The same damage as hammering, just slower: the force goes through the balls.'}],
+  go:()=>{S.bear='heater';S.probe=true;coDue=true;},rec:'Method: induction heater, probe on the inner ring.'},
+{t:'Set the heater',ctx:'Room temperature is 70 °F. You want about 0.002 in of bore growth: enough to clear 0.0011 in of interference with time to spare. Steel grows about 0.0000065 in per inch per °F.',
+  num:{label:'Heater setpoint',unit:'°F',good:230,check:v=>{const g=growth(v).toFixed(4);
+    if(v>250)return [false,`Too hot. Above about 257 °F (125 °C) the ring steel can start to lose hardness, and cages and grease suffer before that. Bearing makers suggest about 230 °F (110 °C).`];
+    if(v<210)return [false,`At ${v} °F the bore grows only ${g} in. That's ${v<190?'not enough to clear the interference':'almost no margin'}: the ring starts shrinking the moment it leaves the heater and could seize part-way on.`];
+    return [true,`${v} °F gives about ${g} in of growth against 0.0011 in of interference. The heater ramps up, holds, and demagnetizes the bearing at the end of the cycle.`];}},
+  go:()=>{S.Tset=+$('pIn').value;S.heating=true;},wait:()=>S.T<S.Tset-2,waitT:'Heating…',rec:()=>`Heated to ${S.Tset} °F on the induction heater, probe on the inner ring; demagnetized.`},
+{t:'Mount it',ctx:()=>`The heater beeps at ${S.Tset} °F. You have about a minute before it shrinks too far.`,opts:[
+  {t:'Heat gloves on; slide it on square in one smooth push and hold it hard against the shoulder until it grips',ok:true,why:'The ring shrinks in width as well as diameter. Let go too soon and it can pull itself back off the shoulder.'},
+  {t:'Slide it on, then tap it home with a hammer and drift on the outer ring',why:'If it went on freely it needs no tapping, and tapping the outer ring brinells it. If it stuck part-way, a hammer won\'t save it: pull it and reheat.'},
+  {t:'Let it cool on the bench first so you can handle it bare-handed',why:'By the time you can hold it bare-handed it has lost most of its growth, and it will seize part-way on the seat.'}],
+  go:()=>{S.heating=false;S.bear='move';S.mv=0;},wait:()=>S.bear!=='seated'||S.T>95,waitT:()=>S.bear!=='seated'?'Mounting…':'Cooling…',rec:'Mounted hot in one push and held against the shoulder until it gripped.'},
+{t:'Check that it\'s seated',ctx:'The bearing is back at room temperature. How do you know the inner ring is tight to the shoulder?',opts:[
+  {t:'Try a 0.0015 in feeler gauge between the inner ring and the shoulder all the way round',ok:true,why:'It won\'t enter anywhere: the ring is tight to the shoulder.'},
+  {t:'Look at it: it looks tight',why:'A gap of a few thousandths is invisible but enough to let the bearing move under thrust.'},
+  {t:'Spin the outer ring: if it\'s smooth, it\'s seated',why:'Smooth rotation says nothing about where the inner ring sits on the shaft.'}],
+  rec:'Seating checked: 0.0015 in feeler would not enter at the shoulder.'},
+{t:'Lock it',ctx:'The MB11 lockwasher goes on with its tang in the shaft keyway, then the KM11 locknut.',opts:[
+  {t:'Tighten the nut with the hook spanner, then go further to the next slot that lines up with a tab, and bend the tab in',ok:true,why:'Going forward to a slot keeps the clamp on the inner ring.'},
+  {t:'Tighten it, then back the nut off to the nearest slot',why:'Backing off loosens the clamp on the inner ring. Always go forward to the next slot.'},
+  {t:'Drive it tight with a hammer and punch in the nut slots',why:'A punch chews up the slots and you can\'t judge the tightness. Use the hook spanner, then bend a tab.'}],
+  go:()=>{S.nut=true;},rec:'MB11 lockwasher and KM11 locknut fitted, tightened forward to the next slot, tab bent.'},
+{t:'Lubricate',ctx:'The bearing frame is grease lubricated. The pump manual specifies a lithium-complex NLGI 2 grease.',opts:[
+  {t:'Work the specified grease into the bearing from both sides, then fill about a third of the housing\'s free space',ok:true,why:'The grease needs somewhere to move aside. A packed housing churns, runs hot and pushes grease out past the seals.'},
+  {t:'Pack the bearing and housing completely full so it never runs dry',why:'Over-greasing is one of the commonest causes of hot bearings. It churns, heats and breaks down, and temperature climbs for hours after start-up (page 07).'},
+  {t:'Use whatever grease gun is on the cart',why:'Greases with incompatible thickeners can go runny or hard when mixed. Use the specified grease.'}],
+  go:()=>{S.grease=true;},rec:'Lubricated with the specified NLGI 2 grease: bearing filled, housing about one third.'},
+{t:'Close out the job',ctx:'The shaft turns smoothly and quietly by hand. What goes on the work order?',opts:[
+  {t:'As-found and as-left: the failure findings, seat readings, bearing number, heating temperature, lubricant and fill; and tag the old bearing for the reliability engineer',ok:true,why:'That\'s what lets someone spot a repeat failure and find the root cause.'},
+  {t:'"Replaced bearing."',why:'Nobody can learn anything from that the next time this pump fails.'},
+  {t:'Nothing: the job is done',why:'An undocumented repair looks the same as no repair in the maintenance history.'}],
+  rec:'Rotated by hand: smooth and quiet. Old bearing tagged for the reliability engineer.'}
+]);
+function onStep(){coDue=true;}
+// ---------- sim ----------
+function step(dt){
+  if(S.bear==='pull'){S.pull=Math.min(1,S.pull+dt/3);S.bx=7.7*S.pull;if(S.pull>=1){S.bear='bench';S.bx=0;coDue=true;}}
+  if(S.heating&&S.T<S.Tset)S.T=Math.min(S.Tset,S.T+38*dt);
+  if(S.bear==='move'){S.mv=Math.min(1,S.mv+dt/2.4);if(S.mv>=1){S.bear='seated';S.bx=0;coDue=true;}}
+  if(S.bear==='seated'&&!S.heating&&S.T>70)S.T=70+(S.T-70)*Math.exp(-dt/2.2);
+}
+// ---------- drawing ----------
+const SHAFT=[[-9,0,1.5],[0,1.4,1.1],[1.4,2.2,1.0],[2.2,9,0.85]];
+function shaft(xa,xb){let g='';SHAFT.forEach(([s0,s1,r],i)=>{const a=Math.max(s0,xa),b=Math.min(s1,xb);if(a>=b)return;
+  const col=i===1?'#D3C48A':'#A3ADB7',pn=i===1?3:1;
+  let s=polyS(xCyl(a,b,0,3,r),`fill="${col}" ${ES}`);
+  if(i===2)for(let x=Math.max(a,1.48);x<b;x+=0.14)s+=`<path d="${path3(arc(t=>[x,r*Math.cos(t),3+r*Math.sin(t)],-40,140,8))}" fill="none" stroke="#5B6670" stroke-width=".35"/>`;
+  if(i===3)s+=polyS([[Math.max(a,4),-0.2,3.84],[Math.min(b,8.6),-0.2,3.84],[Math.min(b,8.6),0.2,3.84],[Math.max(a,4),0.2,3.84]],`fill="#3A4048"`);
+  g+=part(pn,s);
+  if(b===s1){const cap=polyS(xEnd(b,0,3,r),`fill="${i===0?'#7E8893':'#C8D0D7'}" ${ES}`);g+=i===0?part(2,cap):part(pn,cap);}});return g;}
+function bearing(x0,yc,zc,col,old){const x1=x0+W,dk=old?'#4A3F33':'#2A3036';let s=polyS(xCyl(x0,x1,yc,zc,RO),`fill="${col}" ${ES}`)+polyS(xEnd(x1,yc,zc,RO),`fill="${lerpC(col,'#FFFFFF',.25)}" ${ES}`)
+  +polyS(xEnd(x1,yc,zc,2.0),`fill="${S.grease&&!old?'#C9A227':dk}" ${ES}`);
+  for(let k=0;k<9;k++){const a=k/9*Math.PI*2+0.3;s+=polyS(xEnd(x1,yc+1.72*Math.cos(a),zc+1.72*Math.sin(a),0.27),`fill="${old?'#9C8D78':'#DCE0E4'}" stroke="#2a2f35" stroke-width=".3"`);}
+  s+=polyS(xEnd(x1,yc,zc,1.5),`fill="${lerpC(col,'#FFFFFF',.15)}" ${ES}`)+polyS(xEnd(x1,yc,zc,RI),`fill="#262D34" ${ES}`);
+  return part(4,s);}
+function bCol(){return S.bear==='old'||S.bear==='bench'||S.bear==='pull'?'#8C7D6A':lerpC('#A3ADB7','#E08A2A',(S.T-70)/180);}
+function heater(withB){let g='';const bp=bPos();
+  let h=boxS(-3,3.8,-10,-6.6,0,3.2,['#3D6A99','#2A4D73','#2E6FA8'])+polyS([[-2.2,-6.6,0.6],[1.4,-6.6,0.6],[1.4,-6.6,2.4],[-2.2,-6.6,2.4]],`fill="#111820"`)+tYp(-0.4,-6.6,1.2,Math.round(S.T>70&&S.probe&&S.bear!=='seated'?S.T:70)+'°F',0.85,'#7CF0A0')
+  +polyS([[2,-6.6,1],[3.2,-6.6,1],[3.2,-6.6,2],[2,-6.6,2]],`fill="#C8362A" ${ES}`)+boxS(-2.4,-1.6,-8.5,-7.5,3.2,7.5,['#8E99A4','#5B6670','#6E7F90']);
+  const bar=(a,b)=>polyS(xCyl(a,b,-8,7,0.42),`fill="#7E8893" ${ES}`)+polyS(xEnd(b,-8,7,0.42),`fill="#A3ADB7" ${ES}`);
+  if(withB){h+=bar(-1.6,bp[0]);g+=part(7,h);g+=bearing(bp[0],bp[1],bp[2],bCol(),false);g+=part(7,bar(bp[0]+W,2.6)+boxS(2.6,3.4,-8.5,-7.5,3.2,7.5,['#8E99A4','#5B6670','#6E7F90']));}
+  else g+=part(7,h+bar(-1.6,2.6)+boxS(2.6,3.4,-8.5,-7.5,3.2,7.5,['#8E99A4','#5B6670','#6E7F90']));
+  return g;}
+function probe(){if(!S.probe||S.bear==='seated')return'';const b=bPos(),x=b[0]+W+0.05;
+  return part(8,`<path d="${path3([[x+0.2,b[1],b[2]+1.3],[x+1.2,b[1]+1,b[2]+0.4],[3.4,-6.6,2.6]])}" fill="none" stroke="#E08A2A" stroke-width=".7"/>`+boxS(x,x+0.35,b[1]-0.25,b[1]+0.25,b[2]+1.05,b[2]+1.55,['#E08A2A','#B06A1A','#C97A22']));}
+function puller(){const show=S.bear==='pull'||(PR.i===1&&!PR.ok&&S.bear==='old');if(!show)return'';const bx=S.bx,xc=10.4+bx*0.02;let s='';
+  s+=polyS(xCyl(9,xc+1.4,0,3,0.22),`fill="#C8D0D7" ${ES}`)+boxS(xc,xc+0.6,-0.7,0.7,0.6,5.4,['#4A5058','#2A3036','#3A4048']);
+  [90,210,330].forEach(d=>{const a=d*D,cy=Math.cos(a),cz=Math.sin(a),R=2.75;s+=pipe([[xc,1.6*cy,3+2.3*cz],[xc-0.4,R*cy,3+R*cz],[bx-0.25,R*cy,3+R*cz],[bx-0.25,1.25*cy,3+1.25*cz]],'#4A5058',2.2);});
+  return part(6,s);}
+function draw(){let g='';
+  g+=polyS([[-13,-11,0],[13,-11,0],[13,7.5,0],[-13,7.5,0]],`fill="currentColor" opacity=".05"`);
+  g+=part(10,boxS(-12.4,-10,-7.2,-5.6,0,6.4,['#9AA3AC','#6E7780','#828B94'])+polyS([[-12.4,-5.6,3.6],[-10.6,-5.6,3.6],[-10.6,-5.6,5.4],[-12.4,-5.6,5.4]],`fill="#C8D0D7" ${ES}`)+(S.lock?boxS(-11.6,-11,-5.6,-5.2,3.2,4.2,['#E87A62','#B4235A','#C8362A'])+polyS([[-11.3,-5.15,2.0],[-10.4,-5.15,2.0],[-10.4,-5.15,3.2],[-11.3,-5.15,3.2]],`fill="#F2C230" ${ES}`):''));
+  const onHeater=S.bear==='heater'||(S.bear==='move'&&S.mv<0.12);
+  g+=heater(onHeater);
+  g+=part(9,boxS(-6.8,-5.2,-1.4,1.4,0,1.7,['#8E99A4','#5B6670','#6E7F90'])+boxS(4.4,5.6,-1.2,1.2,0,2.2,['#8E99A4','#5B6670','#6E7F90']));
+  const onShaft=['old','pull','seated'].includes(S.bear)||(S.bear==='move'&&S.mv>=0.5);
+  if(onShaft){const x0=bPos()[0];g+=shaft(-99,x0)+bearing(x0,0,3,bCol(),S.bear!=='seated')+shaft(x0+W,99);}else g+=shaft(-99,99);
+  if(S.nut)g+=part(5,polyS(xCyl(1.42,1.95,0,3,1.65),`fill="#5B6670" ${ES}`)+polyS(xEnd(1.95,0,3,1.65),`fill="#7E8893" ${ES}`)+[0,90,180,270].map(d=>polyS(xEnd(1.96,1.5*Math.cos(d*D+.4),3+1.5*Math.sin(d*D+.4),0.18),`fill="#2A3036"`)).join('')+shaft(1.95,2.2));
+  else g+=part(5,'');
+  g+=puller();
+  if(S.bear==='move'&&S.mv>=0.12&&S.mv<0.5){const b=bPos();g+=bearing(b[0],b[1],b[2],bCol(),false);}
+  if(S.bear==='bench'||S.spare&&S.bear!=='old'&&S.bear!=='pull'){const b=[-9.5,4.6,RO];g+=bearing(b[0],b[1],b[2],'#8C7D6A',true).replace('data-p="4"','data-p="0"');}
+  g+=probe();
+  $('dyn').innerHTML=g;}
+// ---------- chart ----------
+function chart(){const nar=$('chart').clientWidth<520,ox=nar?-290:0,oy=nar?160:0;$('chart').setAttribute('viewBox',nar?'0 0 280 310':'0 0 560 170');let g=`<g font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">`;
+  const X=(v,a,b,x0,x1)=>x0+(Math.max(a,Math.min(b,v))-a)/(b-a)*(x1-x0);
+  g+=`<text x="10" y="16" font-weight="700">Bearing temperature</text><rect x="10" y="24" width="250" height="16" rx="3" fill="currentColor" opacity=".08"/><rect x="10" y="24" width="${(X(S.T,70,300,10,260)-10).toFixed(1)}" height="16" rx="3" fill="${lerpC('#A3ADB7','#E08A2A',(S.T-70)/180)}"/>`;
+  const xl=X(257,70,300,10,260);g+=`<line x1="${xl}" y1="20" x2="${xl}" y2="44" stroke="#C8362A" stroke-width="2"/><text x="${xl}" y="56" text-anchor="middle" fill="#C8362A" font-size="9">257 max</text>`;
+  if(S.probe){const xs=X(S.Tset,70,300,10,260);g+=`<path d="M${xs-4},20 L${xs+4},20 L${xs},26 Z" fill="currentColor"/><text x="${xs}" y="17" text-anchor="middle" font-size="9">set ${S.Tset}</text>`;}
+  g+=`<text x="10" y="56" font-size="9" opacity=".7">70 °F</text><text x="260" y="56" font-size="9" opacity=".7" text-anchor="end">300</text>`;
+  const gr=Math.max(0,growth(S.T));g+=`<text x="10" y="84" font-weight="700">Bore growth (in)</text><rect x="10" y="92" width="250" height="16" rx="3" fill="currentColor" opacity=".08"/><rect x="10" y="92" width="${(X(gr,0,0.003,10,260)-10).toFixed(1)}" height="16" rx="3" fill="#3E86C9"/>`;
+  [[0.0011,'interference','#C8362A'],[0.002,'target','#2F9E5B']].forEach(([v,l,c],i)=>{const x=X(v,0,0.003,10,260);g+=`<line x1="${x}" y1="88" x2="${x}" y2="112" stroke="${c}" stroke-width="2"/><text x="${x}" y="${124+i*11}" text-anchor="middle" fill="${c}" font-size="9">${l} ${v}</text>`;});
+  g+=`<g transform="translate(${ox},${oy})"><text x="300" y="16" font-weight="700">Seat ⌀ 2.1655 / 2.1659 in</text><text x="350" y="36" opacity=".7">0°</text><text x="440" y="36" opacity=".7">90°</text>`;
+  ['A','B','C'].forEach((p,i)=>{const y=58+i*24;g+=`<text x="304" y="${y}" font-weight="700">${p}</text>`;[0,1].forEach(j=>{const v=S.meas?S.meas[i*2+j]:null,ok=v!=null&&v>=LO&&v<=HI;g+=`<rect x="${336+j*90}" y="${y-14}" width="80" height="20" rx="3" fill="${v==null?'currentColor':ok?'#2F9E5B':'#C8362A'}" opacity="${v==null?.06:.18}"/><text x="${376+j*90}" y="${y}" text-anchor="middle">${v==null?'—':fmt(v)}</text>`;});});
+  if(S.spare)g+=`<text x="300" y="140" font-size="9" opacity=".75">Spare shaft from stores</text>`;g+='</g>';
+  $('chart').innerHTML=g+'</g>';}
+function ui(){$('roStep').textContent=PR.done?'Done':(PR.i+1)+' / '+PR.steps.length;$('roMis').textContent=PR.mist;
+  const hot=S.probe&&S.bear!=='bench';$('roT').textContent=hot?Math.round(S.T)+' °F':'—';$('roG').textContent=hot?growth(S.T).toFixed(4)+' in':'—';procWait();
+  const n=[];let cls='ok';if(PR.done)n.push('Job complete. Start over for a new shaft: the seat condition changes each run.');
+  else if(S.bear==='pull')n.push('Pulling the old bearing through its inner ring…');
+  else if(S.heating&&S.T<S.Tset-2)n.push('Heating on the induction heater…');
+  else if(S.bear==='move')n.push('Mounting: one smooth push to the shoulder.');
+  else if(S.T>95&&S.bear==='seated'){n.push('Holding against the shoulder while it cools and grips.');}
+  else n.push(PR.ok?'Read the result, then go to the next step.':'Choose what you would do next.');
+  if(PR.mist>0&&!PR.done){cls='warn';n.push(`${PR.mist} mistake${PR.mist>1?'s':''} so far.`);}
+  setStatus(n,cls);}
+startLoop(step,draw,chart,ui,2);
+select(4,false);
+})();
+
+</script>
+</body>
+</html>

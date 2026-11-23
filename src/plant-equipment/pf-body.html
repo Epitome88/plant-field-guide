@@ -1,0 +1,140 @@
+<body>
+<style>
+.strat{display:grid;gap:8px}
+.srow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.srow select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;min-width:0}
+.srow b{font-size:14.5px}
+@media(max-width:520px){.srow{grid-template-columns:1fr 1fr}.srow b{grid-column:1/-1}}
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Maintenance strategy · Page 62</div>
+    <h1>Maintenance Strategy: P-F Curve, PM vs Condition Monitoring, and the Work Order</h1>
+    <p class="lede">Not everything deserves the same maintenance. Some things should simply run until they break; some wear out on a schedule and should be replaced before they do; most fail at random and are best watched for warning signs. Pick a strategy and interval for each of three machines, run a simulated year many times over, and see what it costs in planned work, failures and downtime.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#pf">The P-F curve</a><a href="#choose">Choosing a strategy</a><a href="#wo">The work order</a><a href="#kpi">Measuring it</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Three machines and the planner's terminal">
+      <div class="figure">
+        <svg id="rig" viewBox="-80 -60 160 104" role="img" aria-label="Isometric view of three machines: a boiler feed pump with a vibration route point, a shop exhaust fan on a roof curb, and an air compressor with its intake filter and differential pressure gauge, plus the maintenance terminal and the storeroom shelf of spares."></svg>
+      </div>
+      <div class="controls">
+        <div class="strat" id="strat"></div>
+        <div class="cfg"><button class="btn" type="button" id="bRun">Run a year (500 trials)</button><button class="btn" type="button" id="bBest">Show the best plan</button></div>
+        <div class="readouts four">
+          <div class="ro"><span>Your plan / year</span><b id="roC">—</b></div>
+          <div class="ro"><span>Best possible</span><b id="roB">—</b></div>
+          <div class="ro"><span>Failures / year</span><b id="roF">—</b></div>
+          <div class="ro"><span>Downtime</span><b id="roD">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="P-F curve for the selected machine with your inspection interval marked, a sample year timeline for each machine showing inspections, planned repairs, PMs and failures, and the cost per machine compared with the best plan"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="pf">
+      <h2>The P-F curve</h2>
+      <ul class="tight">
+        <li><b>P</b> is the point where a coming failure can first be detected; <b>F</b> is functional failure. The time between is the <b>P-F interval</b>.</li>
+        <li>Different techniques see a failure at different points: ultrasound and vibration early, temperature later, noise and smoke at the end.</li>
+        <li>Inspect at less than the P-F interval, minus the time you need to plan and get parts. Often that means about half the P-F interval.</li>
+        <li>A planned repair is usually several times cheaper than a breakdown: parts ready, no secondary damage, no lost production.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="choose">
+      <h2>Choosing a strategy</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Strategy</th><th>Use when</th><th>Example here</th></tr></thead>
+        <tbody>
+          <tr><td>Run to failure</td><td>Failure is cheap, safe and doesn't stop production</td><td>Shop exhaust fan</td></tr>
+          <tr><td>Time-based (PM)</td><td>It wears out at a predictable age and replacing it is cheap</td><td>Compressor intake filter</td></tr>
+          <tr><td>Condition-based (PdM)</td><td>It fails at random but gives warning (a P-F interval you can measure)</td><td>Boiler feed pump bearings</td></tr>
+          <tr><td>Redesign</td><td>No warning, no wear-out pattern, and failure is unacceptable</td><td>Add a spare, change the design</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Most failures in rotating equipment are random, not age-related: replacing parts on a calendar doesn't prevent them, and every intrusive job carries a risk of starting a new failure. That's the core finding behind reliability-centered maintenance (RCM).</p>
+    </section>
+
+    <section class="card stack" id="wo">
+      <h2>The work order</h2>
+      <ol class="steps">
+        <li><p><b>Request</b>: anyone reports a problem with the asset tag and what they saw.</p></li>
+        <li><p><b>Approve and prioritize</b>: by consequence (safety, environment, production, cost) and urgency.</p></li>
+        <li><p><b>Plan</b>: job steps, parts and kits, tools, permits, crafts and hours. A planned job takes about half the time of an unplanned one.</p></li>
+        <li><p><b>Schedule</b>: put planned work into a weekly schedule agreed with operations.</p></li>
+        <li><p><b>Execute</b>: do the job, record as-found and as-left.</p></li>
+        <li><p><b>Close</b>: actual hours, parts, failure codes and findings. This history is what the next RCA and strategy review run on.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="kpi">
+      <h2>Measuring it</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Measure</th><th>What it shows</th></tr></thead>
+        <tbody>
+          <tr><td>Planned work %</td><td>Share of labor on planned jobs (aim above 80 %)</td></tr>
+          <tr><td>Schedule compliance</td><td>Planned work done as scheduled</td></tr>
+          <tr><td>PM compliance</td><td>PMs and routes done on time</td></tr>
+          <tr><td>MTBF / MTTR</td><td>How often things fail and how long repairs take</td></tr>
+          <tr><td>Emergency work %</td><td>Reactive load; should fall as strategy improves</td></tr>
+          <tr><td>Backlog (weeks)</td><td>Ready work vs crew capacity (2–4 weeks is healthy)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Calendar PM on random failures</td><td>Cost and intrusion with no fewer failures</td><td>Condition monitoring</td></tr>
+          <tr><td class="sym">Inspection interval longer than the P-F interval</td><td>Warnings missed between visits</td><td>Inspect at about half the P-F interval</td></tr>
+          <tr><td class="sym">Monitoring everything equally</td><td>Effort spread thin; critical assets under-watched</td><td>Rank by criticality first</td></tr>
+          <tr><td class="sym">Findings with no work order</td><td>Detected but never fixed</td><td>Every finding becomes a planned job</td></tr>
+          <tr><td class="sym">Closing work orders with no detail</td><td>No history to improve from</td><td>Failure codes, as-found, as-left</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Safety-critical items (relief valves, trips, fire systems) are tested on fixed intervals set by codes and the plant's safety studies, whatever the cost model says.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#5A86B8"></i>Inspection</li>
+        <li><i style="background:#2F9E5B"></i>Planned repair after detection</li>
+        <li><i style="background:#E0A100"></i>Time-based PM</li>
+        <li><i style="background:#C8362A"></i>Failure</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A simplified cost model with example numbers. Real strategy reviews use the plant's own failure history and consequences.</p>
+</div>

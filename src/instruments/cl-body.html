@@ -1,0 +1,192 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Signals and loops · Page 31</div>
+    <h1>The Full Control Loop (PID)</h1>
+    <p class="lede">A level control loop with every piece from the guide working together: the tank, a level transmitter, a PID controller in the control system and a control valve with positioner on the outlet. Run it live. Change the setpoint, upset the inflow, tune P, I and D, and see what valve stiction, an oversized valve, a slow or noisy transmitter, or a wrong controller action do to the loop.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#pid">PID terms</a><a href="#action">Controller action</a><a href="#tune">Tuning</a><a href="#valves">Valves in loops</a><a href="#dyn">Process dynamics</a><a href="#modes">Modes</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Loop drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-110 -98 222 150" role="img" aria-label="Isometric view of a tank level control loop with transmitter, controller and outlet control valve, 8 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Mode">
+            <button type="button" data-md="auto" aria-pressed="true">Auto</button>
+            <button type="button" data-md="man" aria-pressed="false">Manual</button>
+          </div>
+          <button class="btn" type="button" id="spUp">SP +10 %</button>
+          <button class="btn" type="button" id="spDn">SP −10 %</button>
+          <button class="btn" type="button" id="dist">Inflow upset</button>
+          <button class="btn" type="button" id="rst">Reset</button>
+        </div>
+        <label for="man">Manual output (used in Manual)</label>
+        <div class="ctl-row"><input id="man" type="range" min="0" max="100" step="0.5" value="50"><b class="result" id="manV">—</b></div>
+        <label for="kc">Controller gain K<sub>c</sub></label>
+        <div class="ctl-row"><input id="kc" type="range" min="0.1" max="12" step="0.1" value="2"><b class="result" id="kcV">—</b></div>
+        <label for="ti">Integral time T<sub>i</sub></label>
+        <div class="ctl-row"><input id="ti" type="range" min="2" max="300" step="1" value="40"><b class="result" id="tiV">—</b></div>
+        <label for="td">Derivative time T<sub>d</sub></label>
+        <div class="ctl-row"><input id="td" type="range" min="0" max="20" step="0.5" value="0"><b class="result" id="tdV">—</b></div>
+        <div class="cfg">
+          <label for="wrong"><input id="wrong" type="checkbox"> Wrong controller action</label>
+          <label for="stic"><input id="stic" type="checkbox"> Valve stiction (4 %)</label>
+          <label for="over"><input id="over" type="checkbox"> Valve 4× oversized</label>
+          <label for="slow"><input id="slow" type="checkbox"> Slow transmitter (damping 15 s)</label>
+          <label for="noisy"><input id="noisy" type="checkbox"> Noisy transmitter</label>
+          <label for="fast"><input id="fast" type="checkbox" checked> Run 4× speed</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Setpoint · level (PV)</span><b id="roPV">—</b></div>
+          <div class="ro"><span>Controller output</span><b id="roOP">—</b></div>
+          <div class="ro"><span>Valve position · outflow</span><b id="roV">—</b></div>
+          <div class="ro"><span>Loop health (last 2 min)</span><b id="roH">—</b></div>
+        </div>
+        <svg id="trend" viewBox="0 0 560 220" width="100%" role="img" aria-label="Trend of setpoint, level, controller output and valve position over the last 4 minutes"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 4 of 8</div>
+          <h2 id="dName">Controller</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Measure.</b> The level transmitter <button class="ref" data-p="3" type="button">3</button> sends level (PV) as 4–20 mA (page 28).</p></li>
+        <li><p><b>Compare.</b> The controller <button class="ref" data-p="4" type="button">4</button> calculates error = setpoint − PV (or PV − SP, depending on action).</p></li>
+        <li><p><b>Decide.</b> The PID algorithm turns the error and its history into an output, 0–100 %.</p></li>
+        <li><p><b>Act.</b> The output goes as 4–20 mA to the positioner and control valve <button class="ref" data-p="5" type="button">5</button>, which changes the outflow <button class="ref" data-p="6" type="button">6</button>.</p></li>
+        <li><p><b>Repeat.</b> The tank level responds to inflow <button class="ref" data-p="2" type="button">2</button> minus outflow; the transmitter sees the change and the loop closes.</p></li>
+      </ol>
+      <p class="note">Every instrument in the guide has to work for this to work: a good controller cannot fix a sticking valve, a wrong range or a dead-band transmitter.</p>
+    </section>
+
+    <section class="card stack" id="pid">
+      <h2>PID terms</h2>
+      <div class="eq">OUT = K<sub>c</sub> · [ e + (1/T<sub>i</sub>) ∫ e dt + T<sub>d</sub> · de/dt ] + bias</div>
+      <ul class="tight">
+        <li><b>P (proportional):</b> output moves in proportion to error. On its own it leaves an offset; more gain = less offset, faster, but more oscillation.</li>
+        <li><b>I (integral, reset):</b> keeps moving the output while any error remains, removing offset. Smaller T<sub>i</sub> = stronger integral = more overshoot.</li>
+        <li><b>D (derivative, rate):</b> reacts to how fast the PV changes. Helps slow processes with lag; amplifies noise. Usually applied to PV, not error, so setpoint steps don't kick the output.</li>
+        <li>This page uses the ISA standard form (dependent gains). Some systems use parallel (independent) gains or repeats/min (1/T<sub>i</sub>) and proportional band (PB = 100/K<sub>c</sub>).</li>
+        <li>Output is clamped 0–100 % with anti-windup, so the integral does not keep growing when the valve is saturated.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="action">
+      <h2>Controller action</h2>
+      <ul class="tight">
+        <li><b>Direct action:</b> output rises when PV rises. Here: level up → open the outlet valve more. Correct for this loop.</li>
+        <li><b>Reverse action:</b> output falls when PV rises. Used if the valve were on the inflow.</li>
+        <li>Decide action from the process and the valve's fail position together: an air-to-close valve (fail open) inverts the meaning of the output.</li>
+        <li>Wrong action is positive feedback: the controller drives the valve the wrong way until it saturates. Tick "Wrong controller action" to see it run away.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="tune">
+      <h2>Tuning</h2>
+      <ul class="tight">
+        <li><b>Bump test first:</b> in Manual, step the output 5–10 % and record gain (Δ PV / Δ OUT), dead time and time constant. That's the process model.</li>
+        <li><b>Lambda (IMC) tuning:</b> choose a closed-loop speed λ; for self-regulating loops T<sub>i</sub> = process time constant, K<sub>c</sub> = T / (K<sub>p</sub> · (λ + dead time)). Smooth, no overshoot; common in process plants.</li>
+        <li><b>Ziegler–Nichols:</b> aggressive, quarter-decay response; often detuned in practice.</li>
+        <li><b>Level loops</b> are often tuned slow on purpose (averaging level) so the outflow does not swing and upset downstream units.</li>
+        <li>Change one parameter at a time, by a factor of about 2, and observe at least two settling times.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="valves">
+      <h2>Valves in loops</h2>
+      <ul class="tight">
+        <li>Studies regularly find that a large share of oscillating loops are caused by the final control element, not the tuning.</li>
+        <li><b>Stiction:</b> the valve sticks, the integral winds up, it slips past, and the cycle repeats: a steady sawtooth on output and a square-ish PV wave. Re-tuning cannot cure it; fix the valve (pages 23–26).</li>
+        <li><b>Oversized valve:</b> controls at a few % open where the gain is high and resolution poor; the loop becomes twitchy and sensitive to stiction.</li>
+        <li><b>Deadband and slow positioners</b> add lag and limit how tight control can be.</li>
+        <li>Check: put the loop in Manual. If the oscillation stops, it was a loop problem (valve or tuning); if it continues, it comes from outside the loop.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="dyn">
+      <h2>Process dynamics</h2>
+      <ul class="tight">
+        <li><b>Gain:</b> how much PV changes per % output.</li>
+        <li><b>Time constant (lag):</b> how quickly it gets there. The tank here behaves as a lag because outflow rises slightly with level.</li>
+        <li><b>Dead time:</b> time before any response starts (transport delay, slow sensors). The hardest dynamic to control: limits how fast any tuning can go.</li>
+        <li><b>Integrating processes:</b> levels with pumped (fixed) outflow don't settle on their own; they need different tuning rules.</li>
+        <li>Transmitter damping adds lag to the loop: tick "Slow transmitter" and the same tuning oscillates.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="modes">
+      <h2>Modes and transfers</h2>
+      <ul class="tight">
+        <li><b>Manual:</b> operator sets the output directly; PID is off.</li>
+        <li><b>Auto:</b> PID adjusts the output to hold the operator setpoint.</li>
+        <li><b>Cascade:</b> setpoint comes from another controller (e.g. level master → flow slave).</li>
+        <li><b>Bumpless transfer:</b> switching Manual → Auto initialises the integral so the output does not jump. This page does it; try switching.</li>
+        <li>Setpoint tracking in Manual (SP follows PV) avoids a bump when returning to Auto.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting a loop</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Steady cycling, sawtooth output</td><td>Valve stiction or deadband</td><td>Manual test: small output steps, watch valve travel (page 26 signature)</td></tr>
+          <tr><td class="sym">Smooth oscillation, slowly dying or growing</td><td>Gain too high or T<sub>i</sub> too short; added sensor lag</td><td>Halve gain or double T<sub>i</sub>; check transmitter damping</td></tr>
+          <tr><td class="sym">Output runs to 0 or 100 % and stays</td><td>Wrong action; valve or transmitter failed; out of capacity</td><td>Check action vs valve fail position; check PV quality and valve travel</td></tr>
+          <tr><td class="sym">Slow recovery after upsets</td><td>Gain too low or T<sub>i</sub> too long; valve undersized</td><td>Compare valve position during upsets with its range</td></tr>
+          <tr><td class="sym">Noisy output, valve wearing</td><td>Derivative on a noisy PV; too much gain</td><td>Remove D, add a small PV filter, check transmitter</td></tr>
+          <tr><td class="sym">Loop fine in Manual, oscillates in Auto</td><td>Tuning or valve problem inside the loop</td><td>Bump test, then retune; check valve resolution</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Changing tuning, mode or setpoint changes the real process. Agree changes with operations, make small steps, record old values, and be ready to return to Manual.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>P&amp;ID symbols</h2>
+      <div class="pid">
+        <svg width="260" height="110" viewBox="0 0 260 110" aria-label="Level loop: LT 131 to LIC 131 to LV 131">
+          <rect x="10" y="40" width="50" height="62" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="90" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="90" y="22" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="currentColor">LT</text><text x="90" y="32" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="currentColor">131</text>
+          <path d="M60,50 H75 V36" stroke="currentColor" fill="none"/>
+          <rect x="132" y="8" width="34" height="32" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="149" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="132" y1="24" x2="166" y2="24" stroke="currentColor"/>
+          <text x="149" y="20" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" font-weight="600" fill="currentColor">LIC</text><text x="149" y="34" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="currentColor">131</text>
+          <path d="M105,24 H132" stroke="currentColor" stroke-dasharray="5 2"/><path d="M166,24 H210 V70" stroke="currentColor" stroke-dasharray="5 2" fill="none"/>
+          <path d="M60,96 H190 M230,96 H255" stroke="currentColor" stroke-width="1.4"/><path d="M190,84 L190,108 L230,84 L230,108 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="210" y1="96" x2="210" y2="80" stroke="currentColor"/><path d="M198,80 A12,9 0 0 1 222,80 Z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <text x="236" y="80" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">LV-131</text>
+        </svg>
+        <p>LT (transmitter) → LIC (indicating controller, a shared DCS function: circle in a square) → LV (control valve). Electric signals dashed.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The simulation is a simplified tank (outflow set mainly by valve opening, only weakly by level; small surge capacity so the loop responds in seconds) with a first-order positioner, transmitter lag and noise, and a stick-slip valve model. Times are simulation seconds; numbers are illustrative.</p>
+</div>

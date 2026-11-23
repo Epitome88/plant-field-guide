@@ -1,0 +1,145 @@
+<body>
+<style>select{font:inherit;font-family:var(--mono);font-size:15px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Shop skills · Page 74</div>
+    <h1>Machining Basics: Speeds, Feeds, Drilling and Tapping</h1>
+    <p class="lede">Most maintenance machining is drilling, tapping and a little lathe work, and nearly all of it goes wrong the same way: the wrong speed for the material. Work out spindle speed from the cutting speed and diameter, set the drill press belt, and drill. Watch the chips: their color and shape show whether you got it right. Then pick the tap drill for a thread.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#sfm">Cutting speed</a><a href="#drill">Drilling</a><a href="#tap">Tapping</a><a href="#lathe">Lathe and mill</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Drill press">
+      <div class="figure">
+        <svg id="rig" viewBox="-60 -82 120 112" role="img" aria-label="Isometric view of a floor drill press: base, column, table with a drill press vise holding the workpiece, head with step pulleys and belt under the guard, quill and feed handles, chuck and drill bit, with chips coming off the cut colored by how hot they run."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Task</span>
+          <div class="seg" role="group" aria-label="Task"><button type="button" data-md="spd" aria-pressed="true">Set the speed</button><button type="button" data-md="tap" aria-pressed="false">Tap drill</button></div>
+          <button class="btn" type="button" id="bNew">Next job</button>
+        </div>
+        <div class="note" id="job" style="font-size:15px"></div>
+        <div class="cfg" id="cSpd"><label for="rpm">Belt position</label><select id="rpm"></select></div>
+        <div class="cfg" id="cTap" hidden><label for="td">Tap drill</label><select id="td"></select></div>
+        <div class="cfg"><button class="btn pri" type="button" id="bGo">Drill it</button></div>
+        <div class="readouts four">
+          <div class="ro"><span>Material</span><b id="ro1">—</b></div>
+          <div class="ro"><span>Spindle</span><b id="ro2">—</b></div>
+          <div class="ro"><span>Chips</span><b id="ro3">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">0 / 0</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 200" width="100%" role="img" aria-label="Cutting speed table by material and tool, the RPM formula worked for this job, or a tap drill chart with this thread highlighted"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="sfm">
+      <h2>Cutting speed</h2>
+      <ul class="tight">
+        <li>Every material has a <b>cutting speed</b> in surface feet per minute (SFM): how fast the edge can move through it without burning up.</li>
+        <li><b>RPM = SFM × 3.82 ÷ diameter</b> (inches). The 3.82 is 12 ÷ π.</li>
+        <li>Big diameter, slow spindle; small diameter, fast spindle. A 1 in drill in steel runs at a third of the speed of a 3/8 in drill.</li>
+        <li>Carbide runs about 3 times faster than high-speed steel (HSS), but needs a rigid machine.</li>
+        <li>Set the nearest speed <b>below</b> the number if you're between belt steps.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="drill">
+      <h2>Drilling</h2>
+      <ul class="tight">
+        <li>Clamp the work in a vise or to the table. Never hold it by hand: if the drill grabs, the part spins.</li>
+        <li>Center punch, then a center drill or a small pilot for holes over about 1/2 in.</li>
+        <li>Feed so the drill makes chips, not dust. Peck deep holes to clear chips. Ease off as it breaks through: the drill grabs.</li>
+        <li>Cutting oil on steel and stainless; dry or with a little kerosene on cast iron and brass.</li>
+        <li>No gloves near a rotating spindle; tie back hair and sleeves; safety glasses.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="tap">
+      <h2>Tapping</h2>
+      <ul class="tight">
+        <li>The tap drill leaves enough metal for about 75% thread. Metric: tap drill = diameter − pitch (M10 × 1.5 → 8.5 mm).</li>
+        <li>Inch: about diameter − 1 ÷ TPI, then the nearest drill on the chart (1/2-13: 0.5 − 0.077 = 0.423 → 27/64).</li>
+        <li>Start the tap square (use a tap guide), turn half a turn, back a quarter to break the chip; use tapping fluid.</li>
+        <li>Blind holes: drill deeper than the thread, use a bottoming tap last, and clear chips often.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="lathe">
+      <h2>Lathe and mill</h2>
+      <ul class="tight">
+        <li>On a lathe use the <b>work</b> diameter for RPM; on a mill or drill use the <b>tool</b> diameter.</li>
+        <li>Lathe tool on center height; short tool stickout; chuck key out of the chuck, always.</li>
+        <li>Climb milling needs a rigid machine with no backlash; conventional milling is safer on old manual mills.</li>
+        <li>Deburr every edge you cut: a sharp burr cuts the next person and holds parts off their seats.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>References</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>Machinery's Handbook</td><td>Speeds and feeds, tap drills, threads, fits</td></tr>
+          <tr><td>OSHA 1910.212</td><td>Machine guarding, general requirements</td></tr>
+          <tr><td>ANSI B11.8</td><td>Drilling, milling and boring machines safety</td></tr>
+          <tr><td>ASME B1.1 / ISO 261</td><td>Unified inch and metric threads</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Big drill at small-drill speed</td><td>Blue chips, burned corners, squealing</td><td>Work out RPM for the diameter</td></tr>
+          <tr><td class="sym">Stainless run fast with a light feed</td><td>Work-hardens; the drill rubs and stops cutting</td><td>Slow speed, steady firm feed, never dwell</td></tr>
+          <tr><td class="sym">Holding the part by hand</td><td>It spins and cuts your hand</td><td>Vise or clamps, every time</td></tr>
+          <tr><td class="sym">Tap drill too small</td><td>Broken tap stuck in the part</td><td>Use the chart; tapping fluid; break chips</td></tr>
+          <tr><td class="sym">Gloves on a drill press</td><td>Caught and pulled in</td><td>Bare hands near rotating tools</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Cutting speeds here are starting points for HSS and uncoated carbide. Tool makers' charts for coated tools run higher.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#C9A227"></i>Chips: straw (about right in steel)</li>
+        <li><i style="background:#3D6A99"></i>Chips: blue (too hot)</li>
+        <li><i style="background:#2F9E5B"></i>Machine body</li>
+        <li><i style="background:#C8362A"></i>Guard</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model. Follow your shop's machine safety rules.</p>
+</div>

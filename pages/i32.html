@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pH Measurement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Analytical · Page 32</div>
+    <h1>pH Measurement</h1>
+    <p class="lede">A combination glass pH electrode in an insertion fitting, cut in half so you can see the glass membrane, the inner buffer, the reference system and the liquid junction. Change the process pH and temperature, run a two-point buffer calibration, and see what an aged, coated or poisoned electrode, a cracked bulb, sodium error, missing temperature compensation or stray voltage do to the reading.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#nernst">Nernst and slope</a><a href="#cal">Calibration</a><a href="#diag">Diagnostics</a><a href="#errors">Glass errors</a><a href="#control">pH control</a><a href="#install">Installation</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="pH sensor drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-72 -84 184 150" role="img" aria-label="Isometric half-section of a combination pH electrode in an insertion fitting on a pipe, with transmitter, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="ph">Process pH (true)</label>
+        <div class="ctl-row"><input id="ph" type="range" min="0" max="14" step="0.05" value="7"><b class="result" id="phV">—</b></div>
+        <label for="tc">Process temperature</label>
+        <div class="ctl-row"><input id="tc" type="range" min="0" max="100" step="1" value="25"><b class="result" id="tcV">—</b></div>
+        <div class="cfg">
+          <label for="cond">Electrode condition <select id="cond">
+            <option value="new" selected>New</option>
+            <option value="aged">Aged (about 18 months)</option>
+            <option value="coat">Coated glass (oil, scale)</option>
+            <option value="clog">Clogged junction</option>
+            <option value="pois">Poisoned reference (sulfide)</option>
+            <option value="crack">Cracked glass bulb</option>
+            <option value="dry">Dried out</option>
+          </select></label>
+          <label for="glass">Glass <select id="glass">
+            <option value="gp" selected>General purpose</option>
+            <option value="hp">High-pH (low sodium error)</option>
+          </select></label>
+        </div>
+        <div class="cfg">
+          <label for="atc"><input id="atc" type="checkbox" checked> Automatic temperature compensation</label>
+          <label for="na"><input id="na" type="checkbox"> Sodium in process (1 M Na⁺)</label>
+          <label for="stray"><input id="stray" type="checkbox"> Stray process voltage, no solution ground</label>
+          <label for="fast"><input id="fast" type="checkbox" checked> Run 4× speed</label>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="cal">Two-point calibration (pH 7, then 4)</button>
+          <button class="btn" type="button" id="fact">Factory default calibration</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Sensor mV · slope</span><b id="roE">—</b></div>
+          <div class="ro"><span>Reading · error</span><b id="roPH">—</b></div>
+          <div class="ro"><span>Glass · reference impedance</span><b id="roZ">—</b></div>
+          <div class="ro"><span>Calibration in use</span><b id="roC">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 230" width="100%" role="img" aria-label="Electrode millivolts against pH at 25 degrees and at process temperature, with the transmitter's calibration line and the operating point"></svg>
+        <svg id="trend" viewBox="0 0 560 170" width="100%" role="img" aria-label="Trend of true process pH and the transmitter reading over the last two minutes"></svg>
+        <div class="status ok" id="calres" role="status">No calibration run yet. The transmitter is using factory values (0 mV offset, 100 % slope).</div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1 of 12</div>
+          <h2 id="dName">Glass membrane</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Glass responds to H⁺.</b> The thin pH glass <button class="ref" data-p="1" type="button">1</button> exchanges hydrogen ions with the hydrated gel layers on both surfaces. The difference in H⁺ activity between the process and the inner buffer <button class="ref" data-p="2" type="button">2</button> creates a voltage across the glass.</p></li>
+        <li><p><b>Inner element picks it up.</b> An Ag/AgCl wire <button class="ref" data-p="3" type="button">3</button> in the buffer connects the inside of the glass to the cable.</p></li>
+        <li><p><b>Reference closes the circuit.</b> A second Ag/AgCl element <button class="ref" data-p="5" type="button">5</button> in KCl electrolyte <button class="ref" data-p="4" type="button">4</button> touches the process through the liquid junction <button class="ref" data-p="6" type="button">6</button>. It provides a stable voltage that does not depend on pH.</p></li>
+        <li><p><b>Measure the difference.</b> The transmitter <button class="ref" data-p="12" type="button">12</button> measures glass minus reference, about −59 mV per pH unit at 25 °C, with 0 mV at pH 7. The glass resistance is hundreds of MΩ, so the input impedance must be over 10¹² Ω.</p></li>
+        <li><p><b>Compensate and convert.</b> The Pt1000 <button class="ref" data-p="7" type="button">7</button> corrects the slope for temperature, the calibration corrects offset and slope, and the result goes out as pH on 4–20 mA / HART.</p></li>
+      </ol>
+      <p class="note">The solution ground <button class="ref" data-p="8" type="button">8</button> lets the transmitter measure the reference and glass impedances separately and keeps stray process voltage out of the reference.</p>
+    </section>
+
+    <section class="card stack" id="nernst">
+      <h2>Nernst equation and slope</h2>
+      <div class="eq">E = E<sub>0</sub> − S · (pH − 7) &nbsp; with &nbsp; S = 2.303 · R · T / F = 0.1984 · (t + 273.15) mV/pH</div>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Temperature</th><th>Ideal slope</th><th>mV at pH 4</th><th>mV at pH 10</th></tr></thead>
+        <tbody>
+          <tr><td>0 °C</td><td class="m">54.20 mV/pH</td><td class="m">+162.6</td><td class="m">−162.6</td></tr>
+          <tr><td>25 °C</td><td class="m">59.16 mV/pH</td><td class="m">+177.5</td><td class="m">−177.5</td></tr>
+          <tr><td>50 °C</td><td class="m">64.12 mV/pH</td><td class="m">+192.4</td><td class="m">−192.4</td></tr>
+          <tr><td>80 °C</td><td class="m">70.07 mV/pH</td><td class="m">+210.2</td><td class="m">−210.2</td></tr>
+          <tr><td>100 °C</td><td class="m">74.04 mV/pH</td><td class="m">+222.1</td><td class="m">−222.1</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li>pH = −log<sub>10</sub>(a<sub>H⁺</sub>). One pH unit is a 10× change in hydrogen ion activity.</li>
+        <li><b>Isopotential point:</b> the lines for different temperatures cross near pH 7, 0 mV. Far from pH 7, temperature matters more.</li>
+        <li><b>ATC</b> corrects only the electrode slope. It does not correct the real change of the sample's pH with temperature (for example, pure water is pH 7.00 at 25 °C but about 6.14 at 100 °C). That needs a solution temperature coefficient set in the transmitter, if the plant wants pH referred to 25 °C.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Calibration</h2>
+      <ol class="tight">
+        <li>Remove the sensor (or use a retractable fitting). Rinse with clean water and blot; do not wipe the glass.</li>
+        <li>Put it in the first buffer, usually pH 7. Wait for a stable reading (drift less than about 0.1 mV in 10 s), then accept. This sets the offset.</li>
+        <li>Rinse, then the second buffer, pH 4 or 10, bracketing the process value. Wait, accept. This sets the slope.</li>
+        <li>Check the reported slope and offset, and record them. A trend over several calibrations shows aging.</li>
+        <li>Rinse and reinstall. Grab-sample check against a lab meter if needed (one-point standardisation).</li>
+      </ol>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Result</th><th>Slope (% of Nernst)</th><th>Offset (at pH 7)</th></tr></thead>
+        <tbody>
+          <tr><td>Good</td><td class="m">95–102 %</td><td class="m">within ±15 mV</td></tr>
+          <tr><td>Usable, clean or plan replacement</td><td class="m">90–95 %</td><td class="m">±15–30 mV</td></tr>
+          <tr><td>Replace or regenerate</td><td class="m">below 90 %</td><td class="m">beyond ±30 mV</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Limits vary by manufacturer; these are common field values. Buffers have their own temperature coefficient (pH 10.01 at 25 °C is about 10.06 at 20 °C); good transmitters correct for it automatically. Use fresh buffers; pH 10 absorbs CO₂ from air.</p>
+    </section>
+
+    <section class="card stack" id="diag">
+      <h2>Sensor diagnostics</h2>
+      <ul class="tight">
+        <li><b>Glass impedance:</b> typically 50–500 MΩ at 25 °C, rising about 2× for every 8 °C colder. A very low value (under about 10 MΩ) means a cracked or broken bulb; very high means a dry or disconnected electrode, or just a cold one.</li>
+        <li><b>Reference impedance:</b> typically under 30 kΩ. High values mean a clogged or coated junction, or electrolyte running out.</li>
+        <li>Both need the solution ground <button class="ref" data-p="8" type="button">8</button> so the transmitter can measure each electrode against the process.</li>
+        <li><b>Slope and offset trends</b> from each calibration show aging before the reading goes bad.</li>
+        <li>Smart (digital) sensors store their calibration and diagnostics in the sensor head, so they can be calibrated in a lab and swapped in the field.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="errors">
+      <h2>Glass errors at the extremes</h2>
+      <ul class="tight">
+        <li><b>Alkaline (sodium) error:</b> above about pH 12, sodium ions start to look like hydrogen ions to the glass, so the reading is too low. Tick "Sodium in process" and push pH to 13–14. High-pH glass reduces it a lot.</li>
+        <li><b>Acid error:</b> below about pH 1, readings are too high.</li>
+        <li><b>Response time:</b> a new electrode reaches 95 % in a few seconds. Aged and coated glass becomes sluggish, especially at low temperature.</li>
+        <li><b>Temperature:</b> glass ages faster when hot; above about 80 °C expect months, not years.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="control">
+      <h2>pH control: why it's hard</h2>
+      <svg id="titr" viewBox="0 0 520 210" width="100%" role="img" aria-label="Titration curve of a strong acid with a strong base, showing the steep section near pH 7"></svg>
+      <ul class="tight">
+        <li>The titration curve of a strong acid with a strong base is almost vertical near pH 7: a tiny reagent change moves pH several units. The process gain changes by orders of magnitude.</li>
+        <li>Use a well-mixed tank to add capacity, place the sensor close enough to avoid dead time but after mixing, and size reagent valves small (or use two valves in split range).</li>
+        <li>Buffered processes (with weak acids or bases) flatten the curve and are easier to control.</li>
+        <li>Characterise the controller (gain scheduling or a titration-curve linearisation) for wide-range loops.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Mount at least 15° above horizontal so the air bubble inside the bulb stays at the top, never upside down (unless the sensor is designed for it).</li>
+        <li>Keep the bulb always wet. Avoid lines that drain; use a U-trap or bypass loop if needed.</li>
+        <li>Flow velocity about 0.3–2 m/s: too slow lets coating build; too fast and abrasive wears the glass and can shift readings.</li>
+        <li>Avoid air pockets at the top of pipes and pump suction or discharge turbulence.</li>
+        <li>Use a retractable (hot-tap) fitting where the line can't be shut down for cleaning and calibration.</li>
+        <li>Keep the sensor cable short, use the specified low-noise coax, keep it away from VFD and power cables, and keep connectors dry. A damp connector can shift the reading by pH units.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance and cleaning</h2>
+      <ul class="tight">
+        <li><b>Oil and grease:</b> warm water with detergent, or a short solvent rinse if the body allows it.</li>
+        <li><b>Scale (lime, hydroxides):</b> 3–5 % HCl for a few minutes.</li>
+        <li><b>Proteins:</b> pepsin in HCl.</li>
+        <li><b>Sulfide-blackened junction:</b> thiourea in HCl, or replace the sensor.</li>
+        <li>After any chemical cleaning, soak in pH 4 buffer or KCl, then recalibrate.</li>
+        <li>Store in storage solution (3 M KCl). Never in deionised water, which leaches the gel layer and the reference.</li>
+        <li>Refillable electrodes: keep the KCl level above the process level and open the fill port while in use.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Slow response, low slope</td><td>Aged or coated glass; cold process</td><td>Clean and recalibrate; check slope trend; replace below about 90 %</td></tr>
+          <tr><td class="sym">Reading drifts after calibration</td><td>Clogged or poisoned junction; electrolyte depleted</td><td>Reference impedance; offset in pH 7 buffer; junction colour</td></tr>
+          <tr><td class="sym">Reading stuck near pH 7 whatever the process</td><td>Cracked glass; shorted cable or wet connector</td><td>Glass impedance (very low); mV in pH 4 and 10 buffers</td></tr>
+          <tr><td class="sym">Noisy, wandering reading</td><td>Dry electrode, damaged cable, high glass impedance, no solution ground</td><td>Rewet; check cable and connector; check grounding</td></tr>
+          <tr><td class="sym">Good in buffers, wrong in process</td><td>Stray voltage or ground loop; streaming potential; process sodium</td><td>Compare with grab sample; connect solution ground; check process composition</td></tr>
+          <tr><td class="sym">Error grows with temperature away from pH 7</td><td>ATC off or wrong temperature element</td><td>Compare displayed temperature with a reference thermometer</td></tr>
+          <tr><td class="sym">Reads low above pH 12</td><td>Sodium (alkaline) error</td><td>Use high-pH glass</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Process liquids in pH service are often corrosive. Wear eye and hand protection when removing sensors; check pressure and use the retraction procedure for hot-tap fittings. Cleaning acids and buffers are chemicals too: follow the SDS.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, fitting, pipe</li>
+        <li><i style="background:#F07C1B"></i>Sensing glass and temperature element</li>
+        <li><i style="background:#E9B949"></i>Fill (buffer, KCl electrolyte)</li>
+        <li><i style="background:#3E86C9"></i>Process liquid (tinted by pH)</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#F2C230"></i>Signal wiring</li>
+        <li><i style="background:#1B1D1F"></i>Seals</li>
+        <li><i style="background:#BCC3CA"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="210" height="96" viewBox="0 0 210 96" aria-label="pH analyzer AIT 140 with element AE 140 on a pipe">
+          <line x1="10" y1="80" x2="200" y2="80" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="60" cy="44" r="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="60" y="42" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">AE</text>
+          <text x="60" y="53" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">140</text>
+          <line x1="60" y1="60" x2="60" y2="80" stroke="currentColor"/>
+          <circle cx="140" cy="44" r="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="140" y="42" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">AIT</text>
+          <text x="140" y="53" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">140</text>
+          <line x1="76" y1="44" x2="124" y2="44" stroke="currentColor" stroke-dasharray="5 2"/>
+          <text x="164" y="26" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">pH</text>
+        </svg>
+        <p><b>A</b> = analysis. AE is the element (sensor), AIT the indicating transmitter. The measured property, "pH", is written next to the bubble.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The electrode model uses the Nernst slope, a sodium error term (selectivity about 10⁻¹³ for general-purpose glass, 10⁻¹⁵ for high-pH glass, illustrative), first-order response and fault magnitudes that are illustrative. The titration curve is calculated for 0.01 M HCl titrated with 0.01 M NaOH at 25 °C.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x,y,z);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="600" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>pts.map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const rY=(x0,x1,z0,z1,at)=>poly([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const cutY=(x0,x1,z0,z1)=>cut([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const vH=(r,z0,z1)=>hull(arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28).concat(arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28)));
+const circY=(cx,cz,r,n=40)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n);
+const hemi=(cx,cz,r)=>{const o=[];for(let i=0;i<=12;i++)for(let j=0;j<=24;j++){const ph=i/12*Math.PI,th=Math.PI+j/24*Math.PI;o.push([cx+r*Math.sin(ph)*Math.cos(th),r*Math.sin(ph)*Math.sin(th),cz+r*Math.cos(ph)]);}return hull(o);};
+const PZ=-24,PR=30,PX=40,RO=14,RI=6,BZ=-21,BR=8.5,ZB=-13,RX=10;
+const BUF='#E9B949',KCL='#F3DDA4',GLS='#BFE0F2',AGCL='#8A6E5A';
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+// pipe back shell + liquid
+const shellPts=x=>arc(a=>[x,-PR*Math.sin(a),PZ+PR*Math.cos(a)],0,180,24);
+s+=part(11,poly(hull(shellPts(-PX).concat(shellPts(PX))),`fill="${C.steel}" ${ES}`)+`<g id="liqBack"></g>`);
+s+=`<g id="liq"></g><g id="flow"></g>`;
+// transmitter (behind electrode head, top right)
+s+=part(12,box(40,66,-14,-2,60,86,['#5DB57A','#2E7A47','#3E9B5C'])+poly([[43,-1.9,70],[63,-1.9,70],[63,-1.9,83],[43,-1.9,83]],`fill="#0E1A24"`)+`<g id="lcd"></g>`+tYp(53,-1.9,63,'AIT-140',2.4,'#F4F4F2')
+  +`<path d="${path3([[66,-8,66],[74,-8,66],[80,-8,60]])}" fill="none" stroke="#F2C230" stroke-width="1.3"/>`);
+// fitting back halves
+s+=part(10,poly(vH(18,5,22),`fill="${C.steel}" ${ES}`)+poly(vH(18,22,28),`fill="${C.steelD}" ${ES}`));
+// solution ground ring back
+s+=part(8,poly(vH(RO+1.2,-11,-8.5),`fill="${C.steelD}" ${ES}`));
+// electrode shaft back half
+s+=part(9,poly(vH(RO,ZB,52),`fill="#C7CDD3" ${ES}`)+poly(vH(RO,52,58),`fill="#2A2F35" ${ES}`)+poly(vH(7,58,68),`fill="${C.steelL}" ${ES}`)+poly(arc(a=>[7*Math.cos(a),7*Math.sin(a),68],0,360,24),`fill="#D8DEE4" ${ES}`));
+// bulb back hemisphere
+s+=part(1,poly(hemi(0,BZ,BR),`fill="${GLS}" opacity=".9" ${ES}`));
+// annulus electrolyte
+s+=part(4,rY(-RO+1.2,-RI,ZB+1.2,50,`fill="${KCL}"`)+rY(RI,RO-1.2,ZB+1.2,50,`fill="${KCL}"`));
+// outer body cut walls, bottom seal, top cap cut
+s+=part(9,cutY(-RO,-RO+1.2,ZB,52)+cutY(RO-1.2,RO,ZB,52)+cutY(-RO,-RI,ZB,ZB+1.2)+cutY(RI,RO,ZB,ZB+1.2)+rY(-RO,RO,50,52,`fill="#1B1D1F" ${ES}`)+rY(-RO,RO,52,58,`fill="#2A2F35" ${ES}`)+cutY(-7,7,58,68));
+// inner glass tube + buffer
+s+=part(1,rY(-RI,-RI+0.8,BZ+5.9,50,`fill="${GLS}" ${ES}`)+rY(RI-0.8,RI,BZ+5.9,50,`fill="${GLS}" ${ES}`));
+s+=part(2,rY(-RI+0.8,RI-0.8,BZ+5.9,44,`fill="${BUF}" opacity=".9"`));
+// bulb section
+s+=`<g id="bulb"></g>`;
+s+=part(2,poly(circY(0,BZ,BR-0.8),`fill="${BUF}" opacity=".9"`)+rY(-RI+0.8,RI-0.8,BZ+5,BZ+7,`fill="${BUF}"`));
+// inner Ag/AgCl element
+s+=part(3,`<path d="${path3([[0,0,48],[0,0,-13]])}" stroke="#D9DDE1" stroke-width="1" fill="none"/>`+`<path d="${path3([[0,0,-6],[-1.6,0,-7.5],[1.6,0,-9],[-1.6,0,-10.5],[1.6,0,-12],[-1.6,0,-13.5],[1.6,0,-15],[0,0,-16.5]])}" stroke="${AGCL}" stroke-width="1.1" fill="none"/>`);
+// reference element
+s+=part(5,`<path d="${path3([[RX,0,48],[RX,0,30]])}" stroke="#D9DDE1" stroke-width="1" fill="none"/>`+rY(RX-1.3,RX+1.3,16,30,`fill="${AGCL}" ${ES}`));
+// temperature sensor
+s+=part(7,rY(-RX-0.7,-RX+0.7,-4,48,`fill="${C.steelL}" ${ES}`)+rY(-RX-0.7,-RX+0.7,-9,-4,`fill="${C.sense}" ${ES}`));
+// junction
+s+=part(6,rY(-RO,-RO+1.2,-7,-2,`fill="${C.cer}" stroke="#7a6a50" stroke-width=".4"`)+`<g id="kcl"></g>`);
+// solution ground front cut
+s+=part(8,rY(-RO-1.2,-RO,-11,-8.5,`fill="${C.steelD}" ${ES}`)+rY(RO,RO+1.2,-11,-8.5,`fill="${C.steelD}" ${ES}`));
+// fitting cut walls + o-rings
+s+=part(10,cutY(-18,-RO-1,5,22)+cutY(RO+1,18,5,22)+rY(-RO-1,-RO,15,16.5,`fill="#1B1D1F"`)+rY(RO,RO+1,15,16.5,`fill="#1B1D1F"`)+cutY(-18,-RO,22,28)+cutY(RO,18,22,28));
+// pipe cut walls
+{const zt=PZ+PR,zb=PZ-PR;
+ s+=part(11,cutY(-PX,-18,zt-1.5,zt)+cutY(18,PX,zt-1.5,zt)+cutY(-PX,PX,zb,zb+1.5)+cut(arc(a=>[PX,-(PR-1.5)*Math.sin(a),PZ+(PR-1.5)*Math.cos(a)],0,180,20).concat(arc(a=>[PX,-PR*Math.sin(a),PZ+PR*Math.cos(a)],180,0,20))));}
+// cable head -> transmitter
+s+=part(12,`<path d="${path3([[0,0,68],[0,0,74],[20,-4,78],[40,-8,76]])}" fill="none" stroke="#2A2F35" stroke-width="2.2" stroke-linejoin="round"/><path d="${path3([[0,0,68],[0,0,74],[20,-4,78],[40,-8,76]])}" fill="none" stroke="#F2C230" stroke-width=".8" stroke-dasharray="2 2"/>`);
+const PARTS=[
+{n:1,name:'Glass membrane (pH bulb)',c:'#F07C1B',side:'L',a:[-BR,0,BZ-1],does:'Thin, special lithium glass that develops a voltage proportional to the difference in H⁺ activity between the process and the inner buffer.',fails:'Ages (lower slope, slower), coats, cracks, gets etched by HF or hot caustic, sodium error at high pH.',tip:'Never wipe or touch the bulb: blot it. Scratches and static slow it down.',spec:'0–14 pH, 0–100 °C typical (130 °C special); 50–500 MΩ at 25 °C.'},
+{n:2,name:'Internal buffer (pH 7, Cl⁻)',c:'#E9B949',side:'R',a:[3.5,0,14],does:'Sealed buffer with a fixed pH inside the glass, so the inner surface voltage is constant.',fails:'Can\'t be serviced; an air bubble trapped in the bulb breaks contact.',tip:'If the bubble is in the bulb, shake the electrode down like a clinical thermometer.',spec:'Typically pH 7 with KCl.'},
+{n:3,name:'Inner Ag/AgCl element',c:'#D9DDE1',side:'R',a:[1.6,0,-9],does:'Silver wire with a silver chloride coating; connects the buffer (inside of the glass) to the cable core.',fails:'Open connection at high temperature or after thermal shock.',tip:'Glass impedance "infinite" with a wet sensor points to an internal open.',spec:'Ag/AgCl in Cl⁻ buffer.'},
+{n:4,name:'Reference electrolyte (3 M KCl)',c:'#F3DDA4',side:'L',a:[-RO+2,0,40],does:'Salt bridge between the reference element and the process; a slow outflow through the junction keeps it clean.',fails:'Diluted or contaminated by the process, runs out (refillables), sulfide or heavy metals poison it.',tip:'Gel and polymer electrolytes need no refilling but last less in dirty service.',spec:'3 M KCl, often saturated with AgCl; liquid, gel or polymer.'},
+{n:5,name:'Reference Ag/AgCl element',c:'#8A6E5A',side:'R',a:[RX+1.3,0,24],does:'Provides a voltage that stays the same whatever the process pH: the zero for the measurement.',fails:'Poisoned by sulfide (turns black), cyanide, bromide; offset shifts.',tip:'A large offset in pH 7 buffer is a reference problem, not a glass problem.',spec:'Ag/AgCl, KCl; double-junction designs protect it.'},
+{n:6,name:'Liquid junction (diaphragm)',c:'#E8E1D3',side:'L',a:[-RO,0,-4.5],does:'Porous ceramic (or PTFE ring, open aperture) where reference electrolyte meets the process, closing the circuit.',fails:'Clogs with solids, oil, precipitates; reference impedance rises and readings drift and get noisy.',tip:'Junction potential: very low conductivity or high flow makes it unstable. Use sensors made for pure water.',spec:'Reference impedance under 30 kΩ when healthy.'},
+{n:7,name:'Temperature element (Pt1000)',c:'#F07C1B',side:'L',a:[-RX-0.7,0,22],does:'Measures process temperature for automatic temperature compensation of the slope.',fails:'Open or wrong type configured: ATC uses a wrong value.',tip:'Check it against a reference thermometer during calibration.',spec:'Pt1000 or Pt100 (some use NTC).'},
+{n:8,name:'Solution ground (potential matching)',c:'#7E8893',side:'L',a:[-RO-1.2,0,-10],does:'Metal ring or pin in contact with the process; ties the process to the transmitter so impedance diagnostics work and stray voltages don\'t pass through the reference.',fails:'Not wired, or corroded; ground loops then shift the reading.',tip:'Plastic piping and tanks with agitators or cathodic protection need it most.',spec:'Titanium, Hastelloy or Pt.'},
+{n:9,name:'Shaft, seals and connector',c:'#2A2F35',side:'L',a:[-RO,0,55],does:'Body (glass or PPS) holding both systems, sealed at the top; the connector carries glass, reference, solution ground and temperature.',fails:'Moisture in the connector: shunts the high-impedance glass signal.',tip:'Keep the connector cap on during storage; dry with clean air, never contact cleaner.',spec:'Typical 12 mm × 120 mm, PG13.5 thread.'},
+{n:10,name:'Insertion fitting',c:'#A3ADB7',side:'L',a:[-18,0,26],does:'Weld boss with compression nut and O-rings holding the sensor in the pipe at the right depth.',fails:'Leaks at O-rings; sensor too short (bulb in dead zone or air).',tip:'Use a retractable fitting to remove the sensor under pressure.',spec:'Pressure rating often 6–10 bar at 25 °C, lower when hot.'},
+{n:11,name:'Process pipe and liquid',c:'#3E86C9',side:'R',a:[26,0,-40],does:'Carries the process; the liquid is tinted here by its pH (red acid, green neutral, purple alkaline).',fails:'Air pockets, solids, empty line dries the sensor.',tip:'Install on the side of the pipe, at least 15° above horizontal.',spec:'Flow about 0.3–2 m/s.'},
+{n:12,name:'Cable and transmitter AIT-140',c:'#3E9B5C',side:'R',a:[66,-8,76],does:'Low-noise coax to a high-impedance (>10¹² Ω) amplifier; applies temperature compensation and calibration, runs diagnostics, outputs 4–20 mA / HART.',fails:'Wet or long cable, standard coax (triboelectric noise), wrong temperature element setting.',tip:'Some sensors carry a preamplifier or digital head so the cable is no longer high-impedance.',spec:'Accuracy ±0.01 pH electronics; overall ±0.1 pH typical in field service.'}
+];
+const colX={L:-60,R:100};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+20,-76);prev=o.y;});
+  const over=list.length?list[list.length-1].y-52:0;if(over>0)list.forEach(o=>o.y-=over);
+  if(list.length&&list[0].y<-76){const n=list.length;list.forEach((o,i)=>o.y=-76+i*(128/(n-1)));}
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.4"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.4"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.2px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=1;
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// ---------- model ----------
+const COND={
+ new:{s:.99,off:4,tau:2.5,zg:220,zr:6,nz:.15},
+ aged:{s:.87,off:-14,tau:20,zg:850,zr:12,nz:.3},
+ coat:{s:.94,off:8,tau:45,zg:600,zr:25,nz:.2},
+ clog:{s:.98,off:40,tau:6,zg:230,zr:160,nz:1.5,drift:.12},
+ pois:{s:.97,off:-75,tau:6,zg:240,zr:60,nz:.8},
+ crack:{s:.05,off:-10,tau:1,zg:1.5,zr:6,nz:.3},
+ dry:{s:.25,off:0,tau:1,zg:6000,zr:400,nz:25}};
+const SL=T=>0.19842*(T+273.15);
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+function cfg(){return {ph:+$('ph').value,T:+$('tc').value,cond:$('cond').value,glass:$('glass').value,atc:$('atc').checked,na:$('na').checked,stray:$('stray').checked,fast:$('fast').checked};}
+let S={t:0,E:0,condT:0,cond:'new',hist:[],nz:0,wand:0},CAL={off:0,s:1,src:'factory'};
+const pHapp=(ph,c)=>{let p=ph;if(p<1)p+=0.15*(1-p);const aEff=Math.pow(10,-p)+(c.na?(c.glass==='hp'?1e-15:1e-13):0);return -Math.log10(aEff);};
+const drift=(c)=>{const k=COND[c.cond];return k.drift?Math.min(90,k.drift*S.condT):0;};
+// sensor mV in a given liquid (no stray, no dynamics)
+const Esens=(ph,T,c,inProcess)=>{const k=COND[c.cond];return k.off+drift(c)+(inProcess&&c.stray?70+12*Math.sin(S.t/4):0)-k.s*SL(T)*(pHapp(ph,c)-7);};
+const toPH=(E,c)=>7-(E-CAL.off)/(CAL.s*SL(c.atc?c.T:25));
+S.E=Esens(7,25,cfg(),true);
+function step(dt,c){
+  if(c.cond!==S.cond){S.cond=c.cond;S.condT=0;}S.condT+=dt;
+  const k=COND[c.cond];const tau=k.tau*Math.pow(2,(25-c.T)/20);
+  let Et=Esens(c.ph,c.T,c,true);
+  if(c.cond==='dry'){S.wand+=gauss()*6*Math.sqrt(dt);S.wand*=0.995;Et+=S.wand;}
+  S.E+=(Et-S.E)*Math.min(1,dt/tau);
+  S.nz+=(k.nz*gauss()-S.nz)*Math.min(1,dt/0.3);
+  S.t+=dt;
+}
+const phCol=ph=>{const h=ph<7?ph/7*120:120+(ph-7)/7*160;return `hsl(${h.toFixed(0)},55%,50%)`;};
+let last=performance.now(),acc=0,histT=0,uiT=-1,ph1=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ts){const c=cfg();const dtw=Math.min(0.1,(ts-last)/1000);last=ts;acc+=dtw*(c.fast?4:1);
+  while(acc>0.05){step(0.05,c);acc-=0.05;if(S.t-histT>=0.5){histT=S.t;S.hist.push([S.t,c.ph,toPH(S.E+S.nz,c)]);while(S.hist.length&&S.hist[0][0]<S.t-120)S.hist.shift();}}
+  draw(c,dtw);if(S.t-uiT>0.3||uiT<0){uiT=S.t;ui(c);}requestAnimationFrame(frame);}
+function draw(c,dt){
+  const col=phCol(c.ph),zt=PZ+PR-1.5,zb=PZ-PR+1.5;
+  $('liqBack').innerHTML=poly(hull(arc(a=>[-PX,-(PR-1.5)*Math.sin(a),PZ+(PR-1.5)*Math.cos(a)],0,180,20).concat(arc(a=>[PX,-(PR-1.5)*Math.sin(a),PZ+(PR-1.5)*Math.cos(a)],0,180,20))),`fill="${col}" opacity=".55"`);
+  $('liq').innerHTML=part(11,rY(-PX,PX,zb,zt,`fill="${col}" opacity=".35"`));
+  if(!RM)ph1=(ph1+dt*0.25)%1;let d='';
+  for(let k=0;k<14;k++){const u=(ph1+k/14)%1,x=-PX+u*2*PX,z=PZ+((k*37)%40-20)*0.9;if(Math.abs(x)<RO+2&&z>BZ-BR-1)continue;const q=P(x,0,z);d+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r=".8" fill="#fff" opacity=".7"/>`;}
+  $('flow').innerHTML=d;
+  const mag=Math.min(1,Math.abs(S.E)/400);
+  $('bulb').innerHTML=part(1,poly(circY(0,BZ,BR),`fill="${GLS}" stroke="${C.sense}" stroke-width="${(0.6+1.6*mag).toFixed(2)}"`));
+  // KCl outflow droplets at junction
+  const k=COND[c.cond];let kd='';if(k.zr<50&&!RM){for(let i=0;i<3;i++){const u=((S.t*0.15+i/3)%1);const q=P(-RO-1-u*7,0,-4.5-u*2.5);kd+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${(0.7*(1-u)).toFixed(2)}" fill="${KCL}" opacity="${(1-u).toFixed(2)}"/>`;}}
+  $('kcl').innerHTML=kd;
+  const rd=toPH(S.E+S.nz,c);
+  $('lcd').innerHTML=tYp(53,-1.85,77,(rd<-2||rd>16)?'----':rd.toFixed(2),5,'#7CFC9A')+tYp(53,-1.85,72.2,'pH  '+(c.atc?c.T.toFixed(0):'25')+' °C'+(c.atc?'':' MAN'),2.2,'#C8D0D7');
+}
+function chart(c){
+  const x0=48,x1=540,y0=12,y1=196,X=p=>x0+p/14*(x1-x0),Y=e=>y0+(500-e)/1000*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let e=-500;e<=500;e+=250)g+=`<line x1="${x0}" y1="${Y(e)}" x2="${x1}" y2="${Y(e)}" stroke="currentColor" opacity="${e?0.08:0.25}"/><text x="${x0-4}" y="${Y(e)+3}" text-anchor="end">${e>0?'+':''}${e}</text>`;
+  for(let p=0;p<=14;p+=2)g+=`<text x="${X(p)}" y="${y1+12}" text-anchor="middle">${p}</text>`;
+  g+=`<text x="${x1}" y="${y1+24}" text-anchor="end" opacity=".7">pH</text><text x="${x0}" y="${y0-2}" opacity=".7">mV</text>`;
+  const line=(fn,col,w,da)=>{let d='';for(let p=0;p<=14.001;p+=0.1)d+=(p?'L':'M')+X(p).toFixed(1)+','+Y(Math.max(-500,Math.min(500,fn(p)))).toFixed(1);return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" ${da||''}/>`;};
+  g+=line(p=>-SL(25)*(p-7),'#9AA4AE',1.2,'stroke-dasharray="4 3"');
+  g+=line(p=>CAL.off-CAL.s*SL(c.atc?c.T:25)*(p-7),'#3E9B5C',1.6);
+  g+=line(p=>Esens(p,c.T,c,true),'#3E86C9',2.2);
+  const Eop=S.E+S.nz,rd=toPH(Eop,c);
+  g+=`<line x1="${X(c.ph)}" y1="${Y(Math.max(-500,Math.min(500,Eop)))}" x2="${X(Math.max(0,Math.min(14,rd)))}" y2="${Y(Math.max(-500,Math.min(500,Eop)))}" stroke="#B4235A" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+  g+=`<circle cx="${X(c.ph)}" cy="${Y(Math.max(-500,Math.min(500,Eop)))}" r="4" fill="#3E86C9" stroke="#fff"/><circle cx="${X(Math.max(0,Math.min(14,rd)))}" cy="${Y(Math.max(-500,Math.min(500,Eop)))}" r="3.5" fill="#B4235A" stroke="#fff"/>`;
+  g+=`<g transform="translate(${x0+8},${y1-46})"><line x1="0" y1="0" x2="14" y2="0" stroke="#3E86C9" stroke-width="2.2"/><text x="18" y="3">sensor in process</text><line x1="0" y1="13" x2="14" y2="13" stroke="#3E9B5C" stroke-width="1.6"/><text x="18" y="16">transmitter calibration line</text><line x1="0" y1="26" x2="14" y2="26" stroke="#9AA4AE" stroke-width="1.2" stroke-dasharray="4 3"/><text x="18" y="29">ideal at 25 °C (−59.16 mV/pH)</text></g>`;
+  g+=`<text x="${x1-4}" y="${y0+12}" text-anchor="end"><tspan fill="#3E86C9">● true pH</tspan>  <tspan fill="#B4235A">● reading</tspan></text>`;
+  $('chart').innerHTML=g+'</g>';
+}
+function trend(){
+  const x0=40,x1=540,y0=10,y1=140,X=t=>x0+(t-(S.t-120))/120*(x1-x0),Y=p=>y1-Math.max(0,Math.min(14,p))/14*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let p=0;p<=14;p+=7)g+=`<line x1="${x0}" y1="${Y(p)}" x2="${x1}" y2="${Y(p)}" stroke="currentColor" opacity=".08"/><text x="${x0-4}" y="${Y(p)+3}" text-anchor="end">${p}</text>`;
+  for(let k=0;k<=4;k++){const t=S.t-120+k*30;g+=`<text x="${X(t)}" y="${y1+12}" text-anchor="middle" opacity=".7">${k===4?'now':'−'+(120-k*30)+' s'}</text>`;}
+  const pth=(i,col,w,da)=>{let d='';S.hist.forEach((h,j)=>{d+=(j?'L':'M')+X(h[0]).toFixed(1)+','+Y(h[i]).toFixed(1);});return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" ${da||''}/>`;};
+  g+=pth(1,'#3E86C9',2)+pth(2,'#B4235A',1.6);
+  g+=`<g transform="translate(${x0+6},${y1+24})"><line x1="0" y1="0" x2="14" y2="0" stroke="#3E86C9" stroke-width="2"/><text x="18" y="3">true process pH</text><line x1="120" y1="0" x2="134" y2="0" stroke="#B4235A" stroke-width="2"/><text x="138" y="3">transmitter reading</text></g>`;
+  $('trend').innerHTML=g+'</g>';
+}
+function ui(c){
+  const k=COND[c.cond];
+  $('phV').textContent=c.ph.toFixed(2)+' pH';$('tcV').textContent=c.T+' °C';
+  const Eop=S.E+S.nz,rd=toPH(Eop,c),err=rd-c.ph;
+  const Ess=Esens(c.ph,c.T,c,true),rss=toPH(Ess,c),ess=rss-c.ph;
+  $('roE').textContent=(Eop>=0?'+':'')+Eop.toFixed(1)+' mV · '+(k.s*SL(c.T)).toFixed(1)+' mV/pH';
+  $('roPH').textContent=((rd<-2||rd>16)?'over range':rd.toFixed(2))+' · '+(err>=0?'+':'')+err.toFixed(2);
+  const zg=k.zg*Math.pow(2,(25-c.T)/8);
+  $('roZ').textContent=(zg>=100?zg.toFixed(0):zg.toFixed(1))+' MΩ · '+k.zr+' kΩ'+(Math.abs(c.T-25)>8?' ('+(k.zg>=100?k.zg.toFixed(0):k.zg.toFixed(1))+' MΩ at 25 °C)':'');
+  $('roC').textContent=(CAL.src==='factory'?'factory: ':'')+(CAL.off>=0?'+':'')+CAL.off.toFixed(1)+' mV, '+(CAL.s*100).toFixed(1)+' %';
+  chart(c);trend();
+  const n=[];let cls='ok';
+  n.push(`True ${c.ph.toFixed(2)} pH at ${c.T} °C; reading ${(rd<-2||rd>16)?'over range':rd.toFixed(2)}.`);
+  const settling=Math.abs(err-ess)>0.05;
+  if(settling)n.push(`Settling: the sensor responds with a time constant of about ${(k.tau*Math.pow(2,(25-c.T)/20)).toFixed(0)} s.`);
+  if(Math.abs(ess)>0.1&&c.cond!=='dry'){cls='warn';n.push(`Steady error ${ess>0?'+':''}${ess.toFixed(2)} pH.`);}
+  if(!c.atc&&Math.abs(c.T-25)>4&&Math.abs(c.ph-7)>1){cls='warn';n.push(`ATC off: the transmitter uses the 25 °C slope (59.16 mV/pH) but the electrode gives ${SL(c.T).toFixed(1)} mV/pH at ${c.T} °C. The error grows with distance from pH 7.`);}
+  if(c.na&&c.ph>11.5){const dp=pHapp(c.ph,c)-c.ph;if(dp<-0.02){cls='warn';n.push(`Sodium error: the glass sees Na⁺ as H⁺, reading ${(-dp).toFixed(2)} pH low. ${c.glass==='gp'?'High-pH glass cuts it about 100×.':'High-pH glass keeps it small.'}`);}}
+  if(c.stray){cls='warn';n.push('Stray process voltage adds to the reference: about +70 mV that wanders, an error of over 1 pH. Buffers check fine, so calibration does not catch it. Wire the solution ground and find the source.');}
+  if(k.zg<10){cls='warn';n.push('Glass impedance very low: cracked or broken bulb. The voltage collapses and the reading sits near the offset whatever the pH.');}
+  else if(zg>1000&&c.cond!=='dry'){cls='warn';n.push(`Glass impedance high (${zg.toFixed(0)} MΩ)${c.T<15?': partly because the process is cold; ':'; '}aged or coated glass is slow and noisy.`);}
+  if(c.cond==='dry'){cls='warn';n.push('Dried-out electrode: the gel layer and junction are dry, impedances are huge and the reading wanders. Soak in KCl or pH 4 buffer for hours; it may not recover.');}
+  if(k.zr>50&&c.cond!=='dry'){cls='warn';n.push(`Reference impedance ${k.zr} kΩ: ${c.cond==='clog'?'clogged junction. The offset keeps drifting (now '+(k.off+drift(c)).toFixed(0)+' mV) and the reading is noisy, so it will drift away even after a calibration.':'poisoned reference. Large offset; it usually needs replacing.'}`);}
+  if(c.cond==='aged')n.push('Aged glass: slope about 87 % and slow response. Calibration can correct the slope, but the response stays slow.');
+  if(c.cond==='coat')n.push('Coated glass: slow response and reduced slope. Clean it (see Maintenance), then recalibrate.');
+  if(cls==='ok'&&!settling)n.push('Healthy measurement.');
+  const st=$('status');st.className='status '+cls;st.textContent=n.join(' ');reSel();
+}
+$('cal').addEventListener('click',()=>{
+  const c=cfg(),k=COND[c.cond],res=$('calres');
+  if(c.cond==='dry'){res.className='status warn';res.textContent='Calibration aborted: the reading never became stable in the pH 7 buffer (drift far above 0.1 mV / 10 s). Old values kept.';return;}
+  const E7=Esens(7,25,c,false),E4=Esens(4,25,c,false),slope=(E4-E7)/(3*SL(25)),wait=Math.max(20,5*k.tau);
+  const sP=slope*100,ok=slope>=0.85&&slope<=1.05&&Math.abs(E7)<=60;
+  const grade=(sP>=95&&Math.abs(E7)<=15)?'good':(sP>=90&&Math.abs(E7)<=30)?'usable: clean or plan replacement':'replace or regenerate';
+  if(!ok){res.className='status warn';res.textContent=`Calibration rejected: slope ${sP.toFixed(1)} %, offset ${E7>=0?'+':''}${E7.toFixed(1)} mV (limits 85–105 %, ±60 mV). Old values kept. Waited about ${wait.toFixed(0)} s per buffer.`;return;}
+  CAL={off:E7,s:slope,src:'cal'};
+  res.className='status '+(grade==='good'?'ok':'warn');
+  res.textContent=`Calibration accepted at 25 °C buffers: pH 7 → ${E7>=0?'+':''}${E7.toFixed(1)} mV, pH 4 → +${E4.toFixed(1)} mV. Slope ${sP.toFixed(1)} %, offset ${E7>=0?'+':''}${E7.toFixed(1)} mV: ${grade}. Waited about ${wait.toFixed(0)} s per buffer for a stable reading.`+(c.stray?' Note: the buffers are not connected to the stray voltage, so the process error remains.':'')+(c.cond==='clog'?' The junction keeps drifting, so expect the offset to move again.':'');
+  uiT=-1;
+});
+$('fact').addEventListener('click',()=>{CAL={off:0,s:1,src:'factory'};const r=$('calres');r.className='status ok';r.textContent='Factory values restored: 0 mV offset, 100 % slope.';uiT=-1;});
+// titration curve
+(function(){
+  const x0=48,x1=505,y0=10,y1=170,X=v=>x0+v/200*(x1-x0),Y=p=>y1-p/14*(y1-y0);
+  const pH=v=>{const D=(0.01*100-0.01*v)/(100+v),h=(D+Math.sqrt(D*D+4e-14))/2;return -Math.log10(h);};
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let p=0;p<=14;p+=2)g+=`<line x1="${x0}" y1="${Y(p)}" x2="${x1}" y2="${Y(p)}" stroke="currentColor" opacity="${p===7?0.25:0.08}"/><text x="${x0-4}" y="${Y(p)+3}" text-anchor="end">${p}</text>`;
+  for(let v=0;v<=200;v+=50)g+=`<text x="${X(v)}" y="${y1+12}" text-anchor="middle">${v}</text>`;
+  g+=`<text x="${x1}" y="${y1+26}" text-anchor="end" opacity=".7">mL of 0.01 M NaOH added to 100 mL of 0.01 M HCl</text>`;
+  g+=`<rect x="${X(99)}" y="${y0}" width="${X(101)-X(99)}" height="${y1-y0}" fill="#B4235A" opacity=".12"/>`;
+  let d='';for(let v=0;v<=200;v+=0.25)d+=(v?'L':'M')+X(v).toFixed(1)+','+Y(pH(v)).toFixed(1);
+  g+=`<path d="${d}" fill="none" stroke="#3E86C9" stroke-width="2.2"/>`;
+  g+=`<text x="${X(106)}" y="${Y(5)}" fill="#B4235A">±1 mL: pH ${pH(99).toFixed(1)} → ${pH(101).toFixed(1)}</text>`;
+  $('titr').innerHTML=g+'</g>';
+})();
+requestAnimationFrame(frame);
+select(1,false);
+})();
+</script>
+</body>
+</html>

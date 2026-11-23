@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weld Inspection, Preheat and Distortion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Welding and fabrication · Page 68</div>
+    <h1>Weld Inspection, Preheat and Distortion</h1>
+    <p class="lede">A weld isn't done until it's been looked at and measured. Inspect fillet welds with your eyes, a fillet gauge, an undercut gauge and dye penetrant, and decide accept or reject against code-style limits. Then work out the minimum preheat for different thicknesses and processes. Each weld and each preheat job is different, and a few of them are acceptable even though they look wrong at first.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#vt">Visual inspection</a><a href="#ndt">Other methods</a><a href="#pre">Preheat</a><a href="#dist">Distortion</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Fillet weld being inspected">
+      <div class="figure">
+        <svg id="rig" viewBox="-70 -54 140 92" role="img" aria-label="Isometric view of a fillet-welded T-joint with any defects marked, a fillet weld gauge and undercut gauge at the weld, and in preheat mode a rosebud torch, the heated band and a temperature-indicating crayon mark."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Mode</span>
+          <div class="seg" role="group" aria-label="Mode"><button type="button" data-md="vt" aria-pressed="true">Visual inspection</button><button type="button" data-md="pre" aria-pressed="false">Preheat</button></div>
+          <button class="btn" type="button" id="bNew">Next</button>
+        </div>
+        <div class="stack" id="cVT">
+          <div class="cfg"><button class="btn" type="button" data-ck="look">Look it over</button><button class="btn" type="button" data-ck="leg">Fillet gauge (next spot)</button><button class="btn" type="button" data-ck="uc">Undercut gauge</button><button class="btn" type="button" data-ck="pt">Dye penetrant</button></div>
+          <ol class="note" id="vtlog" style="margin:0;padding-left:1.3em"></ol>
+          <div class="cfg"><button class="btn pri" type="button" id="bAcc">Accept</button><button class="btn" type="button" id="bRej">Reject</button></div>
+        </div>
+        <div class="cfg" id="cPre" hidden><label for="pIn">Minimum preheat</label><input id="pIn" type="text" inputmode="numeric" style="width:6em;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit"><span class="note">°F</span><button class="btn pri" type="button" id="bPre">Set</button></div>
+        <div class="readouts four">
+          <div class="ro"><span>Mode</span><b id="roM">—</b></div>
+          <div class="ro"><span>Checks / plate</span><b id="roC">—</b></div>
+          <div class="ro"><span>Last call</span><b id="roR">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 200" width="100%" role="img" aria-label="Acceptance limits for visual inspection, or the minimum preheat table by thickness and process category with this job highlighted"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="vt">
+      <h2>Visual inspection</h2>
+      <ul class="tight">
+        <li><b>Before welding</b>: material, fit-up, root opening, bevels, cleanliness, preheat.</li>
+        <li><b>During</b>: interpass cleaning and temperature, the WPS settings.</li>
+        <li><b>After</b>: size, profile, cracks, undercut, porosity, craters, overlap, spatter and arc strikes.</li>
+        <li>Good light, a mirror, a magnifier and gauges. Most weld defects that matter can be found visually.</li>
+        <li>Some codes require a wait (for example 48 hours on some high-strength steels) before final inspection, because hydrogen cracks can be delayed.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ndt">
+      <h2>Other methods</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Method</th><th>Finds</th></tr></thead>
+        <tbody>
+          <tr><td>PT (dye penetrant)</td><td>Surface-breaking cracks and porosity, any metal</td></tr>
+          <tr><td>MT (magnetic particle)</td><td>Surface and just-below-surface cracks in steel</td></tr>
+          <tr><td>UT (ultrasonic)</td><td>Internal lack of fusion, cracks, inclusions in groove welds</td></tr>
+          <tr><td>RT (radiography)</td><td>Internal porosity, slag, incomplete penetration</td></tr>
+          <tr><td>Macro-etch / bend tests</td><td>Fusion and soundness on test coupons (page 66)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="pre">
+      <h2>Preheat</h2>
+      <ul class="tight">
+        <li>Preheat slows cooling, lets hydrogen escape and keeps the heat-affected zone from going hard and brittle.</li>
+        <li>More preheat is needed for thicker steel, higher carbon equivalent, more restraint and higher-hydrogen processes.</li>
+        <li>Heat a band at least the thickness (and not less than 3 in) each side of the joint; check it on the far side from the torch.</li>
+        <li>Hold interpass temperature at or above the preheat, and under any maximum in the WPS.</li>
+        <li>The table on this page is simplified from AWS D1.1 prequalified minimums for A36 and A572 Gr 50. Your WPS governs.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="dist">
+      <h2>Distortion</h2>
+      <ul class="tight">
+        <li>The weld shrinks as it cools and pulls the parts with it: angular (the flange pulls up), longitudinal (bowing) and transverse (shortening).</li>
+        <li><b>Weld no more than needed</b>: an oversize fillet doubles the shrinkage for a modest size increase.</li>
+        <li><b>Balance</b>: weld alternately on both sides of the neutral axis; backstep and skip sequences.</li>
+        <li><b>Preset</b> parts so the shrinkage pulls them straight, or clamp them to a strongback.</li>
+        <li><b>Tack well</b> and in a balanced order; fewer, larger passes distort less than many small ones.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>AWS D1.1</td><td>Structural steel: visual acceptance, preheat, inspection</td></tr>
+          <tr><td>ASME B31.3 / Section VIII</td><td>Piping and vessel weld acceptance</td></tr>
+          <tr><td>AWS B1.10 / B1.11</td><td>Guides to weld discontinuities and visual examination</td></tr>
+          <tr><td>AWS QC1</td><td>Certified welding inspectors</td></tr>
+          <tr><td>ASNT SNT-TC-1A</td><td>NDT personnel qualification</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Grinding out a crack and welding over it without finding its end</td><td>The crack keeps running under the repair</td><td>PT or MT to find the ends, grind past them, re-inspect</td></tr>
+          <tr><td class="sym">Checking size in one place</td><td>Undersize at the ends missed</td><td>Gauge along the length</td></tr>
+          <tr><td class="sym">Rejecting everything that looks imperfect</td><td>Needless repairs add heat and risk</td><td>Use the code limits</td></tr>
+          <tr><td class="sym">No preheat on thick plate in winter</td><td>Hydrogen cracks hours later</td><td>Preheat to the WPS and check it with a crayon</td></tr>
+          <tr><td class="sym">Oversizing "to be safe"</td><td>More distortion and residual stress</td><td>Weld to the drawing size</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Limits on this page are simplified from AWS D1.1 for statically loaded structures. Cyclically loaded structures, tubular joints, piping and pressure vessels have different and often stricter criteria: inspect to the code and edition the job specifies.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#C9CED4"></i>Weld metal</li>
+        <li><i style="background:#C8362A"></i>Undercut</li>
+        <li><i style="background:#E2C25A"></i>Fillet gauge</li>
+        <li><i style="background:#E08A2A"></i>Preheated band</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model. Inspect to the job's code and edition.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=5.2;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+initSvg(null);
+CO={L:-62,R:62,top:-46,bot:30,gap:10.5};
+const RC=Math.cos(-35*D),RS=Math.sin(-35*D);const sw=p=>[p[0]*RC-p[1]*RS,p[0]*RS+p[1]*RC,p[2]];
+const pS=(pts,at)=>polyS(pts.map(sw),at);const bS=(x0,x1,y0,y1,z0,z1,c)=>pS([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${c[0]}" ${ES}`)+pS([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${c[1]}" ${ES}`)+pS([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${c[2]}" ${ES}`);
+const p3=pts=>path3(pts.map(sw));
+const S={mode:'vt',w:null,found:{},pos:0,score:0,n:0,msg:'',done:false,ph:0,pre:null,heat:0};
+const IN=0.5; // 1 unit = 2 in along the weld; plate z scaled
+PARTS=[
+{n:1,name:'Flange plate',c:'#8E99A4',a:()=>sw([-5,4,0.8]),does:'1/2 in plate (A36 or A572 Gr 50).',fails:'—',tip:'Thickness drives undercut limits and preheat.',spec:()=>S.mode==='pre'&&S.pre?S.pre.t+' in':'1/2 in.'},
+{n:2,name:'Web plate',c:'#A3ADB7',a:()=>sw([-5,0,4]),does:'The other member of the T-joint.',fails:'—',tip:'—',spec:'—'},
+{n:3,name:'Fillet weld',c:'#C9CED4',a:()=>sw([0,0.8,1.6]),does:'Specified 5/16 in fillet, 12 in long, statically loaded.',fails:'Cracks, undercut, porosity, undersize, unfilled craters, overlap.',tip:'Inspect after it cools; some cracks show up hours later.',spec:'5/16 in fillet.'},
+{n:4,name:'Fillet weld gauge',c:'#C9A227',a:()=>sw([S.pos,1.6,2.2]),does:'Checks the leg size (and convexity or concavity) against the drawing.',fails:'Reading the throat side on a convex weld.',tip:'Check at several places, especially near the ends.',spec:'1/8–1 in set.'},
+{n:5,name:'Undercut gauge',c:'#5B6670',a:()=>sw([3,2.4,1.2]),does:'A pointed depth gauge that reads the depth of undercut at the toe.',fails:'—',tip:'Measure the deepest spot and how long the undercut runs.',spec:'Reads to 1/64 in.'},
+{n:6,name:'Temperature-indicating crayon',c:'#E08A2A',a:()=>sw([-7,3.8,1.4]),does:'Melts at its rated temperature: proves the preheat on the steel.',fails:'Marked on the torch side only, or right in the flame.',tip:'Check 3 in from the joint on the side away from the torch, or at the thickness if thicker.',spec:'50–450 °F sticks.'},
+{n:7,name:'Preheat torch',c:'#C8362A',a:()=>sw([-7,-3,3]),does:'Rosebud torch spreading heat along the joint.',fails:'Too concentrated: local overheating.',tip:'Heat a band at least 3 in (or the thickness) each side.',spec:'—'}
+];
+wireUI();legend();
+// ---------- VT cases ----------
+const CASES=[
+{k:'ok',leg:[0.3125,0.34,0.32],uc:[0,0],por:0,crack:false,crater:false,overlap:false},
+{k:'uc1',leg:[0.33,0.32,0.31],uc:[1/64,6],por:0,crack:false,crater:false,overlap:false},
+{k:'uc2',leg:[0.33,0.32,0.31],uc:[1/16,3.5],por:0,crack:false,crater:false,overlap:false},
+{k:'uc3',leg:[0.32,0.33,0.31],uc:[1/16,1.5],por:0,crack:false,crater:false,overlap:false},
+{k:'small',leg:[0.25,0.22,0.3125],uc:[0,0],por:0,crack:false,crater:false,overlap:false},
+{k:'small2',leg:[0.25,0.3125,0.32],uc:[0,0],por:0,crack:false,crater:false,overlap:false,shortU:true},
+{k:'crack',leg:[0.32,0.33,0.32],uc:[0,0],por:0,crack:true,crater:false,overlap:false},
+{k:'crater',leg:[0.32,0.33,0.32],uc:[0,0],por:0,crack:false,crater:true,overlap:false},
+{k:'por',leg:[0.32,0.33,0.32],uc:[0,0],por:0.5,crack:false,crater:false,overlap:false},
+{k:'por2',leg:[0.32,0.33,0.32],uc:[0,0],por:0.19,crack:false,crater:false,overlap:false},
+{k:'ovl',leg:[0.34,0.36,0.35],uc:[0,0],por:0,crack:false,crater:false,overlap:true}];
+const frac=v=>{const s=Math.round(v*64);let n=s,d=64;while(n%2===0&&d>1){n/=2;d/=2;}return d===1?n+'':n+'/'+d;};
+function verdict(w){const r=[];if(w.crack)r.push('a crack: no cracks are allowed');if(w.crater)r.push('an unfilled crater: craters must be filled to the full cross-section');if(w.overlap)r.push('overlap at the toe: rolled-over metal not fused');
+  if(w.uc[0]>1/16+1e-6||(w.uc[0]>1/32+1e-6&&w.uc[1]>2))r.push(`undercut ${frac(w.uc[0])} in deep over ${w.uc[1]} in: on plate under 1 in, over 1/32 in is allowed only for a total of 2 in in any 12 in, and never over 1/16 in`);
+  if(w.por>3/8)r.push(`porosity: ${w.por.toFixed(2)} in of piping pores in one inch; the limit is 3/8 in in any inch`);
+  const mn=Math.min(...w.leg);if(mn<0.3125-1/8-1e-6)r.push(`undersize: ${frac(mn)} in legs on a 5/16 in fillet; the allowed underrun is 1/8 in, for no more than 10 % of the length`);
+  else if(mn<0.3125-1/64&&!w.shortU)r.push(`undersize: ${frac(mn)} in legs run more than 10 % of the length (about 4 in of the 12)`);
+  return r;}
+function newVT(){S.w=CASES[Math.floor(Math.random()*CASES.length)];S.found={};S.done=false;S.msg='';$('vtlog').innerHTML='';coDue=true;}
+const vlog=m=>{$('vtlog').insertAdjacentHTML('beforeend',`<li>${m}</li>`);};
+const CK={
+look:()=>{const w=S.w,f=[];if(w.crack)f.push('a fine line along the face near the start');if(w.crater)f.push('a sunken, unfilled crater at the stop end');if(w.overlap)f.push('metal rolled over the toe on the flange side');if(w.por)f.push(`pores open at the surface clustered in one inch (diameters total about ${w.por.toFixed(2)} in)`);if(w.uc[0]>0)f.push('a groove along the top toe on the web');return 'Visual: '+(f.length?f.join('; '):'uniform ripples, toes blended, no surface defects')+'.';},
+leg:()=>{S.pos=[-4,0,4][Object.keys(S.found).filter(k=>k.startsWith('leg')).length%3];const i=[-4,0,4].indexOf(S.pos);S.found['leg'+i]=1;const v=S.w.leg[i];return `Fillet gauge at ${['3 in','6 in','9 in'][i]}: ${frac(v)} in leg${v<0.3125-1/64?(S.w.shortU&&i===0?' (low for about an inch at the start only)':' (undersize here; it runs this way for about a third of the weld)'):''}.`;},
+uc:()=>S.w.uc[0]>0?`Undercut gauge: ${frac(S.w.uc[0])} in deep at the worst spot, running ${S.w.uc[1]} in in total along the web toe.`:'Undercut gauge: no measurable undercut.',
+pt:()=>S.w.crack?'Dye penetrant on the line: it bleeds out as a sharp red line. It\'s a crack.':'Dye penetrant: no linear indications.'};
+document.querySelectorAll('[data-ck]').forEach(b=>b.addEventListener('click',()=>{if(S.mode!=='vt'||!S.w)return;vlog(CK[b.dataset.ck]());S.found[b.dataset.ck]=1;coDue=true;}));
+$('bAcc').addEventListener('click',()=>judge(true));$('bRej').addEventListener('click',()=>judge(false));$('bNew').addEventListener('click',()=>{if(S.mode==='vt')newVT();else newPre();});
+function judge(acc){if(S.done)return;const r=verdict(S.w);if(Object.keys(S.found).length<2){S.msg='Inspect it first: at least a visual and one gauge.';return;}S.done=true;S.n++;const ok=acc===(r.length===0);if(ok)S.score++;
+  S.msg=(ok?'✔ ':'✘ ')+(r.length?'Reject: '+r.join('; ')+'.':'Accept: everything is within the limits.')+(S.w.k==='uc3'?' (1/16 in undercut is allowed here because it runs only 1.5 in.)':S.w.k==='small2'?' (A short undersize within 1/8 in over less than 10 % of the length is allowed.)':S.w.k==='por2'?' (0.19 in of pores in an inch is inside 3/8 in.)':S.w.k==='uc1'?' (1/64 in undercut is inside 1/32 in.)':'');}
+// ---------- preheat ----------
+const STEELS=['A36','A572 Gr 50'];const THK=[0.375,1,1.75,3];
+function reqPre(p){const A=[32,150,225,300],B=[32,50,150,225];const i=p.t<=0.75?0:p.t<=1.5?1:p.t<=2.5?2:3;return (p.lowH?B:A)[i];}
+function newPre(){S.pre={steel:STEELS[Math.floor(Math.random()*2)],t:THK[Math.floor(Math.random()*4)],lowH:Math.random()<0.6,cold:Math.random()<0.25};S.done=false;S.msg='';S.heat=0;$('pIn').value='';coDue=true;}
+$('bPre').addEventListener('click',()=>{if(S.done)return;const v=parseFloat($('pIn').value);if(isNaN(v))return;const p=S.pre;let r=reqPre(p);if(p.cold&&r<70)r=70;S.done=true;S.n++;S.heat=v;
+  const ok=v>=r&&v<=r+150;if(ok)S.score++;S.msg=(ok?'✔ ':'✘ ')+`Minimum preheat is ${r===32?'none above 32 °F':r+' °F'}${p.cold&&reqPre(p)<70?' (the steel is below 32 °F, so it must be warmed to at least 70 °F)':''}: ${p.t} in ${p.steel}, ${p.lowH?'low-hydrogen process (Category B)':'E6010, not low-hydrogen (Category A)'}.${v>r+150?' You went far above it: that wastes time and can hurt toughness on some steels.':''}`;});
+seg('data-md',v=>{S.mode=v;$('cVT').hidden=v!=='vt';$('cPre').hidden=v!=='pre';S.msg='';S.done=false;if(v==='vt')newVT();else newPre();});
+window.__vv=k=>{S.w=CASES.find(c=>c.k===k);S.found={};S.done=false;S.msg='';};window.__vp=p=>{S.pre=p;S.done=false;};
+function step(dt){S.ph+=dt;}
+// ---------- drawing ----------
+function draw(){let g='';const T=0.9,W=0.4;
+  g+=part(1,bS(-8,8,-4,5,0,T,S.mode==='pre'&&S.heat>0?['#B98C6A','#7E8893','#8E99A4']:['#A3ADB7','#7E8893','#8E99A4']));
+  if(S.mode==='pre'&&S.pre){const hz=Math.min(1,S.heat/300);g+=pS([[-8,0,T+0.01],[8,0,T+0.01],[8,3,T+0.01],[-8,3,T+0.01]],`fill="${lerpC('#A3ADB7','#E08A2A',hz)}" opacity=".7"`);}
+  g+=part(2,bS(-8,8,-W/2,W/2,T,T+5,['#C8D0D7','#8E99A4','#A3ADB7']));
+  // weld
+  let wd='';const w=S.mode==='vt'?S.w:null;const L=1.0;
+  const segLeg=x=>{if(!w)return L;const i=x<-2.7?0:x<2.7?1:2;return Math.max(0.5,w.leg[i]/0.3125)*L;};
+  for(let x=-6;x<6;x+=0.5){const l1=segLeg(x),l2=segLeg(x+0.5);const y=W/2;wd+=pS([[x,y+l1,T],[x+0.5,y+l2,T],[x+0.5,y,T+l2],[x,y,T+l1]],`fill="#C9CED4" stroke="#8E99A4" stroke-width=".3"`);}
+  if(w){if(w.crater)wd+=pS(circ(0,0,0.35,10).map(p=>[5.7+p[0],W/2+0.5,T+0.5+p[2]*0.5]),`fill="#5B6670"`);
+    if(w.crack)wd+=`<path d="${p3([[-5.5,W/2+0.5,T+0.5],[-4.2,W/2+0.52,T+0.48],[-3.6,W/2+0.47,T+0.53]])}" stroke="#2A3036" stroke-width="1" fill="none"/>`;
+    if(w.por)for(let k=0;k<(w.por>0.3?7:3);k++)wd+=pS(circ(0,0,0.09,8).map(p=>[1+k*0.18+p[0],W/2+0.45+p[2]*0.4,T+0.45+p[2]*0.4]),`fill="#1A1F24"`);
+    if(w.uc[0]>0)wd+=`<path d="${p3([[-w.uc[1]/2,W/2+0.01,T+L+0.06],[w.uc[1]/2,W/2+0.01,T+L+0.06]])}" stroke="#C8362A" stroke-width="${w.uc[0]>1/32?2:1}"/>`;
+    if(w.overlap)wd+=pS([[-6,W/2+L,T],[6,W/2+L,T],[6,W/2+L+0.35,T+0.08],[-6,W/2+L+0.35,T+0.08]],`fill="#B9BEC4" ${ES}`);}
+  g+=part(3,wd);
+  // tools
+  if(S.mode==='vt'){g+=part(4,S.found.leg0||S.found.leg1||S.found.leg2?bS(S.pos-0.6,S.pos+0.6,W/2+0.05,W/2+1.6,T+0.05,T+0.2,['#E2C25A','#B08D1C','#C9A227'])+pS([[S.pos-0.6,W/2+0.05,T+0.2],[S.pos+0.6,W/2+0.05,T+0.2],[S.pos+0.6,W/2+0.05,T+1.6],[S.pos-0.6,W/2+0.05,T+1.6]],`fill="#E2C25A" ${ES}`):'');
+    g+=part(5,S.found.uc?bS(2.5,3.3,2,2.8,T,T+0.4,['#8E99A4','#5B6670','#6E7F90'])+`<path d="${p3([[2.9,2,T+0.3],[2.9,W/2+0.1,T+L+0.06]])}" stroke="#2A3036" stroke-width=".8"/>`:'');g+=part(6,'')+part(7,'');}
+  else{g+=part(4,'')+part(5,'');const hot=S.heat>0;g+=part(7,`<path d="${p3([[-7,-3,4],[-6,-1,2.4],[-5,0.6,1.3]])}" stroke="#5B6670" stroke-width="2" fill="none"/>`+(hot?pS(circ(0,0,0.5,10).map(p=>[-5+p[0],1+p[2]*0.5,T+0.4+p[2]*0.4]),`fill="#E08A2A" opacity=".6"`):''));
+    g+=part(6,`<path d="${p3([[-7,3.8,T],[-7.5,4.6,T+1.4]])}" stroke="#E08A2A" stroke-width="3"/>`+(S.done?`<path d="${p3([[-7.2,3.2,T+0.01],[-6.2,3.2,T+0.01]])}" stroke="${S.msg[0]==='✔'?'#2F9E5B':'#E08A2A'}" stroke-width="2"/>`:''));}
+  $('dyn').innerHTML=g;}
+// ---------- chart ----------
+function chart(){const nar=$('chart').clientWidth<520,W=nar?320:560;$('chart').setAttribute('viewBox',nar?'0 0 320 280':'0 0 560 200');
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9.5" fill="currentColor">`;
+  if(S.mode==='vt'){g+=`<text x="10" y="16" font-weight="700">Acceptance (simplified from AWS D1.1, statically loaded, plate under 1 in)</text>`;
+    const rows=[['Cracks','None'],['Craters','Filled to full cross-section'],['Undercut','≤ 1/32 in; 1/16 in allowed for 2 in total in any 12 in'],['Porosity (fillets)','Piping pores ≥ 1/32 in: ≤ 3/8 in total in any 1 in, ≤ 3/4 in in 12 in'],['Undersize (5/16 in fillet)','Up to 1/8 in under, for ≤ 10 % of the length'],['Profile','No overlap; convexity within limits']];
+    rows.forEach(([a,b],i)=>{const y=40+i*(nar?36:24);g+=`<text x="10" y="${y}" font-weight="700">${a}</text><text x="${nar?10:190}" y="${y+(nar?13:0)}">${b}</text>`;});}
+  else if(S.pre){g+=`<text x="10" y="16" font-weight="700">Minimum preheat, °F (simplified from AWS D1.1 prequalified)</text>`;
+    const cols=['≤ 3/4','3/4–1½','1½–2½','> 2½'],A=['none',150,225,300],B=['none',50,150,225];const x0=nar?90:200,cw=nar?56:80;
+    cols.forEach((c,i)=>g+=`<text x="${x0+i*cw}" y="40" opacity=".7">${c} in</text>`);
+    [['Cat. A: E6010 (not low-H)',A,!S.pre.lowH],['Cat. B: low-hydrogen',B,S.pre.lowH]].forEach(([l,a,on],j)=>{const y=62+j*24;g+=`<text x="10" y="${y}" font-weight="${on?700:400}">${nar?l.split(':')[0]:l}</text>`;
+      a.forEach((v,i)=>{const hit=on&&S.done&&((S.pre.t<=0.75&&i===0)||(S.pre.t>0.75&&S.pre.t<=1.5&&i===1)||(S.pre.t>1.5&&S.pre.t<=2.5&&i===2)||(S.pre.t>2.5&&i===3));g+=(hit?`<rect x="${x0+i*cw-4}" y="${y-13}" width="${cw-8}" height="18" rx="3" fill="#2F9E5B" opacity=".25"/>`:'')+`<text x="${x0+i*cw}" y="${y}">${v}</text>`;});});
+    g+=`<text x="10" y="${nar?130:122}">Job: ${S.pre.t} in ${S.pre.steel}, ${S.pre.lowH?'E7018 / FCAW / GMAW (low-hydrogen)':'E6010 root (not low-hydrogen)'}${S.pre.cold?', steel at 25 °F':''}.</text>`;
+    g+=`<text x="10" y="${nar?150:142}" opacity=".75">Below 32 °F steel: warm to at least 70 °F. Check 3 in from the joint, away from the torch.</text>`;}
+  $('chart').innerHTML=g+'</g>';}
+function ui(){$('roM').textContent=S.mode==='vt'?'Visual':'Preheat';$('roC').textContent=S.mode==='vt'?Object.keys(S.found).length:S.pre?S.pre.t+' in':'—';$('roR').textContent=S.done?(S.msg[0]==='✔'?'Right':'Wrong'):'—';$('roS').textContent=S.score+' / '+S.n;
+  const n=[];let cls='ok';if(S.msg){n.push(S.msg);cls=S.msg[0]==='✘'||S.msg.startsWith('Inspect')?'warn':'ok';}else n.push(S.mode==='vt'?'Inspect the weld with your eyes and the gauges, then accept or reject it.':'Set the minimum preheat for this joint and process.');setStatus(n,cls);}
+newVT();
+startLoop(step,draw,chart,ui,1);
+select(3,false);
+})();
+
+</script>
+</body>
+</html>

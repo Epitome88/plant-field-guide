@@ -1,0 +1,171 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Safety devices · Page 29</div>
+    <h1>Rupture Discs</h1>
+    <p class="lede">A rupture disc is a thin metal membrane designed to burst at a set pressure. It opens fully in milliseconds, has no moving parts and never leaks before it bursts, but once it goes, it's open until someone replaces it. Mount it on its own or under a relief valve, choose forward-acting or reverse-acting, then run the vessel up to burst. Try the classic mistakes: a disc installed upside down, a pinhole with a blocked telltale, pressure cycling too close to burst, and a vacuum on shutdown.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#types">Disc types</a><a href="#ratio">Operating ratio</a><a href="#combo">Disc + relief valve</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Rupture disc drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -60 192 120" role="img" aria-label="Isometric half-section of a vessel top head and nozzle with a rupture disc in a holder between two flanges. Above it is either a vent pipe with a rain cap, or a spool with a telltale pressure gauge and excess-flow valve followed by a spring-loaded relief valve. A burst sensor wire crosses the outlet. The disc dome flips and opens into petals when it bursts."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bUp">Start upset (pressure climbs)</button>
+          <button class="btn" type="button" id="bNew">Replace disc</button>
+        </div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Disc type">
+            <button type="button" data-dt="fw" aria-pressed="false">Forward-acting (domed)</button>
+            <button type="button" data-dt="rv" aria-pressed="true">Reverse-acting (scored)</button>
+          </div>
+          <div class="seg" role="group" aria-label="Arrangement">
+            <button type="button" data-ar="alone" aria-pressed="true">Disc alone, vent to stack</button>
+            <button type="button" data-ar="combo" aria-pressed="false">Disc under a relief valve</button>
+          </div>
+        </div>
+        <label for="op">Normal operating pressure</label>
+        <div class="ctl-row"><input id="op" type="range" min="20" max="98" step="1" value="70"><b class="result" id="opV">—</b></div>
+        <label for="tp">Disc temperature</label>
+        <div class="ctl-row"><input id="tp" type="range" min="70" max="500" step="10" value="300"><b class="result" id="tpV">—</b></div>
+        <div class="cfg">
+          <label for="cyc"><input id="cyc" type="checkbox"> Pressure cycling</label>
+          <label for="ud"><input id="ud" type="checkbox"> Disc installed upside down</label>
+          <label for="ph"><input id="ph" type="checkbox"> Pinhole corroded in the disc</label>
+          <label for="tt"><input id="tt" type="checkbox" checked> Telltale vent open</label>
+          <label for="vac"><input id="vac" type="checkbox"> Vessel pulled into vacuum</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Vessel pressure / MAWP</span><b id="roP">—</b></div>
+          <div class="ro"><span>Disc</span><b id="roD">—</b></div>
+          <div class="ro"><span>Operating ratio · fatigue</span><b id="roR">—</b></div>
+          <div class="ro"><span>Space above disc</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Vessel pressure trend against the disc's marked burst pressure, its tolerance band, the vessel's maximum allowable working pressure and the 110% allowed overpressure, plus a bar of operating ratio against the limit for the disc type"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Hold.</b> The <button class="ref" data-p="4" type="button">disc</button> is clamped in a <button class="ref" data-p="3" type="button">holder</button> between flanges. It's leak-tight, with nothing to stick, wear or weep.</p></li>
+        <li><p><b>Burst.</b> At its burst pressure (at the coincident temperature) the disc tears open along a designed path. A reverse-acting disc first snaps through, then opens on its scores or a knife.</p></li>
+        <li><p><b>Relieve.</b> The full bore opens in milliseconds. That suits fast events (runaway reactions, deflagrations, tube ruptures) and dirty or corrosive service.</p></li>
+        <li><p><b>Alarm.</b> The <button class="ref" data-p="6" type="button">burst sensor</button> tells the control room. The vessel stays open until the disc is replaced.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Disc types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Pressure on</th><th>Max operating ratio</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Forward-acting solid</td><td>Concave side</td><td>About 70%</td><td>Simple, but fragments; can fatigue</td></tr>
+          <tr><td>Forward-acting scored</td><td>Concave side</td><td>80–85%</td><td>Non-fragmenting</td></tr>
+          <tr><td>Reverse-acting (buckling)</td><td>Convex side</td><td>Up to 90–95%</td><td>Handles cycling and vacuum; must not be flipped</td></tr>
+          <tr><td>Graphite</td><td>Flat</td><td>About 80%</td><td>Corrosive service; brittle</td></tr>
+        </tbody>
+      </table></div>
+      <p>Burst tolerance is typically ±5% (or ±2 psi below 40 psig) of the marked pressure at the coincident temperature.</p>
+    </section>
+
+    <section class="card stack" id="ratio">
+      <h2>Operating ratio</h2>
+      <ul class="tight">
+        <li>Operating ratio = normal operating pressure ÷ marked burst pressure.</li>
+        <li>Run a forward-acting disc too close to burst, especially with pressure cycling, and it creeps and fatigues. It bursts early, sometimes at operating pressure.</li>
+        <li>Temperature matters: metal is weaker hot. A disc tagged 100 psig at 300 °F bursts higher when cold and lower when hotter.</li>
+        <li>Vacuum or back pressure can collapse a forward-acting disc unless it has a vacuum support.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="combo">
+      <h2>Disc under a relief valve</h2>
+      <ul class="tight">
+        <li>The disc keeps corrosive or sticky process away from the valve, and gives zero leakage. The valve recloses after the event, so you don't lose the whole inventory.</li>
+        <li>ASME requires a <b>pressure gauge, try-cock, free vent or telltale</b> on the space between them. If a pinhole lets that space reach process pressure, the disc sees no differential and <b>won't burst at its set pressure</b>.</li>
+        <li>Combination capacity factor: 0.9 unless tested together.</li>
+        <li>Use a non-fragmenting disc so pieces can't jam the valve.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ASME BPVC Section XIII (formerly Section VIII UG-127)</td><td>Rupture disc devices on pressure vessels</td></tr>
+          <tr><td>ISO 4126-2 / -6</td><td>Bursting disc devices; selection and installation</td></tr>
+          <tr><td>API 520 / 521</td><td>Sizing, installation, pressure relief systems</td></tr>
+          <tr><td>NFPA 68</td><td>Deflagration venting (explosion vent panels)</td></tr>
+          <tr><td>OSHA 1910.119 (PSM)</td><td>Relief devices in mechanical integrity programs</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Disc burst at normal pressure</td><td>Operating ratio, cycling, temperature, handling damage, installed backwards</td></tr>
+          <tr><td class="sym">Pressure rose past burst, no burst</td><td>Pressure in the space above the disc; upside-down reverse disc; wrong disc</td></tr>
+          <tr><td class="sym">Telltale gauge shows pressure</td><td>Pinhole or leak in the disc: replace it</td></tr>
+          <tr><td class="sym">Disc collapsed on shutdown</td><td>Vacuum; missing vacuum support</td></tr>
+          <tr><td class="sym">Relief valve leaks after a burst</td><td>Disc fragments in the seat; use a non-fragmenting disc</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Safety, color code and P&amp;ID symbol</h2>
+      <p class="warnbox">A burst vents the full contents at full flow. Vent stacks must discharge to a safe location away from people, ignition sources and air intakes, with drains for rain. Never isolate a rupture disc from the vessel it protects unless the code and your MOC procedure allow it. Handle discs by the edges in their packaging; a fingerprint dent can lower the burst pressure. Install them with the flow arrow pointing out of the vessel, and torque the holder bolts to the maker's value.</p>
+      <ul class="keys">
+        <li><i style="background:#C8D0D7"></i>Disc (normal)</li>
+        <li><i style="background:#E2C25A"></i>Disc near burst</li>
+        <li><i style="background:#E0533A"></i>Burst or overpressure</li>
+        <li><i style="background:#9FC7E8"></i>Vapour space</li>
+        <li><i style="background:#3E86C9"></i>Relief valve</li>
+      </ul>
+      <div class="pid">
+        <svg width="140" height="90" viewBox="0 0 140 90" aria-label="Rupture disc P&amp;ID symbol">
+          <g stroke="currentColor" stroke-width="2" fill="none"><line x1="70" y1="85" x2="70" y2="55"/><path d="M50 55 q20 -18 40 0"/><line x1="50" y1="55" x2="90" y2="55"/><line x1="70" y1="45" x2="70" y2="10"/></g>
+          <text x="100" y="52" font-size="11" fill="currentColor">PSE</text>
+        </svg>
+        <p>On P&amp;IDs a rupture disc is a curved line across the pipe, tagged PSE (pressure safety element) with its burst pressure. The relief valve above it is a PSV.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The vessel's MAWP is 100 psig. The disc is marked 100 psig at 300 °F (±5%), and the relief valve, when fitted, is set at 100 psig. Burst and relief are shown slowed. Figures are illustrative.</p>
+</div>

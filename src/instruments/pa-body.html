@@ -1,0 +1,206 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Final control elements · Page 25</div>
+    <h1>Pneumatic Spring-and-Diaphragm Actuator</h1>
+    <p class="lede">A spring-and-diaphragm actuator on a globe valve, with the casing and valve cut in half. Air pressure on the diaphragm fights a spring and the process; where they balance sets the valve position. Change the loading pressure, action, bench set, pressure drop and packing, and see the travel, the seat load and the fail-safe position.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#force">Force balance</a><a href="#fail">Fail-safe action</a><a href="#bench">Bench set</a><a href="#seat">Seat load</a><a href="#types">Other actuators</a><a href="#specs">Specs</a><a href="#install">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-104 -114 216 178" role="img" aria-label="Isometric half-section of a spring-and-diaphragm actuator on a globe valve, 13 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Actuator action">
+          <button type="button" data-ac="dir" aria-pressed="true">Direct: air-to-close (fail open)</button>
+          <button type="button" data-ac="rev" aria-pressed="false">Reverse: air-to-open (fail closed)</button>
+        </div>
+        <label for="p">Loading pressure on diaphragm (supply 20 psig)</label>
+        <div class="ctl-row"><input id="p" type="range" min="0" max="20" step="0.1" value="9"><b class="result" id="pV">—</b></div>
+        <div class="cfg"><button class="btn" id="fail" type="button">Air failure (0 psig)</button></div>
+        <label for="bs">Bench set start (span fixed at 12 psi)</label>
+        <div class="ctl-row"><input id="bs" type="range" min="2" max="8" step="0.5" value="3"><b class="result" id="bsV">—</b></div>
+        <label for="dp">Shutoff pressure drop across the plug</label>
+        <div class="ctl-row"><input id="dp" type="range" min="0" max="300" step="5" value="100"><b class="result" id="dpV">—</b></div>
+        <div class="cfg">
+          <label for="pk">Packing <select id="pk">
+            <option value="25" selected>PTFE (≈ 25 lbf friction)</option>
+            <option value="110">Graphite (≈ 110 lbf)</option>
+          </select></label>
+          <label for="leak"><input id="leak" type="checkbox"> Diaphragm leak</label>
+          <label for="weak"><input id="weak" type="checkbox"> Weak / broken spring (−30 %)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Travel (open)</span><b id="roY">—</b></div>
+          <div class="ro"><span>Air force on diaphragm</span><b id="roA">—</b></div>
+          <div class="ro"><span>Spring force</span><b id="roS">—</b></div>
+          <div class="ro"><span>Seat load (Class IV needs 180 lbf)</span><b id="roL">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Valve travel against loading pressure: bench line and loaded up and down strokes"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 3 of 13</div>
+          <h2 id="dName">Diaphragm</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Air loads the diaphragm.</b> Air from the positioner or I/P enters through the connection <button class="ref" data-p="7" type="button">7</button> and presses on the rubber diaphragm <button class="ref" data-p="3" type="button">3</button>.</p></li>
+        <li><p><b>The plate turns pressure into force.</b> The diaphragm plate <button class="ref" data-p="4" type="button">4</button> spreads that pressure over the effective area: F = p × A.</p></li>
+        <li><p><b>The spring pushes back.</b> The spring <button class="ref" data-p="5" type="button">5</button> force rises with travel, so each pressure gives one position.</p></li>
+        <li><p><b>The stem moves the plug.</b> The actuator stem <button class="ref" data-p="6" type="button">6</button> drives the valve plug <button class="ref" data-p="11" type="button">11</button> through the stem connector <button class="ref" data-p="9" type="button">9</button>.</p></li>
+        <li><p><b>Lose air, and the spring wins.</b> With no air, the spring drives the valve to its fail position: open for direct action, closed for reverse action.</p></li>
+      </ol>
+      <p class="note">The process also pushes on the plug, and the packing adds friction. Without a positioner (next page), both shift the position away from the bench line.</p>
+    </section>
+
+    <section class="card stack" id="force">
+      <h2>Force balance</h2>
+      <div class="eq">Air force = p · A &nbsp;(A = 69 in²)<br>
+      Spring force = k · (preload + travel), k = A · 12 psi / 0.75 in = 1 104 lbf/in<br>
+      Process force = ΔP · A<sub>port</sub> &nbsp;(A<sub>port</sub> = 1.62 in², flow up)<br>
+      Moves only when |net force| &gt; packing friction</div>
+      <ul class="tight">
+        <li><b>Direct acting:</b> p·A (down) = spring (up) + process (up) ± friction.</li>
+        <li><b>Reverse acting:</b> p·A (up) + process (up) = spring (down) ± friction.</li>
+        <li>Flow-up process force helps open and fights closing. It shifts the whole stroke and can stop a valve from seating.</li>
+        <li>Friction makes the up and down strokes different: a deadband band of pressure where nothing moves (the gap between the two solid lines in the chart).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="fail">
+      <h2>Fail-safe action</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Actuator</th><th>Globe (push-down-to-close)</th><th>On air loss</th><th>Typical use</th></tr></thead>
+        <tbody>
+          <tr><td>Direct (air above diaphragm)</td><td>Air-to-close</td><td class="m">Fail open (FO)</td><td>Cooling water, furnace draft, anti-surge</td></tr>
+          <tr><td>Reverse (air below diaphragm)</td><td>Air-to-open</td><td class="m">Fail closed (FC)</td><td>Fuel gas, steam to heaters, feed to reactors</td></tr>
+          <tr><td>Either, with lock-up valve</td><td>—</td><td class="m">Fail last (FL)</td><td>Where holding position is safest</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Choose the fail position from the process hazard, not convenience: "what happens if air or signal is lost?" The control system action (direct or reverse in the controller) must match.</p>
+    </section>
+
+    <section class="card stack" id="bench">
+      <h2>Bench set</h2>
+      <ul class="tight">
+        <li>The bench set is the pressure range that strokes the actuator with <b>no process pressure and no packing</b>, e.g. 3–15 psig.</li>
+        <li>Set by turning the spring adjuster <button class="ref" data-p="10" type="button">10</button>: more compression moves the start point up.</li>
+        <li>Procedure: actuator off the valve (or packing loose), apply pressure, note where travel starts and where it reaches full stroke; adjust until both match the nameplate.</li>
+        <li><b>Reverse acting:</b> a higher bench start puts more spring force on the seat (better shutoff) but needs more air to open.</li>
+        <li><b>Direct acting:</b> seat load comes from air above the bench end; the supply must be high enough to give it.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="seat">
+      <h2>Seat load and actuator sizing</h2>
+      <div class="eq">Reverse (FC) seat load = spring preload − p·A − ΔP·A<sub>port</sub><br>
+      Direct (FO) seat load = p·A − spring at closed − ΔP·A<sub>port</sub></div>
+      <ul class="tight">
+        <li>Class IV metal seats need about 40 lbf per inch of port circumference (Class II about 20); Class V needs much more, set by the shutoff pressure drop (often several hundred lbf/in).</li>
+        <li>Port 1.44 in: circumference 4.5 in, so Class IV ≈ 180 lbf.</li>
+        <li>Actuator sizing: unbalance force + seat load + packing friction, with margin, at the minimum supply pressure.</li>
+        <li>Balanced trim cuts the unbalance force to almost nothing, so a smaller actuator can shut against high ΔP.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Other actuators</h2>
+      <ul class="tight">
+        <li><b>Piston (cylinder):</b> higher supply pressure (to ≈ 150 psig), more force and longer stroke; double-acting needs a positioner and fail-safe springs or a volume tank.</li>
+        <li><b>Rack and pinion / scotch yoke:</b> convert linear piston motion to a quarter turn for butterfly and ball valves (page 24). Scotch yoke torque peaks at the ends of stroke, matching breakaway.</li>
+        <li><b>Rotary diaphragm:</b> spring and diaphragm with a lever, for rotary control valves.</li>
+        <li><b>Electric and electro-hydraulic:</b> no air needed; fail-safe needs springs, batteries or capacitors.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Effective area (shown)</td><td class="m">69 in²</td></tr>
+          <tr><td>Bench sets</td><td class="m">3–15, 6–30, 5–35 psig</td></tr>
+          <tr><td>Max casing pressure</td><td class="m">≈ 40–60 psig (nameplate)</td></tr>
+          <tr><td>Travel</td><td class="m">0.75 in (shown) to 4 in</td></tr>
+          <tr><td>Diaphragm</td><td class="m">nitrile on nylon; silicone for cold</td></tr>
+          <tr><td>Stroking time</td><td class="m">seconds; depends on volume and positioner/booster capacity</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Maintenance and safety</h2>
+      <ul class="tight">
+        <li>Springs are compressed with large stored energy. Use the manufacturer's procedure and long bolts or the spring adjuster to release compression <b>before</b> separating casings.</li>
+        <li>Never exceed the casing pressure on the nameplate; set the supply regulator accordingly.</li>
+        <li>Replace diaphragms on a schedule and after any overpressure. Inspect for cracking at the convolution.</li>
+        <li>Keep the vent on the spring side clear: a blocked vent traps air and slows or stops stroking.</li>
+        <li>After reassembly, check bench set, then stroke and check travel with the positioner.</li>
+      </ul>
+      <p class="warnbox">Isolate the process and vent the actuator before any work. A valve can move suddenly when air is removed or applied: keep hands out of the yoke. Never loosen casing bolts on a spring-loaded actuator without releasing spring compression first.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Fail-closed valve leaks when shut</td><td>Spring preload too low for ΔP; bench set wrong; weak spring</td><td>Check bench set; calculate seat load at actual ΔP</td></tr>
+          <tr><td class="sym">Fail-open valve will not fully close</td><td>Supply too low; diaphragm leak; positioner limit</td><td>Check supply and casing pressure at closed; listen for leaks</td></tr>
+          <tr><td class="sym">Travel lags, jumps, different up and down</td><td>Packing friction; no positioner; guide wear</td><td>Plot travel vs pressure up and down; add or tune positioner</td></tr>
+          <tr><td class="sym">Slow stroking</td><td>Small tubing, blocked vent, undersized positioner output</td><td>Check vent and tubing; add volume booster</td></tr>
+          <tr><td class="sym">Air escaping at casing</td><td>Cracked diaphragm; loose casing bolts</td><td>Soap test; replace diaphragm</td></tr>
+          <tr><td class="sym">Travel short of rated stroke</td><td>Bench set or travel stops wrong; stem connector set wrong</td><td>Re-check stem connection with plug on seat</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Casings, yoke, body</li>
+        <li><i style="background:#1B1D1F"></i>Diaphragm and seals</li>
+        <li><i style="background:#C9A227"></i>Stem, plate and plug (moving parts)</li>
+        <li><i style="background:#5E6873"></i>Spring</li>
+        <li><i style="background:#9FD3F2"></i>Air (shade shows pressure)</li>
+        <li><i style="background:#3E86C9"></i>Process liquid</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="100" viewBox="0 0 200 100" aria-label="Fail-closed and fail-open control valves">
+          <g><path d="M10,80 H30 M70,80 H90" stroke="currentColor" stroke-width="1.4"/><path d="M30,66 L30,94 L70,66 L70,94 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="50" y1="80" x2="50" y2="44" stroke="currentColor" stroke-width="1.4"/><path d="M34,44 A16,12 0 0 1 66,44 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="50" y="18" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">FC</text><path d="M50,24 V30 M46,26 L50,30 L54,26" stroke="currentColor" fill="none"/></g>
+          <g transform="translate(100,0)"><path d="M10,80 H30 M70,80 H90" stroke="currentColor" stroke-width="1.4"/><path d="M30,66 L30,94 L70,66 L70,94 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="50" y1="80" x2="50" y2="44" stroke="currentColor" stroke-width="1.4"/><path d="M34,44 A16,12 0 0 1 66,44 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="50" y="18" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">FO</text><path d="M50,30 V24 M46,28 L50,24 L54,28" stroke="currentColor" fill="none"/></g>
+        </svg>
+        <p>The dome on the valve stem is a diaphragm actuator. Fail action is written as FC, FO or FL, sometimes with an arrow showing the stem direction on air failure.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic spring-and-diaphragm actuator on a 2 in globe valve, flow up. Area, spring rate, friction and seat-load figures are typical values for training; travel is scaled up in the drawing.</p>
+</div>

@@ -1,0 +1,214 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Isolation valves · Page 03</div>
+    <h1>Ball Valve</h1>
+    <p class="lede">A two-piece 4 in ball valve cut in half: a ball with a hole through it turns a quarter turn between two seat rings. Switch between a floating ball and a trunnion-mounted ball, full and reduced port. Then work the lever and the body bleed to see shutoff, operating torque, the double block and bleed test, and what a damaged seat, a throttled soft seat or a lever fitted the wrong way round do.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#ft">Floating vs trunnion</a><a href="#port">Full vs reduced port</a><a href="#dbb">Cavity, DBB and DIB</a><a href="#seats">Seats</a><a href="#throttle">Throttling</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Ball valve drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-92 -70 196 136" role="img" aria-label="Isometric half-section of a two-piece ball valve with ball, seat rings, stem, packing, mounting pad, lever, body cavity and bleed, 15 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="ang">Lever position (0° = closed, 90° = open)</label>
+        <div class="ctl-row"><input id="ang" type="range" min="0" max="90" step="1" value="90"><b class="result" id="angV">—</b></div>
+        <div class="cfg">
+          <button class="btn" type="button" id="close">Close</button>
+          <button class="btn" type="button" id="open">Open</button>
+          <div class="seg" role="group" aria-label="Ball design">
+            <button type="button" data-ds="float" aria-pressed="true">Floating ball</button>
+            <button type="button" data-ds="trun" aria-pressed="false">Trunnion</button>
+          </div>
+          <div class="seg" role="group" aria-label="Port">
+            <button type="button" data-pt="full" aria-pressed="true">Full port</button>
+            <button type="button" data-pt="red" aria-pressed="false">Reduced port</button>
+          </div>
+        </div>
+        <label for="p1">Line pressure (water, CL300 valve)</label>
+        <div class="ctl-row"><input id="p1" type="range" min="10" max="740" step="10" value="150"><b class="result" id="p1V">—</b></div>
+        <div class="cfg">
+          <label for="bleed"><input id="bleed" type="checkbox"> Body bleed open</label>
+          <label for="seat"><input id="seat" type="checkbox"> Damaged sealing seat</label>
+          <label for="lever"><input id="lever" type="checkbox"> Lever fitted 90° off</label>
+          <label for="pack"><input id="pack" type="checkbox"> Worn stem seals</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Ball opening · flow area</span><b id="roA">—</b></div>
+          <div class="ro"><span>Flow · valve ΔP</span><b id="roF">—</b></div>
+          <div class="ro"><span>Torque · lever force</span><b id="roT">—</b></div>
+          <div class="ro"><span>Cavity · bleed flow</span><b id="roC">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Flow against ball opening angle for full and reduced port"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1 of 15</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A ball with a hole.</b> The ball <button class="ref" data-p="4" type="button">4</button> has a straight bore <button class="ref" data-p="15" type="button">15</button>. Lined up with the pipe, it's open; turned 90°, the solid side faces the flow and it's shut.</p></li>
+        <li><p><b>Quarter turn.</b> The stem <button class="ref" data-p="6" type="button">6</button> drives a slot in the top of the ball. The lever <button class="ref" data-p="10" type="button">10</button> moves 90° between two stops <button class="ref" data-p="11" type="button">11</button>, so it opens and closes fast.</p></li>
+        <li><p><b>Two seat rings.</b> Soft seat rings <button class="ref" data-p="5" type="button">5</button> press on the polished ball on each side. Pressure pushes the ball and seats together, so the higher the pressure, the tighter it seals.</p></li>
+        <li><p><b>The lever shows position.</b> On a standard valve the lever lies along the pipe when open and across it when closed. Flats on the stem only let it fit one way, unless it is forced or the wrong part is used.</p></li>
+        <li><p><b>A trapped cavity.</b> When closed, the space around the ball (body cavity <button class="ref" data-p="12" type="button">12</button>) is sealed off. It can be drained or checked through the body bleed <button class="ref" data-p="14" type="button">14</button>.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="ft">
+      <h2>Floating vs trunnion</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Floating ball</th><th>Trunnion-mounted</th></tr></thead>
+        <tbody>
+          <tr><td>Ball support</td><td>Held only by the two seats</td><td>Fixed top and bottom (stem and trunnion <button class="ref" data-p="13" type="button">13</button>)</td></tr>
+          <tr><td>How it seals</td><td>Pressure shifts the ball onto the downstream seat</td><td>Spring-loaded seats move onto the ball; usually the upstream seat seals</td></tr>
+          <tr><td>Operating torque</td><td>Rises fast with pressure and size</td><td>Lower; the bearings take the pressure load</td></tr>
+          <tr><td>Double block and bleed</td><td>No</td><td>Yes, with a body bleed</td></tr>
+          <tr><td>Typical range</td><td>Small and medium sizes, lower pressure classes</td><td>Larger sizes and high pressure: pipelines, gas, critical isolation</td></tr>
+          <tr><td>Cost</td><td>Lower</td><td>Higher</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Switch designs at full pressure and compare the torque readout. The gap gets much wider at bigger sizes, because the pressure load grows with the square of the seat diameter.</p>
+    </section>
+
+    <section class="card stack" id="port">
+      <h2>Full vs reduced port</h2>
+      <ul class="tight">
+        <li><b>Full port</b> (full bore): the bore matches the pipe ID. Lowest pressure drop (K about 0.05) and it lets pipeline pigs and cleaning tools through.</li>
+        <li><b>Reduced port</b> (standard port): the bore is about one pipe size smaller. Smaller ball, lighter, cheaper, lower torque. Pressure drop is still low (K about 0.5–1).</li>
+        <li>Specs usually say "FB" or "RB" (or "FP" / "RP"). Check before installing on a line that will be pigged.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="dbb">
+      <h2>Cavity, DBB and DIB</h2>
+      <ul class="tight">
+        <li><b>Double block and bleed (DBB):</b> one valve with two seats that each seal when closed, plus a way to vent the cavity between them. Open the bleed: if the flow stops, both seats are holding.</li>
+        <li><b>Double isolation and bleed (DIB):</b> each seat seals on its own against pressure from its side. DIB-1: both seats seal both ways. DIB-2: one seat each way.</li>
+        <li><b>Cavity overpressure:</b> liquid trapped in the cavity expands when heated. Self-relieving seats (single piston effect) vent it back to the line. Double-piston seats don't, so the valve needs a cavity relief valve.</li>
+        <li>A floating ball's upstream seat isn't designed to block, so a bleed on a floating ball valve keeps flowing. That's normal: it doesn't prove isolation.</li>
+      </ul>
+      <p class="warnbox">The bleed releases the cavity pressure straight at you. Open it slowly, aim it at a safe drain, and never open it on a valve that's open or part open.</p>
+    </section>
+
+    <section class="card stack" id="seats">
+      <h2>Seats</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Seat</th><th>Typical limit</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>PTFE</td><td class="m">about 400 °F</td><td>Lowest torque; cold flows at high pressure and temperature</td></tr>
+          <tr><td>RPTFE (glass or carbon filled)</td><td class="m">about 450 °F</td><td>The common default; stiffer, higher pressure rating</td></tr>
+          <tr><td>PEEK, Devlon, nylon</td><td class="m">varies</td><td>High pressure gas, pipeline service</td></tr>
+          <tr><td>Metal seated (hard-coated ball and seats)</td><td class="m">over 1000 °F</td><td>Erosive, abrasive and hot services; higher torque</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li><b>Fire safe</b> (API 607 / ISO 10497): if the soft seats burn away, the ball lands on a metal backup lip and still holds the line closed.</li>
+        <li><b>Anti-static:</b> a spring and plunger connect ball, stem and body electrically so static from flowing gas or fuel can't build up on the ball.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="throttle">
+      <h2>Throttling</h2>
+      <ul class="tight">
+        <li>A standard ball valve is an on/off valve. Part open, the flow jets past the edge of the bore straight onto one spot on the seat.</li>
+        <li>Soft seats get cut, swell or pull out of their pockets. The valve then leaks when closed.</li>
+        <li>Most of the flow change happens between about 15° and 60° of travel, so it's hard to set by hand.</li>
+        <li>For throttling, use a globe valve (page 02) or a V-port / segmented ball control valve (instrument guide page 23).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 6D / ISO 14313</td><td>Pipeline valves, including trunnion ball valves, DBB and DIB definitions</td></tr>
+          <tr><td>API 608</td><td>Metal ball valves for refinery and process service</td></tr>
+          <tr><td>ISO 17292</td><td>Metal ball valves for petroleum, petrochemical and allied industries</td></tr>
+          <tr><td>MSS SP-110</td><td>Threaded, socket-weld and other small-bore ball valves</td></tr>
+          <tr><td>API 607 / ISO 10497</td><td>Fire testing of quarter-turn valves with soft seats</td></tr>
+          <tr><td>ISO 5211</td><td>Actuator mounting pad and stem drive dimensions</td></tr>
+          <tr><td>ASME B16.34 / API 598</td><td>Pressure–temperature ratings / pressure testing</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Cycle valves that sit in one position for months. A ball can stick to its seats, and the breakaway torque climbs.</li>
+        <li>Snug the stem nut or gland if the stem weeps. Don't overtighten: it raises torque and can crack PTFE seals.</li>
+        <li>Larger trunnion valves have sealant and flush fittings on the seats. They're for emergency sealing and seat flushing, not routine greasing, unless the maker's procedure says otherwise.</li>
+        <li>Three-piece valves can be serviced in line: remove the body bolts and swing the centre section out. One- and two-piece valves usually have to come out of the line.</li>
+        <li>After welding a socket-weld or butt-weld valve in, the soft seats can be damaged by heat. Disassemble or follow the maker's welding instructions.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Passes when closed</td><td>Seat damaged by debris or throttling; ball scored; not fully closed (stop out of adjustment, actuator short of travel)</td><td>Stem flats at 90° to the pipe; actuator stops; bleed test (trunnion)</td></tr>
+          <tr><td class="sym">Lever says open, no flow</td><td>Lever or actuator fitted 90° off; broken stem tang</td><td>Read the stem flats or slot, not the lever</td></tr>
+          <tr><td class="sym">Very hard to turn</td><td>High ΔP on a floating ball; seats stuck after sitting; swollen seats; overtightened gland</td><td>Equalise pressure; check the seat material suits the fluid; use a gear operator</td></tr>
+          <tr><td class="sym">Bleed won't stop</td><td>Upstream seat leaking (trunnion); normal on a floating ball</td><td>Valve design; repeat the bleed test after cycling</td></tr>
+          <tr><td class="sym">Stem leak</td><td>Worn stem seals or packing</td><td>Snug the stem nut a little; replace seals</td></tr>
+          <tr><td class="sym">Body bolts leak or valve won't close after heat</td><td>Seats distorted by welding or heat</td><td>Repair kit; follow the welding procedure</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">A ball valve body traps pressure even when the line is drained. Bleed the cavity, with the valve half open, before taking it apart. Lock out and depressurise both sides first, and don't stand in line with the bleed or the stem.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, end connector, pad</li>
+        <li><i style="background:#C9A227"></i>Ball, stem, trunnion</li>
+        <li><i style="background:#EDE9DC"></i>Soft seats and thrust washer</li>
+        <li><i style="background:#1B1D1F"></i>Stem seals and gaskets</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+        <li><i style="background:#BCC3CA"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="90" viewBox="0 0 220 90" aria-label="Ball valve symbol">
+          <line x1="10" y1="60" x2="70" y2="60" stroke="currentColor" stroke-width="2"/><line x1="150" y1="60" x2="210" y2="60" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,44 L70,76 L150,44 L150,76 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="110" cy="60" r="9" fill="var(--panel, #fff)" stroke="currentColor" stroke-width="1.8"/>
+          <line x1="110" y1="51" x2="110" y2="24" stroke="currentColor" stroke-width="1.4"/><line x1="110" y1="24" x2="136" y2="24" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <p>Bow tie with an open circle in the middle is a ball valve. Here the line on top is a lever (an actuator symbol goes there on automated valves).</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The line is a 4 in water system sized for about 10 ft/s with the valve fully open. Ball shift, clearances and seat sizes are exaggerated in the drawing. Torques, leak rates and resistance coefficients are illustrative, not data for a particular valve.</p>
+</div>

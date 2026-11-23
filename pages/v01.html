@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate Valve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Isolation valves · Page 01</div>
+    <h1>Gate Valve</h1>
+    <p class="lede">A flanged, bolted-bonnet, rising-stem (OS&amp;Y) gate valve cut in half. Turn the handwheel and watch the stem climb and the wedge clear the bore. See why a gate valve is an on/off valve and not a throttling valve, how much effort it takes to unseat it against pressure, and what thermal binding, pressure locking, a damaged seat or a leaking packing do.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#types">Wedge and stem types</a><a href="#throttle">Why not throttle</a><a href="#lock">Binding and locking</a><a href="#operate">Operating effort</a><a href="#std">Standards and testing</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Gate valve drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-90 -122 192 164" role="img" aria-label="Isometric half-section of a flanged OS&amp;Y gate valve with wedge, seats, stem, packing, yoke and handwheel, 14 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="turns">Handwheel turns from closed (13 turns = fully open)</label>
+        <div class="ctl-row"><input id="turns" type="range" min="0" max="13" step="0.25" value="13"><b class="result" id="turnsV">—</b></div>
+        <div class="cfg">
+          <button class="btn" type="button" id="close">Close</button>
+          <button class="btn" type="button" id="crack">Crack open (1 turn)</button>
+          <button class="btn" type="button" id="open">Full open (backseat)</button>
+        </div>
+        <label for="p1">Line pressure (upstream, water)</label>
+        <div class="ctl-row"><input id="p1" type="range" min="10" max="600" step="10" value="150"><b class="result" id="p1V">—</b></div>
+        <div class="cfg">
+          <label for="bind"><input id="bind" type="checkbox"> Thermal binding (closed hot, now cold)</label>
+          <label for="lockc"><input id="lockc" type="checkbox"> Pressure locking (liquid trapped in bonnet, heated 50 °F)</label>
+          <label for="seat"><input id="seat" type="checkbox"> Wire-drawn seat (passes when closed)</label>
+          <label for="pack"><input id="pack" type="checkbox"> Worn packing</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Stem travel · bore uncovered</span><b id="roT">—</b></div>
+          <div class="ro"><span>Flow · valve ΔP</span><b id="roF">—</b></div>
+          <div class="ro"><span>Velocity under the wedge</span><b id="roV">—</b></div>
+          <div class="ro"><span>Rim force to move</span><b id="roR">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Flow against handwheel turns for the gate valve in this line, with the current operating point"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1 of 14</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Straight-through bore.</b> Fully open, the gate is pulled up out of the flow into the bonnet. The bore is the same as the pipe, so pressure loss is very low <button class="ref" data-p="1" type="button">1</button>.</p></li>
+        <li><p><b>Turn the handwheel.</b> The handwheel <button class="ref" data-p="13" type="button">13</button> turns the yoke nut <button class="ref" data-p="12" type="button">12</button>, a threaded bushing held in the yoke <button class="ref" data-p="11" type="button">11</button>. The stem <button class="ref" data-p="5" type="button">5</button> can't rotate, so it climbs or descends: that's a rising stem.</p></li>
+        <li><p><b>The wedge seals.</b> Closing drives the tapered wedge <button class="ref" data-p="4" type="button">4</button> down between two seat rings <button class="ref" data-p="3" type="button">3</button>. Line pressure pushes the wedge against the downstream seat, adding to the seal.</p></li>
+        <li><p><b>Stem seal.</b> Packing <button class="ref" data-p="9" type="button">9</button> compressed by the gland <button class="ref" data-p="10" type="button">10</button> seals the moving stem. Fully open, a shoulder on the stem seats on the backseat <button class="ref" data-p="8" type="button">8</button>.</p></li>
+        <li><p><b>Pressure boundary.</b> The body <button class="ref" data-p="1" type="button">1</button>, bonnet <button class="ref" data-p="6" type="button">6</button>, gasket and bolting <button class="ref" data-p="7" type="button">7</button> hold line pressure; the flanges <button class="ref" data-p="2" type="button">2</button> bolt into the pipe.</p></li>
+      </ol>
+      <p class="note">OS&amp;Y means "outside screw and yoke": the stem threads are outside the process, so they can be lubricated and the stem position shows at a glance whether the valve is open.</p>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Wedge and stem types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Description</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Solid wedge</td><td>One-piece tapered gate</td><td>Simple, strong; prone to thermal binding</td></tr>
+          <tr><td>Flexible wedge</td><td>Wedge cut around its edge so the faces flex</td><td>Most common in steam and hydrocarbons; tolerates seat movement</td></tr>
+          <tr><td>Split wedge / double disc</td><td>Two discs spread against the seats</td><td>Liquids and gases at moderate temperature</td></tr>
+          <tr><td>Parallel slide</td><td>Two discs between parallel seats, spring-loaded</td><td>High-temperature steam; no wedging so no binding</td></tr>
+          <tr><td>Through-conduit (slab)</td><td>Gate with a port that lines up with the bore</td><td>Pipelines that are pigged (API 6D)</td></tr>
+          <tr><td>Non-rising stem</td><td>Stem turns, gate rides up the stem threads inside the body</td><td>Buried or tight-headroom service; threads exposed to the fluid</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="throttle">
+      <h2>Why not throttle with a gate valve</h2>
+      <ul class="tight">
+        <li>Flow follows a quick-opening curve: the first few turns give most of the flow, then the rest does almost nothing. Fine control is impossible.</li>
+        <li>Partly open, the liquid jets through a small gap under the wedge at high velocity. That erodes the wedge and seat faces ("wire drawing") so the valve won't seal later.</li>
+        <li>The wedge is only guided loosely; partly open it vibrates and chatters in the flow.</li>
+        <li>Use a globe, butterfly or control valve for throttling. Leave gate valves fully open or fully closed.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="lock">
+      <h2>Thermal binding and pressure locking</h2>
+      <ul class="tight">
+        <li><b>Thermal binding:</b> a solid wedge closed tight while hot is squeezed harder as the body cools and shrinks onto it. It can take several times the normal effort to open. Flexible wedges and parallel slides reduce it; close hot valves firmly but don't over-torque.</li>
+        <li><b>Pressure locking:</b> liquid trapped in the bonnet cavity of a closed valve expands when heated. Cavity pressure can rise far above line pressure and push both seats so hard the valve can't be opened, or overstress the bonnet.</li>
+        <li><b>Cures:</b> a pressure-relief hole drilled through the wedge face on the upstream side (the valve then seals in one direction only and must be marked), a cavity relief valve, or a different valve type.</li>
+        <li>Nuclear plant experience (US NRC Generic Letter 95-07) made pressure locking a recognised failure mode for safety-related gate valves.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="operate">
+      <h2>Operating effort</h2>
+      <div class="eq">Stem thrust ≈ ΔP · A<sub>seat</sub> · μ + packing friction + P · A<sub>stem</sub> &nbsp; · &nbsp; Torque = thrust · stem factor</div>
+      <ul class="tight">
+        <li>Unseating against full differential pressure is the hardest moment. Equalise first with a bypass if one is fitted.</li>
+        <li>Rim force limit: many standards and companies aim for about 80–100 lbf on the handwheel rim (ergonomic limits vary). Above that, fit a gearbox or actuator (page 17 and 18).</li>
+        <li>Never use a cheater bar or valve wheel wrench beyond what the manufacturer allows: it bends stems and breaks yoke nuts.</li>
+        <li>Turns to open ≈ travel ÷ thread lead. A 4 in gate valve takes about 12–14 turns.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards and testing</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 600</td><td>Steel gate valves, bolted bonnet, flanged and butt-weld (NPS 1–24)</td></tr>
+          <tr><td>API 602</td><td>Compact forged steel gate, globe and check valves (NPS 4 and below)</td></tr>
+          <tr><td>API 6D</td><td>Pipeline valves including through-conduit gates</td></tr>
+          <tr><td>ASME B16.34</td><td>Pressure–temperature ratings (Class 150 to 4500) and wall thickness</td></tr>
+          <tr><td>ASME B16.10</td><td>Face-to-face and end-to-end dimensions</td></tr>
+          <tr><td>API 598</td><td>Inspection and testing: shell test, backseat test, low-pressure and high-pressure seat closure tests</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Trim numbers (API 600 Table, e.g. trim 8 = 13 Cr stem with hard-faced seats) define stem, wedge and seat materials. Check the nameplate.</p>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li><b>Packing:</b> tighten gland nuts evenly a little at a time; over-tightening raises friction and scores the stem. Replace when adjustment no longer stops the leak.</li>
+        <li><b>Backseating</b> lets the packing be adjusted with the valve in service, but follow site rules: many sites don't allow repacking under pressure, and the backseat isn't a guaranteed seal.</li>
+        <li><b>Stem threads and yoke nut:</b> clean and grease regularly; a dry yoke nut wears fast and raises torque.</li>
+        <li><b>Exercise</b> valves that sit open for years so they'll close when needed (partial stroke if full closure isn't allowed).</li>
+        <li><b>Seat leakage:</b> check by isolating and monitoring the downstream bleed; lapped or replaced seats are a shop job.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Passes when closed</td><td>Wire-drawn or damaged seats or wedge; debris; not fully seated; thermal movement</td><td>Close firmly; check stem position against the "closed" mark; flush, then lap or replace trim</td></tr>
+          <tr><td class="sym">Very hard to open</td><td>Thermal binding, pressure locking, high ΔP, dry or damaged yoke nut, over-tight packing</td><td>Equalise with bypass; check cavity pressure; lubricate threads; back off gland slightly</td></tr>
+          <tr><td class="sym">Stem leak</td><td>Packing worn or loose; scored stem</td><td>Tighten gland evenly; repack; inspect stem finish</td></tr>
+          <tr><td class="sym">Handwheel turns, stem doesn't move</td><td>Stripped yoke nut or stem threads; broken stem-to-wedge connection</td><td>Watch stem height while turning; isolate and inspect</td></tr>
+          <tr><td class="sym">Chatter or noise partly open</td><td>Used for throttling; wedge vibrating</td><td>Open fully or close; use a throttling valve</td></tr>
+          <tr><td class="sym">Bonnet joint leak</td><td>Gasket damaged; bolts relaxed by thermal cycling</td><td>Retorque in a star pattern when cold, per procedure</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Before working on any valve: isolate, depressurise, drain and verify zero energy under lockout/tagout. Trapped pressure in the bonnet cavity of a closed gate valve is a real hazard. Never remove gland or bonnet bolts on a pressurised valve.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, bonnet, yoke</li>
+        <li><i style="background:#C9A227"></i>Trim: wedge, stem</li>
+        <li><i style="background:#8F7518"></i>Hard-faced seats</li>
+        <li><i style="background:#1B1D1F"></i>Packing and gasket</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+        <li><i style="background:#BCC3CA"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="90" viewBox="0 0 220 90" aria-label="Gate valve symbol">
+          <line x1="10" y1="60" x2="70" y2="60" stroke="currentColor" stroke-width="2"/><line x1="150" y1="60" x2="210" y2="60" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,44 L70,76 L150,44 L150,76 Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <line x1="110" y1="60" x2="110" y2="24" stroke="currentColor" stroke-width="1.4"/><line x1="94" y1="24" x2="126" y2="24" stroke="currentColor" stroke-width="2"/>
+          <text x="134" y="20" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">HV-01</text>
+        </svg>
+        <p>Two triangles point to point (the "bow tie") is the generic valve symbol, used for gate valves; the T on top is a handwheel. Normally open or closed status is marked NO / NC, and locked valves LO / LC.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The line is a 4 in water system with a fixed supply pressure and fixed downstream resistance. Flow area, discharge and resistance coefficients, friction, thermal-binding and pressure-locking magnitudes are illustrative, for teaching.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x,y,z);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="600" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>pts.map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>poly([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const cutY=(x0,x1,z0,z1)=>cut([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const vH=(r,z0,z1,cx)=>{cx=cx||0;return hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,28).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,28)));};
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,24).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,24)));
+const BR=C.brass,BRD='#8F7518',WATER='#3E86C9';
+const TRV=19,ZB0=-12,SL=80; // drawing travel, closed wedge bottom, stem length above wedge top
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<pattern id="hatchB" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(80,60,10,.35)" stroke-width=".8"/></pattern></defs>`;
+s+=poly([[-50,-30,-20],[52,-30,-20],[52,12,-20],[-50,12,-20]],`fill="currentColor" opacity=".035"`);
+// back halves
+s+=part(2,poly(xH(-40,-36,16),`fill="${C.steel}" ${ES}`)+poly(xH(36,40,16),`fill="${C.steel}" ${ES}`));
+s+=part(1,poly(xH(-36,36,10),`fill="${C.steel}" ${ES}`)+poly(vH(17,-18,20),`fill="${C.steel}" ${ES}`)+poly(vH(20,20,24),`fill="${C.steelD}" ${ES}`));
+s+=part(6,poly(vH(20,24,28),`fill="${C.steelD}" ${ES}`)+poly(vH(13,28,44),`fill="${C.steel}" ${ES}`)+poly(vH(7,44,53),`fill="${C.steel}" ${ES}`));
+s+=part(11,box(-12,-9,-3,0,53,82,[C.steelL,C.steel,'#B9C1C9'])+box(9,12,-3,0,53,82,[C.steelL,C.steel,'#B9C1C9'])+box(-12,12,-3,0,82,86,[C.steelL,C.steel,'#B9C1C9']));
+// cut face: outer section
+const OUT=[[-40,-16],[-36,-16],[-36,-10],[-16,-10],[-14,-15],[-10,-18],[10,-18],[14,-15],[16,-10],[36,-10],[36,-16],[40,-16],[40,16],[36,16],[36,10],[16,10],[17,20],[20,20],[20,28],[13,28],[13,44],[7,44],[7,53],[-7,53],[-7,44],[-13,44],[-13,28],[-20,28],[-20,20],[-17,20],[-16,10],[-36,10],[-36,16],[-40,16]];
+s+=part(1,cut(Y0(OUT)));
+// passages
+s+=part(14,rY(-40,40,-7,7,`fill="${WATER}"`)+rY(-9,9,-15,-7,`fill="#4F8FCC"`)+rY(-9,9,7,40,`fill="#6A9FD3"`));
+s+=`<g id="flow"></g>`;
+// gasket, studs
+s+=part(7,rY(-20,-13,23.6,24.4,`fill="#1B1D1F"`)+rY(13,20,23.6,24.4,`fill="#1B1D1F"`)+rY(-18.6,-17.4,18,30,`fill="${C.steelD}" ${ES}`)+rY(17.4,18.6,18,30,`fill="${C.steelD}" ${ES}`)+rY(-19.5,-16.5,30,31.5,`fill="${C.steelD}" ${ES}`)+rY(16.5,19.5,30,31.5,`fill="${C.steelD}" ${ES}`));
+// stem bore / stuffing box interior
+s+=part(9,rY(-5,-2,44,51.5,`fill="#1B1D1F"`)+rY(2,5,44,51.5,`fill="#1B1D1F"`)+[45.5,47.5,49.5].map(z=>`<path d="${path3([[-5,0,z],[-2,0,z]])} ${path3([[2,0,z],[5,0,z]])}" stroke="#555" stroke-width=".3"/>`).join(''));
+s+=part(8,rY(-4.2,-1.8,40,42,`fill="${BRD}" ${ES}`)+rY(1.8,4.2,40,42,`fill="${BRD}" ${ES}`));
+s+=part(1,rY(-2,2,42,44,`fill="#20262C"`));
+// seat rings
+s+=part(3,rY(-10.6,-8.4,7,10.5,`fill="${BRD}" ${ES}`)+rY(-10.6,-8.4,-10.5,-7,`fill="${BRD}" ${ES}`)+rY(8.4,10.6,7,10.5,`fill="${BRD}" ${ES}`)+rY(8.4,10.6,-10.5,-7,`fill="${BRD}" ${ES}`));
+s+=`<g id="wedge"></g><g id="stem"></g><g id="leak"></g>`;
+// gland and gland flange (static)
+s+=part(10,rY(-5,-2,51.5,55,`fill="${BR}" ${ES}`)+rY(2,5,51.5,55,`fill="${BR}" ${ES}`)+rY(-9.5,-5,54,56,`fill="${C.steelL}" ${ES}`)+rY(5,9.5,54,56,`fill="${C.steelL}" ${ES}`)+rY(-8,-7,50,58,`fill="${C.steelD}"`)+rY(7,8,50,58,`fill="${C.steelD}"`));
+// yoke cut faces
+s+=part(11,cutY(-12,-9,53,82)+cutY(9,12,53,82)+cutY(-12,-4,82,86)+cutY(4,12,82,86));
+s+=`<g id="nut"></g><g id="wheel"></g>`;
+s+=tYp(-30,0.1,-13,'4"  CL150  WCB',2.4,'#2a2f35','start');
+s+=`<g id="co"></g>`;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const PARTS=[
+{n:1,name:'Body',c:'#A3ADB7',side:'L',a:()=>[-14,0,-15],does:'Pressure-retaining casting or forging with a straight-through bore and a cavity for the gate.',fails:'Erosion and corrosion of the cavity; cracking from water hammer or freezing.',tip:'Body markings (class, material, size, flow arrow if any) are cast or stamped on the body. Check them before installation.',spec:'WCB carbon steel, CF8M stainless, ductile or cast iron; Class 150–2500.'},
+{n:2,name:'Flanged ends',c:'#A3ADB7',side:'L',a:()=>[-40,0,-12],does:'Bolt the valve into the pipe; face finish and gasket make the joint.',fails:'Damaged faces, wrong gasket or uneven bolt-up leak.',tip:'Raised-face flanges with spiral-wound gaskets are common; torque in a star pattern.',spec:'ASME B16.5 flanges; also butt-weld, socket-weld or threaded ends.'},
+{n:3,name:'Seat rings',c:'#8F7518',side:'R',a:()=>[10.6,0,-8.7],does:'Hard-faced rings the wedge seals against, one on each side of the gate.',fails:'Wire drawing from throttling, scratches from debris, erosion.',tip:'Seats can be renewable (threaded or welded in); lap them in the shop.',spec:'Stellite (CoCr) or 13 Cr hard-facing.'},
+{n:4,name:'Wedge (gate)',c:'#C9A227',side:'R',a:()=>[8.6,0,S.zb+12],does:'Tapered closure member that slides across the bore and wedges between the seats.',fails:'Thermal binding, galling, erosion, broken stem connection.',tip:'Flexible wedges accept seat distortion better than solid wedges.',spec:'Solid, flexible, split or parallel-slide.'},
+{n:5,name:'Stem',c:'#C9A227',side:'R',a:()=>[1.6,0,64],does:'Lifts and lowers the wedge; T-head connection at the bottom, acme thread at the top, backseat shoulder.',fails:'Bending from over-torque, scoring in the packing area, worn threads.',tip:'A bent stem shows as uneven handwheel effort and packing leaks.',spec:'13 Cr or 316 SS; acme thread.'},
+{n:6,name:'Bonnet',c:'#A3ADB7',side:'L',a:()=>[-13,0,36],does:'Closes the top of the body; houses the gate when open and carries the stuffing box.',fails:'Over-pressure from pressure locking; gasket leaks.',tip:'Pressure-seal bonnets (high-pressure steam) use line pressure to seal instead of bolts.',spec:'Bolted, pressure-seal or welded bonnet.'},
+{n:7,name:'Bonnet gasket and bolting',c:'#1B1D1F',side:'R',a:()=>[20,0,24],does:'Seals and clamps the body-bonnet joint.',fails:'Relaxes with thermal cycling; leaks.',tip:'Retorque only cold and depressurised, to the procedure.',spec:'Spiral-wound or ring-joint gasket; B7 studs and 2H nuts.'},
+{n:8,name:'Backseat',c:'#8F7518',side:'L',a:()=>[-4.2,0,41],does:'A seat in the bonnet that the stem shoulder closes against when fully open, isolating the packing.',fails:'Damaged backseat doesn\'t seal.',tip:'Backseat fully open, then come back a fraction of a turn in hot service so the stem isn\'t jammed by expansion (check site practice).',spec:'Hard-faced or 13 Cr.'},
+{n:9,name:'Packing',c:'#1B1D1F',side:'L',a:()=>[-5,0,48],does:'Rings of compressed packing seal around the moving stem.',fails:'Wears and leaks (fugitive emissions); over-tightened packing raises friction.',tip:'Low-emission packing sets are tested to API 622 / API 624.',spec:'Die-formed graphite with braided end rings, or PTFE.'},
+{n:10,name:'Gland and gland flange',c:'#C9A227',side:'R',a:()=>[9.5,0,55],does:'Compresses the packing via two gland bolts.',fails:'Cocked gland from uneven tightening; seized bolts.',tip:'Tighten both nuts the same small amount and check the gland stays square.',spec:'—'},
+{n:11,name:'Yoke',c:'#A3ADB7',side:'L',a:()=>[-12,0,70],does:'Frame that holds the yoke nut above the bonnet and keeps the stem threads outside the process (OS&Y).',fails:'Cracked yoke from over-torque.',tip:'Stem height in the yoke shows open or closed at a glance.',spec:'Integral with bonnet or bolted.'},
+{n:12,name:'Yoke nut (stem nut)',c:'#C9A227',side:'R',a:()=>[4,0,86],does:'Threaded bronze bushing turned by the handwheel; it drives the stem up or down.',fails:'Wears or strips; dry threads raise torque sharply.',tip:'Grease the stem threads and nut through the fitting regularly.',spec:'Aluminium bronze or Ni-resist.'},
+{n:13,name:'Handwheel',c:'#3A4148',side:'R',a:()=>[17,-5,89.5],does:'Turned by hand; counter-clockwise opens (standard).',fails:'Bent or missing wheel; using cheater bars damages the stem and nut.',tip:'If more than about 80–100 lbf rim force is needed, fit a gearbox or actuator.',spec:'Rim diameter sized for the torque.'},
+{n:14,name:'Bore and cavity (process)',c:'#3E86C9',side:'R',a:()=>[30,0,-3],does:'Full-bore straight passage: very low pressure drop when fully open. Cavity under and above the bore holds trapped fluid.',fails:'Liquid trapped in the cavity can pressure-lock the valve when heated.',tip:'Drain or vent the cavity during maintenance; some valves have a body drain.',spec:'Full bore; K about 0.1–0.2 fully open.'}
+];
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=1;
+function callouts(){const colX={L:-78,R:88};let co='';
+  for(const side of ['L','R']){
+    const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a())})).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+21,-110);prev=o.y;});
+    const over=list.length?list[list.length-1].y-36:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length&&list[0].y<-110){const n=list.length;list.forEach((o,i)=>o.y=-110+i*(146/(n-1)));}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.4"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.4"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.2px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// ---------- model (4 in water line) ----------
+const TURNS=13,TRAVEL_IN=4.25,LAP=0.15,D_IN=4.0,R_IN=2.0,ASEAT=Math.PI*2.15*2.15,ASTEM=Math.PI*0.5625*0.5625,KLINE=220,AP=0.0884,WR=6,SF=0.156;
+const segFrac=h=>{h=Math.max(0,Math.min(2*R_IN,h));const R=R_IN;if(h<=0)return 0;const A=R*R*Math.acos((R-h)/R)-(R-h)*Math.sqrt(Math.max(0,2*R*h-h*h));return A/(Math.PI*R*R);};
+function hydraulics(turns,p1,c){const tr=turns/TURNS*TRAVEL_IN,a=segFrac(tr-LAP);
+  if(a<=0){const leak=c.seat?2.0*Math.sqrt(p1/150):0;return {a:0,tr,Q:leak,dPv:p1,v:0,vg:leak>0?60*Math.sqrt(p1/150):0,Kv:Infinity};}
+  const Cc=0.62+0.38*Math.pow(a,3),Kv=Math.pow(1/(Cc*a)-1,2)+0.12,KL=(p1/0.433)*2*32.174/100-0.12;
+  const v=Math.sqrt(p1/0.433*2*32.174/(KL+Kv)),Q=v*AP*448.8,dPv=Kv*v*v/(2*32.174)*0.433;
+  return {a,tr,Q,dPv,v,vg:v/(Cc*a),Kv};}
+function rimForce(h,p1,c,opening){
+  const nearSeat=h.a<0.03;const dp=nearSeat?p1:h.dPv;
+  let seatF=0.3*dp*ASEAT,pk=c.pack?150:400,piston=p1*ASTEM;
+  let extra=0,pc=p1;
+  if(nearSeat&&c.bind)extra+=5000;
+  if(nearSeat&&c.lock){pc=p1+50*60;seatF=0.3*(pc-0)*ASEAT*2*0.5+0.3*p1*ASEAT*0.5;}
+  const thrust=Math.max(0,seatF+pk+extra+(opening?-piston:piston));
+  return {F:Math.max(4,thrust*SF/WR),thrust,pc};}
+const cfg=()=>({turns:+$('turns').value,p1:+$('p1').value,bind:$('bind').checked,lock:$('lockc').checked,seat:$('seat').checked,pack:$('pack').checked});
+const S={tv:13,zb:ZB0+TRV,ang:0,ph:0};
+function chart(c){
+  const x0=48,x1=540,y0=12,y1=180,X=t=>x0+t/TURNS*(x1-x0),Qmax=hydraulics(TURNS,c.p1,c).Q*1.05,Y=q=>y1-q/Qmax*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let k=0;k<=4;k++){const q=Qmax/1.05*k/4;g+=`<line x1="${x0}" y1="${Y(q)}" x2="${x1}" y2="${Y(q)}" stroke="currentColor" opacity=".08"/><text x="${x0-4}" y="${Y(q)+3}" text-anchor="end">${q.toFixed(0)}</text>`;}
+  for(let t=0;t<=13;t++)g+=`<text x="${X(t)}" y="${y1+12}" text-anchor="middle">${t}</text>`;
+  g+=`<text x="${x1}" y="${y1+24}" text-anchor="end" opacity=".7">handwheel turns from closed</text><text x="${x0}" y="${y0-2}" opacity=".7">gpm</text>`;
+  let d='',dl='';for(let t=0;t<=TURNS;t+=0.1){const h=hydraulics(t,c.p1,{});d+=(t?'L':'M')+X(t).toFixed(1)+','+Y(h.Q).toFixed(1);dl+=(t?'L':'M')+X(t).toFixed(1)+','+Y(t/TURNS*Qmax/1.05).toFixed(1);}
+  g+=`<path d="${dl}" fill="none" stroke="currentColor" stroke-dasharray="4 3" opacity=".35"/>`;
+  g+=`<path d="${d}" fill="none" stroke="#3E86C9" stroke-width="2.4"/>`;
+  const h=hydraulics(c.turns,c.p1,c);g+=`<circle cx="${X(c.turns)}" cy="${Y(h.Q)}" r="4.5" fill="#B4235A" stroke="#fff"/>`;
+  const q25=hydraulics(TURNS*0.25,c.p1,{}).Q/hydraulics(TURNS,c.p1,{}).Q*100;
+  g+=`<text x="${X(5)}" y="${Y(Qmax*0.35)}" fill="#3E86C9">the first quarter of the travel gives ${q25.toFixed(0)} % of full flow</text>`;
+  g+=`<text x="${X(9.5)}" y="${Y(Qmax*0.62)}" opacity=".6">dashed: linear (for comparison)</text>`;
+  $('chart').innerHTML=g+'</g>';
+}
+let last=performance.now(),uiT=-1;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ts){const c=cfg();const dt=Math.max(0,Math.min(0.1,(ts-last)/1000));last=ts;
+  const prev=S.tv;const rate=RM?100:4;S.tv+=Math.max(-rate*dt,Math.min(rate*dt,c.turns-S.tv));S.ang+=(S.tv-prev)*360;
+  S.zb=ZB0+S.tv/TURNS*TRV;draw(c,dt,Math.abs(S.tv-prev)>1e-4);if(performance.now()-uiT>250){uiT=performance.now();ui(c);}requestAnimationFrame(frame);}
+let lastCo=-1;
+function draw(c,dt,moved){
+  const zb=S.zb,zt=zb+20,h=hydraulics(S.tv,c.p1,c);
+  // wedge (tapered) with T-slot
+  const W=[[-7.6,zb],[7.6,zb],[8.6,zt],[2.6,zt],[2.6,zt-3],[-2.6,zt-3],[-2.6,zt],[-8.6,zt]];
+  $('wedge').innerHTML=part(4,poly(Y0(W),`fill="${BR}" ${ES}`)+poly(Y0(W),`fill="url(#hatchB)"`)+(c.seat?`<path d="${path3([[7.6,0,zb+3],[8.0,0,zb+6]])}" stroke="#5a3d10" stroke-width=".6"/>`:''));
+  // stem with T-head and threads
+  const st=zt-3+SL;let sh=rY(-1.6,1.6,zt-3,st,`fill="${BR}" ${ES}`)+rY(-2.4,2.4,zt-3,zt-1.4,`fill="${BR}" ${ES}`)+rY(-2.6,2.6,zt+20.5,zt+22,`fill="${BRD}" ${ES}`);
+  for(let z=Math.max(zt+30,56);z<st-1;z+=1.4)sh+=`<path d="${path3([[-1.6,0,z],[1.6,0,z+0.7]])}" stroke="#7a6014" stroke-width=".35"/>`;
+  sh+=poly(arc(a=>[1.6*Math.cos(a),1.6*Math.sin(a),st],0,360,14),`fill="${C.brassL}" ${ES}`);
+  $('stem').innerHTML=part(5,sh);
+  // yoke nut and handwheel
+  $('nut').innerHTML=part(12,rY(-4,-1.6,82,90,`fill="${BR}" ${ES}`)+rY(1.6,4,82,90,`fill="${BR}" ${ES}`));
+  let w='';const zr=89.5,Rw=17,ang=S.ang*Math.PI/180;
+  const ring=(r)=>arc(a=>[r*Math.cos(a),r*Math.sin(a),zr],0,360,40);
+  w+=poly(ring(Rw+1.4),`fill="#3A4148" ${ES}`)+poly(ring(Rw-1.4),`fill="var(--panel, #fff)" opacity="0"`);
+  const inner=ring(Rw-1.4);w+=poly(inner,`fill="#F4F6F8" opacity=".0"`);
+  // draw ring as thick ellipse stroke
+  w=`<path d="${path3(ring(Rw))}Z" fill="none" stroke="#2a2f35" stroke-width="3.6"/><path d="${path3(ring(Rw))}Z" fill="none" stroke="#5B6670" stroke-width="2.4"/>`;
+  for(let k=0;k<3;k++){const a=ang+k*2*Math.PI/3;w+=`<path d="${path3([[0,0,zr],[Rw*Math.cos(a),Rw*Math.sin(a),zr]])}" stroke="#2a2f35" stroke-width="2.4"/><path d="${path3([[0,0,zr],[Rw*Math.cos(a),Rw*Math.sin(a),zr]])}" stroke="#5B6670" stroke-width="1.4"/>`;}
+  w+=poly(arc(a=>[4.5*Math.cos(a),4.5*Math.sin(a),zr+0.8],0,360,16),`fill="#5B6670" ${ES}`);
+  $('wheel').innerHTML=part(13,w);
+  // flow particles squeezing under the wedge
+  if(!RM)S.ph=(S.ph+dt*Math.min(3,h.v*0.12+(h.a>0?0:0)))%1;
+  let f='';if(h.Q>0.5){const n=24;for(let k=0;k<n;k++){const u=(S.ph+k/n)%1,x=-40+u*80,z0=-6+((k*37)%12);
+      const open=Math.max(-6,Math.min(6,zb-0.8));const near=Math.max(0,1-Math.abs(x)/14);const z=z0>open?z0+(open-z0)*near:z0;
+      if(Math.abs(x)<9&&z>zb)continue;const q=P(x,0,z);f+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r=".8" fill="#fff" opacity=".8"/>`;}}
+  $('flow').innerHTML=part(14,f);
+  // packing leak droplets
+  let lk='';if(c.pack&&S.tv<TURNS-0.01&&!RM){for(let k=0;k<3;k++){const u=((performance.now()/1200)+k/3)%1;const q=P(5.6,0,55-u*8);lk+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${(0.9*(1-u*0.5)).toFixed(2)}" fill="#6FA7DA"/>`;}}
+  $('leak').innerHTML=lk;
+  if(moved||lastCo<0){if(performance.now()-lastCo>120){lastCo=performance.now();callouts();}}
+}
+function ui(c){
+  const h=hydraulics(c.turns,c.p1,c);const opening=true;const rf=rimForce(h,c.p1,c,true);
+  $('turnsV').textContent=c.turns.toFixed(2)+' turns';$('p1V').textContent=c.p1+' psig';
+  $('roT').textContent=h.tr.toFixed(2)+' in · '+(h.a*100).toFixed(0)+' %';
+  $('roF').textContent=h.Q.toFixed(h.Q<10?1:0)+' gpm · '+(h.a>0?h.dPv.toFixed(h.dPv<1?2:0):c.p1.toFixed(0))+' psi';
+  $('roV').textContent=h.vg>0?h.vg.toFixed(0)+' ft/s':'—';
+  $('roR').textContent=rf.F.toFixed(0)+' lbf';
+  chart(c);
+  const n=[];let cls='ok';const atBack=c.turns>=TURNS-0.01;
+  if(h.a<=0){n.push(`Closed: full ${c.p1} psi across the wedge.`);if(c.seat){cls='warn';n.push(`But it passes about ${h.Q.toFixed(1)} gpm through the wire-drawn seat, as a fast jet that erodes the damage further. Isolate upstream and repair.`);}}
+  else if(h.a>=0.999)n.push(`Fully open: full bore, flow ${h.Q.toFixed(0)} gpm, only ${h.dPv.toFixed(2)} psi across the valve.`);
+  else{n.push(`Partly open: ${(h.a*100).toFixed(0)} % of the bore uncovered, flow ${h.Q.toFixed(0)} gpm (${(h.Q/hydraulics(TURNS,c.p1,{}).Q*100).toFixed(0)} % of full).`);
+    if(h.vg>30){cls='warn';n.push(`Liquid jets under the wedge at about ${h.vg.toFixed(0)} ft/s: this is wire-drawing territory. Don't throttle with a gate valve.`);}
+    if(h.a<0.6)n.push('The wedge is held only at its guides here and can vibrate in the flow.');}
+  if(rf.F>100){cls='warn';n.push(`Opening takes about ${rf.F.toFixed(0)} lbf on the rim (${rf.thrust.toFixed(0)} lbf stem thrust): beyond what a person should apply.`+(c.lock&&h.a<0.03?` Liquid trapped in the bonnet has been heated 50 °F and pushed cavity pressure to about ${rf.pc.toFixed(0)} psi, jamming both seats. That's pressure locking: relieve the cavity, don't force it.`:'')+(c.bind&&h.a<0.03?' The solid wedge was closed hot; the body shrank onto it as it cooled (thermal binding).':'')+' Use a bypass to equalise, a gearbox or an actuator, never a cheater bar.');}
+  else if(h.a<0.03)n.push(`Unseating takes about ${rf.F.toFixed(0)} lbf on the rim.`);
+  if(c.lock&&h.a>=0.03)n.push('Pressure locking only matters when the valve is closed with liquid trapped in the bonnet.');
+  if(c.bind&&h.a>=0.03)n.push('Thermal binding only bites at the seat; once unseated the wedge moves freely.');
+  if(c.pack){if(atBack)n.push('Stem shoulder is on the backseat: the packing is isolated from the process and the leak stops.');else{cls='warn';n.push('Stem leaking past worn packing. Tighten the gland evenly, or backseat and repack per site rules.');}}
+  $('status').className='status '+cls;$('status').textContent=n.join(' ');
+}
+$('close').addEventListener('click',()=>{$('turns').value=0;});
+$('crack').addEventListener('click',()=>{$('turns').value=1;});
+$('open').addEventListener('click',()=>{$('turns').value=13;});
+requestAnimationFrame(frame);
+select(1,false);
+})();
+</script>
+</body>
+</html>

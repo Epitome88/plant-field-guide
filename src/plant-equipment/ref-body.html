@@ -1,0 +1,158 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Fans and HVAC · Page 33</div>
+    <h1>Refrigeration Cycle</h1>
+    <p class="lede">An air-conditioning system on R-134a: compressor, air-cooled condenser, receiver, filter-drier, sight glass, thermostatic expansion valve and evaporator coil. The refrigerant boils in the evaporator, picking up heat, and condenses in the condenser, giving it away. Read it the way a tech does, from suction and head pressure, superheat and subcooling, and watch the cycle move on a pressure-enthalpy chart. Then add the faults: low or high charge, dirty coils, a dead fan, a failed TXV bulb, a plugged drier, air in the system and worn compressor valves.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#ph">P-h diagram</a><a href="#sh">Superheat and subcooling</a><a href="#diag">Diagnosis table</a><a href="#std">Standards</a><a href="#safety">Safety</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Refrigeration system drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -60 192 120" role="img" aria-label="Isometric layout of a vapour-compression system: scroll compressor with a cutaway window, air-cooled condenser coil with fan, receiver cut to show liquid, filter-drier, sight glass, thermostatic expansion valve with sensing bulb and equaliser, evaporator coil with blower, and a manifold gauge set. Pipes are coloured by refrigerant state: hot gas, liquid, two-phase and suction vapour."></svg>
+      </div>
+      <div class="controls">
+        <label for="ta">Outdoor (condenser) air</label>
+        <div class="ctl-row"><input id="ta" type="range" min="60" max="115" step="1" value="95"><b class="result" id="taV">—</b></div>
+        <label for="tr">Return air to the evaporator (load)</label>
+        <div class="ctl-row"><input id="tr" type="range" min="65" max="90" step="1" value="75"><b class="result" id="trV">—</b></div>
+        <label for="ch">Refrigerant charge</label>
+        <div class="ctl-row"><input id="ch" type="range" min="50" max="130" step="5" value="100"><b class="result" id="chV">—</b></div>
+        <label for="sp">TXV superheat setting</label>
+        <div class="ctl-row"><input id="sp" type="range" min="4" max="20" step="1" value="10"><b class="result" id="spV">—</b></div>
+        <div class="cfg">
+          <label for="dc"><input id="dc" type="checkbox"> Dirty condenser coil</label>
+          <label for="cf"><input id="cf" type="checkbox"> Condenser fan failed</label>
+          <label for="lo"><input id="lo" type="checkbox"> Low evaporator airflow (dirty filter, ice)</label>
+          <label for="bl"><input id="bl" type="checkbox"> TXV bulb lost its charge</label>
+          <label for="lb"><input id="lb" type="checkbox"> TXV bulb loose (reads warm)</label>
+          <label for="rd"><input id="rd" type="checkbox"> Filter-drier restricted</label>
+          <label for="nc"><input id="nc" type="checkbox"> Air (non-condensables)</label>
+          <label for="cv"><input id="cv" type="checkbox"> Compressor valves leaking</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Suction psig · sat °F</span><b id="roS">—</b></div>
+          <div class="ro"><span>Head psig · sat °F</span><b id="roH">—</b></div>
+          <div class="ro"><span>Superheat · subcooling</span><b id="roX">—</b></div>
+          <div class="ro"><span>Capacity · COP · amps</span><b id="roC">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 260" width="100%" role="img" aria-label="Pressure-enthalpy diagram for R-134a with the saturation dome, the current cycle (compression, condensing, expansion, evaporating) and the normal cycle for comparison"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Compress.</b> The <button class="ref" data-p="1" type="button">compressor</button> raises low-pressure vapour to high pressure and temperature (1 → 2).</p></li>
+        <li><p><b>Condense.</b> In the <button class="ref" data-p="2" type="button">condenser</button> the hot gas gives up heat to outdoor air, condenses and subcools (2 → 3).</p></li>
+        <li><p><b>Expand.</b> The <button class="ref" data-p="7" type="button">TXV</button> drops the pressure; some liquid flashes and the mixture gets cold (3 → 4).</p></li>
+        <li><p><b>Evaporate.</b> In the <button class="ref" data-p="9" type="button">evaporator</button> the refrigerant boils, absorbing heat from the air, then superheats a little (4 → 1).</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="ph">
+      <h2>Reading the P-h diagram</h2>
+      <ul class="tight">
+        <li>Inside the dome, refrigerant is a liquid-vapour mix at the saturation temperature for its pressure.</li>
+        <li>The width of the evaporator line (4 → 1) is the <b>refrigeration effect</b> per pound. The compressor line (1 → 2) is the <b>work</b>.</li>
+        <li>COP = refrigeration effect ÷ work. Higher head pressure or lower suction pressure both make it worse.</li>
+        <li>Point 3 to the left of the dome means subcooled liquid; point 1 to the right means superheated vapour.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="sh">
+      <h2>Superheat and subcooling</h2>
+      <ul class="tight">
+        <li><b>Superheat</b> = suction line temperature at the bulb − saturation temperature from suction pressure. A TXV holds it near its setting (typically 8–12 °F).</li>
+        <li><b>Subcooling</b> = saturation temperature from head pressure − liquid line temperature. On TXV systems it's the charging check (typically 8–14 °F).</li>
+        <li>Low superheat risks liquid floodback to the compressor; high superheat means a starved evaporator and a hot compressor.</li>
+        <li>Bubbles in the sight glass mean flash gas: low charge or a restriction upstream.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="diag">
+      <h2>Diagnosis table (TXV system)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Problem</th><th>Suction</th><th>Head</th><th>Superheat</th><th>Subcooling</th><th>Clue</th></tr></thead>
+        <tbody>
+          <tr><td>Low charge</td><td>Low</td><td>Low</td><td>High</td><td>Low</td><td>Bubbles in sight glass</td></tr>
+          <tr><td>Overcharge</td><td>Normal / high</td><td>High</td><td>Normal</td><td>High</td><td>Liquid backed up in condenser</td></tr>
+          <tr><td>Dirty condenser / fan out</td><td>High</td><td>Very high</td><td>Normal</td><td>Normal</td><td>Hot air off coil, high amps</td></tr>
+          <tr><td>Low evaporator airflow</td><td>Low</td><td>Low</td><td>Low</td><td>Normal</td><td>Iced coil, cold suction line</td></tr>
+          <tr><td>TXV starving (bulb lost charge)</td><td>Low</td><td>Low / normal</td><td>Very high</td><td>High</td><td>Frost at the TXV outlet only</td></tr>
+          <tr><td>TXV overfeeding (loose bulb)</td><td>High</td><td>Normal</td><td>Very low</td><td>Low / normal</td><td>Sweating or frosting compressor</td></tr>
+          <tr><td>Restricted drier</td><td>Low</td><td>Normal</td><td>High</td><td>High (before drier)</td><td>Temperature drop across the drier</td></tr>
+          <tr><td>Non-condensables</td><td>Normal</td><td>High</td><td>Normal</td><td>High</td><td>Head pressure above saturation for the liquid temperature</td></tr>
+          <tr><td>Leaking compressor valves</td><td>High</td><td>Low</td><td>Normal</td><td>Normal</td><td>Low amps, poor capacity</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>EPA Section 608 (40 CFR 82 F)</td><td>Technician certification, recovery, leak repair</td></tr>
+          <tr><td>ASHRAE 15</td><td>Safety standard for refrigeration systems</td></tr>
+          <tr><td>ASHRAE 34</td><td>Refrigerant designation and safety class</td></tr>
+          <tr><td>AHRI 210/240, 340/360</td><td>Rating unitary equipment</td></tr>
+          <tr><td>ASME B31.5</td><td>Refrigeration piping</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="safety">
+      <h2>Safety</h2>
+      <p class="warnbox">Only EPA 608-certified technicians may open the refrigerant circuit; never vent refrigerant. Liquid refrigerant causes frostbite: wear gloves and safety glasses when connecting hoses. Discharge lines run hot (200 °F or more). In machinery rooms, refrigerant displaces oxygen; ASHRAE 15 requires detectors and ventilation. Never pressurise with oxygen, and use a regulator on nitrogen. Lock out the unit before opening panels: condenser fans can start without warning.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#E0533A"></i>Hot gas (discharge)</li>
+        <li><i style="background:#E08A2A"></i>Liquid line</li>
+        <li><i style="background:#9FC7E8"></i>Two-phase (after TXV)</li>
+        <li><i style="background:#3E86C9"></i>Suction vapour</li>
+        <li><i style="background:#E8EEF3"></i>Frost / ice</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="90" viewBox="0 0 220 90" aria-label="Refrigeration symbols">
+          <g stroke="currentColor" stroke-width="2" fill="none"><circle cx="30" cy="45" r="18"/><path d="M18 33 L42 57 M18 57 L42 33"/><path d="M80 30 l12 30 l12 -30 z"/><path d="M92 45 h20"/><path d="M140 25 q8 10 0 20 q-8 10 0 20 q8 10 0 20"/><rect x="170" y="30" width="36" height="30"/></g>
+          <g font-size="9" fill="currentColor" text-anchor="middle"><text x="30" y="82">compressor</text><text x="96" y="82">TXV</text><text x="140" y="14">coil</text><text x="188" y="82">receiver</text></g>
+        </svg>
+        <p>Refrigeration schematics use a circle with an X or a triangle for the compressor, a valve with a bulb line for the TXV, zig-zag coils for the evaporator and condenser, and a capsule for the receiver.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 3-ton R-134a system; normal at 95 °F outdoor and 75 °F return air: 40 °F evaporating, 120 °F condensing, 10 °F superheat, 10 °F subcooling. Figures are illustrative.</p>
+</div>

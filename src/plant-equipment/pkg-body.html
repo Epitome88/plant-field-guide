@@ -1,0 +1,131 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Plant scenarios · Page 65</div>
+    <h1>Whole-Plant Troubleshooting: The Packaging Line</h1>
+    <p class="lede">A bottling line: filler, capper, labeler, check-weigher, accumulation table and case packer, run by a PLC with photo-eyes and VFDs. Packaging problems rarely shout: the line stops a few times an hour, rejects creep up, the filler waits. Use the stop log, the reject data, a torque tester and test weights to find what's really costing output.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How to approach it</a><a href="#map">Symptom map</a><a href="#numbers">Normal numbers</a><a href="#trouble">Common traps</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Packaging line">
+      <div class="figure">
+        <svg id="rig" viewBox="-86 -60 172 108" role="img" aria-label="Isometric view of a bottling line: rotary filler, capper with its air filter-regulator, labeler with photo-eye, check-weigher with reject pusher and bin, accumulation table, case packer, the conveyors with their VFDs, and the line HMI."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New shift (new fault)</button>
+          <span class="note" id="call"></span>
+        </div>
+        <div class="cfg" id="checks"></div>
+        <div class="cfg">
+          <label for="dg">Repair</label>
+          <select id="dg"></select>
+          <button class="btn" type="button" id="bFix">Do it</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Output</span><b id="roP">—</b></div>
+          <div class="ro"><span>OEE</span><b id="roD">—</b></div>
+          <div class="ro"><span>Checks</span><b id="roC">—</b></div>
+          <div class="ro"><span>Off-spec time</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 400" width="100%" role="img" aria-label="Line HMI: trends of output, rejects, stops per hour, accumulation and OEE, active alarms, and your field log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How to approach it</h2>
+      <ol class="steps">
+        <li><p><b>Where is the loss?</b> OEE splits it into availability (stops), performance (speed) and quality (rejects). Look at which one dropped.</p></li>
+        <li><p><b>Find the constraint</b>: on a line, the machine that's blocked downstream or starved upstream tells you where to look. A full accumulation table means the problem is after it.</p></li>
+        <li><p><b>Read the stop log</b> by machine and cause before you go to the floor.</p></li>
+        <li><p><b>Prove rejects</b>: weigh rejected product on a lab scale, and check the reject log by filling valve or head.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="map">
+      <h2>Symptom map</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Look at</th></tr></thead>
+        <tbody>
+          <tr><td>Loose caps, leakers</td><td>Cap torque, capper air pressure, chucks</td></tr>
+          <tr><td>Short, frequent stops at one machine</td><td>Its sensors: photo-eyes, proximity switches</td></tr>
+          <tr><td>Filler blocked, accumulation full</td><td>Downstream speed, case packer, conveyor VFDs</td></tr>
+          <tr><td>Bottles tipping, jams</td><td>Guide rails, chain wear, transfers</td></tr>
+          <tr><td>High rejects but product looks fine</td><td>Check-weigher calibration</td></tr>
+          <tr><td>Low-weight rejects</td><td>Reject log by filling valve</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="numbers">
+      <h2>Normal numbers on this line</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Point</th><th>Normal</th></tr></thead>
+        <tbody>
+          <tr><td>Rated speed</td><td>200 bottles/min (filler is the pacing machine)</td></tr>
+          <tr><td>OEE</td><td>About 80 %</td></tr>
+          <tr><td>Rejects</td><td>Under 1 %</td></tr>
+          <tr><td>Minor stops</td><td>2–3 an hour</td></tr>
+          <tr><td>Cap torque</td><td>16–20 in·lb removal</td></tr>
+          <tr><td>Capper air</td><td>80 psi</td></tr>
+          <tr><td>Accumulation table</td><td>30–50 % full</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">OEE = availability × performance × quality. Downstream conveyors run 10–20 % faster than the filler so product never backs up.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common traps</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Trap</th><th>Why it fails</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Slowing the line down</td><td>Fewer stops but less output: OEE falls and the cause stays</td></tr>
+          <tr><td class="sym">Bypassing a check-weigher or vision system</td><td>Bad product ships; QA must approve any bypass</td></tr>
+          <tr><td class="sym">Changing PLC hardware first</td><td>Intermittent stops are almost always sensors, mechanics or settings</td></tr>
+          <tr><td class="sym">Adjusting the reject limit</td><td>Hides a filling or calibration problem</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Packaging machines have many pinch points and stored energy (air, servos, springs). Clear jams with the machine stopped and locked out as the plant requires; never reach past a guard into a running machine.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#3E86C9"></i>Bottles</li>
+        <li><i style="background:#C8362A"></i>Rejected, tipped or fault indication</li>
+        <li><i style="background:#2F9E5B"></i>Photo-eye seeing product</li>
+        <li><i style="background:#C9A227"></i>Caps</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model with simplified behavior. One fault per shift.</p>
+</div>

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overhead Cranes and Forklifts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<style>select{font:inherit;font-family:var(--mono);font-size:15px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Working safely · Page 71</div>
+    <h1>Overhead Cranes and Forklifts</h1>
+    <p class="lede">An overhead crane and a forklift both lift loads you can't hold, so most of the skill is deciding before you lift. Do the pre-shift check on a bridge crane and decide whether it's fit to use. Then work out what a forklift can really carry when the load sticks out past the 24 in load center on its data plate.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#crane">Overhead crane</a><a href="#pre">Pre-shift check</a><a href="#fork">Forklift capacity</a><a href="#drive">Driving and stability</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Crane bay with forklift">
+      <div class="figure">
+        <svg id="rig" viewBox="-74 -82 148 116" role="img" aria-label="Isometric view of a crane bay: runway beams on columns, a bridge girder spanning them, a trolley and hoist with wire rope down to a hook block and a load on a skid, a pendant control hanging from the trolley, and a forklift on the floor with its mast, forks and a load whose center sits a set distance out from the fork face."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Task</span>
+          <div class="seg" role="group" aria-label="Task"><button type="button" data-md="crane" aria-pressed="true">Pre-shift crane check</button><button type="button" data-md="fork" aria-pressed="false">Forklift capacity</button></div>
+          <button class="btn" type="button" id="bNew">Next</button>
+        </div>
+        <div class="note" id="job" style="font-size:15px"></div>
+        <div class="stack" id="cCrane">
+          <div class="cfg" id="ckBtns"></div>
+          <ol class="note" id="log" style="margin:0;padding-left:1.3em"></ol>
+          <div class="cfg"><button class="btn pri" type="button" id="bGo">OK to use</button><button class="btn" type="button" id="bTag">Tag it out</button></div>
+        </div>
+        <div class="stack" id="cFork" hidden>
+          <div class="cfg"><label for="fk">Forklift</label><select id="fk"><option value="3000">3,000 lb at 24 in</option><option value="5000" selected>5,000 lb at 24 in</option><option value="8000">8,000 lb at 24 in</option></select></div>
+          <div class="cfg"><button class="btn pri" type="button" id="bLift">Lift it</button><button class="btn" type="button" id="bNo">Too heavy for this truck</button></div>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span id="roL1">Checks</span><b id="ro1">—</b></div>
+          <div class="ro"><span id="roL2">Load</span><b id="ro2">—</b></div>
+          <div class="ro"><span>Last call</span><b id="ro3">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">0 / 0</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 200" width="100%" role="img" aria-label="Pre-shift checklist with removal limits, or forklift side view with the load center, front axle and capacity worked out"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="crane">
+      <h2>Overhead crane</h2>
+      <ul class="tight">
+        <li>The <b>bridge</b> runs along the runway; the <b>trolley</b> runs across the bridge; the <b>hoist</b> lifts. Rated capacity is marked on both sides of the bridge and on the hoist block.</li>
+        <li>Center the hook over the load's center of gravity before you lift. Side pulls and drags are not allowed: the rope jumps the drum grooves.</li>
+        <li>Lift a few inches and stop: check the brake holds and the load is level (rigging, page 50).</li>
+        <li>Never carry a load over people. Sound the warning; use tag lines; land it on blocking.</li>
+        <li>One person gives signals, using the standard hand signals. Anyone may give STOP.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="pre">
+      <h2>Pre-shift check</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Check</th><th>Take it out of service if</th></tr></thead>
+        <tbody>
+          <tr><td>Upper limit switch</td><td>Hook doesn't stop when raised slowly (test with no load)</td></tr>
+          <tr><td>Hook</td><td>Throat opened over 5% (max 1/4 in), twisted over 10°, cracks, latch missing or broken</td></tr>
+          <tr><td>Wire rope</td><td>12 broken wires in one lay, or 4 in one strand in one lay; kinks, birdcaging, crushing</td></tr>
+          <tr><td>Pendant</td><td>Buttons stick or are unmarked; stop button doesn't kill power</td></tr>
+          <tr><td>Brakes</td><td>Load drifts after you let go</td></tr>
+          <tr><td>Chain (chain hoists)</td><td>Stretch, gouges, twisted links</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Simplified from ASME B30.2 and B30.10. Periodic inspections by a qualified person are also required and recorded.</p>
+    </section>
+
+    <section class="card stack" id="fork">
+      <h2>Forklift capacity</h2>
+      <ul class="tight">
+        <li>The <b>data plate</b> gives capacity at a <b>load center</b>, usually 24 in: the distance from the fork face to the load's center of gravity.</li>
+        <li>A longer load puts its center farther out. The truck tips about the front axle, so capacity drops roughly as the moments: capacity × (24 + A) ÷ (actual load center + A), where A is axle center to fork face.</li>
+        <li>Attachments (side shifters, clamps) and high lift heights reduce capacity further: the plate shows them.</li>
+        <li>Never add counterweight or people to the back to lift more.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="drive">
+      <h2>Driving and stability</h2>
+      <ul class="tight">
+        <li>The <b>stability triangle</b> runs between the front wheels and the rear axle pivot. Tip-over happens when the combined center of gravity leaves it: turning fast, raised loads, slopes.</li>
+        <li>Travel with forks 4–6 in up and tilted back. Look in the direction of travel; go backward if the load blocks your view.</li>
+        <li>On ramps keep the load uphill. Wear the seat belt; if it tips, stay in, brace and lean away.</li>
+        <li>Operators must be trained and evaluated, with re-evaluation at least every 3 years.</li>
+        <li>Daily pre-use check: forks, chains, mast, hydraulics, tires, horn, brakes, lights, seat belt.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>OSHA 1910.179</td><td>Overhead and gantry cranes</td></tr>
+          <tr><td>ASME B30.2 / B30.10 / B30.16</td><td>Overhead cranes; hooks; overhead hoists</td></tr>
+          <tr><td>OSHA 1910.178</td><td>Powered industrial trucks (forklifts)</td></tr>
+          <tr><td>ANSI/ITSDF B56.1</td><td>Safety standard for low and high lift trucks</td></tr>
+          <tr><td>ANSI A92 / OSHA 1910.67</td><td>Aerial work platforms and scissor lifts</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Using the upper limit switch as a normal stop</td><td>It wears and one day doesn't trip: two-blocking breaks the rope</td><td>Stop with the button; test the limit once a shift</td></tr>
+          <tr><td class="sym">Side pulling a load into place</td><td>Rope jumps the drum, load swings</td><td>Move the bridge and trolley over the load</td></tr>
+          <tr><td class="sym">Lifting a long load "because it's under 5,000 lb"</td><td>Rear wheels lift; truck tips forward</td><td>Work out capacity at the real load center</td></tr>
+          <tr><td class="sym">Turning with a raised load</td><td>Lateral tip-over</td><td>Lower it, then turn slowly</td></tr>
+          <tr><td class="sym">Riding the forks or the hook</td><td>Falls, crushing</td><td>Use a man lift or work platform</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Capacities here are worked examples. The truck's data plate and the crane's rated load govern, including attachments and lift height.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#E2C25A"></i>Crane and hook (safety yellow)</li>
+        <li><i style="background:#C8362A"></i>Out of service or load center</li>
+        <li><i style="background:#3D6A99"></i>Load</li>
+        <li><i style="background:#5B6670"></i>Structure</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model. Only trained and authorized operators may run cranes and forklifts.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=2.35;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+initSvg(null);
+CO={L:-64,R:66,top:-74,bot:30,gap:10.5};
+const S={md:'crane',f:null,res:{},score:0,n:0,msg:'',ph:0,hz:6,done:false,load:null,lift:0};
+const BX=-5,RZ=15,AX=16/12;
+const CKS=[['limit','Test the upper limit (no load)'],['hook','Look at the hook and latch'],['throat','Gauge the hook throat'],['rope','Run out the rope and look'],['pend','Try every pendant button'],['brake','Lift 2 in and hold'],['tag','Read the load tag']];
+const FAULTS=['none','none','limit','latch','throat','rope','pend','brake','tag'];
+PARTS=[
+{n:1,name:'Runway and columns',c:'#5B6670',a:()=>[8,-6,RZ-1],does:'Rails the bridge wheels run on, carried by the building columns.',fails:'Misaligned rails make the bridge skew and wear wheel flanges.',tip:'Bridge bumpers and end stops at each end.',spec:'—'},
+{n:2,name:'Bridge girder',c:'#E2C25A',a:()=>[BX,-3,RZ+0.8],does:'Spans the bay and carries the trolley. Rated capacity is marked on both sides.',fails:'Overloaded: the girder deflects and the rating is no longer trusted.',tip:'Read the capacity on the bridge before every unusual lift.',spec:'Rated 5 ton (10,000 lb).'},
+{n:3,name:'Trolley and hoist',c:'#C9A227',a:()=>[BX,1.6,RZ+0.4],does:'Runs across the bridge; the hoist drum winds the wire rope.',fails:'Two-blocking: the hook block hits the drum and parts the rope if the upper limit fails.',tip:'Test the upper limit slowly, once a shift, with no load.',spec:'Hoist speed 20 ft/min.'},
+{n:4,name:'Wire rope',c:'#8E99A4',a:()=>[BX,0,(RZ+S.hz)/2],does:'Reeved through the hook block sheaves, so each part carries a share of the load.',fails:'Broken wires, kinks, birdcaging, crushing on the drum.',tip:'Look hardest at the drum end and around the sheaves.',spec:'Remove: 12 broken wires in one lay or 4 in one strand.'},
+{n:5,name:'Hook and latch',c:'#E2C25A',a:()=>[BX+0.6,0,S.hz-0.6],does:'Forged hook with a safety latch that keeps slings from jumping out.',fails:'Throat opened from overload, twisted, latch missing.',tip:'Punch two marks across the throat when new and measure between them.',spec:'Remove: throat opened over 5% (max 1/4 in), twist over 10°.'},
+{n:6,name:'Pendant',c:'#3D6A99',a:()=>[BX-1.4,2.4,4.2],does:'Push-button station: up, down, east, west, north, south and a red stop.',fails:'Sticking buttons, damaged cord, missing direction labels.',tip:'Press stop first if anything feels wrong.',spec:'Stop button kills main power.'},
+{n:7,name:'Load',c:'#3D6A99',a:()=>[BX+1,1.6,1.8+S.lift],does:()=>S.md==='crane'&&S.done?'The lift for this shift.':'The load being lifted.',fails:'Unknown weight; center of gravity off the hook line.',tip:'Know the weight before you lift; lift 2 in and check.',spec:()=>S.f?'Tag: '+(S.f==='tag'?'11,200':'7,400')+' lb.':'—'},
+{n:8,name:'Forklift',c:'#C9A227',a:()=>[12,1.6,3.5],does:'Counterbalanced truck: the weight behind the front axle balances the load on the forks.',fails:'Tips forward when the load moment beats the counterweight.',tip:'Read the data plate; it changes with attachments.',spec:()=>'Plate: '+(+$('fk').value).toLocaleString()+' lb at 24 in.'},
+{n:9,name:'Forks and load center',c:'#C8362A',a:()=>[S.load?7.9-S.load.lc/12:6,1.6,1.2],does:'Load center: fork face to the load\'s center of gravity.',fails:'A long load puts the center past 24 in and capacity drops.',tip:'Push the load back against the carriage; center it between the forks.',spec:()=>S.load?'Load center '+S.load.lc+' in.':'24 in standard.'},
+{n:10,name:'Front axle (tipping point)',c:'#2A3036',a:()=>[8.8,4.3,0.8],does:'The truck tips forward about the front axle.',fails:'—',tip:'A in the capacity formula: axle center to fork face, here 16 in.',spec:'A = 16 in.'}
+];
+wireUI();legend();
+$('ckBtns').innerHTML=CKS.map(c=>`<button class="btn" type="button" data-ck="${c[0]}">${c[1]}</button>`).join('');
+seg('data-md',v=>{S.md=v;$('cCrane').hidden=v!=='crane';$('cFork').hidden=v!=='fork';next();});
+function next(){S.msg='';S.done=false;S.res={};S.lift=0;$('log').innerHTML='';
+  if(S.md==='crane'){S.f=FAULTS[Math.floor(Math.random()*FAULTS.length)];$('job').innerHTML='<b>Start of shift:</b> do the pre-shift check on the 5 ton bay crane before the first lift, then decide.';}
+  else{const w=Math.round((1800+Math.random()*5600)/100)*100,len=[36,42,48,60,72,84,96][Math.floor(Math.random()*7)];S.load={w,len,lc:len/2};
+    $('job').innerHTML=`<b>Load:</b> a crate ${w.toLocaleString()} lb, ${len} in long, weight evenly spread, pushed back against the carriage. Pick a truck and decide.`;}
+  $('roL1').textContent=S.md==='crane'?'Checks':'Load center';$('roL2').textContent=S.md==='crane'?'Load':'Capacity here';coDue=true;select(S.md==='crane'?5:9,false);}
+$('bNew').addEventListener('click',next);$('fk').addEventListener('change',()=>{coDue=true;showDetail();});
+const CK={
+limit:f=>f==='limit'?'Upper limit: the hook keeps rising past where it should stop. You hit STOP with the block a foot from the drum.':'Upper limit: the hoist stops on its own with the block about 2 ft below the drum.',
+hook:f=>f==='latch'?'Hook: no cracks or twist, but the latch spring is broken and the latch hangs open.':'Hook: no cracks or twist; the latch snaps shut.',
+throat:f=>f==='throat'?'Throat: 2 3/4 in between the punch marks. New, it was 2 1/2 in: opened 10%.':'Throat: 2 9/16 in between the punch marks. New, it was 2 1/2 in: opened 2½%.',
+rope:f=>f==='rope'?'Rope: 13 broken wires in one lay near the drum end, and a flattened spot.':'Rope: 2 broken wires in one lay, no kinks or crushing, lubricated.',
+pend:f=>f==='pend'?'Pendant: the UP button sticks in; the hoist keeps running for a second after you let go.':'Pendant: every button labeled and springs back; stop kills power.',
+brake:f=>f==='brake'?'Brake: with a test load 2 in up, it creeps down about an inch after you let go.':'Brake: holds the test load dead still.',
+tag:f=>f==='tag'?'Load tag: 11,200 lb. The crane is rated 5 ton (10,000 lb).':'Load tag: 7,400 lb. The crane is rated 5 ton (10,000 lb).'};
+document.querySelectorAll('[data-ck]').forEach(b=>b.addEventListener('click',()=>{if(S.md!=='crane'||S.done)return;const k=b.dataset.ck;if(S.res[k])return;S.res[k]=1;$('log').insertAdjacentHTML('beforeend',`<li>${CK[k](S.f)}</li>`);if(k==='brake')S.lift=0.2;if(k==='limit')S.hz=RZ-3;else S.hz=6;coDue=true;}));
+const WHY={limit:'the upper limit switch failed: next time the hook block hits the drum and parts the rope',latch:'the hook latch is broken: slings can jump off the hook',throat:'the hook throat has opened 10% (1/4 in): over the 5% limit, a sign it was overloaded',rope:'13 broken wires in one lay is over the 12-wire limit, and the rope is crushed',pend:'a sticking UP button can drive the load where you don\'t want it',brake:'a brake that lets the load creep can\'t be trusted to hold',tag:'the load is 11,200 lb on a 10,000 lb crane'};
+function decide(go){if(S.md!=='crane'||S.done)return;const n=Object.keys(S.res).length;if(n<CKS.length){S.msg=`Finish the checklist first: ${n} of ${CKS.length} done.`;return;}
+  S.done=true;S.n++;const bad=S.f!=='none',ok=go!==bad;if(ok)S.score++;
+  S.msg=(ok?'✔ ':'✘ ')+(bad?(go?'Don\'t use it: ':'Right to tag it out: ')+WHY[S.f]+'. Lock and tag the disconnect and report it.':(go?'Right: everything is inside the limits. Two broken wires and a throat opened 2½% are fine.':'Nothing here is over a limit (2 broken wires and 2½% throat opening are acceptable). Tagging it out stops production for nothing.'));
+  if(go&&!bad)S.lift=1.5;coDue=true;}
+$('bGo').addEventListener('click',()=>decide(true));$('bTag').addEventListener('click',()=>decide(false));
+const cap=R=>Math.min(R,Math.floor(R*(24+16)/(S.load.lc+16)/10)*10);
+function fork(lift){if(S.md!=='fork'||S.done)return;const R=+$('fk').value,c=cap(R),fits=S.load.w<=c;S.done=true;S.n++;const ok=lift===fits;if(ok)S.score++;
+  const best=[3000,5000,8000].find(r=>S.load.w<=cap(r));
+  S.msg=(ok?'✔ ':'✘ ')+(S.load.lc<=24?`At a ${S.load.lc} in load center (inside 24 in) this truck carries its full ${R.toLocaleString()} lb.`:`At a ${S.load.lc} in load center this truck carries about ${R.toLocaleString()} × 40 ÷ ${S.load.lc+16} = ${c.toLocaleString()} lb.`)+` The crate is ${S.load.w.toLocaleString()} lb, so it ${fits?'can be lifted':'would tip the truck forward'}.`+(best&&best!==R?` The ${best.toLocaleString()} lb truck is the right size.`:!best?' None of these trucks can take it: use the crane or a bigger truck.':'');
+  if(lift&&fits)S.lift=0.8;coDue=true;}
+$('bLift').addEventListener('click',()=>fork(true));$('bNo').addEventListener('click',()=>fork(false));
+function step(dt){S.ph+=dt;}
+function draw(){let g='';
+  g+=polyS([[-14,-8,0],[16,-8,0],[16,10,0],[-14,10,0]],`fill="#C9CED4" opacity=".5" ${ES}`);
+  // runway
+  let rw='';for(const y of [-6,6]){rw+=boxS(-13,13,y-0.4,y+0.4,RZ-1.2,RZ,DARK3);for(const x of [-12,12])rw+=boxS(x-0.4,x+0.4,y-0.4,y+0.4,0,RZ-1.2,DARK3);}
+  g+=part(1,rw);
+  g+=part(2,boxS(BX-0.6,BX+0.6,-6.6,6.6,RZ,RZ+1.4,YEL3)+boxS(BX+0.6,BX+1.8,-6.6,-6,RZ-0.4,RZ+0.6,DARK3)+boxS(BX+0.6,BX+1.8,6,6.6,RZ-0.4,RZ+0.6,DARK3));
+  g+=part(3,boxS(BX-1.4,BX+1.4,-1.2,1.8,RZ+1.4,RZ+2.6,YEL3)+poly(sc(xCyl(BX-1.2,BX+1.2,0,RZ+0.6,0.7)),`fill="#8E99A4" ${ES}`));
+  const hz=S.hz+S.lift;g+=part(4,`<path d="${path3([[BX-0.3,0,RZ+0.4],[BX-0.3,0,hz+0.9]])}" stroke="#5B6670" stroke-width="1"/><path d="${path3([[BX+0.3,0,RZ+0.4],[BX+0.3,0,hz+0.9]])}" stroke="#5B6670" stroke-width="1"/>`);
+  const bad=S.md==='crane'&&S.done&&S.f!=='none';
+  g+=part(5,boxS(BX-0.6,BX+0.6,-0.4,0.4,hz,hz+1.2,bad?RED3:YEL3)+`<path d="${path3([[BX,0,hz],[BX,0,hz-0.6],[BX+0.5,0,hz-1.1],[BX+0.9,0,hz-0.6]])}" stroke="#2A3036" stroke-width="1.8" fill="none"/>`);
+  g+=part(6,`<path d="${path3([[BX-1.2,1.6,RZ+1.4],[BX-1.4,2.4,4.6]])}" stroke="#2A3036" stroke-width=".7"/>`+boxS(BX-1.7,BX-1.1,2.1,2.7,3.4,4.6,BLUE3));
+  // slings and load
+  const lz=S.lift>0&&S.md==='crane'?S.lift:0;
+  g+=part(7,boxS(BX-1.6,BX+2.4,-1.6,1.6,lz,lz+0.4,DARK3)+boxS(BX-1.4,BX+2.2,-1.4,1.4,lz+0.4,lz+2.6,BLUE3)+`<path d="${path3([[BX-1.2,-1.2,lz+2.6],[BX,0,hz-1.1],[BX+2,1.2,lz+2.6]])}" stroke="#2F9E5B" stroke-width="1" fill="none"/>`);
+  // forklift (forks point -x)
+  const FX=7.2,Y0=-0.5,ld=S.load,fl=S.md==='fork'?S.lift:0;let fk='';
+  fk+=boxS(FX+0.9,FX+1.3,Y0+0.3,Y0+0.8,0.2,7.6,DARK3)+boxS(FX+0.9,FX+1.3,Y0+3.4,Y0+3.9,0.2,7.6,DARK3)+boxS(FX+0.7,FX+0.95,Y0+0.6,Y0+3.6,0.2,2.6,DARK3);
+  fk+=boxS(FX+1.3,FX+6.4,Y0,Y0+4.2,0.8,3.6,YEL3)+boxS(FX+5.2,FX+6.6,Y0+0.1,Y0+4.1,0.8,4.4,DARK3)+boxS(FX+2.6,FX+4.6,Y0+0.4,Y0+3.8,3.6,3.9,DARK3);
+  for(const [x,y] of [[FX+1.9,Y0+4.6],[FX+5.4,Y0+4.6]])fk+=poly(sc(yCyl(x,0.8,0.8,y-0.4,y)),`fill="#2A3036" ${ES}`);
+  for(const y of [Y0+0.4,Y0+3.8])fk+=`<path d="${path3([[FX+2.6,y,3.9],[FX+2.6,y,7.4],[FX+4.6,y,7.4],[FX+4.6,y,3.9]])}" stroke="#2A3036" stroke-width=".8" fill="none"/>`;
+  
+  const p10=part(10,`<path d="${path3([[FX+1.6,Y0-0.6,0.8],[FX+1.6,Y0+4.8,0.8]])}" stroke="#2A3036" stroke-width="1.2" stroke-dasharray="2 1.5"/>`);
+  let fo='';for(const y of [Y0+1,Y0+3.2])fo+=boxS(FX-2.8,FX+0.7,y-0.25,y+0.25,0.2+fl,0.45+fl,DARK3);
+  if(ld){const L=ld.len/12,over=S.done&&S.msg[0]&&S.load.w>cap(+$('fk').value);fo+=boxS(FX+0.7-L,FX+0.7,Y0+0.4,Y0+3.8,0.45+fl,2.4+fl,over?RED3:BLUE3);
+    const cx=FX+0.7-ld.lc/12;fo+=`<path d="${path3([[cx,Y0+2.1,0.45+fl],[cx,Y0+2.1,2.4+fl+0.8]])}" stroke="#C8362A" stroke-width="1.4"/>`+poly(sc(zEnd(cx,Y0+2.1,2.4+fl+0.8,0.25)),`fill="#C8362A"`);}
+  g+=part(9,fo)+part(8,fk)+p10;
+  $('dyn').innerHTML=g;}
+function chart(){const nar=$('chart').clientWidth<520;$('chart').setAttribute('viewBox',nar?'0 0 320 300':'0 0 560 200');
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9.5" fill="currentColor">`;
+  if(S.md==='crane'){g+=`<text x="10" y="16" font-weight="700">Pre-shift checklist</text>`;
+    CKS.forEach((c,i)=>{const y=36+i*(nar?36:22),d=S.res[c[0]],bad=S.done&&S.f!=='none'&&((S.f==='latch'&&c[0]==='hook')||S.f===c[0]);g+=`<text x="10" y="${y}" font-weight="700" fill="${bad?'#C8362A':'currentColor'}">${d?'✓':'○'} ${c[1]}</text>`;
+      const lim={limit:'must stop on its own',hook:'latch closes; no cracks, twist',throat:'over 5% (max 1/4 in): remove',rope:'12 in a lay or 4 in a strand: remove',pend:'labeled; springs back; stop works',brake:'no drift',tag:'load ≤ rated 10,000 lb'}[c[0]];g+=`<text x="${nar?24:260}" y="${y+(nar?13:0)}" opacity=".75">${lim}</text>`;});}
+  else if(S.load){const k=nar?2:2.4,x0=nar?40:60,y0=nar?150:150,R=+$('fk').value,lc=S.load.lc;const ff=x0+S.load.len*k;
+    g+=`<text x="10" y="16" font-weight="700">Side view: moments about the front axle</text>`;
+    g+=`<rect x="${x0}" y="${y0-50}" width="${S.load.len*k}" height="40" fill="#3D6A99" opacity=".75"/><rect x="${x0-6}" y="${y0-8}" width="${S.load.len*k+6+4}" height="4" fill="#5B6670"/>`;
+    g+=`<line x1="${ff}" y1="${y0-90}" x2="${ff}" y2="${y0}" stroke="#5B6670" stroke-width="3"/><rect x="${ff+4}" y="${y0-50}" width="${nar?120:160}" height="40" fill="#C9A227" opacity=".85"/><circle cx="${ff+16*k}" cy="${y0+6}" r="9" fill="#2A3036"/><circle cx="${ff+(nar?100:130)}" cy="${y0+6}" r="9" fill="#2A3036"/>`;
+    g+=`<line x1="${ff-lc*k}" y1="${y0-60}" x2="${ff-lc*k}" y2="${y0-2}" stroke="#C8362A" stroke-width="2"/><text x="${ff-lc*k}" y="${y0-64}" text-anchor="middle" fill="#C8362A">CG</text>`;
+    g+=`<text x="${(ff+ff-lc*k)/2}" y="${y0+24}" text-anchor="middle">${lc} in</text><text x="${ff+8*k}" y="${y0+24}" text-anchor="middle">A=16</text>`;
+    const c=cap(R);g+=`<text x="${nar?10:x0}" y="${nar?220:190}">${lc<=24?'Inside 24 in: full rating':`${R.toLocaleString()} × (24+16) ÷ (${lc}+16)`} = <tspan font-weight="700">${c.toLocaleString()} lb</tspan> at ${lc} in; load ${S.load.w.toLocaleString()} lb</text>`;}
+  $('chart').innerHTML=g+'</g>';}
+function ui(){if(S.md==='crane'){$('ro1').textContent=Object.keys(S.res).length+' / '+CKS.length;$('ro2').textContent=S.res.tag?(S.f==='tag'?'11,200 lb':'7,400 lb'):'—';}
+  else if(S.load){$('ro1').textContent=S.load.lc+' in';$('ro2').textContent=cap(+$('fk').value).toLocaleString()+' lb';}
+  $('ro3').textContent=S.done?(S.msg[0]==='✔'?'Right':'Wrong'):'—';$('roS').textContent=S.score+' / '+S.n;
+  const n=[];let cls='ok';if(S.msg){n.push(S.msg);cls=S.msg[0]==='✔'?'ok':'warn';}else n.push(S.md==='crane'?'Work through every check, then decide: use it or tag it out.':'Pick a truck, work out its capacity at this load center, then lift or refuse.');setStatus(n,cls);}
+next();
+startLoop(step,draw,chart,ui,1);
+})();
+
+</script>
+</body>
+</html>

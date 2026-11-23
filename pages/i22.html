@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultrasonic Level Transmitter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Level · Page 22</div>
+    <h1>Ultrasonic Level Transmitter</h1>
+    <p class="lede">A non-contact ultrasonic transmitter on a tank cut in half. It sends a burst of sound down to the liquid and times the echo. Unlike radar, the speed of sound depends on the air it travels through, so temperature, vapors and stratification all move the reading. Change them and watch the echo and the error.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#sound">Speed of sound</a><a href="#beam">Beam and blind zone</a><a href="#vsradar">Ultrasonic vs radar</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-118 -176 260 232" role="img" aria-label="Isometric half-section of a tank with an ultrasonic level transmitter, 11 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="lv">Liquid level (reference point 8.5 m above bottom, range 0–8.0 m)</label>
+        <div class="ctl-row"><input id="lv" type="range" min="0" max="8.3" step="0.01" value="4.0"><b class="result" id="lvV">—</b></div>
+        <label for="tmp">Average air temperature in the tank</label>
+        <div class="ctl-row"><input id="tmp" type="range" min="-20" max="80" step="1" value="20"><b class="result" id="tmpV">—</b></div>
+        <div class="cfg">
+          <label for="comp">Temperature compensation <select id="comp">
+            <option value="on" selected>On (sensor in transducer)</option>
+            <option value="off">Off (fixed 343.2 m/s, 20 °C)</option>
+          </select></label>
+        </div>
+        <div class="cfg">
+          <label for="strat"><input id="strat" type="checkbox"> Stratified air (top 25 °C cooler)</label>
+          <label for="vap"><input id="vap" type="checkbox"> Solvent vapor (−15 % sound speed)</label>
+          <label for="foam"><input id="foam" type="checkbox"> Foam</label>
+          <label for="dust"><input id="dust" type="checkbox"> Dust / steam</label>
+          <label for="cond"><input id="cond" type="checkbox"> Condensation on face</label>
+          <label for="near"><input id="near" type="checkbox"> Beam clips the ladder</label>
+          <label for="map"><input id="map" type="checkbox"> False echo map</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Sound speed: actual / assumed</span><b id="roC">—</b></div>
+          <div class="ro"><span>Echo time (round trip)</span><b id="roT">—</b></div>
+          <div class="ro"><span>Indicated level</span><b id="roL">—</b></div>
+          <div class="ro"><span>Output</span><b id="roM">—</b></div>
+        </div>
+        <svg id="echo" viewBox="0 0 560 200" width="100%" role="img" aria-label="Ultrasonic echo profile: amplitude against indicated distance"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 2 of 11</div>
+          <h2 id="dName">Transducer</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A burst of sound.</b> The piezoelectric transducer <button class="ref" data-p="2" type="button">2</button> vibrates for a moment at 10–70 kHz, sending a pulse of sound <button class="ref" data-p="5" type="button">5</button> down through the air.</p></li>
+        <li><p><b>It rings, then listens.</b> The same transducer keeps ringing briefly after the burst. Echoes inside this blind zone <button class="ref" data-p="10" type="button">10</button> cannot be heard.</p></li>
+        <li><p><b>The surface reflects.</b> Almost any liquid or solid surface <button class="ref" data-p="6" type="button">6</button> reflects sound strongly; dielectric constant does not matter.</p></li>
+        <li><p><b>Time becomes distance.</b> d = c · t / 2, using a speed of sound c corrected for air temperature from the sensor <button class="ref" data-p="3" type="button">3</button>.</p></li>
+        <li><p><b>Distance becomes level.</b> L = E − d, scaled to 4–20 mA by the electronics <button class="ref" data-p="1" type="button">1</button>.</p></li>
+      </ol>
+      <p class="note">Sound needs a medium. Ultrasonic level does not work in vacuum, and anything that changes the gas changes the measurement.</p>
+    </section>
+
+    <section class="card stack" id="sound">
+      <h2>Speed of sound</h2>
+      <div class="eq">c ≈ 331.3 · √(1 + T/273.15) m/s (dry air)<br>
+      ≈ 331.3 + 0.606 · T m/s<br>
+      d = c · t / 2 &nbsp;&nbsp; L = E − d</div>
+      <ul class="tight">
+        <li>Air at 20 °C: 343.2 m/s. At 60 °C: 365.9 m/s. That is a 0.17 % change per °C.</li>
+        <li>Uncompensated, a 40 °C change gives about a 6.5 % distance error: 0.3 m at 4.5 m distance.</li>
+        <li>The built-in sensor measures air temperature at the transducer only. If the air is stratified (hot liquid, cool roof), the average along the path is different and the error remains.</li>
+        <li>Gas composition matters too: CO₂, solvent vapors and steam change the speed of sound. Compensation with a temperature sensor cannot fix that; a fixed reference target (or radar) can.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="beam">
+      <h2>Beam, blind zone and echo strength</h2>
+      <ul class="tight">
+        <li><b>Beam angle:</b> typically 5–12° (−3 dB) depending on frequency and transducer size. Anything in the beam can echo: keep ladders, inlets and welds out of it.</li>
+        <li><b>Blind zone (blanking distance):</b> ≈ 0.25–0.6 m. Lower frequencies reach farther but ring longer and have bigger blind zones.</li>
+        <li><b>Attenuation:</b> sound loses strength in air with distance, more at higher frequency. Range is ≈ 5–15 m for liquids, less for solids.</li>
+        <li><b>Foam absorbs sound</b> very strongly; even thin, dry foam can lose the echo.</li>
+        <li><b>Dust and steam</b> scatter and absorb the beam; heavy dust on solids filling is a classic loss-of-echo cause.</li>
+        <li><b>Condensation</b> on the transducer face damps it and extends ringing.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="vsradar">
+      <h2>Ultrasonic vs radar</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Ultrasonic</th><th>Radar (page 17)</th></tr></thead>
+        <tbody>
+          <tr><td>Wave</td><td>Sound (mechanical)</td><td>Microwave (electromagnetic)</td></tr>
+          <tr><td>Speed affected by</td><td>Temperature, gas composition, pressure only weakly</td><td>Essentially nothing in the vapor space</td></tr>
+          <tr><td>Reflects from</td><td>Almost any surface</td><td>Depends on dielectric constant</td></tr>
+          <tr><td>Vacuum / high pressure</td><td>No / limited (≈ 3 bar)</td><td>Yes</td></tr>
+          <tr><td>Foam, vapor, dust</td><td>Poor</td><td>Better (80 GHz especially)</td></tr>
+          <tr><td>Cost</td><td>Low</td><td>Higher, falling</td></tr>
+          <tr><td>Typical use</td><td>Water and wastewater, sumps, open channels, simple tanks</td><td>Process tanks, hydrocarbons, pressure</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Ultrasonic sensors also measure open-channel flow (level over a weir or flume converted to flow) and pump control in lift stations.</p>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Accuracy</td><td class="m">±0.25 % of range or ±3–6 mm</td></tr>
+          <tr><td>Range (liquids)</td><td class="m">≈ 5–15 m (up to ≈ 60 m low frequency)</td></tr>
+          <tr><td>Blind zone</td><td class="m">≈ 0.25–0.6 m</td></tr>
+          <tr><td>Beam angle</td><td class="m">≈ 5–12°</td></tr>
+          <tr><td>Process</td><td class="m">≈ −40 to +90 °C, ≈ 0.5–3 bar max</td></tr>
+          <tr><td>Outputs</td><td class="m">4–20 mA HART, relays, Modbus</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Blind zone:</b> mount so maximum level stays at least the blind zone below the transducer face. A stand-off pipe raises the transducer if needed.</li>
+        <li><b>Vertical:</b> the transducer face must be level so the echo comes back to it.</li>
+        <li><b>Away from the wall</b> (⅙ of the diameter or per the manual) and away from inlets, ladders and agitators.</li>
+        <li><b>Stand-off pipes</b> must be smooth, short and wide, with the end cut square or chamfered, or they create their own echo.</li>
+        <li><b>Sun shield</b> outdoors: a sun-heated housing gives a wrong compensation temperature.</li>
+        <li>Do not over-tighten plastic threaded transducers; mount with a vibration-isolating flange if the roof vibrates.</li>
+      </ul>
+      <p class="warnbox">Check the hazardous-area rating before installing over flammable liquids, and confirm the tank pressure is within the transducer's limit. Do not use in vacuum service.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reading drifts with time of day or season</td><td>Compensation off; sun heating the sensor; stratified air</td><td>Check compensation setting and the temperature reading; add a sun shield or a remote temperature sensor</td></tr>
+          <tr><td class="sym">Constant percentage error over the range</td><td>Gas with a different sound speed (vapor, CO₂)</td><td>Compare at two levels; use a reference target, or switch to radar</td></tr>
+          <tr><td class="sym">Loss of echo (LOE) during filling or mixing</td><td>Foam, dust, turbulence</td><td>View the echo profile; check LOE timer and fail-safe setting; consider radar or GWR</td></tr>
+          <tr><td class="sym">Reads full when the tank is not</td><td>Condensation or buildup on the face; level in blind zone; stand-off pipe echo</td><td>Clean the face; increase blanking; check mounting</td></tr>
+          <tr><td class="sym">Sticks at one level when the tank drains</td><td>False echo from a ladder, inlet or weld</td><td>Run a false echo map with the tank empty; re-aim or move the sensor</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Tank, nozzle, housing</li>
+        <li><i style="background:#1B1D1F"></i>Transducer face</li>
+        <li><i style="background:#FFD27A"></i>Sound beam</li>
+        <li><i style="background:#3E86C9"></i>Liquid</li>
+        <li><i style="background:#B4235A"></i>False echo source</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+      </ul>
+      <div class="pid">
+        <svg width="150" height="90" viewBox="0 0 150 90" aria-label="Ultrasonic level transmitter LT 122">
+          <rect x="10" y="40" width="60" height="46" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M30,40 L40,52 L50,40" fill="none" stroke="currentColor" stroke-width="1"/>
+          <line x1="40" y1="40" x2="40" y2="30" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="40" y1="30" x2="90" y2="30" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="110" cy="30" r="20" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="110" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">LT</text>
+          <text x="110" y="41" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">122</text>
+        </svg>
+        <p>Tagged <b>LT</b>, often with a note "US" or "ultrasonic". The V under the instrument line represents the non-contact beam.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic integral ultrasonic transmitter. Echo amplitudes, attenuation and the solvent-vapor effect are illustrative; the sound-speed formula is for dry air.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const U=15,TR=50,TH=120,REF=127.5,AX=-18,E=8.5,BLK=0.3,LAD=3.0;
+const cone=(cx,cy,r0,z0,r1,z1,n=24)=>{const c0=arc(a=>[cx+r0*Math.cos(a),cy+r0*Math.sin(a),z0],0,360,n),c1=arc(a=>[cx+r1*Math.cos(a),cy+r1*Math.sin(a),z1],0,360,n);return {sil:hull(c0.concat(c1)),top:c1,bot:c0};};
+const cAir=T=>331.3*Math.sqrt(1+T/273.15);
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<pattern id="foamP" patternUnits="userSpaceOnUse" width="4" height="4"><circle cx="2" cy="2" r="1.2" fill="#fff" opacity=".85"/></pattern>
+<pattern id="dustP" patternUnits="userSpaceOnUse" width="5" height="5"><circle cx="1" cy="1" r=".5" fill="#C8B79A"/><circle cx="3.5" cy="3" r=".4" fill="#C8B79A"/></pattern>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FA7DA"/><stop offset="1" stop-color="#3E86C9"/></linearGradient></defs>`;
+{const half=z=>arc(a=>[TR*Math.cos(a),TR*Math.sin(a),z],180,360,36);
+ s+=part(8,poly(hull(half(-3).concat(half(123))),`fill="${C.steel}" ${ES}`)+poly(half(123),`fill="${C.steelL}" ${ES}`));
+ s+=part(8,poly([[-TR,0,0],[TR,0,0],[TR,0,TH],[-TR,0,TH]],`fill="#4B545D"`));
+ const a=P(0,-TR,0),b=P(0,-TR,TH);s+=`<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="#5E6873" stroke-width="1"/>`;}
+s+=`<g id="air" class="part" data-p="11"></g>`;
+// ladder along back-left wall inside the beam area: rails at y=-8
+{let g='';const lx0=-6,lx1=2,ly=-10,zt=TH,zb=10;
+ const rail=x=>{const c=cone(x,ly,0.8,zb,0.8,zt,10);return poly(c.sil,`fill="#B4235A" ${ES}`);};
+ g+=rail(lx0)+rail(lx1);for(let z=zb+6;z<zt;z+=9){g+=box(lx0,lx1,ly-0.5,ly+0.5,z-0.5,z+0.5,['#D0457A','#8E1B47','#B4235A']);}
+ s+=part(7,g);}
+s+=`<g id="liq"></g><g id="beam" class="part" data-p="5"></g>`;
+s+=part(8,cut([[-TR-3,0,0],[-TR,0,0],[-TR,0,TH],[-TR-3,0,TH]])+cut([[TR,0,0],[TR+3,0,0],[TR+3,0,TH],[TR,0,TH]])+cut([[-TR-3,0,TH],[AX-8,0,TH],[AX-8,0,TH+3],[-TR-3,0,TH+3]])+cut([[AX+8,0,TH],[TR+3,0,TH],[TR+3,0,TH+3],[AX+8,0,TH+3]]));
+s+=part(9,cut([[-TR-3,0,-3],[TR+3,0,-3],[TR+3,0,0],[-TR-3,0,0]]));
+// nozzle / stand-off
+{const n=vHalf(8,TH,REF-3);s+=part(4,`<g transform="translate(${r1(P(AX,0,0)[0])},${r1(P(AX,0,0)[1])})">${poly(n.sil,`fill="${C.steel}" ${ES}`)+cut([[-8,0,TH],[-7,0,TH],[-7,0,REF-3],[-8,0,REF-3]])+cut([[7,0,TH],[8,0,TH],[8,0,REF-3],[7,0,REF-3]])}</g>`);
+ const f=cone(AX,0,11,REF-3,11,REF-0.5);s+=part(4,poly(f.sil,`fill="${C.steel}" ${ES}`)+poly(f.top,`fill="${C.steelL}" ${ES}`));}
+// transducer body (hangs into nozzle), face, temp sensor, housing
+{const b=cone(AX,0,5.5,REF-6.5,5.5,REF+2,24);s+=part(2,poly(b.sil,`fill="#5E6873" ${ES}`)+poly(b.bot,`fill="#1B1D1F" ${ES}`));
+ s+=part(3,box(AX+3.6,AX+5,-1.2,1.2,REF-7.5,REF-6.5,['#3E86C9','#2F6EA8','#3E86C9']));
+ s+=part(1,box(AX-9,AX+9,-8,8,REF+2,REF+17,['#5DB57A','#2E7A47','#3E9B5C'])+poly([[AX-6,8,REF+5],[AX+6,8,REF+5],[AX+6,8,REF+14],[AX-6,8,REF+14]],`fill="#B7C79C" ${ES}`));
+ const q=P(AX,8,REF+9.5);s+=`<text id="lcd" x="${r1(q[0])}" y="${r1(q[1]+1.5)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="4.4" font-weight="600" fill="#1C2614" transform="rotate(30 ${r1(q[0])} ${r1(q[1])})">0</text>`;}
+s+=`<g id="block" class="part" data-p="10"></g><g id="waves" class="part" data-p="5"></g><g id="dims"></g>`;
+
+const PARTS=[
+{n:1,name:'Transmitter electronics',c:'#3E9B5C',side:'L',a:[AX-9,0,REF+12],does:'Drives the transducer, processes the echo profile, applies temperature compensation and outputs level.',fails:'Wrong E, blanking or loss-of-echo settings; sun-heated housing.',tip:'Most units show the echo profile and the measured temperature. Check the temperature reading is believable.',spec:'2-wire 4–20 mA or 4-wire with relays.'},
+{n:2,name:'Transducer',c:'#1B1D1F',side:'L',a:[AX-5.5,0,REF-4],does:'Piezoelectric element behind a PVDF or metal face. Sends the sound burst and listens for the echo.',fails:'Condensation, buildup or a cracked face dampen it and extend ringing.',tip:'Keep the face clean and dry; some designs self-clean by vibration.',spec:'≈ 10–70 kHz; face diameter sets beam angle.'},
+{n:3,name:'Temperature sensor',c:'#3E86C9',side:'R',a:[AX+5,0,REF-7]  ,does:'Measures air temperature at the transducer for speed-of-sound compensation.',fails:'Only sees the air at the top. Stratified air or sun heating gives the wrong average.',tip:'Use a remote temperature sensor mid-tank where stratification is a problem.',spec:'Built-in thermistor or RTD.'},
+{n:4,name:'Nozzle / stand-off',c:'#A3ADB7',side:'R',a:[AX+8,0,124],does:'Mounts the transducer and keeps it above the maximum level plus blind zone.',fails:'Narrow or long stand-offs echo; rough welds inside reflect.',tip:'Transducer face should be at or just below the nozzle end where possible.',spec:'Short and wide; end cut square or chamfered.'},
+{n:5,name:'Sound beam',c:'#FFD27A',side:'L',a:[AX,0,92],does:'Cone of sound travelling to the surface and back.',fails:'Hits walls, ladders and inlets if mounted badly.',tip:'Footprint diameter ≈ 2 × d × tan(half angle). Check at the lowest level.',spec:'≈ 6° drawn (5–12° typical).'},
+{n:6,name:'Liquid surface',c:'#3E86C9',side:'R',a:[25,-20,63],does:'Reflects the sound. Smooth surfaces reflect best.',fails:'Foam absorbs; turbulence scatters.',tip:'Mount away from the fill stream so the surface is calm under the sensor.',spec:'Any liquid; dielectric does not matter.'},
+{n:7,name:'Ladder (false echo)',c:'#B4235A',side:'R',a:[2,-10,80],does:'Internal ladder close to the beam edge. Its rungs reflect sound.',fails:'When the level is below the rung in the beam, its echo can be taken as the surface.',tip:'Map false echoes with the tank empty, or move the sensor away from internals.',spec:'Rung echo at 3.0 m here.'},
+{n:8,name:'Tank wall',c:'#A3ADB7',side:'L',a:[-TR-1.5,0,60],does:'Contains the liquid.',fails:'Beam touching the wall makes multiple echoes.',tip:'Keep the beam clear of the wall over the full range.',spec:'—'},
+{n:9,name:'Tank bottom (zero)',c:'#A3ADB7',side:'L',a:[-40,0,-1.5],does:'Level zero; E is measured from the transducer face to here.',fails:'Unclear datum gives an offset.',tip:'Verify E with a tape at commissioning.',spec:'E = 8.5 m.'},
+{n:10,name:'Blind zone',c:'#B4235A',side:'L',a:[AX-6,0,110],does:'Zone below the face where the transducer is still ringing and cannot hear echoes.',fails:'Level rising into it is lost or reads wrong.',tip:'Set blanking a little larger than the ringing, and keep max level below it.',spec:'0.30 m here (0.6 m with condensation ringing).'},
+{n:11,name:'Air / vapor space',c:'#D9E4EE',side:'R',a:[30,-10,108],does:'The medium the sound travels through. Its temperature and composition set the speed of sound.',fails:'Hot, stratified or vapor-laden air changes c.',tip:'If error grows with distance, suspect sound speed, not the transducer.',spec:'Tinted by temperature in the drawing.'}
+];
+const colX={L:-100,R:122};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+20,-168);prev=o.y;});
+  const over=list.length?list[list.length-1].y-46:0;if(over>0)list.forEach(o=>o.y-=over);
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" id="lead${o.p.n}" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}" data-bx="${bx}" data-by="${r1(by)}"/><circle class="dot" id="dot${o.p.n}" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=2;
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+function moveLead(n,pt){const ld=$('lead'+n),dt=$('dot'+n);if(!ld)return;const q=P(...pt),bx=+ld.dataset.bx,by=+ld.dataset.by,dx=q[0]-bx,dy=q[1]-by,L=Math.hypot(dx,dy)||1;
+  ld.setAttribute('x1',r1(bx+dx/L*8.5));ld.setAttribute('y1',r1(by+dy/L*8.5));ld.setAttribute('x2',r1(q[0]));ld.setAttribute('y2',r1(q[1]));dt.setAttribute('cx',r1(q[0]));dt.setAttribute('cy',r1(q[1]));}
+
+let lastL=null;
+function model(){
+  const L=+$('lv').value,T=+$('tmp').value,comp=$('comp').value==='on',strat=$('strat').checked,vap=$('vap').checked,fo=$('foam').checked,du=$('dust').checked,cd=$('cond').checked,mp=$('map').checked,near=$('near').checked;
+  const cAct=cAir(T)*(vap?0.85:1);
+  const Ts=strat?T-25:T;
+  const cAs=comp?cAir(Ts):cAir(20);
+  const k=cAs/cAct;
+  const d=E-L,blk=cd?0.6:BLK;
+  const ev=[];
+  ev.push({name:'ringing',d:0.05,a:-2,w:cd?0.28:0.1});
+  if(L<E-LAD)ev.push({name:'ladder',d:LAD,a:(near?-34:-58)-(du?8:0),w:0.1});
+  const sa=-8-1.4*d-(fo?40:0)-(du?16:0)-(cd?10:0);
+  ev.push({name:'surface',d,a:sa,w:0.1,real:true});
+  if(!fo&&d<4.2)ev.push({name:'multiple',d:2*d,a:sa-16,w:0.12});
+  const thr=x=>{let t=-50;if(mp&&Math.abs(x*k-LAD)<0.3)t=Math.max(t,-28);return t;};
+  // indicated distances
+  ev.forEach(e=>{e.di=e.name==='ringing'?e.d:e.d*k;});
+  const cand=ev.filter(e=>e.di>blk&&e.a>thr(e.d)).sort((u,v)=>u.di-v.di);
+  const pick=cand[0]||null;
+  return {near,L,T,comp,strat,vap,fo,du,cd,mp,cAct,cAs,Ts,k,d,blk,ev,thr,pick};
+}
+function draw(m){
+  const z=m.L*U,half=zz=>arc(a=>[TR*Math.cos(a),TR*Math.sin(a),zz],180,360,36);
+  // air tint by temperature
+  const hue=Math.round(210-(m.T+20)/100*200);
+  let air=poly([[-TR,0,z],[TR,0,z],[TR,0,TH],[-TR,0,TH]],`fill="hsl(${hue},60%,60%)" opacity="${m.vap?0.32:0.16}"`);
+  if(m.strat)air+=poly([[-TR,0,TH-25],[TR,0,TH-25],[TR,0,TH],[-TR,0,TH]],`fill="hsl(${Math.round(210-(m.T-5)/100*200)},60%,60%)" opacity=".22"`);
+  if(m.du)air+=poly([[-TR,0,z],[TR,0,z],[TR,0,TH],[-TR,0,TH]],`fill="url(#dustP)"`);
+  $('air').innerHTML=air;
+  let g='';
+  if(z>0.1){g+=poly([[-TR,0,0],[TR,0,0],[TR,0,z],[-TR,0,z]],`fill="url(#water)" opacity=".85"`)+poly(half(z),`fill="#7FB4E6" opacity=".8" stroke="#E8F2FB" stroke-width=".6"`);
+    if(m.fo)g+=poly([[-TR,0,z],[TR,0,z],[TR,0,z+4],[-TR,0,z+4]],`fill="#F4F6F8" opacity=".9"`)+poly([[-TR,0,z],[TR,0,z],[TR,0,z+4],[-TR,0,z+4]],`fill="url(#foamP)"`);}
+  $('liq').innerHTML=`<g class="part" data-p="6">${g}</g>`;
+  const ha=6*D,top=REF-6.5,dz=top-z,rr=Math.max(0,dz)*Math.tan(ha);
+  $('beam').innerHTML=poly([[AX-5.5,0,top],[AX+5.5,0,top],[AX+5.5+rr,0,z],[AX-5.5-rr,0,z]],`fill="#FFD27A" opacity=".3" stroke="#E0A100" stroke-width=".6" stroke-dasharray="2 1.5"`)+poly(arc(a=>[AX+(5.5+rr)*Math.cos(a),(5.5+rr)*Math.sin(a),z+0.3],180,360,30),`fill="#FFD27A" opacity=".25" stroke="#E0A100" stroke-width=".5"`);
+  $('block').innerHTML=poly([[AX-9,0,top],[AX+9,0,top],[AX+9,0,top-m.blk*U],[AX-9,0,top-m.blk*U]],`fill="#B4235A" opacity=".18" stroke="#B4235A" stroke-width=".6" stroke-dasharray="2 1.5"`);
+  if(m.cd){$('block').innerHTML+=poly(arc(a=>[AX+5*Math.cos(a),5*Math.sin(a),top-0.4],0,360,20),`fill="#BFE0F5" opacity=".9" stroke="#7FB4E6" stroke-width=".4"`);}
+  const x=TR+12,a=P(x,0,0),b=P(x,0,z),c=P(x,0,REF-6.5);
+  $('dims').innerHTML=`<g style="color:var(--ink)"><line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="#3E86C9" stroke-width="1.6"/><line x1="${r1(b[0])}" y1="${r1(b[1])}" x2="${r1(c[0])}" y2="${r1(c[1])}" stroke="#E0A100" stroke-width="1.6"/>${[a,b,c].map(p=>`<line x1="${r1(p[0]-3)}" y1="${r1(p[1])}" x2="${r1(p[0]+3)}" y2="${r1(p[1])}" stroke="currentColor" stroke-width="1"/>`).join('')}<text x="${r1((a[0]+b[0])/2+3)}" y="${r1((a[1]+b[1])/2+2)}" class="figlabel" style="font-size:5.5px">L</text><text x="${r1((b[0]+c[0])/2+3)}" y="${r1((b[1]+c[1])/2+2)}" class="figlabel" style="font-size:5.5px">d</text><text x="${r1(c[0]+3)}" y="${r1(c[1]-2)}" class="figlabel" style="font-size:5.5px">E = 8.5 m</text></g>`;
+  moveLead(6,[25,-20,Math.max(0.5,z)]);
+}
+let ph=0,lastTs=performance.now(),cur=null;
+function drawWaves(){if(!cur)return;const top=REF-6.5,zs=cur.L*U,run=top-zs;let g='';
+  for(let i=0;i<3;i++){const f=(ph+i/3)%1;const down=f<0.5;const zz=down?top-run*f*2:zs+run*(f-0.5)*2;const r=5.5+(top-zz)*Math.tan(6*D);
+    let p='';for(let j=0;j<=10;j++){const u=-1+j/5;const q=P(AX+r*u,0,zz-(down?1:-1)*1.5*(1-u*u));p+=(j?'L':'M')+r1(q[0])+','+r1(q[1]);}
+    g+=`<path d="${p}" fill="none" stroke="${down?'#E0A100':'#B4235A'}" stroke-width="1.2" opacity="${(0.9-0.5*Math.abs(f-0.5)).toFixed(2)}"/>`;}
+  $('waves').innerHTML=g;}
+function update(){
+  const m=model();cur=m;
+  $('lvV').textContent=m.L.toFixed(2)+' m';$('tmpV').textContent=m.T+' °C';
+  draw(m);
+  let dInd=null,lost=false;if(m.pick){dInd=m.pick.di;lastL=E-dInd;}else lost=true;
+  const Lind=lost?(lastL??m.L):E-dInd;
+  const tt=2*m.d/m.cAct*1000;
+  $('roC').textContent=m.cAct.toFixed(1)+' / '+m.cAs.toFixed(1)+' m/s';
+  $('roT').textContent=tt.toFixed(2)+' ms';
+  $('roL').textContent=Lind.toFixed(3)+' m'+(lost?' (held)':'');
+  const mA=Math.max(3.8,Math.min(20.5,4+16*Lind/8));$('roM').textContent=(lost?'hold ':'')+mA.toFixed(2)+' mA';
+  $('lcd').textContent=Lind.toFixed(2)+' m';
+  const st=$('status');let cls='ok',msg='';
+  const err=Lind-m.L;
+  if(m.d<=m.blk){cls='warn';msg=`The surface (${m.d.toFixed(2)} m below the face) is inside the ${m.blk} m blind zone. ${m.cd?'Condensation has made the ringing longer. ':''}The transducer is still ringing and cannot hear it; the reading ${m.pick?'jumps to another echo ('+m.pick.name+')':'is lost and held'}.`;}
+  else if(lost){cls='warn';msg=`Loss of echo: nothing above the −50 dB threshold. ${m.fo?'Foam absorbs the sound. ':''}${m.du?'Dust or steam scatters it. ':''}${m.cd?'Condensation damps the transducer. ':''}The output holds the last value and then goes to the fail-safe setting after the loss-of-echo timer.`;}
+  else if(m.pick.name==='ladder'){cls='warn';msg=`Locked onto the ladder rung at ${LAD.toFixed(1)} m: the reading is stuck at ${Lind.toFixed(2)} m while the real level is ${m.L.toFixed(2)} m. Turn on the false echo map, or move the sensor away from the ladder.`;}
+  else if(m.pick.name==='ringing'){cls='warn';msg='Ringing is being taken as the echo. Increase blanking.';}
+  else{
+    msg=`Echo time ${tt.toFixed(2)} ms. Distance = ${m.cAs.toFixed(1)} m/s × ${tt.toFixed(2)} ms / 2 = ${dInd.toFixed(3)} m, level = 8.5 − ${dInd.toFixed(3)} = ${Lind.toFixed(3)} m.`;
+    if(Math.abs(err)>0.005){cls='warn';
+      const why=[];
+      if(!m.comp&&Math.abs(m.T-20)>0.5)why.push(`compensation is off, so it assumes 343.2 m/s but the air at ${m.T} °C carries sound at ${cAir(m.T).toFixed(1)} m/s`);
+      if(m.comp&&m.strat)why.push(`the sensor reads ${m.Ts} °C at the top but the average air is ${m.T} °C`);
+      if(m.vap)why.push('solvent vapor slows sound by 15 %, which no temperature sensor can correct');
+      msg+=` Actual ${m.L.toFixed(3)} m: error ${(err>=0?'+':'−')+Math.abs(err*1000).toFixed(0)} mm because ${why.join(', and ')}. The error grows with distance (${m.k<1?'−':'+'}${Math.abs((m.k-1)*100).toFixed(1)} % of d).`;}
+    else msg+=' Matches the actual level.';
+    const mg=m.pick.a-(-50);if(mg<12){cls='warn';msg+=` Echo only ${mg.toFixed(0)} dB above the threshold: weak and at risk of loss.`;}
+  }
+  st.className='status '+cls;st.textContent=msg;
+  chart(m);reSel();
+}
+function chart(m){
+  const x0=40,x1=550,y0=22,y1=170,X=d=>x0+d/12*(x1-x0),Y=a=>y0+(-a)/80*(y1-y0);
+  const amp=x=>{let v=-72+1.5*Math.sin(x*37)+1*Math.sin(x*91)+(m.du?4:0);for(const k of m.ev){v=Math.max(v,k.a-Math.pow((x-k.di)/k.w,2)*20);}return v;};
+  let d='';for(let i=0;i<=480;i++){const x=i/480*12;d+=(i?'L':'M')+X(x).toFixed(1)+','+Y(Math.min(0,Math.max(-80,amp(x)))).toFixed(1);}
+  let t='';for(let i=0;i<=240;i++){const x=i/240*12;t+=(i?'L':'M')+X(x).toFixed(1)+','+Y(m.thr(x/m.k)).toFixed(1);}
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">
+  <rect x="${X(0)}" y="${y0}" width="${X(m.blk)-X(0)}" height="${y1-y0}" fill="#B4235A" opacity=".12"/>
+  <line x1="${X(E)}" y1="${y0}" x2="${X(E)}" y2="${y1}" stroke="currentColor" stroke-dasharray="2 3" opacity=".5"/><text x="${X(E)+3}" y="${y0+10}" opacity=".7">tank bottom (E)</text>
+  <path d="${t}" fill="none" stroke="#E0A100" stroke-width="1.4" stroke-dasharray="5 3"/>
+  <path d="${d}" fill="none" stroke="#3E86C9" stroke-width="1.6"/>
+  <line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="currentColor" opacity=".4"/>
+  ${[0,2,4,6,8,10,12].map(v=>`<text x="${X(v)}" y="${y1+12}" text-anchor="middle">${v}</text>`).join('')}
+  <text x="${x1}" y="${y1+24}" text-anchor="end" opacity=".7">indicated distance from transducer face, m</text>
+  ${[0,-20,-40,-60,-80].map(v=>`<text x="${x0-4}" y="${Y(v)+3}" text-anchor="end">${v}</text>`).join('')}<text x="${x0-4}" y="10" text-anchor="end" opacity=".7">dB</text>`;
+  for(const k of m.ev){if(k.a<-56)continue;g+=`<text x="${k.name==='ringing'?X(k.di)+30:X(k.di)}" y="${Math.max(y0-4,Y(k.a)-5)}" text-anchor="middle" font-size="8" opacity=".85">${k.name}</text>`;}
+  if(Math.abs(m.k-1)>0.002&&m.L>0.05)g+=`<line x1="${X(m.d)}" y1="${y0}" x2="${X(m.d)}" y2="${y1}" stroke="#3E9B5C" stroke-width="1" stroke-dasharray="3 2"/><text x="${X(m.d)}" y="${y1-4}" text-anchor="middle" fill="#2E7A47" font-size="8">true d</text>`;
+  if(m.pick)g+=`<path d="M${X(m.pick.di)},${Y(m.pick.a)-16} l-5,-8 h10 z" fill="#B4235A"/>`;
+  g+=`</g>`;$('echo').innerHTML=g;
+}
+['lv','tmp','comp','strat','vap','foam','dust','cond','near','map'].forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update);});
+function tick(ts){const dt=(ts-lastTs)/1000;lastTs=ts;ph=(ph+dt*0.35)%1;drawWaves();requestAnimationFrame(tick);}
+update();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(tick);
+select(2,false);
+})();
+</script>
+</body>
+</html>

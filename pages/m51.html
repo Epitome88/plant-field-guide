@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precision Measurement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Millwright skills · Page 51</div>
+    <h1>Precision Measurement: Reading a Micrometer and Checking a Bearing Seat</h1>
+    <p class="lede">Bearing fits are measured in ten-thousandths of an inch. A shaft a few tenths undersize lets the inner ring creep; a few tenths oversize, and the bearing won't go on or runs with no clearance. This page puts a 2–3 inch outside micrometer on a pump shaft. First learn to read the sleeve, thimble and vernier. Then check the micrometer against its standard and measure the bearing seat at three positions and two angles, and decide if the shaft is good. Watch out for a shaft that is still hot from service.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#read">Reading the micrometer</a><a href="#zero">Zero and standards</a><a href="#where">Where to measure</a><a href="#temp">Temperature</a><a href="#tools">Other tools</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Micrometer drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-66 -54 136 100" role="img" aria-label="Isometric view of a 2 to 3 inch outside micrometer measuring a pump shaft bearing seat: C-frame, anvil, spindle, sleeve with graduations, rotating thimble, ratchet stop, spindle lock, the shaft with positions A, B and C marked, a thermometer on the shaft, and the 2-inch setting standard."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Mode</span>
+          <div class="seg" role="group" aria-label="Mode"><button type="button" data-md="read" aria-pressed="true">Reading drill</button><button type="button" data-md="shaft" aria-pressed="false">Check a bearing seat</button></div>
+          <button class="btn" type="button" id="bNew">New</button>
+        </div>
+        <div class="cfg" id="cRead">
+          <label for="ans">Your reading (in)</label><input id="ans" type="text" inputmode="decimal" placeholder="2.____" style="width:9em">
+          <button class="btn" type="button" id="bChk">Check</button>
+          <label><input type="checkbox" id="vern" checked> Use the vernier (0.0001)</label>
+        </div>
+        <div class="cfg" id="cShaft" hidden>
+          <button class="btn" type="button" id="bZero">Check zero on the 2" standard</button>
+          <button class="btn" type="button" id="bAdj">Adjust the sleeve to zero</button>
+          <button class="btn" type="button" id="bCool">Let the shaft cool</button>
+        </div>
+        <div class="cfg" id="cMeas" hidden>
+          <span class="note">Measure at</span>
+          <button class="btn" type="button" data-m="A0">A 0°</button><button class="btn" type="button" data-m="A90">A 90°</button><button class="btn" type="button" data-m="B0">B 0°</button><button class="btn" type="button" data-m="B90">B 90°</button><button class="btn" type="button" data-m="C0">C 0°</button><button class="btn" type="button" data-m="C90">C 90°</button>
+        </div>
+        <div class="cfg" id="cDec" hidden>
+          <label for="dg">Verdict</label>
+          <select id="dg"><option value="">— choose —</option><option value="good">Good: within 2.1655–2.1660 everywhere</option><option value="under">Undersize (worn)</option><option value="taper">Tapered</option><option value="oval">Out of round (oval)</option><option value="over">Oversize</option></select>
+          <button class="btn" type="button" id="bDec">Submit</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Reading</span><b id="roR">—</b></div>
+          <div class="ro"><span>Shaft temp</span><b id="roT">—</b></div>
+          <div class="ro"><span>Zero</span><b id="roZ">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 320" width="100%" role="img" aria-label="Close-up of the micrometer sleeve, thimble and vernier scales at the current reading, the measurement table for positions A, B and C, and the log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="read">
+      <h2>Reading the micrometer (inch)</h2>
+      <ol class="steps">
+        <li><p>Start with the range: this is a 2–3 inch micrometer, so add 2.000.</p></li>
+        <li><p><b>Sleeve numbers</b> are tenths: each numbered line is 0.100.</p></li>
+        <li><p><b>Sleeve lines</b> between numbers are 0.025 each.</p></li>
+        <li><p><b>Thimble</b>: 25 divisions, each 0.001. Read the line at the sleeve's long line.</p></li>
+        <li><p><b>Vernier</b> (on top of the sleeve): find the vernier line that lines up exactly with a thimble line. That number is ten-thousandths.</p></li>
+        <li><p>Add them up: 2 + 0.300 + 0.050 + 0.012 + 0.0004 = 2.3624.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="zero">
+      <h2>Zero and standards</h2>
+      <ul class="tight">
+        <li>Micrometers larger than 1 inch come with a setting standard (a rod of known length). Close the micrometer on it with the ratchet: it must read exactly the standard's size.</li>
+        <li>If it doesn't, turn the sleeve with the spanner until it does. Otherwise every reading carries the same error.</li>
+        <li>Check zero at the same temperature as the work, and hold the standard by its insulated grips.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="where">
+      <h2>Where to measure</h2>
+      <ul class="tight">
+        <li>Measure a bearing seat at three positions along its length (A, B, C) and at two angles 90° apart.</li>
+        <li>Different readings along the seat: <b>taper</b>. Different readings at 0° and 90°: <b>out of round</b>. All low: <b>undersize</b> (wear or fretting).</li>
+        <li>Use the ratchet or friction thimble for the same light pressure every time, and rock the micrometer slightly to find the true diameter.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="temp">
+      <h2>Temperature</h2>
+      <ul class="tight">
+        <li>Steel grows about 6.5 millionths of an inch per inch per °F.</li>
+        <li>A 2.166 in shaft at 140 °F reads about 0.001 in larger than at 68 °F: four times the width of the tolerance band.</li>
+        <li>Measure parts at room temperature, or let the part and the micrometer reach the same temperature.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="tools">
+      <h2>Other precision tools</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Tool</th><th>Typical resolution</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Outside micrometer</td><td>0.001 / 0.0001 in</td><td>Shafts, journals, parts</td></tr>
+          <tr><td>Inside / bore micrometer, telescoping gauge</td><td>0.0001–0.001 in</td><td>Housing bores</td></tr>
+          <tr><td>Vernier or dial caliper</td><td>0.001 in</td><td>General dimensions; not for bearing fits</td></tr>
+          <tr><td>Feeler gauges</td><td>0.001 in steps</td><td>Gaps, soft foot, bearing clearance</td></tr>
+          <tr><td>Dial indicator</td><td>0.001 / 0.0001 in</td><td>Runout, endplay, alignment (page 09)</td></tr>
+          <tr><td>Machinist's level</td><td>0.0005 in/ft</td><td>Leveling bases and soleplates</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ASME B89.1.13</td><td>Micrometers</td></tr>
+          <tr><td>ISO 1</td><td>Reference temperature 20 °C (68 °F)</td></tr>
+          <tr><td>ABMA / ISO 286</td><td>Bearing fits and shaft tolerances</td></tr>
+          <tr><td>Bearing maker's catalogue</td><td>Seat dimensions for the load and fit</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Skipping the zero check</td><td>Every reading off by the same amount</td><td>Check on the standard, adjust the sleeve</td></tr>
+          <tr><td class="sym">Measuring a hot shaft</td><td>Reads oversize by up to 0.001 in</td><td>Let it cool to room temperature</td></tr>
+          <tr><td class="sym">One reading only</td><td>Taper or ovality missed</td><td>Three positions, two angles</td></tr>
+          <tr><td class="sym">Cranking the thimble instead of the ratchet</td><td>Too much pressure, reading low</td><td>Use the ratchet, same feel every time</td></tr>
+          <tr><td class="sym">Misreading by one 0.025 line</td><td>Error of 0.025 in</td><td>Count sleeve lines past the last number</td></tr>
+          <tr><td class="sym">Holding the micrometer by the frame</td><td>Hand heat grows the frame</td><td>Hold by the insulated pads</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out and isolate equipment before taking measurements on shafts and couplings, and protect the bearing seat from dirt and nicks. Seat tolerances on this page are an example: use the bearing maker's dimensions for the actual bearing and fit.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#C8D0D7"></i>Micrometer steel</li>
+        <li><i style="background:#2F9E5B"></i>Within tolerance</li>
+        <li><i style="background:#C8362A"></i>Out of tolerance</li>
+        <li><i style="background:#E2C25A"></i>Aligned vernier line</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="60" viewBox="0 0 220 60" aria-label="Diameter and tolerance callout">
+          <text x="10" y="35" font-size="16" fill="currentColor" font-family="IBM Plex Mono, monospace">⌀ 2.1660 / 2.1655</text>
+        </svg>
+        <p>Drawings give a bearing seat as a diameter with an upper and lower limit. Anything between them is good.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model. Readings include a random zero error and temperature growth when not corrected.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=3.4;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+initSvg(null);
+CO={L:-60,R:64,top:-48,bot:38,gap:11};
+const LO=2.1655,HI=2.1660;
+const S={md:'read',v:0.3624,vern:true,score:0,n:0,ans:null,cond:'good',T:140,zero:0.0002,zeroChecked:false,adj:false,meas:{},log:[],decided:false,pos:'A0',t:0,spin:0};
+PARTS=[
+{n:1,name:'C-frame',c:'#C8D0D7',a:()=>[-1,0,6.4],does:'Rigid frame holding anvil and spindle in line.',fails:'Dropped frames spring and read wrong.',tip:'Hold it by the insulated pads so hand heat doesn\'t grow the frame.',spec:'2–3 in range.'},
+{n:2,name:'Anvil',c:'#A3ADB7',a:()=>[-1.4,0,2.4],does:'Fixed measuring face.',fails:'Worn or dirty faces.',tip:'Wipe both faces before every measurement.',spec:'Carbide faces.'},
+{n:3,name:'Spindle',c:'#E8E8E8',a:()=>[2.6,0,2.4],does:'Moving measuring face, driven by a 40 tpi screw: one turn = 0.025 in.',fails:'—',tip:'—',spec:'—'},
+{n:4,name:'Sleeve (barrel)',c:'#DCE0E4',a:()=>[5.4,0.5,2.6],does:'Fixed scale: numbers every 0.100, lines every 0.025, vernier lines on top.',fails:'—',tip:'Turn the sleeve with the spanner to set zero.',spec:'—'},
+{n:5,name:'Thimble',c:'#B9C1C9',a:()=>[7.6,0.7,2.6],does:'Rotating scale of 25 divisions, 0.001 each.',fails:'—',tip:'—',spec:'—'},
+{n:6,name:'Ratchet stop',c:'#8E99A4',a:()=>[9.4,0,2.4],does:'Slips at a set torque so every reading uses the same pressure.',fails:'—',tip:'Always close the last bit with the ratchet.',spec:'—'},
+{n:7,name:'Spindle lock',c:'#3A4048',a:()=>[3.6,0.4,3.4],does:'Locks the spindle to hold a reading.',fails:'Left locked while turning the thimble: damages the screw.',tip:'—',spec:'—'},
+{n:8,name:'Pump shaft bearing seat',c:'#8E99A4',a:()=>[0,3.8,1.8],does:'Seat for the inboard bearing: 2.1655 / 2.1660 in.',fails:'Worn undersize by a creeping inner ring; fretted; tapered; oval.',tip:'Three positions, two angles.',spec:'⌀ 2.1655 / 2.1660 in.'},
+{n:9,name:'Positions A, B, C',c:'#E2C25A',a:()=>[1.2,4.6,2.4],does:'Measurement stations along the seat.',fails:'—',tip:'—',spec:'—'},
+{n:10,name:'Shaft thermometer',c:'#E08A2A',a:()=>[-4,2.6,2.4],does:'Shows shaft temperature; just out of a running pump it\'s hot.',fails:'—',tip:'Measure at about 68 °F, the reference temperature.',spec:'—'},
+{n:11,name:'2-inch setting standard',c:'#C9A227',a:()=>[6,-3,0.6],does:'Known-length rod for checking and setting zero.',fails:'—',tip:'Keep it in its box; hold it by the grips.',spec:'2.0000 in.'}
+];
+wireUI();legend();
+seg('data-md',v=>{S.md=v;setMode();newOne();});
+function setMode(){const r=S.md==='read';$('cRead').hidden=!r;['cShaft','cMeas','cDec'].forEach(i=>$(i).hidden=r);}
+const addLog=m=>{S.log.push(m);if(S.log.length>6)S.log.shift();};
+function newOne(){if(S.md==='read'){S.v=Math.round(Math.random()*9999)/10000;if(!S.vern)S.v=Math.round(S.v*1000)/1000;S.ans=null;$('ans').value='';S.log=['Read the micrometer and type the full reading, including the 2.'];}
+  else{const ks=['good','under','taper','oval','over'];S.cond=ks[Math.floor(Math.random()*ks.length)];S.T=Math.random()<0.6?140:70;S.zero=[-0.0003,-0.0002,0.0002,0.0003,0.0004][Math.floor(Math.random()*5)];S.zeroChecked=false;S.adj=false;S.meas={};S.decided=false;$('dg').value='';
+    S.log=[`Pump P-210 inboard bearing seat. Spec ⌀ 2.1655 / 2.1660. The shaft ${S.T>100?'just came out of the pump, still warm':'has been on the bench overnight'}.`];S.v=0;}}
+window.__mj=(c,T,z)=>{S.md='shaft';setMode();newOne();if(c)S.cond=c;if(T)S.T=T;if(z!=null)S.zero=z;};
+$('bNew').addEventListener('click',newOne);
+$('vern').addEventListener('change',()=>{S.vern=$('vern').checked;newOne();});
+$('bChk').addEventListener('click',()=>{const a=parseFloat($('ans').value);if(isNaN(a))return;const truth=2+S.v;S.n++;const tol=S.vern?0.00005:0.0005;
+  if(Math.abs(a-truth)<=tol){S.score++;addLog(`✔ ${truth.toFixed(S.vern?4:3)}. Next one coming up.`);setTimeout(newOne,1400);}
+  else{const p=S.v;const parts=`2 + ${(Math.floor(p*10)/10).toFixed(3)} (sleeve number) + ${(Math.floor((p%0.1)/0.025+1e-9)*0.025).toFixed(3)} (sleeve lines) + ${(Math.floor((p%0.025)/0.001+1e-9)*0.001).toFixed(3)} (thimble)${S.vern?' + '+(Math.round((p%0.001)/0.0001)*0.0001).toFixed(4)+' (vernier)':''}`;addLog(`✘ You said ${a}. It's ${truth.toFixed(S.vern?4:3)} = ${parts}.`);setTimeout(newOne,4500);}});
+$('ans').addEventListener('keydown',e=>{if(e.key==='Enter')$('bChk').click();});
+function trueDia(pos){const at=pos[0],ang=pos.slice(1);let d=2.1658;if(S.cond==='under')d=2.1647;if(S.cond==='over')d=2.1665;
+  if(S.cond==='taper')d=2.1659-({A:0,B:0.0004,C:0.0008}[at]);if(S.cond==='oval')d=2.1657+(ang==='0'?0.0003:-0.0005);return d;}
+function reading(pos){const d=trueDia(pos)*(1+6.5e-6*(S.T-68))+(S.adj?0:S.zero);return Math.round((d+(Math.random()-0.5)*0.00004)*10000)/10000;}
+$('bZero').addEventListener('click',()=>{S.zeroChecked=true;S.v=Math.max(0,S.adj?0:S.zero);addLog(`On the 2.0000 standard it reads ${(2+(S.adj?0:S.zero)).toFixed(4)}: ${S.adj||Math.abs(S.zero)<0.00005?'zero is good.':'off by '+(S.zero>0?'+':'')+S.zero.toFixed(4)+'. Adjust the sleeve.'}`);});
+$('bAdj').addEventListener('click',()=>{if(!S.zeroChecked){addLog('Check it on the standard first so you know how far to turn the sleeve.');return;}S.adj=true;S.meas={};addLog('Sleeve turned with the spanner: now reads 2.0000 on the standard. Earlier readings cleared.');});
+$('bCool').addEventListener('click',()=>{if(S.T<=72){addLog('Already at room temperature.');return;}S.T=70;S.meas={};addLog('Left on the bench to cool to 70 °F. Earlier readings cleared.');});
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.m;S.pos=p;const r=reading(p);S.meas[p]=r;S.v=r-2;addLog(`${p[0]} ${p.slice(1)}°: ${r.toFixed(4)}${S.T>100?' (shaft warm)':''}${!S.adj&&Math.abs(S.zero)>0?'':''}`);}));
+$('bDec').addEventListener('click',()=>{const d=$('dg').value;if(!d||S.decided)return;if(Object.keys(S.meas).length<6){addLog('Take all six readings first.');return;}S.decided=true;S.n++;
+  const ok=d===S.cond;if(ok)S.score++;const notes=[];if(S.T>100)notes.push('the shaft was warm (+0.001 in)');if(!S.adj&&S.zero)notes.push(`the micrometer zero was off by ${S.zero>0?'+':''}${S.zero.toFixed(4)}`);
+  addLog(`${ok?'✔':'✘'} The seat was ${{good:'good',under:'undersize',taper:'tapered',oval:'out of round',over:'oversize'}[S.cond]}.${notes.length?' Note: '+notes.join(' and ')+(ok?'; you got it anyway.':' and that changed your readings.'):' Readings were valid.'} Press New for another shaft.`);});
+setMode();newOne();
+function step(dt){S.t+=dt;S.spin+=(S.v-S.spin)*Math.min(1,dt*4);}
+// ---------- chart ----------
+function scale(x0,y0,v){let g='';const W=300,H=110;const sleeveY=y0+72;const px=v=>x0+20+v*W/0.6;// show 0.6 in window
+  const base=Math.max(0,Math.min(0.4,Math.floor(v*10)/10-0.1));const P=u=>x0+20+(u-base)*W/0.6;
+  g+=`<rect x="${x0}" y="${sleeveY-64}" width="${P(v)-x0}" height="94" fill="#E8EBEE" stroke="#8E99A4"/>`;
+  g+=`<line x1="${x0}" y1="${sleeveY}" x2="${P(v)}" y2="${sleeveY}" stroke="#2A3036" stroke-width="1.4"/>`;
+  for(let u=base;u<=v+1e-9;u+=0.025){const x=P(u);const maj=Math.abs(u*10-Math.round(u*10))<1e-6;g+=`<line x1="${x}" y1="${sleeveY}" x2="${x}" y2="${sleeveY+(maj?14:9)}" stroke="#2A3036" stroke-width="1.2"/>`;if(maj)g+=`<text x="${x}" y="${sleeveY+24}" text-anchor="middle" font-size="10" font-weight="700" fill="#2A3036">${Math.round(u*10)%10}</text>`;}
+  // vernier on top of sleeve (vertical lines at different heights): draw as short horizontal lines near thimble edge
+  const tx=P(v);const t=(v%0.025)/0.001;const f=t-Math.floor(t);
+  if(S.vern||S.md==='shaft'){for(let n=0;n<=10;n++){const y=sleeveY-n*5.85;const k=Math.round(f+0.9*n);const al=Math.abs((f+0.9*n)-k)<0.05;g+=`<line x1="${tx-12}" y1="${y}" x2="${tx}" y2="${y}" stroke="${al?'#C9A227':'#2A3036'}" stroke-width="${al?2:0.9}"/>`;if(n<10&&n%2===0||n===10)g+=`<text x="${tx-16}" y="${y+3}" text-anchor="end" font-size="7.5" fill="#5B6670">${n%10}</text>`;}}
+  // thimble
+  g+=`<rect x="${tx}" y="${sleeveY-70}" width="74" height="112" rx="4" fill="#C8CDD2" stroke="#7E8893"/><path d="M${tx} ${sleeveY-70} v112" stroke="#5B6670" stroke-width="2"/>`;
+  for(let k=Math.floor(t)-8;k<=Math.floor(t)+12;k++){const y=sleeveY-(k-t)*6*0.85*(1/0.9)*0.9/0.85*0.85;const yy=sleeveY-(k-t)*6.5;if(yy<sleeveY-68||yy>sleeveY+40)continue;const kk=((k%25)+25)%25;g+=`<line x1="${tx}" y1="${yy}" x2="${tx+(kk%5===0?16:10)}" y2="${yy}" stroke="#2A3036" stroke-width="1"/>`;if(kk%5===0)g+=`<text x="${tx+20}" y="${yy+3}" font-size="8" fill="#2A3036">${kk}</text>`;}
+  return g;}
+function chart(){let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  g+=`<text x="8" y="14" font-weight="700">${S.md==='read'?'Close-up: read this':'Close-up of the last reading'}</text>`;
+  g+=scale(10,24,Math.max(0,Math.min(0.9999,S.spin)));
+  g+=`<text x="10" y="162" font-size="8" opacity=".75">2–3 in micrometer: add 2.000. Sleeve numbers 0.100, lines 0.025, thimble 0.001${S.vern||S.md==='shaft'?', vernier 0.0001 (the gold line)':''}.</text>`;
+  if(S.md==='shaft'){const tx=400;g+=`<text x="${tx}" y="14" font-weight="700">Readings (in)</text><text x="${tx+56}" y="30">0°</text><text x="${tx+110}" y="30">90°</text>`;
+    ['A','B','C'].forEach((p,i)=>{const y=48+i*20;g+=`<text x="${tx}" y="${y}">${p}</text>`;['0','90'].forEach((a,j)=>{const r=S.meas[p+a];g+=`<text x="${tx+40+j*56}" y="${y}" fill="${r==null?'#8E99A4':r<LO||r>HI?'#C8362A':'#2F9E5B'}">${r==null?'—':r.toFixed(4)}</text>`;});});
+    g+=`<text x="${tx}" y="118" font-size="8">Spec 2.1655 / 2.1660</text><text x="${tx}" y="130" font-size="8">Shaft ${S.T} °F · zero ${S.adj?'set':S.zeroChecked?'checked, not set':'not checked'}</text>`;}
+  g+=`<text x="8" y="184" font-weight="700">Log</text>`;let yy=198;
+  const wrap=(s,n)=>{const out=[];let line='';s.split(' ').forEach(w=>{if((line+' '+w).length>n){out.push(line);line=w;}else line=line?line+' '+w:w;});if(line)out.push(line);return out;};
+  const lines=[];S.log.forEach(m=>wrap(m,102).forEach(l=>lines.push(l)));lines.slice(-10).forEach(l=>{g+=`<text x="8" y="${yy}" font-size="8.5">${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`;yy+=11;});
+  $('chart').innerHTML=g+'</g>';}
+// ---------- drawing ----------
+function draw(){let g='';const shaft=S.md==='shaft';const open=1.0+0.4*(S.spin%1);
+  g+=polyS([[-8,-5,0],[12,-5,0],[12,6,0],[-8,6,0]],`fill="currentColor" opacity=".05"`);
+  // standard in box
+  g+=part(11,boxS(3,9,-3.6,-2.4,0,0.4,['#3A4048','#2A3036','#3A4048'])+polyS(xCyl(3.6,8.4,-3,0.6,0.3),`fill="#C9A227" ${ES}`)+polyS(xEnd(8.4,-3,0.6,0.3),`fill="#E2C25A" ${ES}`));
+  // shaft along y
+  g+=part(8,polyS(yCyl(0,2.4,1.1,-6,4),`fill="#A3ADB7" ${ES}`)+polyS(circ(0,2.4,1.1,20).map(p=>[p[0],4.02,p[2]]),`fill="#C8D0D7" stroke="#5B6670" stroke-width=".4"`));
+  g+=part(9,['A','B','C'].map((l,i)=>{const y=-1.2+i*1.6;return `<path d="${path3([[1.12*Math.cos(0.6),y,2.4+1.1*Math.sin(0.6)],[1.12,y,2.4]])}" stroke="#E2C25A" stroke-width="1.6"/>`+tYp(1.4,y+0.1,3.6,l,0.9,'#9C7C17');}).join(''));
+  g+=part(10,boxS(-4.6,-3.6,2,3,0,3.4,['#E08A2A','#B06A1A','#C97A22'])+tYp(-4.1,3.02,1.6,S.T+'°',0.8,'#FFFFFF')+`<path d="${path3([[-3.6,2.5,3],[-1,2,2.8]])}" stroke="#2A3036" stroke-width=".6"/>`);
+  // micrometer around the shaft at position
+  const py=shaft?(-1.2+({A:0,B:1,C:2}[S.pos[0]])*1.6):0;
+  g+=part(1,`<path d="${path3([[-1.4,py,2.4],[-2.6,py,2.4],[-2.6,py,6.4],[3.6,py,6.4],[3.6,py,2.4]])}" fill="none" stroke="#C8D0D7" stroke-width="7" stroke-linejoin="round"/><path d="${path3([[-1.4,py,2.4],[-2.6,py,2.4],[-2.6,py,6.4],[3.6,py,6.4],[3.6,py,2.4]])}" fill="none" stroke="#7E8893" stroke-width="1"/>`+boxS(-2.4,1.2,py-0.25,py+0.25,5.4,6.2,['#2A3036','#2A3036','#3A4048']));
+  g+=part(2,polyS(xCyl(-1.6,-1.1,py,2.4,0.32),`fill="#A3ADB7" ${ES}`));
+  g+=part(3,polyS(xCyl(1.1,3.6,py,2.4,0.3),`fill="#E8E8E8" ${ES}`));
+  g+=part(7,boxS(3.3,3.9,py+0.2,py+0.6,3,3.6,['#3A4048','#2A3036','#3A4048']));
+  g+=part(4,polyS(xCyl(3.6,6.8,py,2.4,0.5),`fill="#DCE0E4" ${ES}`)+[0,1,2,3,4,5,6,7,8].map(i=>`<path d="${path3([[3.9+i*0.32,py+0.5,2.4],[3.9+i*0.32,py+0.5,2.4+(i%4===0?0.32:0.18)]])}" stroke="#2A3036" stroke-width=".5"/>`).join(''));
+  g+=part(5,polyS(xCyl(6.6,8.8,py,2.4,0.68),`fill="#B9C1C9" ${ES}`)+[0,1,2,3,4,5].map(i=>{const a=(S.spin*40*Math.PI*2/25)+i*0.5;return `<path d="${path3([[6.6,py+0.68*Math.cos(a),2.4+0.68*Math.sin(a)],[7,py+0.68*Math.cos(a),2.4+0.68*Math.sin(a)]])}" stroke="#2A3036" stroke-width=".5"/>`;}).join(''));
+  g+=part(6,polyS(xCyl(8.8,9.8,py,2.4,0.4),`fill="#8E99A4" ${ES}`)+polyS(xEnd(9.8,py,2.4,0.4),`fill="#6E7F90" ${ES}`));
+  $('dyn').innerHTML=g;}
+// ---------- ui ----------
+function ui(){$('roR').textContent=S.md==='read'?'?':(S.meas[S.pos]!=null?S.meas[S.pos].toFixed(4):'—');$('roT').textContent=S.T+' °F';$('roZ').textContent=S.md==='read'?'—':S.adj?'set':S.zeroChecked?(S.zero>0?'+':'')+S.zero.toFixed(4):'?';$('roS').textContent=S.score+' / '+S.n;
+  const n=[];if(S.md==='read')n.push('Read the close-up: sleeve number, sleeve lines, thimble, then the vernier line that lines up (gold). Type the full reading.');
+  else n.push(S.decided?'Press New for another shaft.':!S.zeroChecked?'Start by checking the micrometer on the 2-inch standard.':S.T>100?'The shaft is warm. Consider letting it cool before trusting the readings.':Object.keys(S.meas).length<6?'Take all six readings: A, B, C at 0° and 90°.':'Compare the readings with 2.1655 / 2.1660 and decide.');
+  setStatus(n,'ok');}
+startLoop(step,draw,chart,ui,1);
+select(5,false);
+})();
+
+</script>
+</body>
+</html>

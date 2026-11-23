@@ -1,0 +1,232 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Analytical · Page 33</div>
+    <h1>Conductivity Measurement</h1>
+    <p class="lede">Two sensors in one pipe, both cut in half: a contacting (2-electrode) cell on the left and a toroidal (inductive) sensor on the right. Set the conductivity and temperature, choose the cell constant and the temperature compensation, check against a standard, and see where each sensor works and what coating, bubbles, long cables or a toroid too close to the pipe wall do to the reading.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#phys">Cell constant</a><a href="#select">Choosing a sensor</a><a href="#tc">Temperature compensation</a><a href="#cal">Calibration</a><a href="#conc">Concentration</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Conductivity sensors drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-80 -84 194 152" role="img" aria-label="Isometric half-section of a pipe with a contacting conductivity cell and a toroidal conductivity sensor, plus transmitter, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="kap">Conductivity of the process (at 25 °C)</label>
+        <div class="ctl-row"><input id="kap" type="range" min="0" max="1000" step="1" value="600"><b class="result" id="kapV">—</b></div>
+        <label for="tc">Process temperature</label>
+        <div class="ctl-row"><input id="tc" type="range" min="0" max="100" step="1" value="25"><b class="result" id="tcV">—</b></div>
+        <div class="cfg">
+          <label for="sens">Transmitter reads <select id="sens">
+            <option value="c" selected>Contacting cell (left)</option>
+            <option value="t">Toroidal sensor (right)</option>
+          </select></label>
+          <label for="kc">Cell constant <select id="kc">
+            <option value="0.01">K = 0.01 /cm</option>
+            <option value="0.1">K = 0.1 /cm</option>
+            <option value="1" selected>K = 1 /cm</option>
+            <option value="10">K = 10 /cm</option>
+          </select></label>
+        </div>
+        <div class="cfg">
+          <label for="proc">Process <select id="proc">
+            <option value="nacl" selected>Salt (NaCl) solution, 2.1 %/°C</option>
+            <option value="hcl">Acid (HCl), 1.5 %/°C</option>
+            <option value="naoh">Caustic (NaOH), 1.8 %/°C</option>
+            <option value="upw">Ultrapure water</option>
+          </select></label>
+          <label for="comp">Compensation <select id="comp">
+            <option value="2.0" selected>Linear 2.0 %/°C</option>
+            <option value="1.5">Linear 1.5 %/°C</option>
+            <option value="upw">Ultrapure water (non-linear)</option>
+            <option value="none">None (raw)</option>
+          </select></label>
+        </div>
+        <div class="cfg">
+          <label for="coat"><input id="coat" type="checkbox"> Coated electrodes</label>
+          <label for="bub"><input id="bub" type="checkbox"> Air bubbles</label>
+          <label for="cable"><input id="cable" type="checkbox"> Long sensor cable (100 m)</label>
+          <label for="wall"><input id="wall" type="checkbox"> Toroid close to metal pipe wall, no install factor</label>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="ver">Check in 1413 µS/cm standard</button>
+          <button class="btn" type="button" id="adj">Adjust cell constant to standard</button>
+          <button class="btn" type="button" id="clr">Clear adjustment</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Raw signal</span><b id="roR">—</b></div>
+          <div class="ro"><span>Uncompensated, at process T</span><b id="roK">—</b></div>
+          <div class="ro"><span>Reading (25 °C) · error</span><b id="roC">—</b></div>
+          <div class="ro"><span>Sensor range check</span><b id="roG">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 240" width="100%" role="img" aria-label="Measurement error against conductivity for each cell constant and the toroidal sensor, with the current operating point"></svg>
+        <div class="status ok" id="calres" role="status">No standard check yet. Cell constant correction 1.000.</div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1 of 12</div>
+          <h2 id="dName">Outer electrode</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Ions carry current.</b> Dissolved salts, acids and bases split into ions. The more ions (and the faster they move), the more current a voltage drives through the liquid. Conductivity is the inverse of resistivity.</p></li>
+        <li><p><b>Contacting cell.</b> The transmitter applies a small AC voltage between the outer <button class="ref" data-p="1" type="button">1</button> and inner <button class="ref" data-p="2" type="button">2</button> electrodes and measures the current through the liquid in the cell <button class="ref" data-p="5" type="button">5</button>. AC avoids electrolysis and polarisation.</p></li>
+        <li><p><b>Toroidal sensor.</b> The drive coil <button class="ref" data-p="7" type="button">7</button> induces a voltage in the closed loop of liquid through the hole <button class="ref" data-p="9" type="button">9</button>. The current in that loop is proportional to conductivity; the receive coil <button class="ref" data-p="8" type="button">8</button> measures it. No metal touches the process.</p></li>
+        <li><p><b>Cell constant.</b> Conductance (siemens) times the cell constant K (1/cm) gives conductivity (S/cm). K depends on electrode geometry, or for toroids on the hole and the space around it.</p></li>
+        <li><p><b>Compensate.</b> Conductivity rises about 2 % per °C. The temperature element <button class="ref" data-p="4" type="button">4</button> lets the transmitter refer the reading to 25 °C, then it outputs 4–20 mA / HART, often as concentration.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="phys">
+      <h2>Cell constant and units</h2>
+      <div class="eq">κ = G · K &nbsp;&nbsp; G = 1/R &nbsp;&nbsp; K = d / A (cm⁻¹) for two parallel plates</div>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Liquid</th><th>Typical conductivity at 25 °C</th></tr></thead>
+        <tbody>
+          <tr><td>Ultrapure water</td><td class="m">0.055 µS/cm (18.2 MΩ·cm)</td></tr>
+          <tr><td>Boiler feed / condensate</td><td class="m">0.1–10 µS/cm</td></tr>
+          <tr><td>Drinking water</td><td class="m">50–1 000 µS/cm</td></tr>
+          <tr><td>Cooling tower water</td><td class="m">1–5 mS/cm</td></tr>
+          <tr><td>Seawater</td><td class="m">about 53 mS/cm</td></tr>
+          <tr><td>10 % NaOH, 5 % HCl</td><td class="m">300–400 mS/cm</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li>1 S/cm = 1 000 mS/cm = 1 000 000 µS/cm. Resistivity (MΩ·cm) = 1 / conductivity (µS/cm).</li>
+        <li>A smaller K (electrodes close together, large area) suits low conductivity; a larger K suits high conductivity. Aim for a cell resistance the transmitter measures well.</li>
+        <li>TDS is often estimated as 0.5–0.7 × µS/cm (in mg/L), but the factor depends on which salts are present.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="select">
+      <h2>Choosing a sensor</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Typical range</th><th>Strengths</th><th>Limits</th></tr></thead>
+        <tbody>
+          <tr><td>2-electrode, K 0.01</td><td class="m">0.055–20 µS/cm</td><td>Pure water, very accurate</td><td>Polarisation at higher conductivity</td></tr>
+          <tr><td>2-electrode, K 1</td><td class="m">10 µS/cm–20 mS/cm</td><td>Simple, cheap</td><td>Coating and polarisation errors</td></tr>
+          <tr><td>4-electrode</td><td class="m">1 µS/cm–500 mS/cm</td><td>Two electrodes drive current, two sense voltage: wide range, tolerant of some coating</td><td>Still contacts the process</td></tr>
+          <tr><td>Toroidal</td><td class="m">50 µS/cm–2 000 mS/cm</td><td>No electrodes: handles coating, corrosive and dirty liquids</td><td>Poor at low conductivity; needs wall clearance or an install factor</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Use the chart beside the simulation: each curve shows where that sensor stays within a few percent. Ranges vary by manufacturer.</p>
+    </section>
+
+    <section class="card stack" id="tc">
+      <h2>Temperature compensation</h2>
+      <div class="eq">κ<sub>25</sub> = κ<sub>T</sub> / [1 + α · (T − 25)]</div>
+      <ul class="tight">
+        <li>α is the solution's own coefficient: about 2.0–2.1 %/°C for neutral salts, 1.5 %/°C or less for strong acids, about 1.7–1.9 %/°C for caustic.</li>
+        <li>Using the wrong α gives an error that grows with distance from 25 °C. Try "Acid" with "Linear 2.0 %/°C" at 80 °C.</li>
+        <li><b>Ultrapure water</b> is strongly non-linear: the water's own ions rise steeply with temperature. Use the transmitter's pure-water algorithm.</li>
+        <li>Some applications report raw (uncompensated) conductivity on purpose, for example pharmaceutical water tests (USP &lt;645&gt; stage 1).</li>
+        <li>Determine α in the lab: measure the same sample at 25 °C and at process temperature, α = (κ<sub>T</sub>/κ<sub>25</sub> − 1)/(T − 25).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Calibration</h2>
+      <ul class="tight">
+        <li><b>Cell constant check:</b> compare against a traceable KCl standard (84, 1 413 or 12 880 µS/cm at 25 °C) near the process range, or against a calibrated reference sensor in the process.</li>
+        <li>Rinse the sensor with the standard first; don't reuse standards; low-µS standards absorb CO₂ and are hard to trust, so use a reference sensor in a flow cell for pure water.</li>
+        <li><b>Toroid zero:</b> zero the sensor dry in air with the cable connected, then calibrate in a standard in a large container (or apply the install factor).</li>
+        <li><b>Install factor:</b> near a wall the field is squeezed (plastic pipe: reads low) or shorted (metal pipe: reads high). Calibrate in place or enter the manufacturer's factor.</li>
+        <li><b>Don't calibrate out a dirty sensor.</b> If a standard reads low, clean first. A coating error is not a constant factor, so adjusting the cell constant only hides it at one point.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="conc">
+      <h2>Conductivity as concentration</h2>
+      <svg id="concChart" viewBox="0 0 520 210" width="100%" role="img" aria-label="Conductivity of sodium hydroxide against concentration, rising to a peak and then falling"></svg>
+      <ul class="tight">
+        <li>Transmitters convert to % concentration with a curve for the chemical (NaOH, HCl, H₂SO₄, NaCl…).</li>
+        <li>Conductivity rises with concentration, peaks, then falls. One reading can mean two concentrations; the application must stay on one side of the peak.</li>
+        <li>The curve also shifts with temperature, so the transmitter uses a concentration-temperature table, not a single α.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Keep the cell full and free of air: mount in a pipe side or a vertical line with upward flow, not at the top of a horizontal run.</li>
+        <li>Contacting cells: flow through the cell openings keeps the sample fresh. Avoid places where solids settle in the cell.</li>
+        <li>Toroids: keep the hole in line with the flow and at least the manufacturer's clearance from the wall (often about 25 mm), or calibrate in place.</li>
+        <li>Mount close to the temperature equilibrium point; the built-in temperature element must see process temperature.</li>
+        <li>Keep cables short for low-conductivity contacting cells; long cable capacitance reads high. Use the specified cable.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reads low, worse at high conductivity</td><td>Electrode coating or polarisation; cell constant too small</td><td>Clean and check in a standard; review the cell constant</td></tr>
+          <tr><td class="sym">Reads low and noisy</td><td>Air bubbles in the cell; partly empty line</td><td>Mounting position; vent; flow direction</td></tr>
+          <tr><td class="sym">Reads high at low conductivity</td><td>Cable capacitance; toroid zero offset; contamination of the sample line</td><td>Shorten cable; zero the toroid; compare a grab sample</td></tr>
+          <tr><td class="sym">Toroid reads 10–20 % off in the pipe but fine in a beaker</td><td>Wall effect, install factor not set</td><td>Clearance; enter install factor or calibrate in place</td></tr>
+          <tr><td class="sym">Error grows with process temperature</td><td>Wrong α, compensation off, or bad temperature element</td><td>Displayed temperature vs a reference; determine α in the lab</td></tr>
+          <tr><td class="sym">Concentration jumps between two values</td><td>Process near the peak of the concentration curve</td><td>Check concentration range and the curve chosen</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">High-conductivity processes are often strong acids or caustic. Wear the right PPE, depressurise and drain before removing an insertion sensor, and follow the SDS for standards and cleaning solutions.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, electrodes, fittings, pipe</li>
+        <li><i style="background:#E7DEC9"></i>Insulator / PEEK encapsulation</li>
+        <li><i style="background:#B87333"></i>Coils (copper)</li>
+        <li><i style="background:#F07C1B"></i>Temperature element</li>
+        <li><i style="background:#3E86C9"></i>Process liquid</li>
+        <li><i style="background:#E0A100"></i>Current path in liquid</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#BCC3CA"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="210" height="96" viewBox="0 0 210 96" aria-label="Conductivity transmitter AIT 150 with element AE 150">
+          <line x1="10" y1="80" x2="200" y2="80" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="60" cy="44" r="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="60" y="42" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">AE</text>
+          <text x="60" y="53" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">150</text>
+          <line x1="60" y1="60" x2="60" y2="80" stroke="currentColor"/>
+          <circle cx="140" cy="44" r="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="140" y="42" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">AIT</text>
+          <text x="140" y="53" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">150</text>
+          <line x1="76" y1="44" x2="124" y2="44" stroke="currentColor" stroke-dasharray="5 2"/>
+          <text x="162" y="26" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">COND</text>
+        </svg>
+        <p>Analysis loop, with the property written beside the bubble (COND, µS/cm, or the chemical when used as concentration). Some sites use CE / CIT for conductivity.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The simulation models cell resistance with a fixed electrode polarisation resistance (raised by coating), cable leakage of about 1 nS per metre, a toroid zero offset and noise of a few µS/cm, linear solution temperature coefficients, and an approximate pure-water curve. Ranges and magnitudes are illustrative. The NaOH curve shows the typical shape, not design data.</p>
+</div>

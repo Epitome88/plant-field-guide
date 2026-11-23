@@ -1,0 +1,203 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Seals, bearings and couplings · Page 07</div>
+    <h1>Rolling Bearings and Lubrication</h1>
+    <p class="lede">Most rotating equipment rides on rolling bearings, and most bearings don't wear out: they fail early from too little grease, too much grease, the wrong grease, dirt and water, misalignment or stray electrical current. Cut a pillow block open along the shaft, run it on grease or an oil bath, grease it yourself on a schedule, and watch the temperature, the vibration spectrum and the bearing's remaining life respond.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#types">Bearing types</a><a href="#lube">Lubrication</a><a href="#life">Bearing life</a><a href="#vib">Vibration clues</a><a href="#inst">Installation</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Pillow block bearing drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-80 -66 170 132" role="img" aria-label="Isometric half-section of a pillow block along the shaft: housing, outer ring, inner ring, balls, cage, shaft, lip seals, grease fitting or constant-level oiler, relief plug or sight glass, lubricant, locknut, temperature and vibration sensor, and base with hold-down bolts"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Start</button>
+          <button class="btn" type="button" id="bLube">Grease it (1 shot)</button>
+          <div class="seg" role="group" aria-label="Lubrication">
+            <button type="button" data-lu="g" aria-pressed="true">Grease</button>
+            <button type="button" data-lu="o" aria-pressed="false">Oil bath</button>
+          </div>
+        </div>
+        <label for="rpm">Shaft speed</label>
+        <div class="ctl-row"><input id="rpm" type="range" min="300" max="3600" step="10" value="1780"><b class="result" id="rpmV">—</b></div>
+        <label for="ld">Radial load</label>
+        <div class="ctl-row"><input id="ld" type="range" min="1" max="20" step="0.5" value="5"><b class="result" id="ldV">—</b></div>
+        <div class="g-oil" hidden>
+          <label for="lv">Oil level</label>
+          <div class="ctl-row"><input id="lv" type="range" min="0" max="100" step="1" value="50"><b class="result" id="lvV">—</b></div>
+        </div>
+        <div class="cfg">
+          <label for="rel" class="g-gr"><input id="rel" type="checkbox" checked> Relief plug opened when greasing</label>
+          <label for="mix" class="g-gr"><input id="mix" type="checkbox"> Wrong (incompatible) grease used</label>
+          <label for="con"><input id="con" type="checkbox"> Seal worn: water and dirt getting in</label>
+          <label for="mis"><input id="mis" type="checkbox"> Misaligned shaft</label>
+          <label for="vfd"><input id="vfd" type="checkbox"> VFD shaft currents (no grounding ring)</label>
+          <label for="loose"><input id="loose" type="checkbox"> Outer ring loose in housing</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Bearing temperature</span><b id="roT">—</b></div>
+          <div class="ro"><span>Vibration (overall)</span><b id="roV">—</b></div>
+          <div class="ro"><span id="roLl">Grease fill · condition</span><b id="roL">—</b></div>
+          <div class="ro"><span>Hours run · adjusted L10</span><b id="roH">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Vibration spectrum with running speed, misalignment and bearing defect frequencies, and a bearing temperature trend"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Rolling, not sliding.</b> Balls <button class="ref" data-p="4" type="button">4</button> roll between the inner ring <button class="ref" data-p="3" type="button">3</button> on the shaft and the outer ring <button class="ref" data-p="2" type="button">2</button> in the housing.</p></li>
+        <li><p><b>The cage</b> <button class="ref" data-p="5" type="button">5</button> keeps the balls evenly spaced. It turns at a little under half shaft speed.</p></li>
+        <li><p><b>A film, not metal contact.</b> At the contacts the oil (from grease or a bath) forms an elastohydrodynamic film well under 1 µm thick. Lose it and the surfaces wear and heat up.</p></li>
+        <li><p><b>Fatigue is the natural end.</b> Repeated stress eventually cracks the raceway below the surface and a flake spalls out. Good lubrication and clean conditions push that far out.</p></li>
+        <li><p><b>The housing</b> <button class="ref" data-p="1" type="button">1</button> holds the bearing, the lubricant and the seals <button class="ref" data-p="7" type="button">7</button> that keep dirt and water out.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Bearing types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Good at</th><th>Typical use</th></tr></thead>
+        <tbody>
+          <tr><td>Deep-groove ball</td><td>Speed, light radial and some axial load</td><td>Motors, small pumps, fans</td></tr>
+          <tr><td>Angular contact ball</td><td>Axial thrust (paired)</td><td>Pump thrust bearings</td></tr>
+          <tr><td>Cylindrical roller</td><td>Heavy radial load, no thrust</td><td>Large motors, gearboxes</td></tr>
+          <tr><td>Spherical roller</td><td>Heavy load and misalignment</td><td>Pillow blocks, conveyors, crushers</td></tr>
+          <tr><td>Tapered roller</td><td>Combined radial and axial</td><td>Gear reducers, wheel hubs</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="lube">
+      <h2>Lubrication</h2>
+      <ul class="tight">
+        <li><b>Grease</b> is oil held in a thickener. Fill the bearing and about a third to half of the housing space; more just churns and heats.</li>
+        <li>Grease <b>a little, often</b>, on a schedule worked out from speed, size and temperature. Open the relief plug so old grease can escape.</li>
+        <li>Grease life roughly <b>halves for every 15 °C (27 °F)</b> above about 70 °C (158 °F).</li>
+        <li>Don't mix greases with different thickeners (lithium complex, polyurea, calcium sulfonate) unless the supplier says they're compatible.</li>
+        <li><b>Oil bath:</b> fill to the middle of the lowest ball or roller. Too high churns and leaks; too low starves. A constant-level oiler holds it there.</li>
+        <li>Moisture and dirt are the biggest life killers; a few hundred ppm of water can halve bearing life.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="life">
+      <h2>Bearing life</h2>
+      <p class="eq">L10 (hours) = (C / P)³ × 10⁶ / (60 × n)</p>
+      <ul class="tight">
+        <li>C is the bearing's dynamic load rating; P is the equivalent load; n is rpm. Use exponent 10/3 for roller bearings.</li>
+        <li>L10 is the life that 90% of a group of bearings will reach; the median is about five times longer.</li>
+        <li>Double the load and a ball bearing's life drops to an eighth.</li>
+        <li>ISO 281 adjusts L10 for lubrication film and contamination; poor conditions can cut it by 10× or more.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="vib">
+      <h2>Vibration clues</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Peak</th><th>Points to</th></tr></thead>
+        <tbody>
+          <tr><td>1× running speed</td><td>Unbalance</td></tr>
+          <tr><td>2× (and axial 1×)</td><td>Misalignment</td></tr>
+          <tr><td>Many 1× harmonics</td><td>Looseness</td></tr>
+          <tr><td>BPFO (here 3.05×) and harmonics</td><td>Outer race defect, electrical fluting</td></tr>
+          <tr><td>BPFI (here 4.95×) with sidebands</td><td>Inner race defect</td></tr>
+          <tr><td>Raised high-frequency noise floor</td><td>Poor lubrication, early damage</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="inst">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Mount with heat (induction heater, under 250 °F) or a press on the ring being fitted; never hammer through the balls.</li>
+        <li>The rotating ring gets the tight fit; the other ring slides. A spinning outer ring wears the housing.</li>
+        <li>Spherical roller bearings on adapter sleeves: set the internal clearance reduction with a feeler gauge, then lock the nut.</li>
+        <li>Align the shafts and support the base flat; soft foot twists the housing.</li>
+        <li>On VFD motors fit a shaft grounding ring or insulated bearing.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ISO 281</td><td>Dynamic load rating and rating life</td></tr>
+          <tr><td>ISO 15243</td><td>Bearing damage and failure modes</td></tr>
+          <tr><td>ISO 10816 / 20816</td><td>Vibration severity limits</td></tr>
+          <tr><td>ABMA 9, 11</td><td>Ball and roller bearing ratings</td></tr>
+          <tr><td>NLGI grades / ASTM D217</td><td>Grease consistency</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Runs hot right after greasing</td><td>Over-greased; relief plug left in</td><td>Remove the plug, run it to purge</td></tr>
+          <tr><td class="sym">Slowly getting hotter and noisier</td><td>Grease worn out or dried; oil level low</td><td>Relube schedule; oiler</td></tr>
+          <tr><td class="sym">Milky or dark grease or oil</td><td>Water ingress; failed seal; washdown</td><td>Seals, breather, sample analysis</td></tr>
+          <tr><td class="sym">2× peak, hot coupling-end bearing</td><td>Misalignment</td><td>Laser alignment, soft foot</td></tr>
+          <tr><td class="sym">BPFO peaks on a VFD motor; washboard marks</td><td>Electrical fluting</td><td>Shaft voltage; grounding ring</td></tr>
+          <tr><td class="sym">Polished outer ring OD, housing worn</td><td>Outer ring spinning (loose fit)</td><td>Housing bore size</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out the drive before greasing fittings near guards or rotating parts, unless the fitting is piped out to a safe location. Hot bearings and grease can burn; heated bearings for mounting are over 200 °F. A bearing that is screaming or smoking can seize suddenly: stop the machine.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#C8D0D7"></i>Bearing rings</li>
+        <li><i style="background:#E4E8EC"></i>Balls</li>
+        <li><i style="background:#B08D57"></i>Cage</li>
+        <li><i style="background:#E8C860"></i>Grease or oil (darker = degraded)</li>
+        <li><i style="background:#2A2D30"></i>Seals</li>
+        <li><i style="background:#2F9E5B"></i>Sensor</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="100" viewBox="0 0 220 100" aria-label="Bearing temperature and vibration instrument bubbles on a shaft">
+          <line x1="10" y1="70" x2="210" y2="70" stroke="currentColor" stroke-width="2"/><rect x="90" y="60" width="40" height="20" fill="none" stroke="currentColor" stroke-width="2"/>
+          <line x1="100" y1="60" x2="80" y2="34" stroke="currentColor" stroke-width="1.2"/><circle cx="72" cy="24" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="72" y="28" font-size="10" text-anchor="middle" fill="currentColor">TE</text>
+          <line x1="120" y1="60" x2="140" y2="34" stroke="currentColor" stroke-width="1.2"/><circle cx="148" cy="24" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="148" y="28" font-size="10" text-anchor="middle" fill="currentColor">VE</text>
+        </svg>
+        <p>Bearings themselves aren't drawn on a P&amp;ID; their temperature (TE/TT) and vibration (VE/VT) sensors are, tied to the machine tag.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 6309 deep-groove ball bearing (C = 52.7 kN, 8 balls) in a pillow block. Time is sped up: one second of running is about 100 hours. Temperatures, intervals and life figures are illustrative.</p>
+</div>

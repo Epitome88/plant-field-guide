@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DP Pressure Transmitter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Pressure · Page 01</div>
+    <h1>DP Pressure Transmitter</h1>
+    <p class="lede">A coplanar-style differential pressure transmitter, cut in half to show the inside. Tap a number or a part to see what it does, what goes wrong with it, and how to work on it. Set the range, apply pressure with the slider, and watch the diaphragm, capacitance and loop current respond.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#physics">Sensor physics</a><a href="#refs">Gauge vs absolute</a><a href="#specs">Specs</a><a href="#signal">Signal</a><a href="#loop">Loop power</a><a href="#cal">Calibration</a><a href="#trouble">Troubleshooting</a><a href="#install">Installation</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-150 -326 330 400" role="img" aria-label="Isometric half-section of a DP transmitter with 17 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="dp">Applied differential pressure (H − L), sensor limit 250 inH₂O</label>
+        <div class="ctl-row">
+          <input id="dp" type="range" min="0" max="250" step="0.5" value="40">
+          <button class="btn" id="eq" type="button">Equalize to 0</button>
+        </div>
+        <div class="cfg">
+          <label for="lrv">LRV <input id="lrv" type="number" value="0" step="1"> inH₂O</label>
+          <label for="urv">URV <input id="urv" type="number" value="100" step="1"> inH₂O</label>
+          <div class="seg" role="group" aria-label="Output transfer function">
+            <button type="button" data-mode="lin" aria-pressed="true">Linear</button>
+            <button type="button" data-mode="sqrt" aria-pressed="false">Square root (flow)</button>
+          </div>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>DP</span><b id="roDp">40.0 inH₂O</b></div>
+          <div class="ro"><span>Percent of span</span><b id="roPct">40.0 %</b></div>
+          <div class="ro"><span>Output</span><b id="roOut">40.0 %</b></div>
+          <div class="ro"><span>Loop current</span><b id="roMa">10.40 mA</b></div>
+        </div>
+        <div class="status ok" id="status" role="status">In range</div>
+        <p class="note" id="turn">Span 100 inH₂O · turndown 2.5:1 from the 250 inH₂O sensor limit</p>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 10 of 17</div>
+          <h2 id="dName">Sensing diaphragm</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Pressure arrives.</b> Impulse lines bring pressure from the high and low taps to the H and L ports <button class="ref" data-p="17" type="button">17</button> and up through the flange <button class="ref" data-p="15" type="button">15</button>.</p></li>
+        <li><p><b>It crosses a barrier.</b> Each side pushes on an isolating diaphragm <button class="ref" data-p="12" type="button">12</button>. Sealed fill fluid <button class="ref" data-p="11" type="button">11</button> carries that pressure into the sensor without letting the process in.</p></li>
+        <li><p><b>The diaphragm moves.</b> More pressure on H bows the sensing diaphragm <button class="ref" data-p="10" type="button">10</button> toward L, changing the capacitance on each side. Move the slider to see it.</p></li>
+        <li><p><b>The electronics compute.</b> The sensor module <button class="ref" data-p="9" type="button">9</button> reads capacitance and temperature. The main board <button class="ref" data-p="4" type="button">4</button> converts that to DP, compensates it, and scales it to the configured range.</p></li>
+        <li><p><b>The loop carries it.</b> The transmitter sets loop current between 4 mA (bottom of range) and 20 mA (top of range) and adds HART digital data. The same two wires at the terminal block <button class="ref" data-p="6" type="button">6</button> also power it.</p></li>
+      </ol>
+      <p class="note">Common uses: flow across an orifice plate (DP follows the square of flow, so the system takes a square root), level in a closed tank, and pressure drop across a filter or strainer.</p>
+    </section>
+
+    <section class="card stack" id="signal">
+      <h2>Signal reference</h2>
+      <table>
+        <thead><tr><th>Condition</th><th>Loop current</th><th>Across 250 Ω</th></tr></thead>
+        <tbody>
+          <tr><td>0 % (LRV)</td><td class="m">4.00 mA</td><td class="m">1.00 V</td></tr>
+          <tr><td>50 %</td><td class="m">12.00 mA</td><td class="m">3.00 V</td></tr>
+          <tr><td>100 % (URV)</td><td class="m">20.00 mA</td><td class="m">5.00 V</td></tr>
+          <tr><td>Under range (saturated)</td><td class="m">≈ 3.8 mA</td><td class="m">≈ 0.95 V</td></tr>
+          <tr><td>Over range (saturated)</td><td class="m">≈ 20.8 mA</td><td class="m">≈ 5.2 V</td></tr>
+          <tr><td>Fault alarm, high</td><td class="m">≥ 21.0 mA</td><td class="m">≥ 5.25 V</td></tr>
+          <tr><td>Fault alarm, low</td><td class="m">≤ 3.6 mA</td><td class="m">≤ 0.9 V</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Alarm levels shown follow NAMUR NE43 (failure ≤ 3.6 or ≥ 21.0 mA). NAMUR sets the saturation limits at 3.8 and 20.5 mA; many transmitters default to slightly different values such as 3.9 and 20.8 mA, which is what the slider above uses. Check the configuration.</p>
+      <div class="eq">mA = 4 + 16 × (PV − LRV) / (URV − LRV)<br>PV = LRV + (mA − 4) / 16 × (URV − LRV)</div>
+      <p class="note">HART rides on the same pair as a ±0.5 mA sine wave (Bell 202 FSK: 1200 Hz = 1, 2200 Hz = 0). It averages to zero, so it does not disturb the analog value. The loop needs 230–1100 Ω total for HART to work; 250 Ω is the usual choice.</p>
+    </section>
+
+    <section class="card stack">
+      <h2>Zero check with a 3-valve manifold</h2>
+      <ol class="steps">
+        <li><p>Close the high-side block valve.</p></li>
+        <li><p>Open the equalizing valve. Both sides now see the same pressure.</p></li>
+        <li><p>Read the output. It should be 4.00 mA (0 %). Do a zero trim if it is off.</p></li>
+        <li><p>Close the equalizing valve.</p></li>
+        <li><p>Open the high-side block valve to return to service.</p></li>
+      </ol>
+      <p class="warnbox">Never have the equalizer open while both block valves are open. Process flows straight through the manifold, which can be hazardous and can drain a wet leg or seal fluid.</p>
+    </section>
+
+    <section class="card stack">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Housing and body</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+        <li><i style="background:#E3B04B"></i>Fill fluid</li>
+        <li><i style="background:#F07C1B"></i>Sensing element</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#F2C230"></i>Signal wiring</li>
+        <li><i style="background:#1B1D1F"></i>Seals</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="120" height="80" viewBox="0 0 120 80" aria-label="ISA symbol PDT 101">
+          <line x1="8" y1="70" x2="44" y2="52" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="112" y1="70" x2="76" y2="52" stroke="currentColor" stroke-width="1.5"/>
+          <text x="10" y="64" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">H</text>
+          <text x="104" y="64" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">L</text>
+          <circle cx="60" cy="38" r="22" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="60" y="36" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="currentColor">PDT</text>
+          <text x="60" y="50" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">101</text>
+        </svg>
+        <p>On a P&amp;ID this instrument is a circle tagged <b>PDT</b>: P for pressure, D for differential, T for transmitter. A plain circle with no line through it means it is mounted in the field.</p>
+      </div>
+    </section>
+
+    <section class="card stack full" id="physics">
+      <h2>Sensor physics: how the capacitance cell measures DP</h2>
+      <p class="lede" style="color:var(--ink)">Each side of the sensing diaphragm forms a capacitor with a fixed plate. Capacitance depends on the gap: a smaller gap means more capacitance.</p>
+      <div class="eq">C = ε·A / d &nbsp;&nbsp;(ε = permittivity of the fill fluid, A = plate area, d = gap)<br>
+      Pressure on H pushes the diaphragm toward L: d<sub>L</sub> shrinks and d<sub>H</sub> grows.<br>
+      (C<sub>L</sub> − C<sub>H</sub>) / (C<sub>L</sub> + C<sub>H</sub>) ∝ deflection ∝ DP</div>
+      <div class="readouts four">
+        <div class="ro"><span>C<sub>H</sub> (high side)</span><b id="cH">—</b></div>
+        <div class="ro"><span>C<sub>L</sub> (low side)</span><b id="cL">—</b></div>
+        <div class="ro"><span>Ratio</span><b id="cR">—</b></div>
+        <div class="ro"><span>Computed DP</span><b id="cDp">—</b></div>
+      </div>
+      <p class="note">Live values follow the slider and are illustrative (150 pF per side at rest). The ratio method matters because temperature and fill-fluid changes affect both capacitors the same way and cancel out. The sensor module also measures temperature and corrects for what remains using factory characterization data stored in the sensor memory.</p>
+      <p class="note"><b>Static pressure effect:</b> high line pressure on both sides squeezes the cell body slightly and shifts zero and span. That is why zero trims are done at operating line pressure. <b>Overpressure:</b> on most designs the diaphragm bottoms out against the backup surface before it can rupture, but the zero may still shift afterward.</p>
+    </section>
+
+    <section class="card stack full" id="refs">
+      <h2>Gauge, absolute and differential: the same sensor, different references</h2>
+      <div class="grid2">
+        <div class="stack">
+          <div class="tblwrap"><table>
+            <thead><tr><th>Type</th><th>Low side sees</th><th>Units</th><th>Use it for</th></tr></thead>
+            <tbody>
+              <tr><td class="sym">Differential (DP)</td><td>A second process connection</td><td class="m">inH₂O, psid</td><td>Flow across an element, level, filter ΔP</td></tr>
+              <tr><td class="sym">Gauge (GP)</td><td>Atmosphere, through a vent</td><td class="m">psig</td><td>Line and vessel pressure, pump discharge</td></tr>
+              <tr><td class="sym">Absolute (AP)</td><td>A sealed vacuum reference</td><td class="m">psia</td><td>Vacuum, vapor pressure, compressors, anything where weather must not matter</td></tr>
+              <tr><td class="sym">Sealed gauge</td><td>Atmosphere sealed in at the factory</td><td class="m">psis</td><td>High ranges where small barometric changes do not matter</td></tr>
+            </tbody>
+          </table></div>
+          <div class="eq">psia = psig + local atmospheric pressure<br>Standard atmosphere = 14.696 psia = 29.92 inHg = 1.01325 bar</div>
+          <p class="note"><b>In the hardware:</b> a coplanar gauge transmitter is the same body as this DP unit with the low side vented to atmosphere. An absolute unit has a reference cavity pumped to vacuum and sealed. In-line gauge and absolute transmitters use a single sensor on one process connection, usually a piezoresistive silicon strain-gauge bridge rather than a capacitance cell.</p>
+          <p class="note"><b>Keep the vent clear.</b> A gauge transmitter's vent (on the housing or the low-side flange) is its reference. Paint, ice or a plugged vent seals it, and the reading then drifts with temperature as if it were a sealed gauge.</p>
+        </div>
+        <div class="stack">
+          <h3>Gauge to absolute at your site</h3>
+          <div class="form">
+            <label for="altFt">Elevation (ft) <input id="altFt" type="number" value="1000" step="100"></label>
+            <label for="gIn">Reading (psig) <input id="gIn" type="number" value="-10" step="0.5"></label>
+          </div>
+          <div class="eq" id="altOut"></div>
+          <p class="note">Uses the standard atmosphere model. Real barometric pressure also swings about ±0.3–0.5 psi with the weather, which is why a gauge transmitter on a vacuum line drifts day to day while an absolute one does not. A gauge reading can never go below −(local atmosphere): that is a perfect vacuum.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Reference accuracy</td><td class="m">±0.04 to ±0.075 % of span</td></tr>
+          <tr><td>Turndown (rangedown)</td><td class="m">up to 100:1 or 150:1</td></tr>
+          <tr><td>Long-term stability</td><td class="m">≈ ±0.1–0.2 % of URL / 5 yr</td></tr>
+          <tr><td>Sensor ranges (URL)</td><td class="m">25, 250, 1000 inH₂O; up to ≈ 300 psi</td></tr>
+          <tr><td>Static pressure limit</td><td class="m">up to ≈ 3,626 psi (250 bar)</td></tr>
+          <tr><td>Supply at terminals (HART)</td><td class="m">10.5–42.4 VDC</td></tr>
+          <tr><td>Ambient temperature</td><td class="m">−40 to 85 °C (−40 to 185 °F)</td></tr>
+          <tr><td>Process temp, silicone fill</td><td class="m">−40 to 121 °C (−40 to 250 °F)</td></tr>
+          <tr><td>Damping</td><td class="m">adjustable, ≈ 0–60 s</td></tr>
+          <tr><td>Outputs</td><td class="m">4–20 mA + HART; FF, PROFIBUS, WirelessHART options</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Typical values for current smart coplanar DP transmitters. Always check the datasheet and nameplate for the exact model.</p>
+      <p class="note"><b>Accuracy vs. turndown:</b> error specs are often a percent of span plus a term based on URL, so total error grows as you range down. A 0–25 inH₂O span on a 250 inH₂O sensor (10:1) is less accurate than the same span on a 25 inH₂O sensor.</p>
+    </section>
+
+    <section class="card stack" id="loop">
+      <h2>Loop power check</h2>
+      <p class="note">A two-wire transmitter is powered by the loop. Every resistance in the loop drops voltage, and the transmitter must still have its minimum at the terminals when it drives its highest current.</p>
+      <div class="form">
+        <label for="lpV">Supply (V) <input id="lpV" type="number" value="24" step="0.5"></label>
+        <label for="lpR">Sense resistor (Ω) <input id="lpR" type="number" value="250" step="1"></label>
+        <label for="lpAwg">Wire size <select id="lpAwg"><option value="16.1">22 AWG</option><option value="10.1">20 AWG</option><option value="6.39" selected>18 AWG</option><option value="4.02">16 AWG</option></select></label>
+        <label for="lpLen">Run, one way (ft) <input id="lpLen" type="number" value="1000" step="50"></label>
+        <label for="lpBar">Barrier / other (Ω) <input id="lpBar" type="number" value="0" step="1"></label>
+        <label for="lpMin">Min at terminals (V) <input id="lpMin" type="number" value="10.5" step="0.1"></label>
+      </div>
+      <div class="eq" id="lpOut"></div>
+      <div class="status ok" id="lpStat" role="status"></div>
+      <p class="note">Checked at 22 mA so the transmitter can still reach its high alarm (≥ 21 mA). Wire resistance is for copper at 20 °C (68 °F) and counts both conductors.</p>
+    </section>
+
+    <section class="card stack full" id="cal">
+      <h2>Calibration</h2>
+      <div class="grid2">
+        <div class="stack">
+          <h3>Three different adjustments</h3>
+          <ul class="tight">
+            <li><b>Rerange</b> changes LRV and URV, which sets which pressures map to 4 and 20 mA. It needs no reference pressure and does not correct the sensor.</li>
+            <li><b>Sensor trim</b> (zero, lower and upper) corrects the digital pressure reading against a reference standard. Use it when the PV is wrong.</li>
+            <li><b>Analog output trim</b> (D/A trim) makes the mA output match the digital value, measured with a reference meter. Use it when the PV is right but the mA is off.</li>
+          </ul>
+          <p class="note">Do sensor trim first, then analog trim. Record as-found values before you adjust anything, and as-left values after. Your reference standard should be at least 4 times more accurate than the tolerance you are checking.</p>
+        </div>
+        <div class="stack">
+          <h3>5-point check sheet</h3>
+          <div class="cfg"><label for="tol">Tolerance ± <input id="tol" type="number" value="0.25" step="0.05"> % of span</label></div>
+          <div class="tblwrap"><table>
+            <thead><tr><th>Point</th><th>Apply (inH₂O)</th><th>Expect (mA)</th><th>Pass band (mA)</th></tr></thead>
+            <tbody id="calBody"></tbody>
+          </table></div>
+          <p class="note">Follows the LRV, URV and output mode set above. Apply pressure to the H side with L vented to atmosphere. Work upscale then downscale to reveal hysteresis.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">0 mA, display blank</td><td>No supply, open loop, blown fuse, reversed polarity</td><td>Voltage across + and − (needs ≥ 10.5 V), loop continuity, polarity</td></tr>
+          <tr><td class="sym">Fixed at ≤ 3.6 or ≥ 21 mA</td><td>Transmitter alarm: sensor or electronics fault</td><td>Read diagnostics with HART or on the LCD; check alarm switch setting</td></tr>
+          <tr><td class="sym">Fixed at 3.8 or 20.8 mA</td><td>Process outside LRV–URV (saturated)</td><td>Compare PV to the range; check for a closed block valve or plugged line</td></tr>
+          <tr><td class="sym">Reads negative or flow reads low</td><td>H and L swapped, leaking H line, gas trapped in a liquid line</td><td>Trace tubing to taps, leak-check, vent the transmitter</td></tr>
+          <tr><td class="sym">Noisy or erratic</td><td>Gas in liquid lines, liquid in gas lines, pulsation, shield grounded at both ends</td><td>Vent or drain, check shield grounding; raise damping only after fixing the cause</td></tr>
+          <tr><td class="sym">Slow response</td><td>Plugged impulse lines, damping set too high, lost fill fluid</td><td>Blow down lines, check the damping value</td></tr>
+          <tr><td class="sym">Zero shifted</td><td>Mounting position changed, static pressure effect, past overpressure</td><td>Equalize and zero trim at line pressure; a large shift points to sensor damage</td></tr>
+          <tr><td class="sym">Changes with weather</td><td>Unequal wet-leg heights or temperatures, frozen lines</td><td>Match leg heights, check heat tracing on both lines</td></tr>
+          <tr><td class="sym">PV right, mA wrong at DCS</td><td>Analog output out of trim, ground loop, wrong DCS range</td><td>Measure at the test terminals, then at the input card; compare ranges</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation and impulse lines</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Service</th><th>Tap location</th><th>Transmitter position</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Liquid</td><td>Side of pipe, never on top</td><td>Below the taps</td><td>Gas bubbles rise back into the pipe instead of getting trapped</td></tr>
+          <tr><td class="sym">Gas</td><td>Top or side of pipe</td><td>Above the taps</td><td>Condensed liquid drains back into the pipe</td></tr>
+          <tr><td class="sym">Steam</td><td>Side of pipe</td><td>Below the taps, lines filled with water</td><td>Water legs protect the transmitter from steam temperature</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li>Slope impulse lines at least 1 in per foot (about 1:12) with no high points in liquid lines and no low points in gas lines.</li>
+        <li>Keep both lines as short as possible and at the same temperature. Run them side by side and trace them together.</li>
+        <li>Use a 3- or 5-valve manifold so the transmitter can be isolated, equalized, vented and checked in place.</li>
+        <li><b>Level with a wet reference leg:</b> the filled leg on the L side pushes the zero below zero. The range is elevated: for example, LRV = −120 inH₂O and URV = −20 inH₂O. A dry leg or open tank with the transmitter below the tap gives a suppressed (positive) LRV instead.</li>
+      </ul>
+    </section>
+  </div>
+
+  <p class="note">Shown is a generic coplanar design; layouts, materials and values vary by manufacturer. Always work from the manufacturer's manual and your site's lockout and hazardous-area procedures.</p>
+</div>
+
+<script>
+(function(){
+const PARTS=[
+{n:1,name:'Electronics housing',c:'#A3ADB7',side:'L',a:[-70,0,240],
+does:'Cast aluminum or stainless enclosure with two sealed compartments: electronics on one side, field wiring on the other. The threaded covers and flame paths give it its explosion-proof rating.',
+fails:'Corrosion at the cover threads, missing cover O-rings, and water getting in through the conduit entry. A housing with loose covers no longer meets its hazardous-area rating.',
+tip:'Bond the external ground screw to plant ground. Never paint over cover threads or the nameplate.'},
+{n:2,name:'Display cover and window',c:'#A3ADB7',side:'R',a:[98,-26,224],
+does:'Threaded cover with a glass window over the local display. Its O-ring keeps out water and dust, and its threads form part of the explosion-proof seal.',
+fails:'Cracked or fogged glass, a pinched or dried-out O-ring, and covers backed off by vibration. Moisture inside usually shows up as fogging first.',
+tip:'Hand-tighten until the cover seats, then set the cover lock if there is one. In a classified area, follow your site rules before opening a cover on a powered transmitter.'},
+{n:3,name:'LCD indicator',c:'#3E9B5C',side:'R',a:[76,-28,200],
+does:'Shows the measured value, percent of range, loop current and diagnostic messages, so you can read the transmitter without a handheld.',
+fails:'A blank display does not always mean a dead transmitter. Low loop voltage or a failed display module can both cause it, and LCDs go slow or blank in very cold weather.',
+tip:'Check loop current before condemning the transmitter. Most displays can be rotated in 90° steps to suit the mounting.'},
+{n:4,name:'Main electronics board',c:'#3E9B5C',side:'R',a:[50,-29,178],
+does:'Reads the sensor signal, applies the factory characterization and temperature compensation, scales the result to the configured range, and drives the 4–20 mA output with HART data on top.',
+fails:'Surge or lightning damage, moisture corrosion, and internal faults. When it detects a fault it drives the output to alarm: 3.6 mA or below, or 21 mA or above, depending on the alarm setting.',
+tip:'Before swapping a board, record the alarm-direction and write-protect switch settings and the configuration: tag, range, units and damping.'},
+{n:5,name:'Compartment partition',c:'#A3ADB7',side:'L',a:[-15.5,0,226],
+does:'A sealed wall between the electronics and the field terminals. Sealed feed-through pins carry the signal across, so the transmitter can be wired without exposing the electronics.',
+fails:'Rarely fails on its own. If water fills the terminal side, a damaged feed-through seal can let it reach the electronics.',
+tip:'For wiring work, open only the terminal-side cover and leave the electronics side closed.'},
+{n:6,name:'Terminal block',c:'#3E9B5C',side:'L',a:[-55,0,190],
+does:'Where the two-wire loop lands. The same pair powers the transmitter and carries the 4–20 mA signal. Test terminals let you read loop current with a meter.',
+fails:'Loose or corroded screws, reversed polarity (no output), and electrical noise from a cable shield grounded at both ends.',
+tip:'Ground the shield at one end only, normally in the control room. A HART communicator connects across + and −, and the loop needs at least 250 Ω for it to communicate.'},
+{n:7,name:'Conduit entry',c:'#A3ADB7',side:'L',a:[-58,-37,226],
+does:'Threaded opening, commonly ½–14 NPT or M20, where the field cable enters. In hazardous areas it gets a sealing fitting, and any unused entry gets an approved plug.',
+fails:'Water running down the conduit into the terminal compartment is one of the most common causes of wet, shorted terminals.',
+tip:'Point the entries down where you can, add a drip loop, and seal and plug them to code.'},
+{n:8,name:'Housing neck',c:'#A3ADB7',side:'R',a:[14,-8,146],
+does:'Hollow stem joining the housing to the sensor module. The sensor cable runs through it, and the housing can rotate on it to point the display and conduit where you need them.',
+fails:'Rotating the housing too far can twist or tear the sensor cable inside.',
+tip:'Loosen the rotation set screw first, stay within the manufacturer’s rotation limit, then tighten the set screw again.'},
+{n:9,name:'Sensor module',c:'#A3ADB7',side:'R',a:[44,-12,96],
+does:'A welded, sealed body that holds the sensing cell, the fill-fluid system, a temperature sensor and the sensor memory. It is calibrated at the factory as one unit.',
+fails:'Damage from overpressure beyond its rating, loss of fill fluid, or failed sensor electronics. Diagnostics usually report these as a sensor fault.',
+tip:'It cannot be repaired in the field. Never open it: replace the module and trim the new one.'},
+{n:10,name:'Sensing diaphragm',c:'#F07C1B',side:'L',a:[0,0,101],
+does:'A thin center diaphragm sits between two fixed capacitor plates. When the high side pushes harder, the diaphragm bows toward the low side and the capacitance on each side changes. The difference between the two is proportional to differential pressure.',
+fails:'Overpressure can permanently shift the zero. Mounting position and static line pressure also cause small zero shifts.',
+tip:'Do a zero trim with the manifold equalized, at operating line pressure, in the installed position.'},
+{n:11,name:'Fill fluid',c:'#E3B04B',side:'L',a:[-27,0,70],
+does:'Sealed oil, usually silicone (or inert fluorocarbon for oxygen or chlorine service), that carries pressure from each isolating diaphragm to the sensing diaphragm. It barely compresses, so the pressure arrives undistorted.',
+fails:'A punctured isolating diaphragm lets oil leak out, giving a slow, drifting or flat-lined reading. In hydrogen service, gas can pass through the diaphragms and form bubbles in the oil.',
+tip:'Confirm the fill fluid suits the process. Silicone fill must never be used in oxygen service.'},
+{n:12,name:'Isolating diaphragms',c:'#F07C1B',side:'R',a:[30,0,41],
+does:'Thin corrugated diaphragms, in 316 stainless, Hastelloy, tantalum or other alloys, that touch the process and keep it out of the sensor. One faces the high side and one the low side.',
+fails:'Dents or punctures from tools, corrosion, and buildup of solids that stiffens them.',
+tip:'Never touch them with a screwdriver or pick. Clean them with a soft brush and a compatible solvent.'},
+{n:13,name:'Process O-rings',c:'#1B1D1F',side:'L',a:[-41,0,40],
+does:'Seal the flange to the sensor module around each port. They are usually glass-filled PTFE or an elastomer such as FKM, chosen to suit the process.',
+fails:'They leak if reused, damaged, or the wrong material for the process.',
+tip:'Fit new O-rings every time the flange comes off.'},
+{n:14,name:'Flange bolts',c:'#A3ADB7',side:'L',a:[-50,-30,49],
+does:'Four bolts clamp the flange to the sensor module and hold the O-ring seal under pressure.',
+fails:'Uneven or wrong torque causes leaks or distorts the flange. The wrong bolt material can corrode or fail.',
+tip:'Torque in a cross pattern to the manufacturer’s value, using the specified bolt grade.'},
+{n:15,name:'Coplanar process flange',c:'#A3ADB7',side:'R',a:[56,0,20],
+does:'Routes the process from the bottom connections up to the isolating diaphragms and gives a mounting face for a manifold. It also carries the drain/vent valves.',
+fails:'Passages plugged by sediment or freezing, and leaks at the connections.',
+tip:'For liquid service, mount below the taps so gas rises out. For gas service, mount above the taps so liquid drains back.'},
+{n:16,name:'Drain/vent valve',c:'#A3ADB7',side:'R',a:[80,-22,27],
+does:'A small valve on the side of the flange, used to bleed trapped gas from liquid service or drain liquid from gas service.',
+fails:'Left cracked open, seat damaged by overtightening, or plugged.',
+tip:'Open it slowly and point it away from you. It holds back full line pressure, so wear the right PPE.'},
+{n:17,name:'H and L process connections',c:'#3E86C9',side:'L',a:[-27,0,-20],
+does:'Threaded ports, ¼–18 NPT on 2⅛ in centers on most DP flanges, where the impulse lines connect. H goes to the high-pressure tap (upstream on a flow element) and L to the low-pressure tap.',
+fails:'Swapped H and L lines make the reading go negative. Leaking, plugged or frozen impulse lines are the most common cause of bad DP readings.',
+tip:'Tag the lines, leak-check the fittings, and keep liquid-filled lines at equal height and temperature.'}
+];
+
+const SPECS={
+1:'Low-copper aluminum or 316 stainless. Common ratings: Type 4X / IP66, with explosion-proof and intrinsically safe approvals as options. External ground screw.',
+2:'Glass window cover sealed with an O-ring. The cover threads are the flame path, so the approval depends on full thread engagement and undamaged threads.',
+3:'Multi-digit LCD with units, bar graph and alert codes. Shows PV, percent, mA, or rotates between them. Its usable temperature range is narrower than the transmitter\u2019s.',
+4:'Microprocessor, A/D converter, D/A output stage and HART modem. Updates the output many times a second; damping is adjustable, typically 0–60 s. Alarm direction and write-protect set by switch or software.',
+5:'Sealed glass-to-metal feed-throughs. Each compartment stays sealed on its own.',
+6:'10.5–42.4 VDC at the terminals on many HART models. Reverse-polarity protected. Optional transient (surge) protector terminal block. On many models the test terminals sit across a diode in series with the loop.',
+7:'½–14 NPT, M20 × 1.5 or G½ threads; two entries is typical.',
+8:'Rotation is limited, commonly to about 180° from the factory position. A set screw locks the housing.',
+9:'Sold in range codes by upper range limit (URL), for example 25, 250 or 1000 inH₂O for DP. Static pressure rating up to about 3,626 psi on common coplanar models.',
+10:'Capacitance cell. The center diaphragm moves only a few thousandths of an inch at full range. Reference accuracy is typically ±0.04 to ±0.075 % of span.',
+11:'Silicone (DC200 type) for general service, about −40 to 121 °C process. Inert fluorocarbon fill for oxygen or chlorine service. High-temperature and food-grade fills are available.',
+12:'316L stainless, Alloy C-276, Alloy 400 or tantalum. Gold-plated diaphragms for hydrogen service.',
+13:'Glass-filled PTFE (white), graphite-filled PTFE (black), or FKM. PTFE takes a set under load, so it cannot be reused.',
+14:'Typically 7/16-20 bolts in carbon steel, 316 stainless or B7M. The torque value depends on bolt material; use the manual\u2019s figure.',
+15:'316 stainless or plated carbon steel. ¼–18 NPT ports on 2⅛ in centers. Mates directly to coplanar 2-, 3- and 5-valve manifolds.',
+16:'¼ in valve with a stem and seat, usually 316 stainless. Placed on the upper side for liquid service and the lower side for gas service.',
+17:'¼–18 NPT. Flange adapters convert to ½–14 NPT and give 2, 2⅛ or 2¼ in center spacing depending on how they are turned.'
+};
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',process:'#3E86C9',oil:'#E3B04B',elec:'#3E9B5C',elecD:'#1F3A2A',sense:'#F07C1B',seal:'#1B1D1F',wire:'#F2C230',glass:'#BFE3F2',plate:'#C9A227'};
+const D=Math.PI/180, K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const E='stroke="#2a2f35" stroke-width=".6" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${E}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+// plane groups: local coordinates drawn straight into a face
+const gY=(y0,inner)=>`<g transform="matrix(${K},0.5,0,-1,${r1(-K*y0)},${r1(0.5*y0)})">${inner}</g>`;   // local (x,z)
+const gX=(x0,inner)=>`<g transform="matrix(${-K},0.5,0,-1,${r1(K*x0)},${r1(0.5*x0)})">${inner}</g>`;   // local (y,z)
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;              // local (x,y)
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+
+function vHalf(cx,r,z0,z1){
+  const a0=arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,28);
+  const a1=arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1)),top:a1,cut:rectY(cx-r,cx+r,z0,z1)};
+}
+function vFull(cx,cy,r,z0,z1){
+  const c0=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,28);
+  const c1=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,28);
+  return {sil:hull(c0.concat(c1)),top:c1};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function xHalf(x0,x1,cz,r){
+  const c=x=>arc(a=>[x,r*Math.cos(a),cz+r*Math.sin(a)],90,270,28);
+  const sl=arc(a=>[x0,r*Math.cos(a),cz+r*Math.sin(a)],90,135,8).concat(arc(a=>[x1,r*Math.cos(a),cz+r*Math.sin(a)],135,90,8));
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1),sliver:sl};
+}
+
+let s=`<defs>
+<pattern id="hatch" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="rgba(30,35,40,.42)" stroke-width="1.1"/></pattern>
+<linearGradient id="glassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8F6FC" stop-opacity=".85"/><stop offset="1" stop-color="#8FC6DE" stop-opacity=".55"/></linearGradient>
+</defs>`;
+
+// 17 impulse line stubs (behind/below flange)
+let pipes='';
+for(const c of [-27,27]){
+  const v=vHalf(c,7,-36,0);
+  pipes+=poly(v.sil,`fill="${C.steelD}" ${E}`);
+  pipes+=cut(rectY(c-7,c-5,-36,0))+cut(rectY(c+5,c+7,-36,0));
+  pipes+=poly(rectY(c-5,c+5,-36,0),`fill="${C.process}" class="${c<0?'fluidH':''}" ${E}`);
+}
+s+=part(17,pipes);
+
+// 15 flange
+let fl='';
+fl+=poly([[-60,-40,40],[60,-40,40],[60,0,40],[-60,0,40]],`fill="${C.steelL}" ${E}`);
+fl+=poly([[60,-40,40],[60,0,40],[60,0,0],[60,-40,0]],`fill="${C.steel}" ${E}`);
+fl+=cut(rectY(-60,60,0,40));
+s+=part(15,fl);
+
+// 17 flange passages on the cut face
+let pas='';
+for(const c of [-27,27]){
+  const cls=c<0?'class="fluidH"':'';
+  let zig='';for(let z=1;z<=15;z+=2.5){zig+=`M${c-5},${z} l-1.6,1.25 l1.6,1.25 M${c+5},${z} l1.6,1.25 l-1.6,1.25 `;}
+  pas+=`<rect x="${c-5}" y="0" width="10" height="35" fill="${C.process}" ${cls}/><rect x="${c-12}" y="34" width="24" height="6" fill="${C.process}" ${cls}/><path d="${zig}" fill="none" stroke="#2a2f35" stroke-width=".7"/>`;
+}
+s+=part(17,gY(0,pas));
+
+// 14 bolts
+let bo='';
+for(const bx of [-50,50]){const v=vFull(bx,-30,6.5,40,49);bo+=poly(v.sil,`fill="${C.steelD}" ${E}`)+poly(v.top,`fill="${C.steelL}" ${E}`);}
+s+=part(14,bo);
+
+// 16 vent valve on the flange side
+let vv='';
+{const b=xFull(60,69,-22,24,6.5);vv+=poly(b.sil,`fill="${C.steel}" ${E}`)+poly(b.cap,`fill="${C.steelL}" ${E}`);
+ const st=xFull(69,80,-22,24,3);vv+=poly(st.sil,`fill="${C.steelD}" ${E}`)+poly(st.cap,`fill="${C.steelL}" ${E}`);}
+s+=part(16,vv);
+
+// 9 sensor module body
+{const v=vHalf(0,46,40,128);s+=part(9,poly(v.sil,`fill="${C.steel}" ${E}`)+poly(v.top,`fill="${C.steelL}" ${E}`)+cut(v.cut));}
+
+// 10a ceramic cell body
+s+=part(10,gY(0,`<ellipse cx="0" cy="90" rx="27" ry="18" fill="#E7E0D2" stroke="#2a2f35" stroke-width=".6"/>`));
+
+// 11 fill fluid: chambers, capillaries, cell cavity
+let oil='';
+for(const c of [-27,27]){
+  const inner=c<0?-20:20;
+  oil+=`<rect x="${c-11}" y="41" width="22" height="5" fill="${C.oil}"/>`;
+  oil+=`<rect x="${c-2}" y="45" width="4" height="47" fill="${C.oil}"/>`;
+  oil+=`<rect x="${Math.min(c,inner)}" y="88" width="${Math.abs(inner-c)}" height="4" fill="${C.oil}"/>`;
+}
+oil+=`<ellipse cx="0" cy="90" rx="21" ry="13" fill="${C.oil}" stroke="#2a2f35" stroke-width=".5"/>`;
+s+=part(11,gY(0,oil));
+
+// 12 isolating diaphragms
+let iso='';
+for(const c of [-27,27]){let d=`M${c-11},41`;for(let x=c-11;x<=c+11;x+=1){d+=` L${x},${r1(41+0.9*Math.sin((x-c)*1.1))}`;}iso+=`<path d="${d}" fill="none" stroke="${C.sense}" stroke-width="2"/>`;}
+s+=part(12,gY(0,iso));
+
+// 10b capacitor plates and sensing diaphragm
+s+=part(10,gY(0,`<path d="M-3,78.5 A18,11.5 0 0 0 -3,101.5" fill="none" stroke="${C.plate}" stroke-width="1.8"/><path d="M3,78.5 A18,11.5 0 0 1 3,101.5" fill="none" stroke="${C.plate}" stroke-width="1.8"/><path id="dia" d="M0,77 Q0,90 0,103" fill="none" stroke="${C.sense}" stroke-width="2.4"/>`));
+
+// 9 sensor board and cable inside module
+s+=part(9,gY(0,`<rect x="-20" y="108" width="40" height="6" fill="${C.elec}" stroke="#2a2f35" stroke-width=".5"/><rect x="-12" y="114" width="8" height="2.5" fill="${C.elecD}"/><rect x="3" y="114" width="9" height="2.5" fill="${C.elecD}"/><path d="M-13,96 L-10,108 M13,96 L10,108 M-1.5,114 L-1.5,128 M1.5,114 L1.5,128" stroke="${C.wire}" stroke-width="1" fill="none"/>`));
+
+// 13 O-rings
+let orr='';for(const c of [-27,27]){for(const dx of [-14,14]){orr+=`<circle cx="${c+dx}" cy="40" r="2.2" fill="${C.seal}"/>`;}}
+s+=part(13,gY(0,orr));
+
+// 8 neck
+{const v=vHalf(0,16,128,160);s+=part(8,poly(v.sil,`fill="${C.steelD}" ${E}`)+cut(v.cut)+gY(0,`<rect x="-3" y="128" width="6" height="32" fill="${C.interior}"/><path d="M-1.2,128 V160 M1.2,128 V160" stroke="${C.wire}" stroke-width="1"/>`));}
+
+// housing
+const zc=200,R=42,t=5;
+{const lc=xHalf(-97,-88,zc,44);s+=part(1,poly(lc.sil,`fill="${C.steelD}" ${E}`));}
+{const b=xHalf(-88,88,zc,R);s+=part(1,poly(b.sil,`fill="${C.steel}" ${E}`)+poly(b.sliver,`fill="${C.steelL}" ${E}`));}
+{const rc=xHalf(88,98,zc,44);
+ const win=arc(a=>[98,30*Math.cos(a),zc+30*Math.sin(a)],90,270,24);
+ s+=part(2,poly(rc.sil,`fill="${C.steel}" ${E}`)+poly(rc.sliver,`fill="${C.steelL}" ${E}`)+poly(rc.cap,`fill="${C.steelL}" ${E}`)+poly(win,`fill="url(#glassG)" ${E}`)+`<line x1="${r1(P(98,-6,224)[0])}" y1="${r1(P(98,-6,224)[1])}" x2="${r1(P(98,-20,214)[0])}" y2="${r1(P(98,-20,214)[1])}" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>`);}
+
+const open=rectY(-88,88,zc-R+t,zc+R-t);
+s+=`<clipPath id="openClip"><polygon points="${toS(open)}"/></clipPath>`;
+s+=part(1,poly(open,`fill="${C.interior}"`)+`<line x1="${r1(P(-88,-37,zc)[0])}" y1="${r1(P(-88,-37,zc)[1])}" x2="${r1(P(88,-37,zc)[0])}" y2="${r1(P(88,-37,zc)[1])}" stroke="#3B444D" stroke-width="1"/>`);
+
+let ins='';
+// 5 partition face
+ins+=part(5,poly(arc(a=>[-14,37*Math.cos(a),zc+37*Math.sin(a)],90,270,24),`fill="#6F7983" ${E}`));
+// 7 conduit entry on back wall
+ins+=part(7,gY(-37,`<circle cx="-58" cy="226" r="11" fill="#4A535C" stroke="#2a2f35" stroke-width=".6"/><circle cx="-58" cy="226" r="8" fill="#0F1316" stroke="#7E8893" stroke-width=".8" stroke-dasharray="1.5 1.2"/>`));
+// 6 terminal block
+{let tb='';
+ tb+=poly([[-70,-26,206],[-30,-26,206],[-30,0,206],[-70,0,206]],`fill="#50565D" ${E}`);
+ tb+=poly([[-30,-26,206],[-30,0,206],[-30,0,180],[-30,-26,180]],`fill="#3A3F45" ${E}`);
+ tb+=poly(rectY(-70,-30,180,206),`fill="#2F3338" ${E}`);
+ tb+=gZ(206,[-62,-50,-38].map(x=>`<circle cx="${x}" cy="-13" r="3.6" fill="#D7B56D" stroke="#2a2f35" stroke-width=".5"/><line x1="${x-2.4}" y1="-13" x2="${x+2.4}" y2="-13" stroke="#5a4a20" stroke-width=".8"/>`).join(''));
+ const lab=(x,txt)=>{const q=P(x,0,190);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" x="-2" y="0" font-family="IBM Plex Mono, monospace" font-size="7" fill="#E5EBF0">${txt}</text>`;};
+ tb+=lab(-62,'+')+lab(-50,'−')+lab(-38,'T');
+ ins+=part(6,tb);}
+// 7 field wires
+{const h=P(-58,-37,226),a=P(-62,-13,206),b=P(-50,-13,206);
+ ins+=part(7,`<path d="M${r1(h[0])},${r1(h[1])} C${r1(h[0]-2)},${r1(h[1]+14)} ${r1(a[0]-4)},${r1(a[1]-14)} ${r1(a[0])},${r1(a[1])}" fill="none" stroke="${C.wire}" stroke-width="1.6"/><path d="M${r1(h[0]+1)},${r1(h[1])} C${r1(h[0]+6)},${r1(h[1]+12)} ${r1(b[0]+2)},${r1(b[1]-14)} ${r1(b[0])},${r1(b[1])}" fill="none" stroke="${C.wire}" stroke-width="1.6" stroke-dasharray="3 1.2"/>`);}
+// 5 feed-through link from terminal block to partition
+{const a=P(-30,-12,196),b=P(-14,-12,196);ins+=part(5,`<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="${C.wire}" stroke-width="1.4"/>`);}
+// 4 main boards
+{const brd=x=>gX(x,`<rect x="-30" y="172" width="28" height="56" fill="${C.elec}" stroke="#2a2f35" stroke-width=".6"/><rect x="-24" y="206" width="12" height="12" fill="${C.elecD}"/><rect x="-26" y="186" width="7" height="10" fill="${C.elecD}"/><rect x="-14" y="182" width="9" height="6" fill="${C.elecD}"/><path d="M-27,178 H-6 M-27,200 H-8" stroke="#A9D8B4" stroke-width=".5"/>`);
+ const n1=P(0,-2,163),n2=P(30,-12,176),f1=P(-14,-12,198),f2=P(30,-20,198);
+ ins+=part(4,brd(30)+`<path d="M${r1(n1[0])},${r1(n1[1])} Q${r1(n1[0]+4)},${r1(n2[1]+6)} ${r1(n2[0])},${r1(n2[1])}" fill="none" stroke="${C.wire}" stroke-width="1.2"/><path d="M${r1(f1[0])},${r1(f1[1])} L${r1(f2[0])},${r1(f2[1])}" stroke="${C.wire}" stroke-width="1.2"/>`+brd(50));}
+// 3 LCD module
+{let lc=gX(76,`<rect x="-30" y="176" width="28" height="48" fill="${C.elec}" stroke="#2a2f35" stroke-width=".6"/><rect x="-27" y="189" width="22" height="26" fill="#B7C79C" stroke="#2a2f35" stroke-width=".5"/>`);
+ const o=P(76,-6,214);
+ lc+=`<g transform="matrix(${K},-0.5,0,1,${r1(o[0])},${r1(o[1])})"><text id="lcdVal" x="1.5" y="12" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600" fill="#1C2614">40.0</text><text x="1.5" y="20" font-family="IBM Plex Mono, monospace" font-size="5" fill="#1C2614" id="lcdUnit">inH2O</text></g>`;
+ ins+=part(3,lc);}
+s+=`<g clip-path="url(#openClip)">${ins}</g>`;
+
+// cut wall strips
+s+=part(1,cut(rectY(-88,88,zc+R-t,zc+R))+cut(rectY(-88,-6,zc-R,zc-R+t))+cut(rectY(6,88,zc-R,zc-R+t))+poly(rectY(-6,6,zc-R,zc-R+t),`fill="${C.interior}"`)+cut(rectY(-97,-88,156,244)));
+s+=part(5,cut(rectY(-17,-14,zc-R+t,zc+R-t))+gY(0,`<rect x="-18" y="195" width="5" height="1.6" fill="${C.wire}"/><rect x="-18" y="190" width="5" height="1.6" fill="${C.wire}"/>`));
+s+=part(2,cut(rectY(88,98,237,244))+cut(rectY(88,98,156,163))+cut(rectY(94,98,163,172))+cut(rectY(94,98,228,237))+poly(rectY(95,97,172,228),`fill="url(#glassG)" ${E}`));
+
+// base labels
+for(const [c,t] of [[-27,'H'],[27,'L']]){const q=P(c,0,-46);s+=`<text class="figlabel base" x="${r1(q[0])}" y="${r1(q[1])}" text-anchor="middle" font-weight="600">${t}</text>`;}
+{const q=P(0,0,-64);s+=`<text class="figlabel base" x="${r1(q[0])}" y="${r1(q[1])}" text-anchor="middle">to impulse lines</text>`;}
+
+// callouts
+const colX={L:-128,R:158};
+let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;
+  list.forEach(o=>{o.y=Math.max(o.A[1],prev+23);prev=o.y;});
+  const over=list.length?list[list.length-1].y-56:0;
+  if(over>0)list.forEach(o=>o.y-=over);
+  for(const o of list){
+    const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1];
+    const dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    const sx=bx+dx/L*10,sy=by+dy/L*10;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(sx)}" y1="${r1(sy)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="2.2"/><circle cx="${bx}" cy="${r1(by)}" r="15" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="10"/><text x="${bx}" y="${r1(by+3.2)}" text-anchor="middle">${o.p.n}</text></g>`;
+  }
+}
+s+=co;
+
+const svg=document.getElementById('rig');
+svg.innerHTML=s;
+
+// legend
+const leg=document.getElementById('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c}"></span></button></li>`).join('');
+
+let sel=10;
+function select(n,dim=true){
+  sel=n;
+  const p=PARTS[n-1];
+  svg.classList.toggle('focus',dim);
+  svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',+g.dataset.p===n));
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  document.getElementById('dNum').textContent=`Part ${n} of ${PARTS.length}`;
+  document.getElementById('dName').textContent=p.name;
+  document.getElementById('dDoes').textContent=p.does;
+  document.getElementById('dFails').textContent=p.fails;
+  document.getElementById('dTip').textContent=p.tip;
+  document.getElementById('dSpec').textContent=SPECS[n];
+}
+svg.addEventListener('click',e=>{
+  const g=e.target.closest('.callout,.part');
+  if(g){select(+g.dataset.p);}
+  else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}
+});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);document.getElementById('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+document.getElementById('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+document.getElementById('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// pressure simulation
+const $=id=>document.getElementById(id);
+const dp=$('dp'),URL_=250;
+let mode='lin';
+function cfg(){const lrv=parseFloat($('lrv').value),urv=parseFloat($('urv').value);return {lrv:isNaN(lrv)?0:lrv,urv:isNaN(urv)?100:urv};}
+function outPct(pct){return mode==='sqrt'?(pct<=0?0:100*Math.sqrt(pct/100)):pct;}
+function update(){
+  const v=+dp.value,{lrv,urv}=cfg(),span=urv-lrv;
+  const x=v/URL_;
+  // diaphragm and fluid
+  $('dia').setAttribute('d',`M0,77 Q${r1(x*30)},90 0,103`);
+  svg.querySelectorAll('.fluidH').forEach(el=>el.setAttribute('fill-opacity',(0.45+0.55*x).toFixed(2)));
+  $('lcdVal').textContent=v.toFixed(1);
+  // capacitance model: d_H = d0(1+kx), d_L = d0(1-kx)
+  const k=0.3,C0=150,cH=C0/(1+k*x),cL=C0/(1-k*x),ratio=(cL-cH)/(cL+cH);
+  $('cH').textContent=cH.toFixed(1)+' pF';$('cL').textContent=cL.toFixed(1)+' pF';
+  $('cR').textContent=ratio.toFixed(4);$('cDp').textContent=(ratio/k*URL_).toFixed(1)+' inH₂O';
+  $('roDp').textContent=v.toFixed(1)+' inH₂O';
+  const st=$('status');
+  if(!(span>0)){st.className='status warn';st.textContent='URV must be greater than LRV.';$('roPct').textContent='—';$('roOut').textContent='—';$('roMa').textContent='—';$('turn').textContent='';calTable();return;}
+  const pct=(v-lrv)/span*100,out=outPct(pct);
+  const mA=Math.max(3.8,Math.min(20.8,4+16*out/100));
+  $('roPct').textContent=pct.toFixed(1)+' %';
+  $('roOut').textContent=out.toFixed(1)+' %';
+  $('roMa').textContent=mA.toFixed(2)+' mA';
+  const td=URL_/Math.abs(span);
+  $('turn').textContent=`Span ${r1(span)} inH₂O · turndown ${td.toFixed(1)}:1 from the ${URL_} inH₂O sensor limit`+(td>100?' · beyond typical 100:1 limit':'');
+  if(pct>100){st.className='status warn';st.textContent='Over range: output saturated at 20.8 mA. The display still shows the measured DP.';}
+  else if(pct<0){st.className='status warn';st.textContent='Under range: output saturated at 3.8 mA. The display still shows the measured DP.';}
+  else if(mode==='sqrt'&&pct<5&&pct>0){st.className='status ok';st.textContent='In range. Low end of a square-root curve: small DP errors become large flow errors, so most systems apply a low-flow cutoff here.';}
+  else{st.className='status ok';st.textContent=v===0?'In range: equalized, zero DP':'In range';}
+  calTable();
+}
+function calTable(){
+  const {lrv,urv}=cfg(),span=urv-lrv,tol=parseFloat($('tol').value)||0;
+  if(!(span>0)){$('calBody').innerHTML='<tr><td colspan="4">Set URV above LRV.</td></tr>';return;}
+  const band=16*tol/100;
+  $('calBody').innerHTML=[0,25,50,75,100].map(q=>{const ap=lrv+span*q/100;const e=4+16*outPct(q)/100;return `<tr><td class="m">${q} %</td><td class="m">${r1(ap).toFixed(1)}</td><td class="m">${e.toFixed(3)}</td><td class="m">${(e-band).toFixed(3)} – ${(e+band).toFixed(3)}</td></tr>`;}).join('');
+}
+['input','change'].forEach(ev=>{dp.addEventListener(ev,update);$('lrv').addEventListener(ev,update);$('urv').addEventListener(ev,update);$('tol').addEventListener(ev,calTable);});
+$('eq').addEventListener('click',()=>{dp.value=0;update();});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('.seg button').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));update();}));
+// loop power
+function loop(){
+  const V=+$('lpV').value,Rs=+$('lpR').value,ohm=+$('lpAwg').value,len=+$('lpLen').value,Rb=+$('lpBar').value,Vmin=+$('lpMin').value;
+  const Rw=2*len/1000*ohm,Rt=Rs+Rw+Rb,I=0.022,Vt=V-I*Rt,Rmax=(V-Vmin)/I;
+  $('lpOut').innerHTML=`R<sub>wire</sub> = 2 × ${len} ft × ${ohm} Ω/1000 ft = ${Rw.toFixed(1)} Ω<br>R<sub>loop</sub> = ${Rs} + ${Rw.toFixed(1)} + ${Rb} = ${Rt.toFixed(1)} Ω<br>V<sub>terminals</sub> = ${V} − 0.022 A × ${Rt.toFixed(1)} Ω = <b>${Vt.toFixed(2)} V</b><br>Max loop resistance = (${V} − ${Vmin}) / 0.022 = ${Rmax.toFixed(0)} Ω`;
+  const s2=$('lpStat');
+  if(Vt>=Vmin){s2.className='status ok';s2.textContent=`OK: ${(Vt-Vmin).toFixed(2)} V of headroom at 22 mA`+(Rs+Rb<230?'. Add resistance: HART needs at least 230 Ω in the loop.':'');}
+  else{s2.className='status warn';s2.textContent=`Not enough voltage: ${(Vmin-Vt).toFixed(2)} V short at 22 mA. Raise the supply, use heavier wire, or reduce loop resistance.`;}
+}
+['lpV','lpR','lpAwg','lpLen','lpBar','lpMin'].forEach(id=>{$(id).addEventListener('input',loop);$(id).addEventListener('change',loop);});
+update();loop();
+// gauge vs absolute
+function alt(){const h=parseFloat(document.getElementById('altFt').value)||0,g=parseFloat(document.getElementById('gIn').value)||0;
+  const atm=14.696*Math.pow(1-6.8756e-6*h,5.2559),a=g+atm;
+  document.getElementById('altOut').innerHTML=`Atmosphere at ${h} ft ≈ <b>${atm.toFixed(2)} psia</b> (${(atm*2.03602).toFixed(2)} inHg)<br>${g} psig = <b>${a.toFixed(2)} psia</b>`+(a<0?'<br>Not possible: below a perfect vacuum.':'');}
+['altFt','gIn'].forEach(id=>document.getElementById(id).addEventListener('input',alt));alt();
+
+select(10,false);
+})();
+</script>
+</body>
+</html>

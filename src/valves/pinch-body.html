@@ -1,0 +1,190 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Isolation and control valves · Page 09</div>
+    <h1>Pinch Valve</h1>
+    <p class="lede">A 3 in pinch valve cut in half: a reinforced rubber sleeve is squeezed shut, either by pinch bars on a handwheel or by air pumped into a housing around it. Nothing but the sleeve touches the fluid, and when open the bore is straight and smooth, so pinch valves handle abrasive slurries, powders and sludge that wreck other valves. Switch operators, set the line and air pressures, and see what a worn sleeve, too little air or a suction line does.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#types">Mechanical vs air-operated</a><a href="#sleeve">Sleeves</a><a href="#ctrl">Throttling and control</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Pinch valve drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-92 -82 196 136" role="img" aria-label="Isometric half-section of a pinch valve with rubber sleeve, sleeve flanges, end flanges, frame or housing, pinch bars, stem, handwheel, air port, mating flanges and flow path"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Operator">
+            <button type="button" data-op="mech" aria-pressed="true">Mechanical</button>
+            <button type="button" data-op="air" aria-pressed="false">Air-operated</button>
+          </div>
+          <div class="seg" role="group" aria-label="Fluid">
+            <button type="button" data-fl="water" aria-pressed="false">Water</button>
+            <button type="button" data-fl="slurry" aria-pressed="true">Abrasive slurry</button>
+          </div>
+        </div>
+        <label for="turns">Handwheel (mechanical: turns from closed)</label>
+        <div class="ctl-row"><input id="turns" type="range" min="0" max="8" step="0.1" value="8"><b class="result" id="turnsV">—</b></div>
+        <label for="pa">Housing air pressure (air-operated)</label>
+        <div class="ctl-row"><input id="pa" type="range" min="0" max="140" step="5" value="0"><b class="result" id="paV">—</b></div>
+        <div class="cfg">
+          <button class="btn" type="button" id="close">Close</button>
+          <button class="btn" type="button" id="open">Open</button>
+        </div>
+        <label for="p1">Line pressure</label>
+        <div class="ctl-row"><input id="p1" type="range" min="5" max="100" step="5" value="45"><b class="result" id="p1V">—</b></div>
+        <div class="cfg">
+          <label for="worn"><input id="worn" type="checkbox"> Sleeve worn through</label>
+          <label for="over"><input id="over" type="checkbox"> Over-pinched (no travel stop)</label>
+          <label for="vac"><input id="vac" type="checkbox"> Line under vacuum (pump suction)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Closure · flow area</span><b id="roA">—</b></div>
+          <div class="ro"><span>Flow · valve ΔP</span><b id="roF">—</b></div>
+          <div class="ro"><span id="roXl">Thrust · rim force</span><b id="roX">—</b></div>
+          <div class="ro"><span>Sleeve</span><b id="roS">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Sleeve</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A rubber tube is the valve.</b> The sleeve <button class="ref" data-p="1" type="button">1</button> is the only wetted part. Its moulded flanges <button class="ref" data-p="2" type="button">2</button> seal against the pipe flanges.</p></li>
+        <li><p><b>Squeezed shut.</b> Closing flattens the sleeve until its walls meet. Rubber closes round trapped solids instead of jamming on them.</p></li>
+        <li><p><b>Full, smooth bore open.</b> Wide open, there's nothing in the flow path: no cavity for solids to settle in and a low pressure drop.</p></li>
+        <li><p><b>Mechanical:</b> a handwheel <button class="ref" data-p="7" type="button">7</button> drives pinch bars <button class="ref" data-p="5" type="button">5</button> on to the sleeve from both sides, so it closes on the centreline.</p></li>
+        <li><p><b>Air-operated:</b> air in the housing <button class="ref" data-p="9" type="button">9</button> collapses the sleeve. Vent the air and line pressure plus the sleeve's own stiffness reopens it.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Mechanical vs air-operated</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Mechanical</th><th>Air-operated</th></tr></thead>
+        <tbody>
+          <tr><td>Closing force</td><td>Screw thrust on pinch bars</td><td>Air pressure on the whole sleeve</td></tr>
+          <tr><td>Air needed</td><td>None</td><td>About line pressure + 15–30 psi to close</td></tr>
+          <tr><td>Speed</td><td>Slow</td><td>Fast; easy to automate with a solenoid</td></tr>
+          <tr><td>Position</td><td>Positive, any position</td><td>On/off, or throttling with a positioner and a pressure regulator</td></tr>
+          <tr><td>Weak spot</td><td>Bars wear the sleeve at the pinch</td><td>Can't close if air pressure is too low; worn sleeve lets air into the line</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="sleeve">
+      <h2>Sleeves</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Material</th><th>Good for</th></tr></thead>
+        <tbody>
+          <tr><td>Natural rubber</td><td>Abrasive slurries (best abrasion resistance)</td></tr>
+          <tr><td>EPDM</td><td>Water, dilute chemicals, hot water</td></tr>
+          <tr><td>Nitrile (NBR)</td><td>Oily slurries and fluids</td></tr>
+          <tr><td>Neoprene, Hypalon (CSM), Viton</td><td>Chemicals; check the chart for each fluid</td></tr>
+          <tr><td>Food-grade white rubber</td><td>Food, sugar, beverage</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li>Sleeves are fabric-reinforced so they hold line pressure. Pressure ratings are low: typically up to about 100–150 psi in common sizes, less for big ones.</li>
+        <li>Vacuum-rated sleeves (with extra reinforcement, or vacuum-assisted housings) are needed on pump suctions, or the sleeve collapses.</li>
+        <li>Sleeves are consumables: replace on a schedule based on cycles and wear.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ctrl">
+      <h2>Throttling and control</h2>
+      <ul class="tight">
+        <li>Pinch valves throttle slurries reasonably between about 10% and 85% open, and the rubber resists the wear better than metal.</li>
+        <li>Wear concentrates at the pinch point, so a sleeve that throttles all the time wears out sooner.</li>
+        <li>Air-operated valves can throttle with a positioner or a simple pressure regulator on the housing air.</li>
+        <li>Keep velocity down for abrasive slurries: oversized valves throttling near closed wear fastest.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <p>Pinch valves have no dedicated ASME or API standard. Common references:</p>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>ASME B16.5 / AWWA / ISO PN flanges</td><td>Flange drilling for the end connections</td></tr>
+          <tr><td>ISO 5208 / API 598</td><td>Seat and shell pressure testing, as specified</td></tr>
+          <tr><td>FDA 21 CFR 177.2600</td><td>Rubber materials in contact with food</td></tr>
+          <tr><td>Maker's ratings</td><td>Sleeve pressure, temperature, vacuum and closing-pressure limits</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Look for bulges, cracks and stretch marks at the pinch on every inspection.</li>
+        <li>Fit a travel stop so the sleeve is pinched just enough: over-pinching cuts it at the folds.</li>
+        <li>On air-operated valves, put a sight glass, drain or leak detector on the housing so a sleeve failure shows up early.</li>
+        <li>When changing a sleeve, use the right flange gaskets (usually none: the sleeve flange is the gasket) and tighten bolts evenly.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Air-operated valve won't close fully</td><td>Air supply too low for the line pressure; regulator set low; exhaust stuck open</td><td>Housing pressure vs line pressure + closing margin</td></tr>
+          <tr><td class="sym">Air bubbles or foaming downstream</td><td>Sleeve worn through: housing air is getting into the line</td><td>Replace the sleeve</td></tr>
+          <tr><td class="sym">Slurry from the housing exhaust or the frame</td><td>Sleeve ruptured</td><td>Isolate and replace</td></tr>
+          <tr><td class="sym">Low flow with the valve open on a pump suction</td><td>Sleeve collapsing under vacuum</td><td>Vacuum-rated sleeve or vacuum assist</td></tr>
+          <tr><td class="sym">Short sleeve life</td><td>Over-pinching; throttling near closed; wrong rubber for the fluid or temperature</td><td>Travel stop; operating position; material chart</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">The air housing is a pressure vessel. Shut off and vent the air before taking a housing apart, and depressurise the line too: a damaged sleeve can let line pressure into the housing.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#2A2D30"></i>Rubber sleeve</li>
+        <li><i style="background:#A3ADB7"></i>Body, frame, housing, flanges</li>
+        <li><i style="background:#C9A227"></i>Pinch bars and stem</li>
+        <li><i style="background:#B9AEDB"></i>Housing air</li>
+        <li><i style="background:#3E86C9"></i>Process fluid (brown for slurry)</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="90" viewBox="0 0 220 90" aria-label="Pinch valve symbol">
+          <line x1="10" y1="60" x2="70" y2="60" stroke="currentColor" stroke-width="2"/><line x1="150" y1="60" x2="210" y2="60" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,44 L70,76 L150,44 L150,76 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M98,46 L110,56 L122,46 M98,74 L110,64 L122,74" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <p>There's no single standard pinch valve symbol. It's often drawn as a bow tie with inward marks for the pinch, or as a generic valve tagged "pinch". Check the drawing legend.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The line is a 3 in system sized for about 10 ft/s with the valve fully open; slurry is treated as water for flow. Sleeve shape and wall thickness are exaggerated in the drawing. Closing pressures, forces and wear are illustrative; use the maker's data for real limits.</p>
+</div>

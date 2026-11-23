@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plant Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF0F3;--panel:#FFFFFF;--paper:#E2E7EC;--ink:#15202B;--muted:#586573;--line:#D2D9E0;--accent:#B4235A;--ok:#2F7A4B;--gold:#C9A227;--inst:#3E86C9;--valve:#B4235A;--equip:#D9731F;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;--body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;--side:288px;--top:56px;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#10151A;--panel:#182027;--paper:#131A20;--ink:#E5EBF0;--muted:#9AA7B3;--line:#2B3640;--accent:#F0679A;--ok:#5FC08A;--inst:#6FAEE6;--valve:#F0679A;--equip:#F09A4E;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+.top{position:fixed;top:0;left:0;right:0;height:var(--top);z-index:30;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.ib{width:40px;height:40px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;flex:none}
+.ib svg{width:20px;height:20px}
+.brand{display:flex;align-items:center;gap:9px;border:0;background:none;cursor:pointer;padding:0;min-width:0}
+.brand .logo{width:30px;height:30px;flex:none}
+.brand b{font-family:var(--display);font-size:19px;font-weight:700;white-space:nowrap}
+.brand small{display:block;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:-3px}
+.sbox{flex:1;max-width:520px;margin-left:auto;position:relative}
+.sbox input{width:100%;font:15px var(--body);padding:9px 12px 9px 36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
+.sbox svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:17px;height:17px;opacity:.6}
+.sbox kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:600 11px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--muted)}
+#menuB{display:none}
+.side{position:fixed;top:var(--top);bottom:0;left:0;width:var(--side);overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);z-index:25;padding:10px 0 40px;overscroll-behavior:contain}
+.side .nav a,.side .gh{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit}
+.side .nav{padding:0 10px 8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.side .nav a{padding:8px 10px;border-radius:7px;font-weight:500;font-size:15px}
+.side .nav a svg{width:18px;height:18px;opacity:.75}
+.side .nav a[aria-current="page"]{background:var(--bg);color:var(--accent)}
+.side .nav a .cnt{margin-left:auto;font:600 11px var(--mono);color:var(--muted)}
+.gh{width:100%;border:0;background:none;padding:12px 18px 6px;cursor:pointer;text-align:left}
+.gh .dot{width:10px;height:10px;border-radius:3px;flex:none}
+.gh b{font-family:var(--display);font-size:16px}
+.gh .pc{margin-left:auto;font:600 11px var(--mono);color:var(--muted)}
+.gh .chev{width:14px;height:14px;transition:transform .15s}
+.gh[aria-expanded="false"] .chev{transform:rotate(-90deg)}
+.sec{font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 20px 3px}
+.pl{list-style:none;margin:0;padding:0 10px}
+.pl a{display:flex;gap:8px;align-items:baseline;padding:5px 10px;border-radius:6px;text-decoration:none;color:inherit;font-size:14px;line-height:1.3}
+.pl a:hover{background:var(--bg)}
+.pl a[aria-current="page"]{background:var(--bg);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+.pl .n{font:600 11px var(--mono);color:var(--muted);min-width:20px}
+.pl .st{margin-left:auto;font-size:12px;flex:none}
+.pl .st.done{color:var(--ok)}
+.main{margin-left:var(--side);padding-top:var(--top);min-height:100vh}
+.view{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,5vw,48px);line-height:1.05;margin:6px 0 12px}
+h2{font-family:var(--display);font-weight:700;font-size:23px;margin:0 0 10px}
+h3{font-family:var(--display);font-weight:600;font-size:17px;margin:0 0 6px}
+.lede{font-size:18px;max-width:760px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.g2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.g2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.g3{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stack>*+*{margin-top:16px}
+.guide{display:grid;gap:12px;align-content:start;border-top:4px solid var(--c)}
+.guide .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--c,var(--gold))}
+.btn{display:inline-flex;align-items:center;gap:6px;font:600 14.5px var(--body);padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;text-decoration:none;color:inherit}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.btn svg{width:16px;height:16px}
+.btn:focus-visible,.ib:focus-visible,a:focus-visible,.gh:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.item{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0}
+.item>span{min-width:0;overflow-wrap:anywhere}
+.list{min-width:0}
+.card{min-width:0}
+.item:hover{border-color:var(--accent)}
+.badge{flex:none;font:600 11px var(--mono);padding:3px 7px;border-radius:5px;color:#fff;background:var(--c,var(--muted))}
+.item .t{font-weight:600;display:block;line-height:1.3}
+.item .d{display:block;font-size:13.5px;color:var(--muted);line-height:1.4}
+.item .x{margin-left:auto;flex:none;font-size:12px;color:var(--muted)}
+.path{display:grid;gap:8px}
+.path ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.path ol a{font:600 12px var(--mono);text-decoration:none;padding:4px 7px;border-radius:5px;border:1px solid var(--line);color:inherit}
+.path ol a.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.note{font-size:13.5px;color:var(--muted)}
+.empty{color:var(--muted);font-size:14.5px;padding:8px 0}
+/* page view */
+.pbar{position:sticky;top:var(--top);z-index:20;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;padding:8px 14px;flex-wrap:wrap}
+.crumb{min-width:0;flex:1;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb b{color:var(--ink);font-weight:600}
+.pbar .btn{padding:6px 10px;font-size:13.5px}
+#frame{display:block;width:100%;border:0;min-height:80vh;background:var(--bg)}
+.after{max-width:1180px;margin:0 auto;padding:10px 20px 50px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.pn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pn .btn{max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* quiz + cards */
+.qz{display:grid;gap:10px}.qz .opts{display:grid;gap:8px}.qz .opts button{text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.qz .opts button[data-r="ok"]{border-color:#2F9E5B;background:rgba(47,158,91,.12)}.qz .opts button[data-r="no"]{border-color:#C8362A;background:rgba(200,54,42,.1)}
+.qz .qtext{font-size:15.5px;line-height:1.45}.qz .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fc table{width:100%;border-collapse:collapse}.fc td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:top;font-size:14.5px}.fc td:first-child{font-weight:700;white-space:nowrap;width:1%}
+.fc .src{display:flex;gap:6px;flex-wrap:wrap}
+@media print{.top,#side,.scrim,.pbar,.noprint{display:none!important}body{background:#fff!important;color:#000!important}.view{padding:0!important;max-width:none!important}.fc{break-inside:avoid;border:1px solid #000!important;box-shadow:none!important;margin-bottom:10px}body.one .fc:not(.pr){display:none!important}main{margin:0!important}}
+/* troubleshoot */
+.sym{padding:0}.sym summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sym summary::-webkit-details-marker{display:none}.sym summary::after{content:'+';margin-left:auto;font-weight:700;opacity:.6}.sym[open] summary::after{content:'–'}.sym>p,.sym>.list{margin:0 16px 14px}
+/* search & glossary */
+.tabsr{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.tabsr button{font:600 13px var(--body);padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.tabsr button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+mark{background:#F2C23055;color:inherit;border-radius:2px}
+.gl{display:grid;gap:10px}
+.term{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:12px 14px}
+.term h3{margin:0 0 4px}
+.term p{margin:0 0 6px}
+.term .refs{display:flex;gap:6px;flex-wrap:wrap}
+.term .refs a{font:600 12px var(--mono);text-decoration:none;padding:2px 7px;border-radius:5px;color:#fff}
+.az{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.az a{font:600 12px var(--mono);text-decoration:none;padding:3px 7px;border:1px solid var(--line);border-radius:5px;color:inherit}
+.gfilter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.gfilter input{flex:1;min-width:200px;font:15px var(--body);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit}
+.hero{display:grid;gap:18px;align-items:center;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.hero>svg{width:100%;height:auto;max-height:300px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px}
+.stats div{font-size:13px;color:var(--muted)}.stats b{display:block;font:700 24px var(--display);color:var(--ink)}
+.scrim{display:none}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:9px 14px;border-radius:8px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:1000px){
+  #menuB{display:inline-grid}
+  .side{transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:min(86vw,320px)}
+  body.open .side{transform:none}
+  body.open .scrim{display:block;position:fixed;inset:0;top:var(--top);background:rgba(0,0,0,.35);z-index:24}
+  .main{margin-left:0}
+}
+@media(max-width:640px){.brand small,.sbox kbd{display:none}.brand b{font-size:17px}.view{padding:16px 14px 50px}.after{padding:10px 14px 40px}.top{gap:8px;padding:0 8px}.pbar .lbl{display:none}}
+@media (prefers-reduced-motion: reduce){.side{transition:none}}
+.sr{position:absolute;left:-9999px}
+.sks{display:grid;gap:8px}.sk{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:10px 12px}.sk.ok{border-color:var(--ok)}.skt{min-width:0}.skt b{display:block}.sk .btn{flex:none;padding:6px 10px;font-size:13.5px}.sgn{margin:6px 0 0;color:var(--ok);font-size:13.5px;display:flex;gap:6px;align-items:center}.sgn svg{width:14px;height:14px;flex:none}.pill{flex:none;font-size:12.5px;border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--muted,#667)}
+.tmstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}.tmstat b{display:block;font-size:22px}.tmg{display:grid;grid-template-columns:90px minmax(0,1fr) 54px;gap:8px;align-items:center;margin:6px 0}.tmg .bar{margin:0}
+.tbl{overflow-x:auto}.tbl table{border-collapse:collapse;width:100%;font-size:14px}.tbl th,.tbl td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.tbl tr.sel td{background:color-mix(in srgb,var(--accent) 10%,transparent)}.lk{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font-weight:600;text-decoration:underline}.tmin{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:4px 0 10px;box-sizing:border-box}
+@media screen{.rec .stbl{display:block;overflow-x:auto;max-width:100%}}.stbl{border-collapse:collapse;width:100%;font-size:14px}.stbl td,.stbl th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}.stbl td:first-child{white-space:nowrap;font-weight:600}
+.sph{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.sph figure{margin:0;display:grid;gap:4px}.sph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:1px solid var(--line)}.sph figcaption{font-size:12.5px;color:var(--muted,#667)}
+.fl{display:grid;gap:2px;font-size:14px}.fl .tmin{margin:2px 0 0}textarea.tmin{resize:vertical}.ck{display:flex;gap:8px;align-items:flex-start;font-size:14px}.ck input{margin-top:3px}
+.skb{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none}.pill.okp{border-color:var(--ok);color:var(--ok)}.pill.warn{border-color:#E0A100;color:#9A6B00}.pill.bad{border-color:#C8362A;color:#C8362A}
+.soph{max-width:160px;max-height:110px;border-radius:6px;margin-top:6px;border:1px solid var(--line);display:block}.asf{border:2px solid var(--accent)}
+.evg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.ev{display:grid;gap:4px}.ev img{width:100%;border-radius:6px}
+.rt td:first-child{white-space:normal}.sh table{border-collapse:collapse;width:100%;font-size:13.5px}.sh td,.sh th{border:1px solid var(--line);padding:4px 6px;vertical-align:top}
+@media print{.sheet .card,.rec .card{break-inside:avoid;box-shadow:none!important;border:1px solid #999!important}.sheet .sh .warnbox{border:1px solid #000}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ib" id="menuB" type="button" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="brand" type="button" id="brand" aria-label="Plant Field Guide home">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="12" width="28" height="9" rx="1.5" fill="#A3ADB7"/><rect x="2" y="14.5" width="28" height="4" fill="#3E86C9"/><rect x="13" y="9" width="6" height="14" fill="#C9A227"/><rect x="15" y="3" width="2" height="7" fill="#7E8893"/><ellipse cx="16" cy="3.5" rx="7" ry="2" fill="none" stroke="#B4235A" stroke-width="2"/></svg>
+    <span><b>Plant Field Guide</b><small>Instruments · valves · equipment</small></span>
+  </button>
+  <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><label class="sr" for="q">Search</label><input id="q" type="search" placeholder="Search pages, parts, terms…" autocomplete="off"><kbd>/</kbd></div>
+</header>
+<nav class="side" id="side" aria-label="Guide navigation"></nav>
+<div class="scrim" id="scrim"></div>
+<main class="main" id="main"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const DATA=__DATA__;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PAGES=DATA.pages,PK={};PAGES.forEach((p,i)=>{p.i=i;PK[p.k]=p;});
+const GUIDES={i:{name:'Industrial Instrumentation',short:'Instruments',c:'var(--inst)',hex:'#3E86C9',desc:'Pressure, temperature, flow and level measurement, control valves and positioners, signals, PID loops, analytical instruments and P&IDs.'},
+  v:{name:'Industrial Valves',short:'Valves',c:'var(--valve)',hex:'#B4235A',desc:'Isolation, throttling, special-service and check valves, safety valves and regulators, solenoids, three-way valves, operators and actuators, and selection.'},
+  m:{name:'Plant Equipment',short:'Equipment',c:'var(--equip)',hex:'#D9731F',planned:0,desc:'Pumps, seals and bearings, compressed air, steam, hydraulics, power transmission, motors and drives, piping, safety devices, HVAC, PLC programming and HMIs, and whole-plant troubleshooting scenarios.'}};
+const GK=['i','v','m'];
+const byId={};PAGES.forEach(p=>byId[p.id]=p.k);
+byId['NU35wy2Ah4arKk37x7XhV5']='#glossary';byId['D3axcRDmR1CiT5hnu8YW47']='#home';byId['2nkVT2avjjrcQhHYNBn1MB']='#home';
+// ---------- storage (per viewer, best effort) ----------
+const ST={done:{},saved:{},recent:[],last:null,open:{i:true,v:true}};
+try{const s=JSON.parse(localStorage.getItem('pfg')||'{}');Object.assign(ST,s);}catch(e){}
+ST.quiz=ST.quiz||{};ST.sim=ST.sim||{};
+const save=(ns)=>{try{localStorage.setItem('pfg',JSON.stringify(ST));}catch(e){}if(!ns)tmPush();};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1600);};
+const gp=g=>PAGES.filter(p=>p.g===g);
+const doneN=g=>gp(g).filter(p=>ST.done[p.k]).length;
+const lbl=p=>`${p.num} ${p.title}`;
+const href=k=>'#/p/'+k;
+// ---------- team training (shared progress + supervisor sign-offs) ----------
+const SK=DATA.skills,SKK={};SK.forEach(s=>SKK[s[0]]=s);
+const TM={ok:false,ro:false,sup:false,id:null,db:null,user:null,mine:null,docs:{},sign:{},names:{},st:'Connecting…',loaded:false,err:''};
+let tmTimer=null,tmBusy=false,tmAgain=false,tmLast='';
+const simTot=m=>{let r=0,n=0;for(const[k,v] of Object.entries(m||{}))if(PK[k]&&v&&v.n){r+=v.r;n+=v.n;}return n?{r,n,p:Math.round(r/n*100)}:null;};
+const tmAvg=q=>{const v=Object.values(q||{}).filter(r=>r&&r.n);return v.length?Math.round(v.reduce((a,r)=>a+r.b/r.n,0)/v.length*100):null;};
+function tmPayload(){const q={};for(const[k,r] of Object.entries(ST.quiz||{}))if(PK[k]&&r&&r.n)q[k]={b:r.best,n:r.n,t:r.t||0};
+  const sm={};for(const[k,v] of Object.entries(ST.sim||{}))if(PK[k]&&v&&v.n)sm[k]={r:v.r,n:v.n};
+  return {sim:sm,done:Object.keys(ST.done).filter(k=>ST.done[k]&&PK[k]),quiz:q,last:ST.last&&PK[ST.last]?ST.last:null,role:ST.role||null};}
+function tmPush(){if(!TM.ok||TM.ro)return;clearTimeout(tmTimer);tmTimer=setTimeout(tmWrite,1500);}
+async function tmWrite(){if(!TM.ok||TM.ro)return;const p=tmPayload(),sig=JSON.stringify(p);if(sig===tmLast)return;
+  if(tmBusy){tmAgain=true;return;}tmBusy=true;
+  try{await TM.db.doc('team/'+TM.id).set(Object.assign({at:Date.now()},p));tmLast=sig;TM.st='Synced';TM.err='';}
+  catch(e){if(e&&e.code==='invalid_argument'){TM.ro=true;TM.st='Read-only';TM.err='Your progress stays in this browser. Ask the owner for Contributor access to sync it.';}
+    else if(e&&e.code==='quota_exceeded'){TM.st='Not synced';TM.err='The team database is full. Ask the owner to remove old trainees.';}
+    else{TM.st='Not synced';TM.err='Could not reach the team database. It will retry on your next change.';}}
+  tmBusy=false;tmPaint();if(tmAgain){tmAgain=false;tmWrite();}}
+function tmMerge(d){if(!d)return false;let ch=false;for(const[k,v] of Object.entries(d.sim||{})){if(!PK[k]||!v||!v.n)continue;const c=ST.sim[k];if(!c||v.n>c.n){ST.sim[k]={r:v.r,n:v.n,t:Date.now()};ch=true;}}if(d.role&&!ST.role&&roleIdx(d.role)!=null){ST.role=d.role;ch=true;}
+  (Array.isArray(d.done)?d.done:[]).forEach(k=>{if(PK[k]&&!ST.done[k]){ST.done[k]=true;ch=true;}});
+  for(const[k,r] of Object.entries(d.quiz||{})){if(!PK[k]||!r||!r.n)continue;const c=ST.quiz[k];
+    if(!c){ST.quiz[k]={best:r.b,last:r.b,n:r.n,t:r.t||0};ch=true;}else if(r.b>c.best&&r.n===c.n){c.best=r.b;ch=true;}}
+  return ch;}
+function tmPaint(){if(curKey==='team')teamV();const s=document.getElementById('tmst');if(s)s.textContent=TM.st;}
+async function tmNames(ids){ids=ids.filter(i=>i&&!(i in TM.names));if(!ids.length||!TM.user||!TM.user.profiles)return;
+  try{const ps=await TM.user.profiles(ids);ids.forEach(i=>TM.names[i]=(ps&&ps[i]&&ps[i].name)||'');tmPaint();}catch(e){}}
+const tmName=i=>i===TM.id?'You':(TM.names[i]||'Trainee '+String(i).slice(-4));
+async function teamInit(){
+  try{if(typeof claude==='undefined'||!claude.use){TM.st='Offline';TM.loaded=true;return tmPaint();}
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user){TM.st='Not available here';TM.loaded=true;return tmPaint();}
+    TM.db=db;TM.user=user;TM.id=await user.id();
+    if(!TM.id){TM.st='Not signed in';TM.loaded=true;return tmPaint();}
+    TM.sup=!!(await user.canEdit());const cw=user.can?await user.can('data.write'):null;
+    if(cw===false){TM.ro=true;TM.st='Read-only';TM.err='You have view-only access, so progress stays in this browser. Ask the owner for Contributor access to sync it.';}
+    TM.ok=true;siteSub();try{TM.assets=TM.sup?await claude.use('assets'):null;}catch(e){TM.assets=null;}
+    const to=setTimeout(()=>{if(!TM.loaded){TM.st='Waiting for the team database…';tmPaint();}},10000);
+    const mine=await db.doc('team/'+TM.id).get();clearTimeout(to);
+    if(mine.exists){TM.mine=mine.data();if(tmMerge(TM.mine)){save(true);side(curKey);}}
+    TM.loaded=true;if(!TM.ro)TM.st='Synced';tmPush();
+    const sig=s=>{const o={};s.docs.forEach(d=>{const v=d.data();if(v&&SKK[v.skill])o[d.id]=v;});TM.sign=o;tmNames(Object.values(o).map(v=>v.by));tmPaint();};
+    if(TM.sup){
+      db.collection('team').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());TM.docs=o;tmNames(Object.keys(o));tmPaint();},()=>{});
+      db.collection('signoffs').onSnapshot(sig,()=>{});
+    }else db.collection('signoffs').where('trainee','==',TM.id).onSnapshot(sig,()=>{});
+    tmPaint();
+  }catch(e){TM.st='Not available here';TM.loaded=true;tmPaint();}}
+// ================= site notes, evidence sign-offs, print/offline, role tracks =================
+const ROLES=DATA.roles;
+const SITE={};let sitePlant='';let siteEdit=null;let tmAssess=null;let tmRevoke=null;
+const DAY=864e5;
+function siteSub(){try{TM.db.collection('site').onSnapshot(s=>{for(const k in SITE)delete SITE[k];s.docs.forEach(d=>{const v=d.data();if(d.id==='_plant')sitePlant=(v&&v.name)||'';else if(PK[d.id])SITE[d.id]=v;});paintSite();},()=>{});}catch(e){}}
+const canEdit=()=>TM.ok&&TM.sup;
+const plantName=()=>sitePlant||'our site';
+function paintSite(){if(PK[curKey]){const el=$('siteCard');if(el&&!siteEdit){el.outerHTML=siteCard(curKey);wireSite(curKey);}}else if(curKey==='site')siteV();}
+function siteCard(k){const s=SITE[k];
+  if(!s&&!canEdit())return `<section class="card" id="siteCard" hidden></section>`;
+  if(siteEdit===k)return siteForm(k);
+  let h=`<section class="card stack" id="siteCard"><div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">At ${esc(plantName())}${s&&s.local?': '+esc(s.local):''}</h3>${canEdit()?`<button class="btn noprint" type="button" id="sEdit" style="margin-left:auto">${s?'Edit site notes':'Add site notes'}</button>`:''}</div>`;
+  if(!s)return h+`<p class="note" style="margin:0">No site notes yet. Add your own tag numbers, procedures, specs and photos so this page matches the equipment on your floor.</p></section>`;
+  if(s.notes)h+=s.notes.split(/\n{2,}/).map(p=>`<p style="margin:0">${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
+  if(s.specs&&s.specs.length)h+=`<table class="stbl">${s.specs.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`;
+  if(s.steps&&s.steps.length)h+=`<div><b>Site procedure</b><ol style="margin:4px 0 0;padding-left:1.4em">${s.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`;
+  if(s.refs)h+=`<p class="note" style="margin:0">References: ${esc(s.refs)}</p>`;
+  if(s.photos&&s.photos.length)h+=`<div class="sph">${s.photos.map(p=>`<figure><img src="${esc(p.url)}" alt="${esc(p.cap||'Site photo')}" loading="lazy"><figcaption>${esc(p.cap||'')}</figcaption></figure>`).join('')}</div>`;
+  h+=`<p class="note" style="margin:0">Updated ${new Date(s.at).toLocaleDateString()} by ${esc(tmName(s.by))}</p></section>`;return h;}
+function siteForm(k){const s0=SITE[k]||{},dr=siteEdit&&siteEdit.d;const s=dr?Object.assign({},s0,dr):s0;const ph=(siteEdit&&siteEdit.photos)||s.photos||[];
+  return `<section class="card stack" id="siteCard"><h3 style="margin:0">Site notes for ${esc(PK[k].title)}</h3>
+  <label class="fl">Local name or tags<input id="sfL" class="tmin" maxlength="120" value="${esc(s.local||'')}" placeholder="e.g. P-210 and P-211, Line 2 feed pumps"></label>
+  <label class="fl">Notes<textarea id="sfN" class="tmin" rows="4" maxlength="3000" placeholder="What's different about ours, known problems, who to call">${esc(s.notes||'')}</textarea></label>
+  <label class="fl">Key specs, one per line as label: value<textarea id="sfS" class="tmin" rows="3" maxlength="2000" placeholder="Bearing: 6311-C3&#10;Seal: Type 1 cartridge, Plan 11">${esc((s.specs||[]).map(r=>r[0]+': '+r[1]).join('\n'))}</textarea></label>
+  <label class="fl">Site procedure, one step per line<textarea id="sfP" class="tmin" rows="4" maxlength="3000">${esc((s.steps||[]).join('\n'))}</textarea></label>
+  <label class="fl">Document references (procedures, WPS, drawings)<input id="sfR" class="tmin" maxlength="300" value="${esc(s.refs||'')}"></label>
+  <div><b>Photos</b><div class="sph" id="sfPh">${ph.map((p,i)=>`<figure><img src="${esc(p.url)}" alt=""><input class="tmin" data-cap="${i}" maxlength="120" value="${esc(p.cap||'')}" placeholder="Caption"><button class="btn" type="button" data-rm="${i}">Remove</button></figure>`).join('')}</div>
+  ${TM.assets?`<label class="btn" style="display:inline-flex;margin-top:6px">Add photo<input type="file" id="sfF" accept="image/*" capture="environment" hidden></label><span class="note" id="sfFst"></span>`:'<p class="note">Photo upload is available to Editors.</p>'}</div>
+  <div class="row" style="display:flex;gap:8px"><button class="btn pri" type="button" id="sfSave">Save</button><button class="btn" type="button" id="sfCancel">Cancel</button></div></section>`;}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=1600,r=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('encode')),'image/jpeg',0.82);};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('read'));};img.src=u;});}
+async function upPhoto(file,st){if(!TM.assets)throw new Error('no assets');st&&(st.textContent='Uploading…');const b=await shrink(file);const r=await TM.assets.upload(b);st&&(st.textContent='');return {id:r.id,url:r.url||('/_blob/'+r.id),cap:''};}
+function wireSite(k){const e=$('sEdit');if(e)e.addEventListener('click',()=>{siteEdit={k,photos:(SITE[k]&&SITE[k].photos||[]).slice()};const el=$('siteCard');el.outerHTML=siteForm(k);wireSite(k);});
+  if(!$('sfSave'))return;const ph=siteEdit.photos;
+  const keepCaps=()=>{$('siteCard').querySelectorAll('[data-cap]').forEach(i=>{ph[+i.dataset.cap].cap=i.value.slice(0,120);});const sp=v=>v.split('\n').map(x=>x.trim()).filter(Boolean);siteEdit.d={local:$('sfL').value,notes:$('sfN').value,specs:sp($('sfS').value).map(l=>{const i=l.indexOf(':');return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:[l,'']}),steps:sp($('sfP').value),refs:$('sfR').value};};
+  const re=()=>{keepCaps();$('siteCard').outerHTML=siteForm(k);wireSite(k);};
+  $('siteCard').querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{keepCaps();const p=ph.splice(+b.dataset.rm,1)[0];if(p&&TM.assets)TM.assets.delete(p.id).catch(()=>{});re();}));
+  const f=$('sfF');if(f)f.addEventListener('change',async()=>{const fl=f.files[0];if(!fl)return;keepCaps();try{ph.push(await upPhoto(fl,$('sfFst')));re();}catch(err){$('sfFst').textContent='Upload failed. Try a smaller photo.';}});
+  $('sfCancel').addEventListener('click',()=>{siteEdit=null;$('siteCard').outerHTML=siteCard(k);wireSite(k);});
+  $('sfSave').addEventListener('click',async()=>{keepCaps();const lines=v=>v.split('\n').map(x=>x.trim()).filter(Boolean);
+    const doc={local:$('sfL').value.trim(),notes:$('sfN').value.trim(),specs:lines($('sfS').value).map(l=>{const i=l.indexOf(':');return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:[l,'']}).slice(0,40),steps:lines($('sfP').value).slice(0,40),refs:$('sfR').value.trim(),photos:ph.slice(0,12),by:TM.id,at:Date.now()};
+    const b=$('sfSave');b.disabled=true;try{await TM.db.doc('site/'+k).set(doc);siteEdit=null;SITE[k]=doc;$('siteCard').outerHTML=siteCard(k);wireSite(k);toast('Site notes saved');}catch(err){b.disabled=false;toast(err&&err.code==='invalid_argument'?'Only Editors can change site notes':'Could not save. Try again.');}});}
+function siteV(){const ks=Object.keys(SITE).filter(k=>PK[k]).sort((a,b)=>PK[a].i-PK[b].i);
+  let h=`<div class="view stack"><div><div class="eyebrow">Your site</div><h1>Site notes</h1><p class="lede">Pages your supervisors have tied to your own equipment: local tags, procedures, specs and photos. Open a page to see its notes under the drawing.</p></div>`;
+  if(!TM.ok)h+=`<section class="card"><p>Site notes are stored with the shared guide. Open it on claude.ai while signed in to see them.</p></section>`;
+  if(canEdit())h+=`<section class="card stack"><h3 style="margin:0">Site name</h3><div class="row" style="display:flex;gap:8px"><input id="spN" class="tmin" style="margin:0" maxlength="80" value="${esc(sitePlant)}" placeholder="e.g. Omaha Plant 2"><button class="btn" type="button" id="spS">Save</button></div><p class="note" style="margin:0">To add notes to a page, open it and use “Add site notes” under the drawing.</p></section>`;
+  h+=`<section class="card"><h2>${ks.length} page${ks.length===1?'':'s'} with site notes</h2>${ks.length?`<div class="list">${ks.map(k=>pItem(PK[k],SITE[k].local||'')).join('')}</div>`:'<p class="empty">None yet.</p>'}</section></div>`;
+  M.innerHTML=h;const b=$('spS');if(b)b.addEventListener('click',async()=>{try{await TM.db.doc('site/_plant').set({name:$('spN').value.trim().slice(0,80)});toast('Saved');}catch(e){toast('Could not save');}});}
+// ---------- evidence sign-offs ----------
+const tmSigned=(t,k)=>TM.sign[t+'__'+k];
+function soState(so){if(!so)return 'none';if(so.status==='practice')return 'practice';const exp=so.exp||(so.at+((SKK[so.skill]&&SKK[so.skill][6])||24)*30.4*DAY);if(Date.now()>exp)return 'expired';if(exp-Date.now()<30*DAY)return 'due';return 'valid';}
+const soExp=so=>so.exp||(so.at+((SKK[so.skill]&&SKK[so.skill][6])||24)*30.4*DAY);
+const SOL={none:['Not yet','pill'],practice:['Needs practice','pill warn'],valid:['Signed off','pill okp'],due:['Due for recert','pill warn'],expired:['Expired','pill bad']};
+const isValid=so=>{const s=soState(so);return s==='valid'||s==='due';};
+function tmSkillRow(t,s,sup){const so=tmSigned(t,s[0]),p=PK[s[3]],st=soState(so),[lab,cls]=SOL[st];
+  let h=`<div class="sk ${isValid(so)?'ok':''}" id="sk-${s[0]}"><div class="skt"><b>${esc(s[1])}</b><span class="note">${esc(s[4])} · <a href="${href(s[3])}">${p?esc(p.g.toUpperCase()+p.num+' '+p.title):''}</a> · recert ${s[6]} mo</span>`;
+  if(!sup)h+=`<p class="note" style="margin:4px 0 0">${esc(s[2])}</p>`;
+  if(so){h+=`<p class="sgn">${st==='practice'?'':ico.check} ${st==='practice'?'Assessed':'Signed off'} by ${esc(tmName(so.by))} · ${new Date(so.at).toLocaleDateString()}${so.equip?' · '+esc(so.equip):''}${st!=='practice'?' · valid to '+new Date(soExp(so)).toLocaleDateString():''}</p>`;
+    if(so.steps&&s[5])h+=`<p class="note" style="margin:2px 0 0">${s[5].filter((x,i)=>so.steps[i]).length}/${s[5].length} steps observed${so.note?' · “'+esc(so.note)+'”':''}</p>`;else if(so.note)h+=`<p class="note" style="margin:2px 0 0">“${esc(so.note)}”</p>`;
+    if(so.photo)h+=`<img class="soph" src="${esc(so.photo.url)}" alt="Evidence photo">`;}
+  h+=`</div><div class="skb"><span class="${cls}">${lab}</span>`;
+  if(sup){h+=`<button class="btn pri" type="button" data-as="${esc(s[0])}">${so?'Re-assess':'Assess'}</button>`;if(so)h+=tmRevoke===s[0]?`<button class="btn" type="button" data-un="${esc(s[0])}" style="border-color:#C8362A">Confirm revoke</button>`:`<button class="btn" type="button" data-unq="${esc(s[0])}">Revoke</button>`;}
+  h+='</div></div>';
+  if(sup&&tmAssess&&tmAssess.k===s[0])h+=assessForm(s);
+  return h;}
+function assessForm(s){const a=tmAssess;return `<div class="card stack asf" id="asf"><b>Assess: ${esc(s[1])}</b><p class="note" style="margin:0">Tick each step you watched them do on real equipment.</p>
+  ${s[5].map((x,i)=>`<label class="ck"><input type="checkbox" data-st="${i}" ${a.steps[i]?'checked':''}> ${esc(x)}</label>`).join('')}
+  <label class="fl">Equipment or job<input id="asE" class="tmin" maxlength="100" value="${esc(a.equip)}" placeholder="e.g. P-210, WO 48213"></label>
+  <label class="fl">Note<input id="asN" class="tmin" maxlength="200" value="${esc(a.note)}"></label>
+  <label class="fl">Recertify after<select id="asM" class="tmin">${[6,12,24,36].map(m=>`<option value="${m}" ${m===a.months?'selected':''}>${m} months</option>`).join('')}</select></label>
+  <div>${a.photo?`<img class="soph" src="${esc(a.photo.url)}" alt="Evidence photo"> `:''}${TM.assets?`<label class="btn" style="display:inline-flex">${a.photo?'Replace photo':'Add evidence photo'}<input type="file" id="asF" accept="image/*" capture="environment" hidden></label> <span class="note" id="asFst"></span>`:''}</div>
+  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" id="asOk" ${a.steps.every(Boolean)?'':'disabled'}>Sign off</button><button class="btn" type="button" id="asPr">Not yet: needs practice</button><button class="btn" type="button" id="asX">Cancel</button></div>
+  ${a.steps.every(Boolean)?'':'<p class="note" style="margin:0">Sign-off needs every step observed.</p>'}</div>`;}
+function wireAssess(){const f=$('asf');if(!f)return;const a=tmAssess;const s=SKK[a.k];
+  const grab=()=>{a.equip=$('asE').value;a.note=$('asN').value;a.months=+$('asM').value;};
+  f.querySelectorAll('[data-st]').forEach(c=>c.addEventListener('change',()=>{grab();a.steps[+c.dataset.st]=c.checked;teamV();}));
+  const fi=$('asF');if(fi)fi.addEventListener('change',async()=>{const fl=fi.files[0];if(!fl)return;grab();try{a.photo=await upPhoto(fl,$('asFst'));teamV();}catch(e){$('asFst').textContent='Upload failed.';}});
+  const put=async status=>{grab();const at=Date.now();const doc={trainee:a.t,skill:a.k,by:TM.id,at,status,steps:a.steps.slice(),equip:a.equip.slice(0,100),note:a.note.slice(0,200),photo:a.photo||null,months:a.months,exp:status==='ok'?at+a.months*30.4*DAY:null};
+    try{await TM.db.doc('signoffs/'+a.t+'__'+a.k).set(doc);TM.sign[a.t+'__'+a.k]=doc;tmAssess=null;toast(status==='ok'?'Signed off':'Recorded: needs practice');teamV();}catch(e){toast(e&&e.code==='invalid_argument'?'Only Editors can sign off':'Could not save. Try again.');}};
+  $('asOk').addEventListener('click',()=>put('ok'));$('asPr').addEventListener('click',()=>put('practice'));$('asX').addEventListener('click',()=>{tmAssess=null;teamV();});}
+function tmGuideBars(done){return GK.map(g=>{const ps=gp(g),d=ps.filter(p=>done.has(p.k)).length;return `<div class="tmg" style="--c:${GUIDES[g].c}"><span>${GUIDES[g].short}</span><div class="bar"><i style="width:${(d/ps.length*100).toFixed(0)}%"></i></div><span class="note">${d}/${ps.length}</span></div>`;}).join('');}
+const trackPct=(ri,done)=>{if(ri==null||!ROLES[ri])return null;const ks=ROLES[ri][2].flatMap(l=>l[1]);return Math.round(ks.filter(k=>done.has(k)).length/ks.length*100);};
+const roleIdx=n=>{const i=ROLES.findIndex(r=>r[0]===n);return i<0?null:i;};
+let tmSel=null;
+function teamV(){
+  if(!TM.ok){M.innerHTML=`<div class="view stack"><div><div class="eyebrow">Team training</div><h1>Team training</h1><p class="lede">Shared progress for a crew: each trainee's done pages and check scores sync to one place, and supervisors assess and sign off practical skills with evidence.</p></div><section class="card"><h2>${TM.loaded?'Not available in this view':'Connecting…'}</h2><p>Team training works when the guide is opened on claude.ai while signed in, and shared with the team. Trainees need <b>Contributor</b> access so their progress can sync. Supervisors need <b>Editor</b> access to see the team table and sign off skills.</p><p class="note">Everything else in the guide still works here, with progress kept in this browser.</p></section><section class="card"><h2>Skills that get signed off</h2><div class="sks">${SK.map(s=>tmSkillRow('',s,false)).join('')}</div></section></div>`;return;}
+  const done=new Set(Object.keys(ST.done).filter(k=>ST.done[k])),avg=tmAvg(tmPayload().quiz),nSign=SK.filter(s=>isValid(tmSigned(TM.id,s[0]))).length;
+  let h=`<div class="view stack"><div><div class="eyebrow">Team training</div><h1>Team training</h1><p class="lede">Your done pages and page-check scores sync to the team. Supervisors assess the practical skills below on real equipment, step by step, and sign-offs expire when they're due for recertification.</p></div>`;
+  h+=`<section class="card"><h2>My training</h2><p class="note">Sync: <b id="tmst">${esc(TM.st)}</b>${TM.err?' — '+esc(TM.err):''}</p><div class="tmstat"><div><b>${done.size}</b><span class="note">pages done</span></div><div><b>${avg==null?'–':avg+'%'}</b><span class="note">average check</span></div><div><b>${nSign}/${SK.length}</b><span class="note">skills current</span></div></div>${tmGuideBars(done)}<p style="margin:8px 0 0"><a class="btn" href="#/record/${encodeURIComponent(TM.id)}">My training record</a> <a class="btn" href="#/track">My track${ST.role?': '+esc(ST.role):''}</a></p></section>`;
+  if(TM.sup){const rows=Object.entries(TM.docs).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+    h+=`<section class="card"><h2>Team</h2>${rows.length?`<div class="tbl"><table><thead><tr><th>Trainee</th><th>Role</th><th>Track</th><th>Avg check</th><th>Sim</th><th>Skills</th><th>Due / expired</th><th>Last active</th></tr></thead><tbody>${rows.map(([id,d])=>{const a=tmAvg(d.quiz),dn=new Set(d.done||[]),ri=roleIdx(d.role),tp=trackPct(ri,dn),n=SK.filter(s=>isValid(tmSigned(id,s[0]))).length,bad=SK.filter(s=>['due','expired'].includes(soState(tmSigned(id,s[0])))).length;
+      return `<tr class="${tmSel===id?'sel':''}"><td><button class="lk" type="button" data-tr="${esc(id)}">${esc(tmName(id))}</button></td><td>${esc(d.role||'–')}</td><td>${tp==null?'–':tp+'%'}</td><td>${a==null?'–':a+'%'}</td><td>${(()=>{const t=simTot(d.sim);return t?t.p+'% <span class="note">('+t.n+')</span>':'–';})()}</td><td>${n}/${SK.length}</td><td>${bad?`<span class="pill warn">${bad}</span>`:'–'}</td><td>${d.at?new Date(d.at).toLocaleDateString():'–'}</td></tr>`;}).join('')}</tbody></table></div>`:'<p class="empty">No trainees have synced yet. Share the guide with your crew as Contributors; each person shows up here after they open it.</p>'}</section>`;
+    if(tmSel&&TM.docs[tmSel]){const d=TM.docs[tmSel],dn=new Set(d.done||[]),weak=Object.entries(d.quiz||{}).filter(([k,r])=>PK[k]&&r.n).sort((a,b)=>a[1].b/a[1].n-b[1].b/b[1].n).slice(0,5);const ri=roleIdx(d.role);
+      const sks=ri==null?SK:SK.slice().sort((x,y)=>{const inR=s=>ROLES[ri][2].some(l=>l[2].includes(s[0]))?0:1;return inR(x)-inR(y);});
+      h+=`<section class="card" id="tmdet"><h2>${esc(tmName(tmSel))}</h2><p class="note">${d.role?'Track: '+esc(d.role)+' · '+trackPct(ri,dn)+'% of track pages done':'No role chosen yet'} · <a href="#/record/${encodeURIComponent(tmSel)}">Training record</a></p>${tmGuideBars(dn)}<h3>Weakest page checks</h3>${weak.length?`<div class="list">${weak.map(([k,r])=>pItem(PK[k],'Best '+r.b+'/'+r.n)).join('')}</div>`:'<p class="empty">No page checks taken yet.</p>'}${(()=>{const sm=Object.entries(d.sim||{}).filter(([k,v])=>PK[k]&&v&&v.n).sort((a,b)=>a[1].r/a[1].n-b[1].r/b[1].n);return `<h3>Simulator practice</h3>`+(sm.length?`<div class="list">${sm.slice(0,8).map(([k,v])=>pItem(PK[k],v.r+' of '+v.n+' right')).join('')}</div>`:'<p class="empty">No graded simulator runs yet.</p>');})()}<h3>Practical skills${ri!=null?' (track skills first)':''}</h3><div class="sks">${sks.map(s=>tmSkillRow(tmSel,s,true)).join('')}</div></section>`;}
+  }
+  h+=`<section class="card"><h2>My practical skills</h2><div class="sks">${SK.map(s=>tmSkillRow(TM.id,s,false)).join('')}</div></section>`;
+  if(TM.sup)h+=`<section class="card"><h2>Sharing this with a crew</h2><p class="note">Share the guide from the claude.ai share menu. Give trainees <b>Contributor</b> so their progress syncs. Give supervisors <b>Editor</b> so they see this table, assess skills, upload evidence photos and write site notes. Sign-offs and site notes are visible to everyone on the team.</p></section>`;
+  M.innerHTML=h+'</div>';
+  M.querySelectorAll('[data-tr]').forEach(b=>b.addEventListener('click',()=>{tmSel=b.dataset.tr;tmAssess=null;teamV();const d=document.getElementById('tmdet');if(d)d.scrollIntoView({behavior:'smooth'});}));
+  M.querySelectorAll('[data-as]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.as,s=SKK[k],so=tmSigned(tmSel,k);tmAssess={t:tmSel,k,steps:s[5].map(()=>false),equip:'',note:'',months:s[6],photo:null};if(so&&so.status==='practice'&&so.steps)tmAssess.steps=s[5].map((x,i)=>!!so.steps[i]);teamV();const f=$('asf');if(f)f.scrollIntoView({block:'center'});}));
+  M.querySelectorAll('[data-unq]').forEach(b=>b.addEventListener('click',()=>{tmRevoke=b.dataset.unq;teamV();}));
+  M.querySelectorAll('[data-un]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;
+    try{await TM.db.doc('signoffs/'+tmSel+'__'+b.dataset.un).delete();delete TM.sign[tmSel+'__'+b.dataset.un];tmRevoke=null;toast('Sign-off revoked');teamV();}catch(e){b.disabled=false;toast('Could not revoke');}}));
+  wireAssess();
+}
+// ---------- training record (printable) ----------
+function recordV(id){const me=id===TM.id;const d=me?Object.assign({},TM.docs[id]||{},tmPayload(),{role:ST.role}):TM.docs[id];
+  if(!TM.ok||(!me&&!TM.sup)||!d){M.innerHTML=`<div class="view stack"><h1>Training record</h1><section class="card"><p>${TM.ok?'Only supervisors can see other people\'s records.':'Training records need the shared guide opened on claude.ai while signed in.'}</p></section></div>`;return;}
+  const dn=new Set(d.done||[]),ri=roleIdx(d.role);
+  let h=`<div class="view stack rec"><div class="row noprint" style="display:flex;gap:8px"><button class="btn pri" type="button" id="rPr">Print or save as PDF</button><a class="btn" href="#/team">Back to team</a></div>
+  <div><div class="eyebrow">Training record · ${esc(plantName())}</div><h1>${esc(tmName(id)==='You'?'My training record':tmName(id))}</h1><p class="note">Printed ${new Date().toLocaleDateString()} · ${dn.size} of ${PAGES.length} guide pages done${d.role?' · Track: '+esc(d.role)+' ('+trackPct(ri,dn)+'%)':''}</p></div>`;
+  if(ri!=null)h+=`<section class="card"><h2>Track progress</h2><table class="stbl">${ROLES[ri][2].map(l=>{const t=l[1].filter(k=>dn.has(k)).length;return `<tr><td>${l[0]}</td><td>${t} of ${l[1].length} pages · skills ${l[2].filter(k=>isValid(tmSigned(id,k))).length} of ${l[2].length}</td></tr>`;}).join('')}</table></section>`;
+  h+=`<section class="card"><h2>Practical skills</h2><table class="stbl rt"><thead><tr><th>Skill</th><th>Status</th><th>Assessed</th><th>Assessor</th><th>Equipment / job</th><th>Steps</th><th>Valid to</th></tr></thead><tbody>${SK.map(s=>{const so=tmSigned(id,s[0]),st=soState(so);return `<tr><td>${esc(s[1])}</td><td>${SOL[st][0]}</td><td>${so?new Date(so.at).toLocaleDateString():''}</td><td>${so?esc(tmName(so.by)):''}</td><td>${so?esc(so.equip||''):''}</td><td>${so&&so.steps?so.steps.filter(Boolean).length+'/'+s[5].length:''}</td><td>${so&&so.status!=='practice'?new Date(soExp(so)).toLocaleDateString():''}</td></tr>`;}).join('')}</tbody></table></section>`;
+  const ev=SK.map(s=>[s,tmSigned(id,s[0])]).filter(([s,so])=>so&&(so.photo||so.note));
+  if(ev.length)h+=`<section class="card"><h2>Evidence</h2><div class="evg">${ev.map(([s,so])=>`<div class="ev"><b>${esc(s[1])}</b>${so.photo?`<img src="${esc(so.photo.url)}" alt="">`:''}<p class="note" style="margin:0">${esc(so.note||'')}</p></div>`).join('')}</div></section>`;
+  {const sm=Object.entries(d.sim||{}).filter(([k,v])=>PK[k]&&v&&v.n);if(sm.length)h+=`<section class="card"><h2>Simulator practice</h2><table class="stbl">${sm.map(([k,v])=>`<tr><td>${esc(PK[k].title)}</td><td>${v.r} of ${v.n} right</td></tr>`).join('')}</table></section>`;}
+  h+=`<section class="card"><h2>Pages completed</h2><p class="note" style="column-width:16em">${PAGES.filter(p=>dn.has(p.k)).map(p=>esc(p.g.toUpperCase()+p.num+' '+p.title)).join('<br>')||'None yet'}</p></section><p class="note">Trainee signature ____________________ Supervisor signature ____________________ Date __________</p></div>`;
+  M.innerHTML=h;$('rPr').addEventListener('click',()=>window.print());}
+// ---------- print field sheet ----------
+async function sheetV(k){const p=PK[k];M.innerHTML=`<div class="view stack"><p class="note">Building the field sheet…</p></div>`;
+  let secs='';try{const r=await fetch('pages/'+k+'.html');const t=await r.text();const doc=new DOMParser().parseFromString(t,'text/html');
+    doc.querySelectorAll('section.card[id]').forEach(s=>{if(s.id==='detail')return;s.querySelectorAll('script,button,.secnav,canvas').forEach(x=>x.remove());s.querySelectorAll('svg').forEach(x=>{if((x.getAttribute('width')||0)>400)x.remove();});secs+=`<section class="card sh">${s.innerHTML}</section>`;});}catch(e){secs='<p class="note">Could not load the page text.</p>';}
+  const parts=DATA.parts.filter(x=>x[0]===k);
+  const s=SITE[k];
+  M.innerHTML=`<div class="view stack sheet"><div class="row noprint" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" id="shPr">Print or save as PDF</button><a class="btn" href="${href(k)}">Back to the page</a></div>
+   <div><div class="eyebrow">Plant Field Guide · ${GUIDES[p.g].short} ${p.num} · field sheet</div><h1>${esc(p.title)}</h1><p class="lede">${esc(p.desc||'')}</p></div>
+   ${s?siteCard(k).replace(/<button[^>]*id="sEdit"[^>]*>.*?<\/button>/,''):''}
+   ${parts.length?`<section class="card sh"><h2>Numbered parts</h2><table class="stbl">${parts.map(x=>`<tr><td>${x[1]}</td><td><b>${esc(x[2])}</b>${x[3]?' — '+esc(x[3]):''}</td></tr>`).join('')}</table></section>`:''}
+   ${secs}<p class="note">Training reference. Follow site procedures, the manufacturer's data and the applicable codes.</p></div>`;
+  $('shPr').addEventListener('click',()=>window.print());}
+// ---------- offline packs ----------
+async function saveFile(name,blob){let dl=null;try{dl=typeof claude!=='undefined'&&claude.use?await claude.use('downloads'):null;}catch(e){}
+  if(dl){try{await dl.save({filename:name,data:blob});toast('Saved');return;}catch(e){if(e&&e.code==='declined')return;}}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}
+async function offlinePack(title,keys,btn){const old=btn&&btn.textContent;try{
+  const items=[];for(let i=0;i<keys.length;i++){if(btn)btn.textContent=`Packing ${i+1}/${keys.length}…`;const r=await fetch('pages/'+keys[i]+'.html');items.push([keys[i],await r.text()]);}
+  const js=s=>JSON.stringify(s).replace(/<\//g,'<\\/').replace(/<\!--/g,'<\\!--');
+  const nav=items.map(([k])=>{const p=PK[k],s=SITE[k];return `<li><button data-k="${k}">${p.g.toUpperCase()}${p.num} ${esc(p.title)}</button>${s?`<details><summary>At ${esc(plantName())}${s.local?': '+esc(s.local):''}</summary>${s.notes?`<p>${esc(s.notes).replace(/\n/g,'<br>')}</p>`:''}${(s.specs||[]).length?`<table>${s.specs.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`:''}${(s.steps||[]).length?`<ol>${s.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}</details>`:''}</li>`;}).join('');
+  const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · offline</title><style>body{margin:0;font:15px system-ui,sans-serif;color:#1E252C;display:grid;grid-template-columns:300px 1fr;height:100vh}nav{overflow:auto;border-right:1px solid #ccc;padding:12px;background:#F4F5F6}nav h1{font-size:17px}nav ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}nav button{width:100%;text-align:left;font:inherit;padding:8px;border:1px solid #ccc;border-radius:8px;background:#fff;cursor:pointer}nav button.on{border-color:#2A5F8F;background:#E8F0F8}details{font-size:13px;padding:4px 8px}table{border-collapse:collapse}td{border:1px solid #ccc;padding:2px 6px}iframe{width:100%;height:100vh;border:0}@media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto}nav{max-height:40vh}iframe{height:85vh}}</style></head><body><nav><h1>${esc(title)}</h1><p style="font-size:12.5px;color:#555">Offline copy from the Plant Field Guide, ${new Date().toLocaleDateString()}. Works without a connection; progress isn't saved.</p><ul>${nav}</ul></nav><iframe id="f" title="Page"></iframe><scr${''}ipt>const P={${items.map(([k,t])=>JSON.stringify(k)+':'+js(t)).join(',')}};const f=document.getElementById('f');function go(k){f.srcdoc=P[k];document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.k)));go(${JSON.stringify(items[0][0])});</scr${''}ipt></body></html>`;
+  await saveFile(title.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'-offline.html',new Blob([html],{type:'text/html'}));}catch(e){toast('Could not build the offline pack');}finally{if(btn)btn.textContent=old;}}
+// ---------- role tracks ----------
+function roleCard(){const ri=roleIdx(ST.role);if(ri==null)return `<section class="card stack"><h2 style="margin:0">Pick your role</h2><p class="note" style="margin:0">Get a track in three levels, with the pages and practical skills that matter for your job.</p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap">${ROLES.map((r,i)=>`<button class="btn" type="button" data-role="${i}">${esc(r[0])}</button>`).join('')}</div></section>`;
+  const R=ROLES[ri],done=new Set(Object.keys(ST.done).filter(k=>ST.done[k]));const li=R[2].findIndex(l=>l[1].some(k=>!done.has(k)));const L=R[2][li<0?R[2].length-1:li];const nx=L[1].find(k=>!done.has(k));
+  return `<section class="card stack"><div class="eyebrow">My track</div><h2 style="margin:0">${esc(R[0])}${li<0?' · complete':' · '+L[0]}</h2><div class="bar" style="--c:var(--ok)"><i style="width:${trackPct(ri,done)}%"></i></div><p class="note" style="margin:0">${trackPct(ri,done)}% of track pages done</p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap">${nx?`<a class="btn pri" href="${href(nx)}">Next: ${esc(PK[nx].title)}</a>`:''}<a class="btn" href="#/track">Open my track</a></div></section>`;}
+function wireRole(){M.querySelectorAll('[data-role]').forEach(b=>b.addEventListener('click',()=>{ST.role=ROLES[+b.dataset.role][0];save();toast('Track: '+ST.role);if(curKey==='track')trackV();else location.hash='#/track';}));}
+function trackV(){const ri=roleIdx(ST.role),done=new Set(Object.keys(ST.done).filter(k=>ST.done[k]));
+  let h=`<div class="view stack"><div><div class="eyebrow">Role tracks</div><h1>${ri==null?'Choose your track':esc(ROLES[ri][0])}</h1><p class="lede">${ri==null?'Each track is the guide pages and practical skills for one job, in three levels: Foundation, Core and Advanced.':esc(ROLES[ri][1])}</p></div>
+   <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">${ROLES.map((r,i)=>`<button class="btn" type="button" data-role="${i}" aria-pressed="${i===ri}">${esc(r[0])}</button>`).join('')}</div>`;
+  if(ri!=null)ROLES[ri][2].forEach((l,li)=>{const t=l[1].filter(k=>done.has(k)).length;
+    h+=`<section class="card stack"><div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">${li+1}. ${l[0]}</h2><span class="note">${t} of ${l[1].length} pages</span><button class="btn" type="button" data-pack="${li}" style="margin-left:auto">Download offline pack</button></div><div class="bar" style="--c:var(--ok)"><i style="width:${(t/l[1].length*100).toFixed(0)}%"></i></div>
+    <div class="list">${l[1].map(k=>pItem(PK[k],ST.done[k]?'✓ done':'')).join('')}</div>
+    ${l[2].length?`<h3 style="margin:6px 0 0">Practical skills to get signed off</h3><div class="sks">${l[2].map(x=>tmSkillRow(TM.ok?TM.id:'',SKK[x],false)).join('')}</div>`:''}</section>`;});
+  M.innerHTML=h+'</div>';wireRole();
+  M.querySelectorAll('[data-pack]').forEach(b=>b.addEventListener('click',()=>{const l=ROLES[ri][2][+b.dataset.pack];offlinePack(ROLES[ri][0]+' '+l[0],l[1],b);}));}
+
+const ico={home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></svg>',
+ starF:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-10"/></svg>',
+ path:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5"/></svg>',
+ wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>',
+ card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg>',
+ quiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
+ team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/></svg>',
+ chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>'};
+// ---------- sidebar ----------
+function side(cur){
+  let h=`<div class="nav"><a href="#/home" ${cur==='home'?'aria-current="page"':''}>${ico.home}Home</a><a href="#/search" ${cur==='search'?'aria-current="page"':''}>${ico.search}Search</a><a href="#/fix" ${cur==='fix'?'aria-current="page"':''}>${ico.wrench}Troubleshoot<span class="cnt">${DATA.sym.length}</span></a><a href="#/cards" ${cur==='cards'?'aria-current="page"':''}>${ico.card}Field cards<span class="cnt">${DATA.cards.length}</span></a><a href="#/quiz" ${cur==='quiz'?'aria-current="page"':''}>${ico.quiz}Review quiz</a><a href="#/glossary" ${cur==='glossary'?'aria-current="page"':''}>${ico.book}Glossary<span class="cnt">${DATA.terms.length}</span></a><a href="#/track" ${cur==='track'?'aria-current="page"':''}>${ico.path}My track${ST.role?'<span class="cnt">'+esc(ST.role.split(' ')[0])+'</span>':''}</a><a href="#/paths" ${cur==='paths'?'aria-current="page"':''}>${ico.path}Learning paths</a><a href="#/team" ${cur==='team'?'aria-current="page"':''}>${ico.team}Team training</a><a href="#/site" ${cur==='site'?'aria-current="page"':''}>${ico.wrench}Site notes</a><a href="#/saved" ${cur==='saved'?'aria-current="page"':''}>${ico.star}Saved and progress<span class="cnt">${Object.keys(ST.saved).length||''}</span></a></div>`;
+  for(const g of GK){const G=GUIDES[g],ps=gp(g),open=ST.open[g]!==false;
+    h+=`<button class="gh" type="button" data-g="${g}" aria-expanded="${open}"><span class="dot" style="background:${G.c}"></span><b>${G.name}</b><span class="pc">${doneN(g)}/${ps.length}</span>${ico.chev}</button>`;
+    if(open){let sec='';h+='<div>';ps.forEach(p=>{if(p.sec!==sec){if(sec)h+='</ul>';sec=p.sec;h+=`<div class="sec">${esc(sec)}</div><ul class="pl">`;}
+      h+=`<li><a href="${href(p.k)}" ${cur===p.k?'aria-current="page"':''}><span class="n">${p.num}</span><span>${esc(p.title)}</span><span class="st ${ST.done[p.k]?'done':''}">${ST.done[p.k]?'✓':ST.saved[p.k]?'★':''}</span></a></li>`;});h+='</ul>'+(G.planned&&G.planned>ps.length?`<p class="note" style="padding:4px 20px 0;margin:0">${G.planned-ps.length} more pages planned</p>`:'')+'</div>';}}
+  $('side').innerHTML=h;
+  const a=$('side').querySelector('.pl a[aria-current]');if(a){const r=a.getBoundingClientRect(),s=$('side').getBoundingClientRect();if(r.top<s.top+60||r.bottom>s.bottom-20)a.scrollIntoView({block:'center'});}
+}
+$('side').addEventListener('click',e=>{const b=e.target.closest('.gh');if(b){const g=b.dataset.g;ST.open[g]=!(ST.open[g]!==false);save();side(curKey);return;}if(e.target.closest('a'))closeMenu();});
+const openMenu=()=>{document.body.classList.add('open');$('menuB').setAttribute('aria-expanded','true');};
+const closeMenu=()=>{document.body.classList.remove('open');$('menuB').setAttribute('aria-expanded','false');};
+$('menuB').addEventListener('click',()=>document.body.classList.contains('open')?closeMenu():openMenu());
+$('scrim').addEventListener('click',closeMenu);
+$('brand').addEventListener('click',()=>{location.hash='#/home';});
+// ---------- views ----------
+let curKey='home';const M=$('main');
+const pItem=(p,extra)=>`<a class="item" href="${href(p.k)}"><span class="badge" style="--c:${GUIDES[p.g].hex}">${p.g.toUpperCase()}${p.num}</span><span><span class="t">${esc(p.title)}</span><span class="d">${esc(extra||p.desc)}</span></span><span class="x">${ST.done[p.k]?'✓ done':''}</span></a>`;
+function home(){
+  const last=ST.last&&PK[ST.last];const tot=PAGES.length,dn=PAGES.filter(p=>ST.done[p.k]).length;
+  let h=`<div class="view stack"><div class="hero"><div><div class="eyebrow">Training reference · ${tot} interactive pages · 3 guides</div><h1>Plant Field Guide</h1><p class="lede">Instruments, valves and plant equipment, cut open in true isometric view. Every page numbers its parts and lets you run it: change the process, introduce real field faults and watch what happens.</p>
+    <div class="row" style="display:flex;gap:10px;flex-wrap:wrap">${last?`<a class="btn pri" href="${href(last.k)}">Continue: ${esc(last.title)} →</a>`:`<a class="btn pri" href="#/paths">Pick a learning path →</a>`}<a class="btn" href="#/fix">${ico.wrench}Start from a symptom</a><a class="btn" href="#/cards">${ico.card}Field cards</a><a class="btn" href="#/search">${ico.search}Search</a></div>
+    <div class="stats"><div><b>${dn}/${tot}</b>pages done</div><div><b>${Object.keys(ST.saved).length}</b>saved</div><div><b>${DATA.parts.length}</b>numbered parts</div><div><b>${DATA.terms.length}</b>glossary terms</div></div></div>
+    <svg viewBox="-70 -52 150 100" role="img" aria-label="Isometric drawing of a transmitter mounted on a valve">${heroArt()}</svg></div>`;
+  h+=roleCard();
+  h+='<div class="g3">';for(const g of GK){const G=GUIDES[g],ps=gp(g),d=doneN(g),next=ps.find(p=>!ST.done[p.k])||ps[0];
+    h+=`<section class="card guide" style="--c:${G.c}"><div class="eyebrow">${ps.length}${G.planned&&G.planned>ps.length?' of '+G.planned+' planned':''} pages</div><h2>${G.name}</h2><p style="margin:0">${G.desc}</p><div class="bar" aria-label="${d} of ${ps.length} done"><i style="width:${(d/ps.length*100).toFixed(0)}%"></i></div><div class="row"><a class="btn pri" href="${href(next.k)}">${d?'Next':'Start'}: ${next.num} ${esc(next.title)}</a><span class="note">${d} of ${ps.length} done</span></div>
+      <div class="row">${[...new Set(ps.map(p=>p.sec))].map(s=>{const f=ps.find(p=>p.sec===s);return `<a class="btn" style="padding:5px 9px;font-size:13px" href="${href(f.k)}">${esc(s)}</a>`;}).join('')}</div></section>`;}
+  h+='</div>';
+  const rec=ST.recent.map(k=>PK[k]).filter(Boolean).slice(0,6),sv=Object.keys(ST.saved).map(k=>PK[k]).filter(Boolean);
+  h+=`<div class="g2"><section class="card"><h2>Recently opened</h2>${rec.length?`<div class="list">${rec.map(p=>pItem(p)).join('')}</div>`:'<p class="empty">Pages you open show up here.</p>'}</section>
+    <section class="card"><h2>Saved</h2>${sv.length?`<div class="list">${sv.slice(0,6).map(p=>pItem(p)).join('')}</div>`:'<p class="empty">Tap ☆ Save on any page to keep it here.</p>'}</section></div>`;
+  h+=`<section class="card"><h2>Learning paths</h2><div class="g3">${DATA.paths.slice(0,3).map(pathCard).join('')}</div><p style="margin:10px 0 0"><a href="#/paths">All ${DATA.paths.length} paths →</a></p></section>`;
+  h+=`<div class="g2"><section class="card"><h3>How to use it</h3><ul style="margin:0;padding-left:20px"><li>Use the menu, search (press <b>/</b>), or a learning path.</li><li>On a drawing, tap any number to see what the part does, what goes wrong, a tech tip and specs.</li><li>Mark pages done and save favourites; progress stays in this browser.</li><li>Arrow keys ← → move between pages.</li></ul></section>
+    <section class="card"><h3>Read this first</h3><p class="note" style="margin:0">These are generic designs drawn for teaching. Simulation models are simplified and many fault sizes are illustrative (each page says which). For real work, follow the manufacturer's manual, your site's procedures and the applicable standards, including lockout/tagout, permits and hazardous-area rules.</p></section></div></div>`;
+  M.innerHTML=h;wireRole();}
+function pathCard(P){const d=P[2].filter(k=>ST.done[k]).length,nx=P[2].find(k=>!ST.done[k])||P[2][0];
+  return `<div class="path"><h3>${esc(P[0])}</h3><p class="note" style="margin:0">${esc(P[1])}</p><ol>${P[2].map(k=>{const p=PK[k];return `<li><a class="${ST.done[k]?'done':''}" href="${href(k)}" title="${esc(p.title)}" style="${ST.done[k]?'':'border-color:'+GUIDES[p.g].hex}">${p.g.toUpperCase()}${p.num}</a></li>`;}).join('')}</ol><div class="bar" style="--c:var(--ok)"><i style="width:${(d/P[2].length*100).toFixed(0)}%"></i></div><a class="btn" style="justify-self:start;padding:6px 10px;font-size:13.5px" href="${href(nx)}">${d?'Continue':'Start'}: ${esc(PK[nx].title)}</a></div>`;}
+function paths(){M.innerHTML=`<div class="view stack"><div><div class="eyebrow">Learning paths</div><h1>Learning paths</h1><p class="lede">Ordered routes through both guides. Pages you've marked done turn green.</p></div><div class="g3">${DATA.paths.map((P,i)=>`<section class="card">${pathCard(P)}<button class="btn" type="button" data-pp="${i}" style="justify-self:start;margin-top:8px;padding:5px 9px;font-size:13px">⤓ Offline pack</button></section>`).join('')}</div></div>`;M.querySelectorAll('[data-pp]').forEach(b=>b.addEventListener('click',()=>{const P=DATA.paths[+b.dataset.pp];offlinePack(P[0],P[2],b);}));}
+function savedV(){const sv=Object.keys(ST.saved).map(k=>PK[k]).filter(Boolean);
+  let h=`<div class="view stack"><div><div class="eyebrow">Your progress</div><h1>Saved and progress</h1><p class="note">Stored in this browser only. Clearing site data or using another device starts fresh.</p></div>${Object.keys(ST.quiz).length?`<section class="card"><h2>Page checks</h2><div class="list">${Object.entries(ST.quiz).filter(([k])=>PK[k]).sort((a,b)=>b[1].t-a[1].t).slice(0,12).map(([k,r])=>pItem(PK[k],'Best '+r.best+'/'+r.n+' · last '+r.last+'/'+r.n)).join('')}</div><p style="margin:10px 0 0"><a href="#/quiz">Take a review quiz →</a></p></section>`:''}<section class="card"><h2>Saved pages</h2>${sv.length?`<div class="list">${sv.map(p=>pItem(p)).join('')}</div>`:'<p class="empty">Nothing saved yet.</p>'}</section><div class="g2">`;
+  for(const g of GK){const ps=gp(g),d=doneN(g);h+=`<section class="card" style="--c:${GUIDES[g].c}"><h2>${GUIDES[g].name}</h2><div class="bar"><i style="width:${(d/ps.length*100).toFixed(0)}%"></i></div><p class="note">${d} of ${ps.length} done</p><div class="list">${ps.filter(p=>!ST.done[p.k]).slice(0,5).map(p=>pItem(p,'Not done yet')).join('')}</div></section>`;}
+  h+=`</div><div><button class="btn" id="reset" type="button">Reset all progress</button></div></div>`;M.innerHTML=h;
+  $('reset').addEventListener('click',()=>{if(confirm('Clear done marks, saved pages and history?')){ST.done={};ST.saved={};ST.recent=[];ST.last=null;ST.quiz={};save();savedV();side('saved');toast('Progress reset');}});}
+
+// ---------- troubleshoot ----------
+let fCat='All';
+function fixV(q){q=q||'';const cats=['All',...new Set(DATA.sym.map(s=>s[1]))];
+  M.innerHTML=`<div class="view stack"><div><div class="eyebrow">Troubleshoot</div><h1>Start from the symptom</h1><p class="lede">Pick what you're seeing in the field. Each symptom lists first checks, then the likely causes with the page that shows each one. Open the page and use the suggested setting or fault to watch it happen.</p></div>
+  <div class="gfilter"><label class="sr" for="fq">Filter symptoms</label><input id="fq" type="search" placeholder="e.g. trips, noisy, leaking, won't start" value="${esc(q)}"><span class="note" id="fcount"></span></div><div class="tabsr" id="fc"></div><div class="stack" id="fl" style="gap:10px"></div>
+  <p class="note">Likely causes are a starting point, not a full list. Isolate and lock out before opening equipment, and follow your site procedures.</p></div>`;
+  const draw=()=>{const f=$('fq').value.trim().toLowerCase();try{history.replaceState(null,'','#/fix'+(f?'?q='+encodeURIComponent(f):''));}catch(e){}
+    const toks=f.split(/\s+/).filter(Boolean);
+    const L=DATA.sym.filter(s=>(fCat==='All'||s[1]===fCat)&&toks.every(t=>(s[0]+' '+s[1]+' '+s[2]+' '+s[3].map(c=>c[0]).join(' ')).toLowerCase().includes(t)));
+    $('fc').innerHTML=cats.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${fCat===c}">${esc(c)}</button>`).join('');
+    $('fcount').textContent=L.length+' of '+DATA.sym.length;
+    $('fl').innerHTML=L.length?L.map(s=>`<details class="card sym"${L.length<=3?' open':''}><summary><span class="badge" style="--c:var(--gold);color:#15202B">${esc(s[1])}</span> <b>${hl(s[0],f)}</b></summary>
+      <p><b>First checks:</b> ${hl(s[2],f)}</p><div class="list">${s[3].filter(c=>PK[c[1]]).map(c=>{const p=PK[c[1]];return `<a class="item" href="${href(p.k)}"><span class="badge" style="--c:${GUIDES[p.g].hex}">${p.g.toUpperCase()}${p.num}</span><span><span class="t">${hl(c[0],f)}</span><span class="d">${esc(p.title)} · Try: ${esc(c[2])}</span></span><span class="x">${ST.done[p.k]?'✓ done':''}</span></a>`;}).join('')}</div></details>`).join(''):'<p class="empty">No matching symptoms. Try a different word, or use full search.</p>';};
+  $('fq').addEventListener('input',draw);$('fc').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fCat=b.dataset.c;draw();}});draw();}
+
+// ---------- quiz ----------
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function qsFor(keys,n){const out=[];
+  keys.forEach(k=>{const P=DATA.parts.filter(p=>p[0]===k);const ok=P.filter(p=>p[3]&&p[3].length>28&&p[3]!=='—'&&!p[3].toLowerCase().includes(p[2].toLowerCase().split(/[ (]/)[0].toLowerCase()));
+    ok.forEach(p=>{const names=[...new Set(P.filter(x=>x[2]!==p[2]).map(x=>x[2]))];if(names.length<3)return;out.push({k,q:'Which part does this?',t:p[3].replace(/\.$/,'')+'.',a:p[2],opts:shuf([p[2],...shuf(names).slice(0,3)]),why:`Part ${p[1]} on ${PK[k].title}.`,part:p[1]});});
+    (DATA.judg[k]||[]).forEach(J=>out.push({k,j:1,q:'What would you do?',t:J[0],a:J[1],opts:shuf([J[1],...J[2]]),why:J[3]}));
+    const T=DATA.terms.filter(t=>t[2].includes(k));T.forEach(t=>{const others=shuf(DATA.terms.filter(x=>x[0]!==t[0]&&x[2].some(r=>r[0]===k[0]))).slice(0,3).map(x=>x[0]);if(others.length<3)return;out.push({k,q:'Which term matches this definition?',t:t[1],a:t[0],opts:shuf([t[0],...others]),why:`Glossary: ${t[0]}.`});});});
+  const byK={};shuf(out).forEach(q=>{(byK[q.k]=byK[q.k]||[]).push(q);});
+  // round-robin across pages so a mixed quiz spreads out
+  const res=[];let more=true;while(res.length<n&&more){more=false;for(const k of shuf(Object.keys(byK))){const q=byK[k].shift();if(q){res.push(q);more=true;if(res.length>=n)break;}}}return res;}
+function runQuiz(el,qs,onEnd){let i=0,score=0;
+  const show=()=>{if(i>=qs.length){el.innerHTML=`<div class="qz"><h3 style="margin:0">Score: ${score} / ${qs.length}</h3><p class="note" style="margin:0">${score===qs.length?'Perfect.':score>=qs.length*0.8?'Solid.':'Worth another look at the page and another try.'}</p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-again>Try a new set</button></div></div>`;onEnd(score,qs.length);return;}
+    const q=qs[i];el.innerHTML=`<div class="qz"><div class="meta note"><span>Question ${i+1} of ${qs.length}${qs.some(x=>x.k!==q.k)?' · '+esc(PK[q.k].title):''}</span><span>Score ${score}</span></div><div class="note" style="font-weight:700;margin:0">${q.j?'<span class="pill warn" style="margin-right:6px">On the job</span>':''}${q.q}</div><div class="qtext">${esc(q.t)}</div><div class="opts">${q.opts.map((o,j)=>`<button type="button" data-o="${j}">${esc(o)}</button>`).join('')}</div><div class="fb note" aria-live="polite"></div></div>`;
+    el.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>{if(el.dataset.lock==='1')return;el.dataset.lock='1';const pick=q.opts[+b.dataset.o];const right=pick===q.a;if(right)score++;
+      el.querySelectorAll('[data-o]').forEach(x=>{if(q.opts[+x.dataset.o]===q.a)x.dataset.r='ok';else if(x===b)x.dataset.r='no';});
+      el.querySelector('.fb').innerHTML=`${right?'✔ Right.':'✘ It\'s <b>'+esc(q.a)+'</b>.'} ${esc(q.why)} <button class="btn" type="button" data-nx style="margin-left:6px;padding:4px 10px">${i+1<qs.length?'Next →':'See score'}</button>`;
+      el.querySelector('[data-nx]').addEventListener('click',()=>{el.dataset.lock='0';i++;show();});}));};
+  el.dataset.lock='0';show();}
+let simT=null;
+function simHtml(k){const v=ST.sim[k];if(!v||!v.n)return '';const p=Math.round(v.r/v.n*100);return `<section class="card"><h3 style="margin:0 0 4px">Hands-on practice</h3><p class="note" style="margin:0">${v.r} of ${v.n} ${v.n===1?'run':'runs'} on this page's simulator done right (${p}%). ${p>=80?'Ready for a supervisor to assess it on real equipment.':'Keep practicing in the drawing above.'}</p></section>`;}
+function simWatch(k,f){clearInterval(simT);let last=null;
+  simT=setInterval(()=>{if(curKey!==k||!document.body.contains(f)){clearInterval(simT);return;}let d;try{d=f.contentDocument;}catch(e){return;}if(!d||!d.body)return;
+    const c={s:0,n:0};const rs=d.getElementById('roS'),lb=rs&&rs.previousElementSibling;
+    if(lb&&lb.textContent.trim()==='Score'){const m=rs.textContent.match(/(\d+)\s*\/\s*(\d+)/);if(m){c.s=+m[1];c.n=+m[2];}}
+    const B=d.body.dataset;c.s+=(+B.pclean||0)+(+B.fixc||0);c.n+=(+B.pjob||0)+(+B.fix||0);
+    if(!last||c.n<last.n){last=c;return;}const dn=c.n-last.n,ds=Math.max(0,c.s-last.s);
+    if(dn>0){const v=ST.sim[k]||{r:0,n:0};v.n+=dn;v.r=Math.min(v.n,v.r+ds);v.t=Date.now();ST.sim[k]=v;save();const b=$('simBox');if(b)b.innerHTML=simHtml(k);}
+    last=c;},1200);}
+function quizCard(k){const n=qsFor([k],99).length;if(n<3)return '';const r=ST.quiz[k];return `<section class="card"><h3>Check yourself</h3><div id="qzBox"><p class="note" style="margin:0 0 10px">${Math.min(5,n)} questions on this page: parts, terms and what you'd do on the job.${r?` Best so far: ${r.best}/${r.n}.`:''}</p><button class="btn pri" type="button" id="qzGo">Start</button></div></section>`;}
+function pageQs(k){const all=qsFor([k],99),j=shuf(all.filter(q=>q.j)).slice(0,2),o=all.filter(q=>!q.j).slice(0,5-j.length);return shuf(j.concat(o));}
+function wireQuiz(k){const go=$('qzGo');if(!go)return;const start=()=>{const box=$('qzBox');runQuiz(box,pageQs(k),(s,n)=>{const r=ST.quiz[k]||{best:0,n};ST.quiz[k]={best:Math.max(r.best,s),last:s,n,t:Date.now()};save();box.querySelector('[data-again]').addEventListener('click',start);
+  if(s>=Math.ceil(n*0.8)&&!ST.done[k]){const b=document.createElement('button');b.className='btn pri';b.type='button';b.textContent='Mark this page done';b.addEventListener('click',()=>{ST.done[k]=1;save();toast('Marked done');b.remove();pageBar(k);side(k);});box.querySelector('.row').appendChild(b);}});};go.addEventListener('click',start);}
+function quizV(){const done=PAGES.filter(p=>ST.done[p.k]).map(p=>p.k);const pool=done.length>=3?done:PAGES.map(p=>p.k);
+  const tried=Object.keys(ST.quiz).length,avg=tried?Math.round(Object.values(ST.quiz).reduce((a,r)=>a+r.best/r.n,0)/tried*100):0;
+  M.innerHTML=`<div class="view stack"><div><div class="eyebrow">Practice</div><h1>Review quiz</h1><p class="lede">Ten mixed questions ${done.length>=3?`from the ${done.length} pages you've marked done`:'from across all three guides (mark pages done to focus it on what you\'ve studied)'}. Parts, what they do, glossary terms and on-the-job judgment calls.</p></div><section class="card" id="rq"></section><p class="note">${tried?`You've taken page checks on ${tried} page${tried===1?'':'s'}, averaging ${avg}% on your best tries.`:'Page checks appear at the bottom of every page.'}</p></div>`;
+  const start=()=>runQuiz($('rq'),qsFor(shuf(pool),10),()=>{$('rq').querySelector('[data-again]').addEventListener('click',start);});start();}
+// ---------- field cards ----------
+function cardsV(one){M.innerHTML=`<div class="view stack"><div class="noprint"><div class="eyebrow">Reference</div><h1>Field cards</h1><p class="lede">One-page summaries of the numbers and steps you use most. Print them all, or print one card for the truck or the tool crib.</p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" id="prAll">Print all cards</button></div></div>
+  <div class="g2">${DATA.cards.map(c=>`<section class="card fc stack" id="c-${c.id}"><h2 style="margin:0">${esc(c.t)}</h2><table>${c.rows.map(r=>`<tr><td${r[0]==='!'?' style="color:#C8362A"':''}>${r[0]==='!'?'⚠':esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table><div class="src noprint">${c.src.filter(k=>PK[k]).map(k=>`<a class="badge" style="--c:${GUIDES[PK[k].g].hex};text-decoration:none" href="${href(k)}">${PK[k].g.toUpperCase()}${PK[k].num} ${esc(short(PK[k].title))}</a>`).join('')}<button class="btn noprint" type="button" data-pr="${c.id}" style="margin-left:auto;padding:4px 10px">Print this card</button></div><p class="note" style="margin:0;font-size:11.5px">Plant Field Guide · training reference. Follow site procedures and manufacturer data.</p></section>`).join('')}</div></div>`;
+  $('prAll').addEventListener('click',()=>{document.body.classList.remove('one');window.print();});
+  M.querySelectorAll('[data-pr]').forEach(b=>b.addEventListener('click',()=>{M.querySelectorAll('.fc').forEach(c=>c.classList.toggle('pr',c.id==='c-'+b.dataset.pr));document.body.classList.add('one');window.print();setTimeout(()=>document.body.classList.remove('one'),500);}));
+  if(one){const t=document.getElementById('c-'+one);if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),50);}}
+// ---------- glossary ----------
+function glossary(q){q=q||'';const L=[...new Set(DATA.terms.map(t=>t[0][0].toUpperCase()))].filter(c=>/[A-Z0-9]/.test(c));
+  M.innerHTML=`<div class="view stack"><div><div class="eyebrow">Reference</div><h1>Glossary</h1><p class="lede">${DATA.terms.length} terms from both guides, each linked to the pages that explain it.</p></div>
+  <div class="gfilter"><label class="sr" for="gq">Filter terms</label><input id="gq" type="search" placeholder="Filter terms…" value="${esc(q)}"><span class="note" id="gcount"></span></div><div class="az">${L.map(c=>`<a href="#g-${c}">${c}</a>`).join('')}</div><div class="gl" id="glist"></div></div>`;
+  const draw=()=>{const f=$('gq').value.trim().toLowerCase();let last='',h='';const T=DATA.terms.filter(t=>!f||(t[0]+' '+t[1]).toLowerCase().includes(f));
+    T.forEach(t=>{const c=t[0][0].toUpperCase();const id=c!==last?`id="g-${c}"`:'';last=c;
+      h+=`<div class="term" ${id}><h3>${hl(t[0],f)}</h3><p>${hl(t[1],f)}</p><div class="refs">${t[2].filter(k=>PK[k]).map(k=>{const p=PK[k];return `<a href="${href(k)}" style="background:${GUIDES[p.g].hex}" title="${esc(p.title)}">${p.g.toUpperCase()}${p.num} ${esc(short(p.title))}</a>`;}).join('')}</div></div>`;});
+    $('glist').innerHTML=h||'<p class="empty">No matching terms.</p>';$('gcount').textContent=T.length+' shown';};
+  $('gq').addEventListener('input',draw);draw();
+  M.querySelector('.az').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const t=document.getElementById(a.getAttribute('href').slice(1));if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-70,behavior:'smooth'});});}
+const short=t=>t.replace(/ \(.*\)$/,'').replace(/ and .*/,'');
+const hl=(s,f)=>{s=esc(s);if(!f)return s;const toks=f.split(/\s+/).filter(x=>x.length>1).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));if(!toks.length)return s;return s.replace(new RegExp('('+toks.join('|')+')','gi'),'<mark>$1</mark>');};
+// ---------- search ----------
+const IDX=[];
+PAGES.forEach(p=>IDX.push({ty:'page',k:p.k,t:p.title,d:p.desc+' '+p.sec+' '+p.sim,w:10}));
+DATA.secs.forEach(s=>IDX.push({ty:'sec',k:s[0],id:s[1],t:s[2],d:s[3],w:4}));
+DATA.parts.forEach(s=>IDX.push({ty:'part',k:s[0],n:s[1],t:s[2],d:s[3],w:6}));
+DATA.sym.forEach(s=>IDX.push({ty:'sym',t:s[0],d:s[2]+' '+s[3].map(c=>c[0]).join(' · '),w:8}));
+DATA.terms.forEach(s=>IDX.push({ty:'term',t:s[0],d:s[1],refs:s[2],w:7}));
+IDX.forEach(o=>{o.tl=o.t.toLowerCase();o.dl=o.d.toLowerCase();});
+function find(q){const toks=q.toLowerCase().split(/\s+/).filter(Boolean);if(!toks.length)return [];const out=[];
+  for(const o of IDX){let sc=0,ok=true;for(const t of toks){const a=o.tl.indexOf(t),b=o.dl.indexOf(t);if(a<0&&b<0){ok=false;break;}sc+=(a>=0?(a===0?3:2)*o.w:0)+(b>=0?1:0);}
+    if(!ok)continue;if(o.tl===q.toLowerCase())sc+=30;if(o.ty==='page'&&o.tl.includes(q.toLowerCase()))sc+=15;out.push([sc,o]);}
+  return out.sort((a,b)=>b[0]-a[0]).map(x=>x[1]);}
+const snip=(d,q)=>{const t=q.toLowerCase().split(/\s+/)[0]||'';const i=d.toLowerCase().indexOf(t);const a=Math.max(0,i-60);return (a>0?'…':'')+d.slice(a,a+170)+(d.length>a+170?'…':'');};
+let sFilter='all';
+function searchV(q){q=q||'';
+  M.innerHTML=`<div class="view stack"><div><div class="eyebrow">Search</div><h1>Search</h1></div><div class="gfilter"><label class="sr" for="q2">Search both guides</label><input id="q2" type="search" placeholder="e.g. cavitation, torque switch, cold junction, packing" value="${esc(q)}"></div><div class="tabsr" id="sf"></div><div class="list" id="res"></div></div>`;
+  const run=()=>{const v=$('q2').value.trim();$('q').value=v;try{history.replaceState(null,'','#/search?q='+encodeURIComponent(v));}catch(e){}
+    if(!v){$('sf').innerHTML='';$('res').innerHTML=`<p class="empty">Search ${PAGES.length} pages, ${DATA.secs.length} sections, ${DATA.parts.length} numbered parts and ${DATA.terms.length} glossary terms.</p><p class="note">Try: ${['cavitation','4–20 mA','packing','water hammer','torque switch','cold junction','seat leakage','fail closed'].map(x=>`<a href="#/search?q=${encodeURIComponent(x)}">${x}</a>`).join(' · ')}</p>`;return;}
+    const R=find(v),cnt={all:R.length,page:0,sym:0,part:0,sec:0,term:0};R.forEach(o=>cnt[o.ty]++);
+    const names={all:'All',page:'Pages',sym:'Symptoms',part:'Parts',sec:'Sections',term:'Glossary'};
+    $('sf').innerHTML=Object.keys(names).map(k=>`<button type="button" data-f="${k}" aria-pressed="${sFilter===k}">${names[k]} ${cnt[k]}</button>`).join('');
+    const L=R.filter(o=>sFilter==='all'||o.ty===sFilter).slice(0,80);
+    $('res').innerHTML=L.length?L.map(o=>{
+      if(o.ty==='sym')return `<a class="item" href="#/fix?q=${encodeURIComponent(o.t.toLowerCase())}"><span class="badge" style="--c:var(--gold);color:#15202B">FIX</span><span><span class="t">${hl(o.t,v)}</span><span class="d">${hl(snip(o.d,v),v)}</span></span></a>`;
+      if(o.ty==='term')return `<div class="item" style="display:block"><span class="badge" style="--c:var(--gold);color:#15202B">TERM</span> <b>${hl(o.t,v)}</b><span class="d" style="margin-top:4px">${hl(o.d,v)}</span><span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${o.refs.filter(k=>PK[k]).map(k=>`<a class="badge" style="--c:${GUIDES[PK[k].g].hex};text-decoration:none" href="${href(k)}">${PK[k].g.toUpperCase()}${PK[k].num} ${esc(short(PK[k].title))}</a>`).join('')}</span></div>`;
+      const p=PK[o.k],G=GUIDES[p.g];
+      const link=o.ty==='page'?href(p.k):o.ty==='sec'?href(p.k)+'/s/'+o.id:href(p.k)+'/part/'+o.n;
+      const kind=o.ty==='page'?'Page':o.ty==='sec'?'Section':'Part '+o.n;
+      return `<a class="item" href="${link}"><span class="badge" style="--c:${G.hex}">${p.g.toUpperCase()}${p.num}</span><span><span class="t">${hl(o.t,v)} <span class="note" style="font-weight:400">· ${kind}${o.ty!=='page'?' in '+esc(p.title):''}</span></span><span class="d">${hl(o.ty==='page'?o.d:snip(o.d,v),v)}</span></span></a>`;}).join(''):'<p class="empty">No results. Try fewer or different words.</p>';};
+  $('q2').addEventListener('input',run);$('sf').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sFilter=b.dataset.f;run();}});run();
+  if(!q)setTimeout(()=>$('q2').focus(),50);}
+let qT=null;
+$('q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(()=>{const v=$('q').value;if(curKey==='search'&&$('q2')){$('q2').value=v;$('q2').dispatchEvent(new Event('input'));}else location.hash='#/search?q='+encodeURIComponent(v);},180);});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(qT);location.hash='#/search?q='+encodeURIComponent($('q').value);}});
+// ---------- page view ----------
+let ro=null;
+function pageV(k,target){const p=PK[k];const G=GUIDES[p.g];const ps=gp(p.g),i=ps.indexOf(p),pr=ps[i-1],nx=ps[i+1];
+  ST.last=k;ST.recent=[k,...ST.recent.filter(x=>x!==k)].slice(0,12);save();
+  const rel=(DATA.rel[k]||[]).map(x=>PK[x]).filter(Boolean);
+  M.innerHTML=`<div class="pbar"><span class="crumb"><span style="color:${G.hex}">●</span> ${G.short} › ${esc(p.sec)} › <b>${p.num} ${esc(p.title)}</b></span>
+    <button class="btn" type="button" id="bSave" aria-pressed="${!!ST.saved[k]}">${ST.saved[k]?ico.starF:ico.star}<span class="lbl">${ST.saved[k]?'Saved':'Save'}</span></button>
+    <button class="btn" type="button" id="bDone" aria-pressed="${!!ST.done[k]}">${ico.check}<span class="lbl">${ST.done[k]?'Done':'Mark done'}</span></button>
+    <a class="btn" href="#/sheet/${k}" title="Printable field sheet">${ico.card}<span class="lbl">Print</span></a><button class="btn" type="button" id="bOff" title="Download this page to use offline">⤓<span class="lbl">Offline</span></button><a class="btn" href="${pr?href(pr.k):'#/home'}" aria-label="Previous page">←</a><a class="btn" href="${nx?href(nx.k):'#/home'}" aria-label="Next page">→</a></div>
+    <iframe id="frame" title="${esc(p.title)}" src="pages/${k}.html"></iframe>
+    <div class="after" style="padding-bottom:0">${siteCard(k)}</div>
+    <div class="after">${rel.length?`<section class="card"><h3>Related in the ${rel[0].g===p.g?'same':'other'} guide</h3><div class="list">${rel.map(r=>pItem(r)).join('')}</div></section>`:''}
+    <div id="simBox">${simHtml(k)}</div>${quizCard(k)}<div class="pn">${pr?`<a class="btn" href="${href(pr.k)}">← ${esc(lbl(pr))}</a>`:'<span></span>'}${nx?`<a class="btn" href="${href(nx.k)}">${esc(lbl(nx))} →</a>`:`<a class="btn" href="#/home">Back to home →</a>`}</div>
+    ${ST.done[k]?'':`<button class="btn pri" type="button" id="bDone2" style="justify-self:center">${ico.check} Mark this page done${nx?' and go to next':''}</button>`}</div>`;
+  $('bSave').addEventListener('click',()=>{if(ST.saved[k])delete ST.saved[k];else ST.saved[k]=1;save();toast(ST.saved[k]?'Saved':'Removed from saved');pageBar(k);side(k);});
+  $('bDone').addEventListener('click',()=>{if(ST.done[k])delete ST.done[k];else ST.done[k]=1;save();toast(ST.done[k]?'Marked done':'Marked not done');pageBar(k);side(k);});
+  wireQuiz(k);wireSite(k);$('bOff').addEventListener('click',e=>offlinePack(p.title,[k],e.currentTarget.querySelector('.lbl')));
+  const d2=$('bDone2');if(d2)d2.addEventListener('click',()=>{ST.done[k]=1;save();toast('Marked done');if(nx)location.hash=href(nx.k);else{side(k);d2.remove();pageBar(k);}});
+  const frame=$('frame');
+  frame.addEventListener('load',()=>{let doc;try{doc=frame.contentDocument;}catch(e){return;}if(!doc||!doc.body)return;simWatch(k,frame);
+    const fit=()=>{frame.style.height=Math.max(doc.documentElement.scrollHeight,doc.body.scrollHeight)+'px';};
+    fit();if(ro)ro.disconnect();try{ro=new ResizeObserver(fit);ro.observe(doc.body);}catch(e){}setTimeout(fit,400);setTimeout(fit,1500);
+    doc.addEventListener('keydown',e=>{if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&!e.target.closest('[role=slider],input'))navKey(e);if(e.key==='/'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();$('q').focus();}});
+    doc.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');
+      const m=h.match(/claude\.ai\/artifact\/([A-Za-z0-9]+)/);
+      if(m&&byId[m[1]]){e.preventDefault();const t=byId[m[1]];location.hash=t.startsWith('#')?'#/'+t.slice(1):href(t);return;}
+      if(h.startsWith('#')&&h.length>1){const t=doc.getElementById(h.slice(1));if(t){e.preventDefault();scrollIn(t);}}},true);
+    if(target){setTimeout(()=>{if(target.s){const t=doc.getElementById(target.s);if(t){scrollIn(t);flash(t);}}
+      if(target.part){const b=doc.querySelector(`#legend button[data-p="${target.part}"]`);if(b){b.click();const f=doc.querySelector('#rig')||doc.querySelector('.figure');if(f)scrollIn(f);}}},300);}
+  });
+  function scrollIn(t){const y=frame.getBoundingClientRect().top+scrollY+t.getBoundingClientRect().top-(document.querySelector('.pbar').offsetHeight+$('main').offsetTop)-10;window.scrollTo({top:Math.max(0,y),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+  function flash(t){t.style.transition='box-shadow .3s';t.style.boxShadow='0 0 0 3px #F2C230';setTimeout(()=>{t.style.boxShadow='';},1800);}
+}
+function pageBar(k){const s=$('bSave'),d=$('bDone');if(!s)return;s.setAttribute('aria-pressed',!!ST.saved[k]);s.innerHTML=(ST.saved[k]?ico.starF:ico.star)+`<span class="lbl">${ST.saved[k]?'Saved':'Save'}</span>`;d.setAttribute('aria-pressed',!!ST.done[k]);d.innerHTML=ico.check+`<span class="lbl">${ST.done[k]?'Done':'Mark done'}</span>`;}
+function navKey(e){if(!PK[curKey])return;const p=PK[curKey],ps=gp(p.g),i=ps.indexOf(p),t=ps[i+(e.key==='ArrowRight'?1:-1)];if(t){e.preventDefault();location.hash=href(t.k);}}
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus();}
+  if(e.key==='Escape')closeMenu();
+  if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))navKey(e);});
+// ---------- router ----------
+function route(){const h=location.hash||'#/home';let m;closeMenu();
+  if(ro){ro.disconnect();ro=null;}
+  if((m=h.match(/^#\/p\/([ivm]\d\d)(?:\/(s|part)\/([^/?]+))?/))&&PK[m[1]]){curKey=m[1];pageV(m[1],m[2]==='s'?{s:decodeURIComponent(m[3])}:m[2]==='part'?{part:m[3]}:null);document.title=PK[m[1]].title+' · Plant Field Guide';}
+  else if(h.startsWith('#/search')){curKey='search';const q=decodeURIComponent((h.split('?q=')[1]||''));searchV(q);document.title='Search · Plant Field Guide';}
+  else if(h.startsWith('#/cards')){curKey='cards';cardsV(decodeURIComponent((h.split('?c=')[1]||'')));document.title='Field cards · Plant Field Guide';}
+  else if(h.startsWith('#/quiz')){curKey='quiz';quizV();document.title='Review quiz · Plant Field Guide';}
+  else if(h.startsWith('#/fix')){curKey='fix';const q=decodeURIComponent((h.split('?q=')[1]||''));fixV(q);document.title='Troubleshoot · Plant Field Guide';}
+  else if(h.startsWith('#/glossary')){curKey='glossary';glossary();document.title='Glossary · Plant Field Guide';}
+  else if(h.startsWith('#/paths')){curKey='paths';paths();document.title='Learning paths · Plant Field Guide';}
+  else if(h.startsWith('#/site')){curKey='site';siteV();document.title='Site notes · Plant Field Guide';}
+  else if((m=h.match(/^#\/sheet\/([ivm]\d\d)/))&&PK[m[1]]){curKey='sheet';sheetV(m[1]);document.title='Field sheet · '+PK[m[1]].title;}
+  else if(m=h.match(/^#\/record\/(.+)$/)){curKey='record';recordV(decodeURIComponent(m[1]));document.title='Training record · Plant Field Guide';}
+  else if(h.startsWith('#/track')){curKey='track';trackV();document.title='My track · Plant Field Guide';}
+  else if(h.startsWith('#/team')){curKey='team';teamV();document.title='Team training · Plant Field Guide';}
+  else if(h.startsWith('#/saved')){curKey='saved';savedV();document.title='Saved · Plant Field Guide';}
+  else{curKey='home';home();document.title='Plant Field Guide';}
+  side(curKey);if(!(curKey==='search'))window.scrollTo(0,0);}
+window.addEventListener('hashchange',route);
+function heroArt(){const K=0.8660254,P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z],S=a=>a.map(p=>{const q=P(...p);return q[0].toFixed(1)+','+q[1].toFixed(1)}).join(' ');
+  const box=(x0,x1,y0,y1,z0,z1,c)=>`<polygon points="${S([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]])}" fill="${c[0]}" stroke="#2a2f35" stroke-width=".4"/><polygon points="${S([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]])}" fill="${c[1]}" stroke="#2a2f35" stroke-width=".4"/><polygon points="${S([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]])}" fill="${c[2]}" stroke="#2a2f35" stroke-width=".4"/>`;
+  const F=(pts,c)=>`<polygon points="${S(pts)}" fill="${c}" stroke="#2a2f35" stroke-width=".4"/>`,R=(x0,x1,z0,z1,c)=>F([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],c);
+  let s='<defs><pattern id="hh" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.45)" stroke-width=".9"/></pattern></defs>';
+  s+=box(-30,30,-10,0,-18,-8,['#C8D0D7','#7E8893','#A3ADB7']);s+=R(-30,30,-18,-8,'#BCC3CA')+R(-30,30,-18,-8,'url(#hh)')+R(-30,-3,-16,-10,'#2E6FA8')+R(3,30,-16,-10,'#9CC3E6');
+  s+=box(-9,9,-8,0,-8,2,['#C8D0D7','#7E8893','#A3ADB7'])+R(-9,9,-8,2,'#BCC3CA')+R(-9,9,-8,2,'url(#hh)')+R(-3,3,-17,0,'#6E9CC8')+F([[-2.4,0.05,-17],[2.4,0.05,-17],[2.9,0.05,-8],[-2.9,0.05,-8]],'#C9A227')+R(-0.8,0.8,-8,16,'#7E8893');
+  s+=box(-6,-4.5,-1.5,1.5,2,13,['#C8D0D7','#7E8893','#A3ADB7'])+box(4.5,6,-1.5,1.5,2,13,['#C8D0D7','#7E8893','#A3ADB7'])+box(-7,7,-2,2,13,15,['#C8D0D7','#7E8893','#A3ADB7']);
+  {let r='';for(let i=0;i<=36;i++){const t=i/36*2*Math.PI;r+=(i?'L':'M')+P(10*Math.cos(t),10*Math.sin(t),17).map(v=>v.toFixed(1)).join(',');}s+=`<path d="${r}Z" fill="none" stroke="#B4235A" stroke-width="2.2"/>`;}
+  // transmitter on a tapping
+  s+=box(17,19,-1,1,-8,0,['#C8D0D7','#7E8893','#A3ADB7'])+box(13,23,-4,4,0,6,['#C8D0D7','#7E8893','#A3ADB7'])+box(14.5,21.5,-3,3,6,14,['#5FA36F','#3E9B5C','#4E8E5E']);
+  s+=`<path d="M${P(21.5,0,10).join(',')} L${P(34,0,10).join(',')}" stroke="#F2C230" stroke-width="1.4" fill="none"/>`;
+  const call=(n,ax,ay,bx,by,c)=>`<line x1="${bx}" y1="${by}" x2="${ax}" y2="${ay}" stroke="currentColor" stroke-width=".5" opacity=".6"/><circle cx="${ax}" cy="${ay}" r="1.2" fill="currentColor"/><circle cx="${bx}" cy="${by}" r="6.2" fill="${c}"/><text x="${bx}" y="${by+2.3}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="6.6" font-weight="700" fill="#fff">${n}</text>`;
+  const q=(x,y,z)=>P(x,y,z).map(v=>+v.toFixed(1));let a;
+  a=q(0,0,-12);s+=call('V',a[0],a[1],-58,4,'#B4235A');a=q(0,8,17);s+=call('V',a[0],a[1],-50,-40,'#B4235A');a=q(18,3,10);s+=call('I',a[0],a[1],58,-36,'#3E86C9');a=q(18,4,3);s+=call('I',a[0],a[1],62,0,'#3E86C9');
+  return s;}
+route();teamInit();
+})();
+</script>
+</body>
+</html>

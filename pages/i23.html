@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Globe Control Valve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+</head>
+<body>
+<style>.calc{display:flex;gap:12px;flex-wrap:wrap;font-size:14px}.calc label{display:flex;flex-direction:column;gap:3px;color:var(--muted)}.calc input{width:96px;padding:6px 8px;font-family:var(--mono);font-size:14px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Final control elements · Page 23</div>
+    <h1>Globe Control Valve</h1>
+    <p class="lede">A single-seat globe control valve body and bonnet cut in half, flow under the plug. Stroke the valve, change the trim characteristic and the pressure drop, and see how Cv becomes flow, how the installed curve differs from the catalog curve, and where cavitation and flashing begin.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#char">Characteristics</a><a href="#cv">Cv sizing</a><a href="#cav">Cavitation and flashing</a><a href="#trim">Trim types</a><a href="#shut">Shutoff</a><a href="#pack">Packing</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-112 -142 240 196" role="img" aria-label="Isometric half-section of a globe control valve body and bonnet, 15 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="tr">Travel command (actuator / positioner signal)</label>
+        <div class="ctl-row"><input id="tr" type="range" min="0" max="100" step="0.5" value="50"><b class="result" id="trV">—</b></div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Trim characteristic">
+            <button type="button" data-ch="eq" aria-pressed="true">Equal %</button>
+            <button type="button" data-ch="lin" aria-pressed="false">Linear</button>
+            <button type="button" data-ch="qo" aria-pressed="false">Quick opening</button>
+          </div>
+          <div class="seg" role="group" aria-label="Pressure drop">
+            <button type="button" data-md="const" aria-pressed="true">Constant ΔP</button>
+            <button type="button" data-md="inst" aria-pressed="false">Installed (pump + pipe)</button>
+          </div>
+        </div>
+        <label for="dp" id="dpLab">Pressure drop across valve (P1 = 40 psig)</label>
+        <div class="ctl-row"><input id="dp" type="range" min="2" max="45" step="0.5" value="15"><b class="result" id="dpV">—</b></div>
+        <div class="cfg">
+          <label for="tw">Water temperature <select id="tw">
+            <option value="0.34" selected>20 °C (Pv 0.34 psia)</option>
+            <option value="6.87">80 °C (Pv 6.9 psia)</option>
+            <option value="14.7">100 °C (Pv 14.7 psia)</option>
+            <option value="20.8">110 °C (Pv 20.8 psia)</option>
+          </select></label>
+          <label for="worn"><input id="worn" type="checkbox"> Worn / wire-drawn seat</label>
+          <label for="pk"><input id="pk" type="checkbox"> Overtightened packing (stick-slip)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Actual travel · Cv</span><b id="roC">—</b></div>
+          <div class="ro"><span>ΔP across valve</span><b id="roP">—</b></div>
+          <div class="ro"><span>Flow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Flow regime</span><b id="roR">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Flow against travel: inherent and installed characteristics"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 5 of 15</div>
+          <h2 id="dName">Plug</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>An S-shaped path.</b> Liquid enters the body <button class="ref" data-p="1" type="button">1</button>, turns down under the bridge, and must pass up through the seat ring <button class="ref" data-p="4" type="button">4</button> to reach the outlet.</p></li>
+        <li><p><b>The plug sets the opening.</b> The plug <button class="ref" data-p="5" type="button">5</button> moves up and down in the seat. Its profile decides how much flow area each bit of travel uncovers.</p></li>
+        <li><p><b>The stem carries the motion.</b> The actuator (next page) moves the stem <button class="ref" data-p="6" type="button">6</button> through the bonnet <button class="ref" data-p="7" type="button">7</button>, where the packing <button class="ref" data-p="9" type="button">9</button> seals it.</p></li>
+        <li><p><b>Area makes a pressure drop.</b> The restriction converts pressure into velocity at the vena contracta, then most of it recovers downstream. Flow follows Q = Cv · √(ΔP/SG).</p></li>
+        <li><p><b>Travel is shown on the yoke.</b> The stem connector <button class="ref" data-p="13" type="button">13</button> carries a pointer over the travel scale <button class="ref" data-p="14" type="button">14</button> on the yoke <button class="ref" data-p="12" type="button">12</button>.</p></li>
+      </ol>
+      <p class="note">A control valve is a variable restriction. It does not create flow; it takes away pressure. How much it can take away depends on the rest of the system.</p>
+    </section>
+
+    <section class="card stack" id="char">
+      <h2>Flow characteristics</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Characteristic</th><th>Inherent Cv vs travel h</th><th>Typical use</th></tr></thead>
+        <tbody>
+          <tr><td>Equal percentage</td><td class="m">Cv = Cv<sub>max</sub> · R<sup>(h−1)</sup>, R ≈ 50</td><td>Most process loops; pressure and flow where valve ΔP falls as flow rises</td></tr>
+          <tr><td>Linear</td><td class="m">Cv = Cv<sub>max</sub> · h</td><td>Level loops; systems where valve ΔP stays nearly constant</td></tr>
+          <tr><td>Quick opening</td><td class="m">most Cv in first ≈ 30–40 %</td><td>On/off, relief and safety service</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li><b>Inherent</b> characteristic: measured at constant ΔP (catalog curve).</li>
+        <li><b>Installed</b> characteristic: in a real system the pipe and equipment take more pressure as flow rises, so the valve gets less. Linear trim becomes quick-opening-like; equal % becomes nearly linear.</li>
+        <li>Each equal-% step of travel changes Cv by the same percentage of its current value: with R = 50, each 10 % of travel multiplies Cv by about 1.48.</li>
+        <li>Switch between Constant ΔP and Installed in the simulation to see this happen.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="cv">
+      <h2>Cv sizing</h2>
+      <div class="eq">Q = Cv · √(ΔP / SG) &nbsp;&nbsp;(US gpm, psi)<br>
+      Cv required = Q · √(SG / ΔP)<br>
+      Kv = 0.865 · Cv &nbsp;&nbsp;(m³/h, bar)</div>
+      <div class="calc">
+        <label>Flow (gpm) <input id="cQ" type="number" value="120" min="0" step="1"></label>
+        <label>ΔP (psi) <input id="cP" type="number" value="15" min="0.1" step="0.5"></label>
+        <label>SG <input id="cS" type="number" value="1.0" min="0.1" step="0.05"></label>
+      </div>
+      <div class="eq" id="cOut">—</div>
+      <p class="note">For this valve (Cv<sub>max</sub> 50). Aim for normal flow between about 20 % and 80 % travel; ISA 75.01 / IEC 60534-2-1 add corrections for viscosity, pipe reducers and choked flow.</p>
+    </section>
+
+    <section class="card stack" id="cav">
+      <h2>Cavitation and flashing</h2>
+      <div class="eq">ΔP<sub>choked</sub> = F<sub>L</sub>² · (P1 − F<sub>F</sub> · Pv)<br>
+      F<sub>F</sub> = 0.96 − 0.28 · √(Pv / Pc)<br>
+      σ = (P1 − Pv) / ΔP</div>
+      <ul class="tight">
+        <li>At the vena contracta, pressure dips below P2. If it falls below the vapor pressure Pv, vapor bubbles form.</li>
+        <li><b>Cavitation:</b> P2 recovers above Pv and the bubbles collapse violently downstream. Noise like gravel, vibration, and pitting of trim and body.</li>
+        <li><b>Flashing:</b> P2 stays below Pv, so the bubbles remain. The outlet carries a vapor and liquid mix at high velocity; erosion looks smooth and polished.</li>
+        <li><b>Choked flow:</b> beyond ΔP<sub>choked</sub>, more pressure drop gives no more flow.</li>
+        <li>Globe valves have high F<sub>L</sub> (≈ 0.85–0.9), so they resist cavitation better than ball or butterfly valves. Anti-cavitation cages stage the drop.</li>
+        <li>Here F<sub>L</sub> = 0.90, P1 = 54.7 psia, Pc (water) = 3 206 psia. Incipient cavitation is taken at ΔP = 0.55 · (P1 − Pv); illustrative.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="trim">
+      <h2>Trim types</h2>
+      <ul class="tight">
+        <li><b>Top-guided contoured plug</b> (shown): plug profile sets the characteristic; simple and rugged.</li>
+        <li><b>Cage-guided:</b> plug slides in a cage; the window shapes set the characteristic, and the trim changes without changing the body. Better stability at high ΔP.</li>
+        <li><b>Balanced trim:</b> holes through the plug equalize pressure above and below it, so a smaller actuator can handle high ΔP. Needs a seal ring (higher leakage class, usually IV).</li>
+        <li><b>Low-noise / anti-cavitation:</b> multi-hole, multi-stage cages split the drop into steps.</li>
+        <li><b>Hardened trim:</b> stellite or tungsten carbide for erosive or high-ΔP service.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="shut">
+      <h2>Shutoff classes (ANSI/FCI 70-2)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Class</th><th>Allowed leakage</th><th>Typical seat</th></tr></thead>
+        <tbody>
+          <tr><td>II</td><td class="m">0.5 % of rated capacity</td><td>Double-seat, balanced</td></tr>
+          <tr><td>III</td><td class="m">0.1 %</td><td>Balanced, metal seat</td></tr>
+          <tr><td>IV</td><td class="m">0.01 %</td><td>Single seat, metal (shown)</td></tr>
+          <tr><td>V</td><td class="m">5×10⁻⁴ mL/min per in of port dia per psi ΔP</td><td>Metal seat, high seat load</td></tr>
+          <tr><td>VI</td><td class="m">bubbles per minute by port size</td><td>Soft (PTFE) seat</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">A control valve is not an isolation valve. Use block valves for maintenance isolation.</p>
+    </section>
+
+    <section class="card stack" id="pack">
+      <h2>Packing</h2>
+      <ul class="tight">
+        <li><b>PTFE V-rings:</b> low friction, to ≈ 230 °C. Good for control.</li>
+        <li><b>Graphite:</b> high temperature and fire-safe, but higher friction.</li>
+        <li><b>Live-loaded:</b> Belleville springs on the gland studs keep load constant; used for low-emission (fugitive emissions) service.</li>
+        <li>Over-tightened packing adds friction: the valve sticks, then jumps (stick-slip), and loops cycle. Under-tightened packing leaks.</li>
+        <li>Tighten in small, even steps per the manufacturer's torque; stroke the valve after adjusting.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Size (shown)</td><td class="m">2 in, Cv<sub>max</sub> 50</td></tr>
+          <tr><td>Rangeability</td><td class="m">≈ 30:1–50:1 (equal %)</td></tr>
+          <tr><td>Pressure class</td><td class="m">ASME 150–2500</td></tr>
+          <tr><td>F<sub>L</sub></td><td class="m">≈ 0.85–0.90 (flow up)</td></tr>
+          <tr><td>Travel</td><td class="m">≈ 0.75 in for 2 in valve</td></tr>
+          <tr><td>Leakage</td><td class="m">Class IV metal, VI soft seat</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Flow direction:</b> follow the arrow on the body. Flow-up (under the plug) is most common; flow-down is used on some high-ΔP and flashing services.</li>
+        <li><b>Clean the line</b> before installing: weld slag and scale wreck seats. Install a strainer if the process can carry debris.</li>
+        <li><b>Orientation:</b> actuator vertical is preferred; horizontal mounting wears guides and packing on one side.</li>
+        <li><b>Straight pipe and reducers:</b> keep reducers close and allow a few diameters of straight run; account for them in sizing (F<sub>P</sub>).</li>
+        <li><b>Block and bypass:</b> provide isolation and, where needed, a manual bypass for maintenance.</li>
+        <li><b>Access:</b> leave room above for removing the actuator and bonnet.</li>
+      </ul>
+      <p class="warnbox">Before removing a bonnet or adjusting packing: isolate, depressurize and drain the valve, vent the actuator, and lock out the air supply. A stem moving under spring force can crush hands; keep fingers out of the yoke.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Flow when closed (passing)</td><td>Worn or wire-drawn seat; debris on seat; actuator not reaching full seat load</td><td>Check travel at 0 %; bench set and seat load; inspect trim</td></tr>
+          <tr><td class="sym">Loop cycles, valve moves in jumps</td><td>Packing friction (stick-slip); positioner gain; oversized valve working near closed</td><td>Step test in small increments; check packing torque; check travel range in use</td></tr>
+          <tr><td class="sym">Gravel noise, vibration, damage downstream</td><td>Cavitation</td><td>Compare ΔP with ΔP<sub>choked</sub> and σ; consider anti-cav trim, staging or moving the valve to higher pressure</td></tr>
+          <tr><td class="sym">Cannot reach required flow at 100 %</td><td>Undersized; choked flow; strainer or upstream restriction</td><td>Measure P1 and P2 at max flow; recalculate Cv</td></tr>
+          <tr><td class="sym">Poor control at low flow</td><td>Oversized valve, linear trim in installed system</td><td>Check normal travel; consider equal % or a smaller trim</td></tr>
+          <tr><td class="sym">Stem leak</td><td>Packing worn or loose; stem scratched</td><td>Tighten evenly; replace packing and inspect stem finish</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, bonnet, yoke</li>
+        <li><i style="background:#C9A227"></i>Trim and stem (moving parts)</li>
+        <li><i style="background:#3E86C9"></i>Process liquid</li>
+        <li><i style="background:#1B1D1F"></i>Packing and gasket</li>
+        <li><i style="background:#BCC3CA"></i>Cut surface</li>
+        <li><i style="background:#F4F4F2"></i>Vapor bubbles</li>
+      </ul>
+      <div class="pid">
+        <svg width="170" height="96" viewBox="0 0 170 96" aria-label="Flow control valve FV 123 with diaphragm actuator">
+          <line x1="10" y1="70" x2="56" y2="70" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="104" y1="70" x2="160" y2="70" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M56,56 L56,84 L104,56 L104,84 Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <line x1="80" y1="70" x2="80" y2="40" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M64,40 A16,12 0 0 1 96,40 Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="130" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="130" y="22" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">FV</text>
+          <text x="130" y="33" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">123</text>
+          <line x1="96" y1="34" x2="114" y2="28" stroke="currentColor" stroke-width="1"/>
+        </svg>
+        <p>Bow-tie body symbol with a dome (diaphragm actuator) on top. Tagged <b>FV</b>, <b>PV</b>, <b>LV</b>, <b>TV</b> after the loop it controls. Fail action is marked FC, FO or FL.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic top-guided single-seat globe valve. Travel and trim are scaled up in the drawing; Cv curves use R = 50 (equal %) and a simplified quick-opening curve; the installed system has 40 psi available for valve and pipe, with 75 % of it in the pipe at full flow; cavitation thresholds are illustrative.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const CVMAX=50,RQ=50,FL=0.9,PC=3206,P1=54.7,DPT=40,KP=0.0012,TU=12,BR='#C9A227',BRD='#9C7C14',PROC='#3E86C9';
+const cylZ=(cx,cy,r,z0,z1,n=24,a0=0,a1=360)=>{const c0=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],a0,a1,n),c1=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],a0,a1,n);return {sil:hull(c0.concat(c1)),top:c1};};
+const halfX=(x0,x1,r,cz=0)=>{const c=x=>arc(a=>[x,r*Math.cos(a),cz+r*Math.sin(a)],90,270,16);return hull(c(x0).concat(c(x1)));};
+const ell=(a0,a1,n)=>{const p=[];for(let i=0;i<=n;i++){const t=(a0+(a1-a0)*i/n)*D;p.push([34*Math.cos(t),0,-2+30*Math.sin(t)]);}return p;};
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9C7C14"/><stop offset=".45" stop-color="#E8CF7A"/><stop offset="1" stop-color="#A88720"/></linearGradient>
+<linearGradient id="fluid" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5E9BD4"/><stop offset="1" stop-color="#3E86C9"/></linearGradient></defs>`;
+// back halves: pipes, flanges, body, bonnet
+s+=part(15,poly(halfX(-74,-56,13),`fill="${C.steelD}" ${ES}`)+poly(halfX(56,74,13),`fill="${C.steelD}" ${ES}`));
+s+=part(2,poly(halfX(-64,-56,22),`fill="${C.steel}" ${ES}`)+poly(halfX(-56,-48,22),`fill="${C.steel}" ${ES}`));
+s+=part(3,poly(halfX(48,56,22),`fill="${C.steel}" ${ES}`)+poly(halfX(56,64,22),`fill="${C.steel}" ${ES}`));
+{const sp=[];for(let a=0;a<360;a+=12)for(let b=-90;b<=0;b+=15){const A=a*D,B=b*D;sp.push([34*Math.cos(A)*Math.cos(B),30*Math.sin(B),-2+30*Math.sin(A)*Math.cos(B)]);}
+ const neck=x=>arc(a=>[x,14*Math.cos(a),14*Math.sin(a)],90,270,14);
+ s+=part(1,poly(hull(sp.concat(neck(-48),neck(48))),`fill="${C.steel}" ${ES}`));}
+s+=part(7,poly(cylZ(0,0,22,28,34,24,180,360).sil,`fill="${C.steel}" ${ES}`)+poly(cylZ(0,0,12,34,64,20,180,360).sil,`fill="${C.steel}" ${ES}`));
+// yoke back leg plates
+s+=part(12,box(-18,-13,-4,0,64,104,[C.steelL,C.steel,'#B9C1C9'])+box(13,18,-4,0,64,104,[C.steelL,C.steel,'#B9C1C9']));
+// cut faces: pipes
+s+=part(15,cut([[-74,0,-13],[-56,0,-13],[-56,0,-10],[-74,0,-10]])+cut([[-74,0,10],[-56,0,10],[-56,0,13],[-74,0,13]])+cut([[56,0,-13],[74,0,-13],[74,0,-10],[56,0,-10]])+cut([[56,0,10],[74,0,10],[74,0,13],[56,0,13]]));
+s+=part(15,poly([[-74,0,-10],[-56,0,-10],[-56,0,10],[-74,0,10]],`fill="url(#fluid)"`)+poly([[56,0,-10],[74,0,-10],[74,0,10],[56,0,10]],`fill="url(#fluid)"`));
+s+=part(2,cut([[-64,0,-22],[-48,0,-22],[-48,0,-10],[-64,0,-10]])+cut([[-64,0,10],[-48,0,10],[-48,0,22],[-64,0,22]])+`<rect/>`);
+s+=part(3,cut([[48,0,-22],[64,0,-22],[64,0,-10],[48,0,-10]])+cut([[48,0,10],[64,0,10],[64,0,22],[48,0,22]]));
+// gaskets at flange faces
+s+=part(8,poly([[-56.4,0,-22],[-55.6,0,-22],[-55.6,0,-10],[-56.4,0,-10]],`fill="#1B1D1F"`)+poly([[-56.4,0,10],[-55.6,0,10],[-55.6,0,22],[-56.4,0,22]],`fill="#1B1D1F"`)+poly([[55.6,0,-22],[56.4,0,-22],[56.4,0,-10],[55.6,0,-10]],`fill="#1B1D1F"`)+poly([[55.6,0,10],[56.4,0,10],[56.4,0,22],[55.6,0,22]],`fill="#1B1D1F"`));
+// body cut profile
+{const body=[[-48,0,-14],[-48,0,14],[-28.8,0,14],...ell(147.8,128.1,6),[-21,0,21.6],[-21,0,28],[21,0,28],[21,0,21.6],...ell(51.9,32.2,6),[28.8,0,14],[48,0,14],[48,0,-14],[31.2,0,-14],...ell(-23.6,-156.4,24),[-31.2,0,-14]];
+ s+=part(1,cut(body));
+ // fluid passages
+ const A=[[-48,0,10],[-48,0,-10],[-26,0,-10],[-26,0,-26],[20,0,-26],[20,0,-2],[-20,0,-2],[-20,0,10]];
+ const B=[[-14,0,2],[-14,0,28],[14,0,28],[14,0,10],[48,0,10],[48,0,-10],[26,0,-10],[26,0,2]];
+ s+=part(15,poly(A,`fill="url(#fluid)"`)+poly(B,`fill="url(#fluid)" id="pB"`));}
+// seat ring
+s+=part(4,poly([[-13,0,-2.5],[-9,0,-2.5],[-9,0,1.2],[-8.6,0,2.4],[-13,0,2.4]],`fill="#C9B26A" stroke="#2a2f35" stroke-width=".5"`)+poly([[13,0,-2.5],[9,0,-2.5],[9,0,1.2],[8.6,0,2.4],[13,0,2.4]],`fill="#C9B26A" stroke="#2a2f35" stroke-width=".5"`));
+// bonnet cut (left and right)
+s+=part(7,cut([[-22,0,28],[-2.6,0,28],[-2.6,0,46],[-7,0,46],[-7,0,64],[-12,0,64],[-12,0,34],[-22,0,34]])+cut([[22,0,28],[2.6,0,28],[2.6,0,46],[7,0,46],[7,0,64],[12,0,64],[12,0,34],[22,0,34]]));
+s+=part(8,poly([[-22,0,27.6],[-14,0,27.6],[-14,0,28.4],[-22,0,28.4]],`fill="#1B1D1F"`)+poly([[14,0,27.6],[22,0,27.6],[22,0,28.4],[14,0,28.4]],`fill="#1B1D1F"`));
+// bubbles and particles layer, then moving parts
+s+=`<g id="bub"></g><g id="parts"></g><g id="trim"></g>`;
+// packing rings
+{let g='';for(let i=0;i<5;i++){const z=46.4+i*2.3;g+=poly([[-7,0,z],[-2.6,0,z],[-2.6,0,z+1.9],[-7,0,z+1.9]],`fill="#1B1D1F" stroke="#555" stroke-width=".3"`)+poly([[2.6,0,z],[7,0,z],[7,0,z+1.9],[2.6,0,z+1.9]],`fill="#1B1D1F" stroke="#555" stroke-width=".3"`);}s+=part(9,g);}
+s+=part(10,cut([[-7,0,58],[-2.6,0,58],[-2.6,0,66],[-7,0,66]])+cut([[2.6,0,58],[7,0,58],[7,0,66],[2.6,0,66]]));
+s+=part(11,box(-16,16,-6,6,66,68,[C.steelL,C.steel,'#B9C1C9'])+box(-15,-11,-2,2,68,70.5,['#6E7882','#4E5760','#5E6873'])+box(11,15,-2,2,68,70.5,['#6E7882','#4E5760','#5E6873'])+`<g id="glandHole"></g>`);
+// yoke front legs, top plate
+s+=part(12,box(-18,-13,0,4,64,104,[C.steelL,C.steel,'#B9C1C9'])+box(13,18,0,4,64,104,[C.steelL,C.steel,'#B9C1C9'])+box(-22,22,-10,10,104,108,[C.steelL,C.steel,'#B9C1C9']));
+// travel scale on right leg front face (y=4)
+{let g='';for(let p=0;p<=100;p+=25){const z=84+p/100*TU;const a=P(13.5,4,z),b=P(16,4,z);g+=`<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="#1B1D1F" stroke-width=".7"/>`;}
+ const q=P(16.5,4,84+TU+2);g+=`<text x="${r1(q[0])}" y="${r1(q[1])}" font-family="IBM Plex Mono, monospace" font-size="3.6" fill="#1B1D1F" transform="rotate(30 ${r1(q[0])} ${r1(q[1])})">OPEN</text>`;
+ const q2=P(16.5,4,84-2.5);g+=`<text x="${r1(q2[0])}" y="${r1(q2[1])}" font-family="IBM Plex Mono, monospace" font-size="3.6" fill="#1B1D1F" transform="rotate(30 ${r1(q2[0])} ${r1(q2[1])})">CLOSED</text>`;
+ s+=part(14,poly([[13.4,4.05,82],[17.6,4.05,82],[17.6,4.05,98],[13.4,4.05,98]],`fill="#F4F4F2" stroke="#2a2f35" stroke-width=".4"`)+g);}
+s+=`<g id="conn"></g>`;
+// flow arrow on body
+{const a=P(-40,0,-19),b=P(-24,0,-19);s+=part(1,`<path d="M${r1(a[0])},${r1(a[1])} L${r1(b[0])},${r1(b[1])}" stroke="#1B1D1F" stroke-width="1.2" marker-end="url(#arr)"/>`);}
+s=s.replace('</defs>','<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1B1D1F"/></marker></defs>');
+
+const PARTS=[
+{n:1,name:'Body',c:'#A3ADB7',side:'L',a:[-30,-20,-14],does:'Pressure-retaining casting with the S-shaped flow path and the bridge that holds the seat.',fails:'Erosion and cavitation damage downstream of the seat; flange face damage.',tip:'The flow arrow cast on the body must match the line. Reversed flow changes the characteristic and can slam the plug.',spec:'WCC carbon steel or CF8M stainless; ASME 150–2500.'},
+{n:2,name:'Inlet flange',c:'#A3ADB7',side:'L',a:[-60,-14,16],does:'Bolts the valve to the upstream pipe.',fails:'Gasket leaks from uneven bolt-up or pipe strain.',tip:'Support the pipe so the valve body does not carry pipe loads.',spec:'Raised face, per ASME B16.5.'},
+{n:3,name:'Outlet flange',c:'#A3ADB7',side:'R',a:[60,-14,-16],does:'Bolts the valve to the downstream pipe.',fails:'As inlet; downstream erosion from flashing.',tip:'Downstream of a flashing valve, use a larger, harder pipe section.',spec:'As inlet.'},
+{n:4,name:'Seat ring',c:'#C9B26A',side:'R',a:[11,0,0],does:'Hardened ring the plug closes against. Its bore is the port that sets maximum Cv.',fails:'Wire-drawing: high-velocity leakage cuts grooves and the valve passes when closed.',tip:'Lap or replace seat and plug together; check seat load (bench set) after.',spec:'Stainless, often stellite-faced; screwed or clamped in.'},
+{n:5,name:'Plug',c:BR,side:'R',a:[0,0,10],does:'Moves in the seat to vary flow area. Its contour sets the inherent characteristic.',fails:'Erosion changes the characteristic; galling in the guide makes it stick.',tip:'Plug and seat are matched sets. Swap the plug to change the characteristic (on a top-guided valve).',spec:'Contoured plug; profile shown changes with the selected trim.'},
+{n:6,name:'Stem',c:BR,side:'R',a:[0,0,42],does:'Connects the plug to the actuator and slides through the packing.',fails:'Scratches or bends tear packing and cause leaks or sticking.',tip:'Never grip the stem with pliers; damage at the packing area ruins the seal.',spec:'Polished stainless.'},
+{n:7,name:'Bonnet',c:'#A3ADB7',side:'L',a:[-12,0,40],does:'Closes the top of the body, guides the stem and holds the packing box.',fails:'Bonnet gasket leaks.',tip:'Extension bonnets keep packing away from very hot or cold process.',spec:'Bolted, plain or extension.'},
+{n:8,name:'Gaskets',c:'#1B1D1F',side:'L',a:[-18,0,28],does:'Seal the body-to-bonnet joint and the flange faces.',fails:'Leaks after thermal cycling or uneven torque.',tip:'Always fit a new bonnet gasket when the valve is opened.',spec:'Spiral-wound or graphite.'},
+{n:9,name:'Packing',c:'#1B1D1F',side:'R',a:[7,0,51],does:'Rings that seal the moving stem against process pressure.',fails:'Leaks if loose; friction and stick-slip if too tight.',tip:'Tighten in small, even steps; check stroke after.',spec:'PTFE V-ring or graphite; live-loaded for emissions.'},
+{n:10,name:'Packing follower',c:'#A3ADB7',side:'L',a:[-7,0,62],does:'Transfers the gland load onto the packing rings.',fails:'Bottoming out when the packing has worn away.',tip:'If the follower is near the bottom of its travel, repack.',spec:'—'},
+{n:11,name:'Packing flange and nuts',c:'#A3ADB7',side:'L',a:[-15,0,69],does:'Studs and nuts load the follower and compress the packing.',fails:'Uneven tightening cocks the follower and scores the stem.',tip:'Tighten nuts alternately, small turns; use the manufacturer’s torque values.',spec:'With Belleville springs if live-loaded.'},
+{n:12,name:'Yoke',c:'#A3ADB7',side:'L',a:[-18,2,90],does:'Bolts to the bonnet and carries the actuator. Its window gives access to the stem connector.',fails:'Loose yoke nut lets the actuator move, giving false travel.',tip:'Keep hands out of the yoke window when the valve may stroke.',spec:'Part of actuator mounting.'},
+{n:13,name:'Stem connector',c:BR,side:'R',a:[6,0,88],does:'Clamps the valve stem to the actuator stem and sets the plug position relative to the seat.',fails:'Slipping connector changes travel; wrong setting prevents seating.',tip:'Set the connector with the plug on the seat and the actuator at its bench-set start point.',spec:'Split clamp with pointer.'},
+{n:14,name:'Travel indicator and scale',c:'#F4F4F2',side:'R',a:[17.6,4,90],does:'Shows actual valve position against a scale.',fails:'Scale out of adjustment after maintenance.',tip:'Compare actual travel with the controller output; the difference shows sticking or positioner problems.',spec:'0–100 % of rated travel.'},
+{n:15,name:'Process fluid path',c:PROC,side:'R',a:[38,0,0],does:'Liquid enters left, goes under the bridge, up through the seat and out to the right (flow-up).',fails:'Cavitation bubbles collapse here, flashing vapor exits here.',tip:'Noise and vibration downstream of the valve are a warning sign of cavitation.',spec:'Water shown.'}
+];
+const colX={L:-100,R:116};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+18,-134);prev=o.y;});
+  const over=list.length?list[list.length-1].y-44:0;if(over>0)list.forEach(o=>o.y-=over);
+  if(list.length&&list[0].y<-134){const n=list.length;list.forEach((o,i)=>o.y=-134+i*(178/(n-1)));}
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" id="lead${o.p.n}" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}" data-bx="${bx}" data-by="${r1(by)}"/><circle class="dot" id="dot${o.p.n}" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=5;
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+function moveLead(n,pt){const ld=$('lead'+n),dt=$('dot'+n);if(!ld)return;const q=P(...pt),bx=+ld.dataset.bx,by=+ld.dataset.by,dx=q[0]-bx,dy=q[1]-by,L=Math.hypot(dx,dy)||1;
+  ld.setAttribute('x1',r1(bx+dx/L*8.5));ld.setAttribute('y1',r1(by+dy/L*8.5));ld.setAttribute('x2',r1(q[0]));ld.setAttribute('y2',r1(q[1]));dt.setAttribute('cx',r1(q[0]));dt.setAttribute('cy',r1(q[1]));}
+
+// ---------- physics ----------
+let ch='eq',md='const',act=50;
+function cvInh(h,c){h=Math.max(0,Math.min(1,h));if(c==='lin')return CVMAX*h;if(c==='qo')return CVMAX*(1-Math.pow(1-h,3));
+  const e=x=>CVMAX*Math.pow(RQ,x-1);return h>=0.05?e(h):e(0.05)*h/0.05;}
+function cvOf(h,c,worn){const leak=worn?1.5:CVMAX*1e-4;return Math.min(CVMAX,cvInh(h,c)+leak*(1-Math.min(1,h*8)));}
+function solve(h,c,o){
+  o=o||{};const worn=o.worn??$('worn').checked,pv=o.pv??+$('tw').value,dpSet=o.dp??+$('dp').value,mode=o.md??md;
+  const Cv=cvOf(h,c,worn);
+  const dpv=mode==='const'?dpSet:DPT/(1+KP*Cv*Cv);
+  const FF=0.96-0.28*Math.sqrt(pv/PC),dpCh=FL*FL*(P1-FF*pv);
+  const dpEff=Math.min(dpv,dpCh);const Q=Cv*Math.sqrt(dpEff);
+  const P2=P1-dpv,inc=0.55*(P1-pv),sig=(P1-pv)/dpv;
+  let reg='normal';if(P2<pv)reg='flashing';else if(dpv>=dpCh)reg='choked';else if(dpv>inc)reg='cavitating';
+  return {Cv,dpv,dpCh,Q,P2,sig,reg,inc,FF,pv};
+}
+function qmax(c){return solve(1,c,{}).Q;}
+// ---------- drawing of moving parts ----------
+function plugProfile(c){ // returns half-profile points [r,z] relative to seat contact z=0 (plug closed), going from top down
+  const top=[[10,16],[10,1.8],[8.8,0]];let nose=[];
+  if(c==='qo')nose=[[8.4,-1.2],[0,-1.2]];
+  else if(c==='lin'){for(let i=1;i<=6;i++){const t=i/6;nose.push([8.6-4.8*t,-12*t]);}nose.push([0,-12]);}
+  else{for(let i=1;i<=8;i++){const t=i/8;nose.push([8.6-6.2*Math.pow(t,1.9),-12*t]);}nose.push([0,-12]);}
+  return top.concat(nose);
+}
+function drawMoving(h,r){
+  const lift=h*TU,zs=2.4+lift;
+  const pr=plugProfile(ch);
+  const L=pr.map(([rr,z])=>[-rr,0,zs+z]),R=pr.map(([rr,z])=>[rr,0,zs+z]).reverse();
+  const zTop=zs+16;
+  let g=part(5,poly(L.concat(R),`fill="url(#brass)" stroke="#2a2f35" stroke-width=".5"`));
+  g+=part(6,poly([[-2,0,zTop],[2,0,zTop],[2,0,86+lift],[-2,0,86+lift]],`fill="url(#brass)" stroke="#2a2f35" stroke-width=".5"`));
+  $('trim').innerHTML=g;
+  // stem connector and pointer
+  const zc=82+lift;
+  $('conn').innerHTML=part(13,box(-5,5,-5,5,zc,zc+6,['#DCC06A','#9C7C14','#C9A227'])+box(5,13.2,-0.8,0.8,zc+2.4,zc+3.6,['#DCC06A','#9C7C14','#C9A227'])+poly([[13.2,0.8,zc+3],[17.4,4.2,zc+3],[13.2,0.8,zc+3.6]],`fill="#B4235A" stroke="#B4235A" stroke-width=".8"`))+part(4,'');
+  moveLead(5,[0,0,zs+6]);moveLead(13,[5,0,zc+3]);moveLead(6,[2,0,42]);
+}
+// particles & bubbles
+const PATH=[[-72,0],[-34,0],[-23,-8],[-12,-17],[0,-17],[0,-4],[0,6],[10,7],[22,5],[32,0],[72,0]];
+const segL=[];let TL=0;for(let i=1;i<PATH.length;i++){const l=Math.hypot(PATH[i][0]-PATH[i-1][0],PATH[i][1]-PATH[i-1][1]);segL.push(l);TL+=l;}
+function along(u){let d=u*TL;for(let i=0;i<segL.length;i++){if(d<=segL[i]){const t=d/segL[i];return [PATH[i][0]+(PATH[i+1][0]-PATH[i][0])*t,PATH[i][1]+(PATH[i+1][1]-PATH[i][1])*t,i];}d-=segL[i];}return [72,0,9];}
+const NP=26,parts0=Array.from({length:NP},(_,i)=>({u:i/NP,j:(Math.random()-0.5)*8}));
+let cur=null,lastTs=performance.now();
+function drawParticles(dt){
+  if(!cur)return;const sp=cur.Q/ (qmax('lin')||1);
+  let g='',b='';
+  for(const p of parts0){p.u=(p.u+dt*0.12*sp)%1;const [x,z,i]=along(p.u);const jit=i<=1||i>=8?p.j:p.j*0.3;
+    const q=P(x,1,z+jit*0.8);g+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="0.9" fill="#E8F2FB" opacity="${sp>0.01?0.85:0}"/>`;
+    if((cur.reg==='cavitating'||cur.reg==='choked'||cur.reg==='flashing')&&i>=6){const k=(p.u*TL-PATH.slice(0,7).reduce((a,_,j)=>j?a+segL[j-1]:a,0))/30;
+      let rr=cur.reg==='flashing'?Math.min(2.2,0.6+k*1.6):Math.max(0,1.8-k*1.6);
+      if(rr>0.15){const q2=P(x+p.j*0.4,1.5,z-jit*0.6);b+=`<circle cx="${r1(q2[0])}" cy="${r1(q2[1])}" r="${rr.toFixed(2)}" fill="#F4F4F2" stroke="#9AA4AE" stroke-width=".25" opacity=".9"/>`;}
+      else if(cur.reg!=='flashing'&&rr>-0.4){const q2=P(x+p.j*0.4,1.5,z-jit*0.6);b+=`<path d="M${r1(q2[0]-1.6)},${r1(q2[1])} h3.2 M${r1(q2[0])},${r1(q2[1]-1.6)} v3.2" stroke="#B4235A" stroke-width=".5"/>`;}}
+  }
+  $('parts').innerHTML=part(15,g);$('bub').innerHTML=b;
+}
+// ---------- update ----------
+function update(){
+  const cmd=+$('tr').value;
+  if($('pk').checked){const e=cmd-act;if(Math.abs(e)>3)act=cmd-Math.sign(e)*0.6;}else act=cmd;
+  const h=act/100,r=solve(h,ch);cur=r;
+  $('trV').textContent=cmd.toFixed(1)+' %';
+  $('dpV').textContent=md==='const'?(+$('dp').value).toFixed(1)+' psi':'set by system';
+  $('dp').disabled=md!=='const';
+  drawMoving(h,r);
+  $('roC').textContent=act.toFixed(1)+' % · Cv '+r.Cv.toFixed(2);
+  $('roP').textContent=r.dpv.toFixed(1)+' psi';
+  $('roQ').textContent=r.Q.toFixed(1)+' gpm ('+(r.Q*0.2271).toFixed(1)+' m³/h)';
+  const RN={normal:'normal liquid',cavitating:'cavitating',choked:'choked + cavitating',flashing:'flashing'};
+  $('roR').textContent=RN[r.reg];
+  const st=$('status'),notes=[];let cls='ok';
+  let msg=`Cv ${r.Cv.toFixed(2)} at ${act.toFixed(1)} % travel (${ch==='eq'?'equal %':ch==='lin'?'linear':'quick opening'}). Q = ${r.Cv.toFixed(2)} × √${Math.min(r.dpv,r.dpCh).toFixed(1)} = ${r.Q.toFixed(1)} gpm. P2 = ${r.P2.toFixed(1)} psia, Pv = ${r.pv} psia, σ = ${r.sig.toFixed(2)}, ΔP choked = ${r.dpCh.toFixed(1)} psi.`;
+  if(r.reg==='cavitating'){cls='warn';notes.push(`ΔP is above the incipient cavitation point (${r.inc.toFixed(1)} psi): bubbles form at the vena contracta and collapse downstream (red marks). Expect noise and trim damage.`);}
+  if(r.reg==='choked'){cls='warn';notes.push(`ΔP (${r.dpv.toFixed(1)} psi) exceeds ΔP choked: flow is limited to Cv × √${r.dpCh.toFixed(1)}. More ΔP gives no more flow, only more cavitation damage.`);}
+  if(r.reg==='flashing'){cls='warn';notes.push(`P2 (${r.P2.toFixed(1)} psia) is below the vapor pressure: the bubbles do not collapse and leave as vapor. Flow is choked; expect erosion of the outlet and downstream pipe.`);}
+  if(act<0.5){notes.push($('worn').checked?`Closed, but the wire-drawn seat passes Cv ${r.Cv.toFixed(2)}: ${r.Q.toFixed(1)} gpm leaks through, and the leak path cuts the seat further.`:`Closed: Class IV leakage allowed is 0.01 % of rated capacity (Cv ${(CVMAX*1e-4).toFixed(3)}).`);if($('worn').checked)cls='warn';}
+  if($('pk').checked&&Math.abs(cmd-act)>0.05){cls='warn';notes.push(`Packing friction: commanded ${cmd.toFixed(1)} % but the stem is stuck at ${act.toFixed(1)} %. It will jump when the force builds (deadband ≈ 3 %). This causes loop cycling.`);}
+  if(md==='inst')notes.push(`Installed: 40 psi available for valve and pipe; at this flow the pipe takes ${(DPT-r.dpv).toFixed(1)} psi and the valve gets ${r.dpv.toFixed(1)} psi.`);
+  st.className='status '+cls;st.textContent=msg+(notes.length?' '+notes.join(' '):'');
+  chart(h);reSel();calc();
+}
+function chart(h){
+  const x0=48,x1=545,y0=20,y1=180,X=v=>x0+v*(x1-x0),Y=v=>y1-v*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let v=0;v<=1.001;v+=0.2)g+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="currentColor" opacity=".08"/><text x="${x0-4}" y="${Y(v)+3}" text-anchor="end">${Math.round(v*100)}</text><text x="${X(v)}" y="${y1+13}" text-anchor="middle">${Math.round(v*100)}</text>`;
+  g+=`<text x="${x1}" y="${y1+26}" text-anchor="end" opacity=".7">travel, %</text><text x="4" y="${y0-4}" opacity=".7">% of max flow</text>`;
+  const cols={eq:'#B4235A',lin:'#3E86C9',qo:'#3E9B5C'};
+  for(const c of ['eq','lin','qo']){let d='';const qm=solve(1,c,{md:'const',worn:false}).Q;for(let i=0;i<=100;i++){const v=solve(i/100,c,{md:'const',worn:false}).Q/qm;d+=(i?'L':'M')+X(i/100).toFixed(1)+','+Y(v).toFixed(1);}
+    g+=`<path d="${d}" fill="none" stroke="${cols[c]}" stroke-width="${c===ch&&md==='const'?2.2:1}" opacity="${c===ch?1:.4}" ${md==='inst'||c!==ch?'stroke-dasharray="4 3"':''}/>`;}
+  if(md==='inst'){let d='';const qm=solve(1,ch,{md:'inst',worn:false}).Q;for(let i=0;i<=100;i++){const v=solve(i/100,ch,{md:'inst',worn:false}).Q/qm;d+=(i?'L':'M')+X(i/100).toFixed(1)+','+Y(v).toFixed(1);}g+=`<path d="${d}" fill="none" stroke="${cols[ch]}" stroke-width="2.4"/>`;}
+  const qm=solve(1,ch,{}).Q;const v=Math.min(1.05,cur.Q/qm);
+  g+=`<circle cx="${X(h)}" cy="${Y(v)}" r="4.5" fill="${cols[ch]}" stroke="#fff" stroke-width="1.5"/>`;
+  g+=`<g transform="translate(${x0+8},${y0+4})"><line x1="0" y1="4" x2="14" y2="4" stroke="${cols.eq}" stroke-width="2"/><text x="18" y="7">equal %</text><line x1="80" y1="4" x2="94" y2="4" stroke="${cols.lin}" stroke-width="2"/><text x="98" y="7">linear</text><line x1="150" y1="4" x2="164" y2="4" stroke="${cols.qo}" stroke-width="2"/><text x="168" y="7">quick open</text><text x="0" y="20" opacity=".7">${md==='inst'?'dashed = inherent, solid = installed':'inherent (constant ΔP)'}</text></g>`;
+  g+=`</g>`;$('chart').innerHTML=g;
+}
+function inv(cv,c){if(cv>CVMAX)return null;let lo=0,hi=1;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(cvInh(m,c)<cv)lo=m;else hi=m;}return (lo+hi)/2;}
+function calc(){
+  const Q=+$('cQ').value,dp=+$('cP').value,sg=+$('cS').value;if(!(Q>=0&&dp>0&&sg>0)){$('cOut').textContent='Enter positive values.';return;}
+  const cv=Q*Math.sqrt(sg/dp);
+  const t=['eq','lin','qo'].map(c=>{const h=inv(cv,c);return `${c==='eq'?'Equal %':c==='lin'?'Linear':'Quick open'}: ${h===null?'too small':(h*100).toFixed(0)+' % travel'}`;});
+  let w='';if(cv>CVMAX*0.9)w=' Above about 90 % of this valve’s capacity: choose a larger valve.';else if(cv<CVMAX*0.04)w=' Very small for this valve: choose a smaller trim or valve.';
+  $('cOut').innerHTML=`Cv required = ${Q} × √(${sg} / ${dp}) = <b>${cv.toFixed(2)}</b> (Kv ${(cv*0.865).toFixed(2)}), ${(cv/CVMAX*100).toFixed(0)} % of Cv<sub>max</sub><br>${t.join(' · ')}${w}`;
+}
+document.querySelectorAll('[data-ch]').forEach(b=>b.addEventListener('click',()=>{ch=b.dataset.ch;document.querySelectorAll('[data-ch]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));update();}));
+document.querySelectorAll('[data-md]').forEach(b=>b.addEventListener('click',()=>{md=b.dataset.md;document.querySelectorAll('[data-md]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));update();}));
+['tr','dp','tw','worn','pk'].forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update);});
+['cQ','cP','cS'].forEach(id=>$(id).addEventListener('input',calc));
+function tick(ts){const dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;drawParticles(dt);requestAnimationFrame(tick);}
+update();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(tick);else drawParticles(0);
+select(5,false);
+})();
+</script>
+</body>
+</html>

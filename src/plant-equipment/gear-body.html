@@ -1,0 +1,202 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Pumps · Page 03</div>
+    <h1>Gear Pump</h1>
+    <p class="lede">A positive displacement pump with its front cover off. Liquid is trapped in the tooth spaces and carried around the outside of the gears from inlet to outlet; the meshing teeth stop it coming back. Unlike a centrifugal pump, it pushes nearly the same flow whatever the pressure, so something must limit the pressure. Switch between external and internal (crescent) gears, change speed, viscosity, the discharge valve and the relief setting, and see slip, starvation, a stuck relief valve, running dry and backwards rotation.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#pd">PD vs centrifugal</a><a href="#visc">Viscosity and speed</a><a href="#relief">Relief</a><a href="#types">Types</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Gear pump drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-86 -70 200 140" role="img" aria-label="Isometric view of a gear pump with the front cover removed: housing, drive gear and idler gear (or ring gear, pinion and crescent), inlet and outlet ports, shafts and bushings, wear plate, external relief valve and return line, and suction and discharge gauges"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Start pump</button>
+          <div class="seg" role="group" aria-label="Gear type">
+            <button type="button" data-ty="ext" aria-pressed="true">External gear</button>
+            <button type="button" data-ty="int" aria-pressed="false">Internal (crescent)</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Liquid">
+            <button type="button" data-vi="1" aria-pressed="false">Water 1 cP</button>
+            <button type="button" data-vi="50" aria-pressed="true">Light oil 50 cP</button>
+            <button type="button" data-vi="500" aria-pressed="false">Gear oil 500 cP</button>
+            <button type="button" data-vi="5000" aria-pressed="false">Molasses 5,000 cP</button>
+          </div>
+        </div>
+        <label for="rpm">Speed</label>
+        <div class="ctl-row"><input id="rpm" type="range" min="200" max="1800" step="50" value="1150"><b class="result" id="rpmV">—</b></div>
+        <label for="dv">Discharge valve opening</label>
+        <div class="ctl-row"><input id="dv" type="range" min="0" max="100" step="1" value="70"><b class="result" id="dvV">—</b></div>
+        <label for="rs">Relief valve set pressure</label>
+        <div class="ctl-row"><input id="rs" type="range" min="50" max="250" step="5" value="150"><b class="result" id="rsV">—</b></div>
+        <div class="cfg">
+          <label for="wear"><input id="wear" type="checkbox"> Worn clearances</label>
+          <label for="rstk"><input id="rstk" type="checkbox"> Relief valve stuck shut</label>
+          <label for="dry"><input id="dry" type="checkbox"> Suction tank empty</label>
+          <label for="airx"><input id="airx" type="checkbox"> Air in the suction</label>
+          <label for="rev"><input id="rev" type="checkbox"> Running backwards</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Delivered · slip · relief</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Discharge pressure</span><b id="roP">—</b></div>
+          <div class="ro"><span>Power · volumetric eff.</span><b id="roW">—</b></div>
+          <div class="ro"><span>Speed limit for this liquid</span><b id="roL">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 240" width="100%" role="img" aria-label="Flow against discharge pressure: the gear pump's nearly vertical line with slip and the relief knee, the system curve, the operating point and a centrifugal pump for comparison"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Unmeshing makes suction.</b> On the inlet side <button class="ref" data-p="4" type="button">4</button> the teeth come out of mesh, opening spaces that fill with liquid.</p></li>
+        <li><p><b>Carried around.</b> The liquid is trapped between the teeth and the housing <button class="ref" data-p="1" type="button">1</button> and carried round the outside of each gear <button class="ref" data-p="2" type="button">2</button> <button class="ref" data-p="3" type="button">3</button>.</p></li>
+        <li><p><b>Meshing pushes it out.</b> At the outlet <button class="ref" data-p="5" type="button">5</button> the teeth go back into mesh and squeeze the liquid out; the mesh seals the outlet from the inlet.</p></li>
+        <li><p><b>Fixed volume per turn.</b> Flow = displacement × speed − slip. Slip is liquid leaking back through the clearances at the tips and sides <button class="ref" data-p="7" type="button">7</button>; it grows with pressure and falls with viscosity.</p></li>
+        <li><p><b>Something must limit pressure.</b> Close the discharge and the pump keeps pushing; the relief valve <button class="ref" data-p="8" type="button">8</button> returns flow to the suction instead of letting the pressure rise until something breaks.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="pd">
+      <h2>Positive displacement vs centrifugal</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Gear (PD)</th><th>Centrifugal</th></tr></thead>
+        <tbody>
+          <tr><td>Flow vs pressure</td><td>Nearly constant flow</td><td>Flow falls as pressure rises</td></tr>
+          <tr><td>Control flow by</td><td>Speed (or bypass)</td><td>Valve or speed</td></tr>
+          <tr><td>Closed discharge</td><td>Pressure climbs until relief or failure</td><td>Runs at shutoff head and heats</td></tr>
+          <tr><td>Viscous liquids</td><td>Efficiency improves</td><td>Efficiency falls badly</td></tr>
+          <tr><td>Self-priming</td><td>Yes (wet)</td><td>Usually no</td></tr>
+          <tr><td>Solids</td><td>No: clean liquids only</td><td>Some types</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="visc">
+      <h2>Viscosity and speed</h2>
+      <ul class="tight">
+        <li>Thin liquids slip back through the clearances: on water a gear pump has poor volumetric efficiency and wears fast (no lubricity).</li>
+        <li>Thick liquids seal well but can't flow into the tooth spaces fast enough: <b>slow the pump down</b> as viscosity rises or it starves and cavitates.</li>
+        <li>Typical maximum speeds fall from about 1,800 rpm at 50 cP to a few hundred rpm above 5,000 cP; check the maker's chart.</li>
+        <li>Viscous liquids also raise friction in the pump and piping, so they need more power.</li>
+        <li>Make the suction line big and short; heat the liquid if allowed.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="relief">
+      <h2>Relief valves</h2>
+      <ul class="tight">
+        <li><b>Integral relief</b> in the pump cover recirculates inside the pump: fine for short periods only, because the liquid heats up.</li>
+        <li><b>External relief</b> back to the suction tank is better for anything more than brief upsets.</li>
+        <li>Set it below the lowest pressure rating in the system (pump, piping, hoses), above normal operating pressure.</li>
+        <li>Never put an isolation valve between a PD pump and its relief valve.</li>
+        <li>Relief valves have a pressure rise (accumulation) between cracking and full flow.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>External gear</td><td>Two identical gears; high pressure, compact; hydraulics, lube oil, fuel</td></tr>
+          <tr><td>Internal gear (crescent)</td><td>Ring gear and pinion; quieter, gentle on viscous liquids; asphalt, adhesives, food</td></tr>
+          <tr><td>Gerotor</td><td>Internal gear without a crescent; lube pumps</td></tr>
+          <tr><td>Lobe</td><td>Lobes don't touch (timing gears); sanitary, shear-sensitive</td></tr>
+          <tr><td>Screw</td><td>Two or three screws; smooth, high flow fuel and lube oil</td></tr>
+          <tr><td>Vane</td><td>Sliding vanes self-adjust for wear; thin liquids, LPG</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 676</td><td>Rotary positive displacement pumps</td></tr>
+          <tr><td>ANSI/HI 3.1–3.5</td><td>Rotary pumps: types, applications, installation, operation, testing</td></tr>
+          <tr><td>ANSI/HI 3.6</td><td>Rotary pump tests</td></tr>
+          <tr><td>ISO 4409</td><td>Hydraulic pumps: methods of testing</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Watch flow at a fixed speed and pressure: falling flow means growing slip (wear).</li>
+        <li>Bushings are lubricated by the pumped liquid: never run dry.</li>
+        <li>Strain the suction: gear pumps hate solids.</li>
+        <li>Check the relief valve setting at overhauls and test that it lifts.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Low flow</td><td>Worn clearances (slip); relief valve set low or leaking; speed low; starved suction</td><td>Flow at known speed and pressure; relief return line warm?</td></tr>
+          <tr><td class="sym">Noise, rattling, vibration</td><td>Cavitation from viscous liquid at high speed; air in the suction; worn bushings</td><td>Suction vacuum; speed vs viscosity chart</td></tr>
+          <tr><td class="sym">Motor overloads or trips</td><td>Discharge blocked with relief stuck; viscosity higher than design (cold); relief set too high</td><td>Discharge pressure; liquid temperature</td></tr>
+          <tr><td class="sym">No flow</td><td>Running backwards; suction empty or air-bound; valve shut; sheared key</td><td>Rotation arrow; suction gauge</td></tr>
+          <tr><td class="sym">Runs hot</td><td>Recirculating through internal relief; running dry</td><td>Relief valve; discharge valve position</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Never run a positive displacement pump against a closed valve unless a relief valve protects it: pressure rises until something bursts. Isolate and depressurise both sides and lock out the motor before opening it. Trapped liquid between closed valves can be at full pressure.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Housing</li>
+        <li><i style="background:#7E8893"></i>Gears, shafts</li>
+        <li><i style="background:#C9A227"></i>Bushings, ring gear</li>
+        <li><i style="background:#D9A441"></i>Liquid (dark = higher pressure)</li>
+        <li><i style="background:#2F9E5B"></i>Relief valve</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="100" viewBox="0 0 200 100" aria-label="Rotary positive displacement pump symbol">
+          <line x1="10" y1="50" x2="62" y2="50" stroke="currentColor" stroke-width="2"/><circle cx="90" cy="50" r="28" fill="none" stroke="currentColor" stroke-width="2"/><line x1="118" y1="50" x2="190" y2="50" stroke="currentColor" stroke-width="2"/>
+          <circle cx="90" cy="40" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="90" cy="60" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <p>A pump circle with two meshing circles (gears) inside marks a rotary gear pump. Symbols vary between companies; the tag is usually P-xxx with the type in the data sheet.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Displacement 0.04 gal/rev (about 46 gpm at 1,150 rpm), 15 hp motor, 300 psi pump rating. Slip and the speed limits are typical shapes, not a specific maker's data. The liquid is drawn amber here (oil) so it reads differently from the water on pages 01–02. Numbers are illustrative.</p>
+</div>

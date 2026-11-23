@@ -1,0 +1,165 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Temperature · Page 07</div>
+    <h1>Thermowell</h1>
+    <p class="lede">A tapered, threaded thermowell installed in a pipe, with the pipe and well cut in half. A thermowell lets you remove a temperature sensor without opening the process, but it sits in the flow and sheds vortices like a flag pole in the wind. Raise the velocity and watch the well approach resonance.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#wake">Wake frequency</a><a href="#types">Types</a><a href="#response">Immersion and response</a><a href="#trouble">Inspection</a><a href="#install">Installation</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-108 -110 236 176" role="img" aria-label="Isometric half-section of a thermowell in a pipe with 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="vel">Fluid velocity past the well</label>
+        <div class="ctl-row"><input id="vel" type="range" min="0" max="200" step="1" value="30"><b class="result" id="velV">30 ft/s</b></div>
+        <div class="form">
+          <label for="U">Unsupported length U (in) <input id="U" type="number" value="7.5" step="0.25" min="1"></label>
+          <label for="A">Root diameter A (in) <input id="A" type="number" value="0.875" step="0.0625" min="0.3"></label>
+          <label for="B">Tip diameter B (in) <input id="B" type="number" value="0.625" step="0.0625" min="0.3"></label>
+          <label for="bore">Bore d (in) <input id="bore" type="number" value="0.26" step="0.01" min="0.1"></label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Shedding frequency f<sub>s</sub></span><b id="roS">—</b></div>
+          <div class="ro"><span>Natural frequency f<sub>n</sub></span><b id="roN">—</b></div>
+          <div class="ro"><span>Ratio f<sub>s</sub> / f<sub>n</sub></span><b id="roR">—</b></div>
+          <div class="ro"><span>Tip motion</span><b id="roM">—</b></div>
+        </div>
+        <svg id="bar" viewBox="0 0 320 54" width="100%" role="img" aria-label="Frequency ratio against resonance zones"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 6 of 12</div>
+          <h2 id="dName">Root</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>It is part of the pipe.</b> The well is machined from solid bar and threaded <button class="ref" data-p="4" type="button">4</button> into a coupling <button class="ref" data-p="5" type="button">5</button> on the pipe. It holds full process pressure.</p></li>
+        <li><p><b>The sensor goes inside.</b> The RTD or thermocouple <button class="ref" data-p="1" type="button">1</button> slides into the bore <button class="ref" data-p="8" type="button">8</button> and is spring-loaded against the bottom, never touching the process.</p></li>
+        <li><p><b>Heat conducts through.</b> Process heat passes through the tip <button class="ref" data-p="9" type="button">9</button> wall to the sensor. The well slows the response but protects the sensor.</p></li>
+        <li><p><b>Flow loads it.</b> Fluid flowing past the shank <button class="ref" data-p="7" type="button">7</button> pushes it downstream and sheds vortices from alternate sides <button class="ref" data-p="12" type="button">12</button>, which shake it back and forth.</p></li>
+        <li><p><b>The root takes the stress.</b> All of that bending ends at the root <button class="ref" data-p="6" type="button">6</button>. If the shedding frequency approaches the well's natural frequency, the stress multiplies and the well can crack and break off.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="wake">
+      <h2>Wake frequency</h2>
+      <div class="eq">f<sub>s</sub> = St × V / B &nbsp;&nbsp;(St ≈ 0.22 over a wide range of flow)<br>
+      f<sub>n</sub> = (1.875² / 2π) × √(E·I / m) / U²<br>
+      I = π (D⁴ − d⁴) / 64 · m = ρ π (D² − d²) / 4</div>
+      <ul class="tight">
+        <li><b>Transverse resonance</b> (side to side, the big one) happens when f<sub>s</sub> ≈ f<sub>n</sub>.</li>
+        <li><b>In-line resonance</b> (back and forth with the flow) happens when f<sub>s</sub> ≈ f<sub>n</sub>/2, because the drag pulses twice per shedding cycle.</li>
+        <li><b>ASME PTC 19.3 TW-2016</b> requires f<sub>s</sub> &lt; 0.8 f<sub>n</sub>. Operating above 0.4 f<sub>n</sub> means passing through in-line resonance, which is allowed only if the stress and Scruton-number checks pass.</li>
+      </ul>
+      <p class="note">This page uses a simplified model: a straight hollow cylinder at the average diameter, fixed rigidly at the root, 316 SS (E = 193 GPa, ρ = 8,000 kg/m³). A real PTC 19.3 calculation adds taper, mounting compliance, fluid added mass, sensor mass and the stress checks. Use it to understand the trends, then run the real calculation with the manufacturer's tool.</p>
+      <p class="note"><b>The levers:</b> natural frequency rises with stiffness and falls with length squared. A shorter or thicker-rooted well is far safer. A support collar to stop vibration is no longer recommended by PTC 19.3, because its fit is unreliable.</p>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Types and profiles</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Connection</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Threaded</td><td>Most common in general service, up to moderate pressure. ¾ or 1 in NPT.</td></tr>
+          <tr><td class="sym">Socket-weld / weld-in</td><td>High pressure and temperature where a threaded joint could leak. Permanent.</td></tr>
+          <tr><td class="sym">Flanged</td><td>Corrosive or high-pressure service; removable; welded or one-piece forged.</td></tr>
+          <tr><td class="sym">Van Stone</td><td>Lap-joint style flanged well; corrosive service with lined or exotic piping.</td></tr>
+          <tr><td class="sym">Sanitary</td><td>Tri-Clamp, polished, crevice-free for food and pharma.</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li><b>Straight:</b> same diameter full length. Strong but slow, and stiffer per unit length is not as high as a taper.</li>
+        <li><b>Tapered</b> (shown): thick at the root for strength, thin at the tip for response. The best wake-frequency performance.</li>
+        <li><b>Stepped:</b> thick upper section, thin tip. Fast response, but the step is a stress point.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="response">
+      <h2>Immersion and response</h2>
+      <ul class="tight">
+        <li><b>Immersion:</b> aim for at least 10 times the tip diameter in the fluid (more in gas), so heat conducted down the well from the cooler pipe wall does not pull the reading. In practice, place the tip in the middle third of the pipe.</li>
+        <li><b>Response:</b> a well can turn a sensor response of a few seconds into tens of seconds. A thin tip, a tight sensor fit and spring-loading all help.</li>
+        <li><b>Fit:</b> the standard bore is 0.260 in for a ¼ in sensor. A loose fit leaves an insulating air gap; some sites add a heat-transfer compound at the tip, where the process temperature allows.</li>
+        <li><b>The trade-off:</b> longer is better for accuracy but worse for wake frequency. Shorter and thicker is better for strength but slower. That is why the calculation matters.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Inspection and troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reading slow or lagging</td><td>Sensor not bottomed, air gap, oversized bore, thick tip</td><td>Check spring-loading and that sensor length matches well depth</td></tr>
+          <tr><td class="sym">Reads low in a hot line</td><td>Too little immersion; conduction loss to the pipe wall and outside</td><td>Compare immersion to tip diameter; insulate the nozzle</td></tr>
+          <tr><td class="sym">Process leaking at the connection</td><td>Threads, gasket or weld</td><td>Isolate the line before tightening a well</td></tr>
+          <tr><td class="sym">Process in the bore or head</td><td>Cracked or eroded well</td><td>Treat as a pressure boundary failure: isolate the line, replace the well</td></tr>
+          <tr><td class="sym">Sensor seized or bent</td><td>Corrosion in the bore, well bent by flow</td><td>Inspect the well; a bent well has seen high flow loads</td></tr>
+          <tr><td class="sym">Noisy reading at high flow</td><td>Well vibrating near resonance</td><td>Run a wake-frequency calculation for actual flow; consider a shorter well</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">During shutdowns, inspect wells in erosive or corrosive service for wall loss at the tip and cracks at the root. Root cracks usually start on the upstream and downstream faces.</p>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation and safety</h2>
+      <ul class="tight">
+        <li>Check the well's pressure-temperature rating and material against the pipe spec. The well is part of the pressure boundary.</li>
+        <li>Run a wake-frequency calculation (ASME PTC 19.3 TW-2016) for the maximum flow, including startup, upsets and blow-down.</li>
+        <li>Where the pipe is too small for adequate immersion, install in an elbow facing into the flow, or at an angle.</li>
+        <li>Wrench on the well's hex, never on the sensor or head. Seal-weld threaded wells where the pipe spec requires it.</li>
+        <li>Do not add support collars to fix vibration. Shorten the well, increase the root diameter, or move it.</li>
+      </ul>
+      <p class="warnbox">Always confirm a thermowell is actually present before removing a sensor. Sensors are sometimes installed directly in compression fittings with no well. Removing one releases the process.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Well, pipe and fittings</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+        <li><i style="background:#F07C1B"></i>Sensor tip</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="140" height="80" viewBox="0 0 140 80" aria-label="ISA symbol TW 107">
+          <line x1="0" y1="70" x2="140" y2="70" stroke="currentColor" stroke-width="2"/>
+          <line x1="70" y1="70" x2="70" y2="58" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="70" cy="36" r="22" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="70" y="34" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="currentColor">TW</text>
+          <text x="70" y="48" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">107</text>
+        </svg>
+        <p>A thermowell is tagged <b>TW</b>, usually with the same loop number as the element (TE) and transmitter (TT) that use it.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic tapered threaded thermowell. The frequency model is simplified for teaching; use ASME PTC 19.3 TW-2016 for design.</p>
+</div>

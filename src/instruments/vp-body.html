@@ -1,0 +1,215 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Final control elements · Page 26</div>
+    <h1>Digital Valve Positioner</h1>
+    <p class="lede">A smart positioner on the yoke of a spring-and-diaphragm actuator, with its cover removed. It measures actual stem travel and keeps adjusting the air to the actuator until travel matches the 4–20 mA signal. Step the signal, change gain and friction, bypass it, and run a valve signature like a smart positioner's diagnostics.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#why">Why use one</a><a href="#tune">Tuning</a><a href="#split">Split range</a><a href="#diag">Diagnostics</a><a href="#cal">Calibration</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-100 -126 222 168" role="img" aria-label="Isometric view of a digital positioner with cover removed, mounted on an actuator yoke, 13 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="ma">Input signal from the controller</label>
+        <div class="ctl-row"><input id="ma" type="range" min="4" max="20" step="0.04" value="12"><b class="result" id="maV">—</b></div>
+        <div class="cfg">
+          <button class="btn" type="button" data-st="-10">−10 %</button>
+          <button class="btn" type="button" data-st="-1">−1 %</button>
+          <button class="btn" type="button" data-st="1">+1 %</button>
+          <button class="btn" type="button" data-st="10">+10 %</button>
+          <button class="btn" type="button" id="sig">Run valve signature</button>
+        </div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Mode">
+            <button type="button" data-md="pos" aria-pressed="true">Positioner in control</button>
+            <button type="button" data-md="byp" aria-pressed="false">Bypassed (I/P only)</button>
+          </div>
+          <label for="rng">Input range <select id="rng">
+            <option value="full" selected>4–20 mA = 0–100 %</option>
+            <option value="lo">Split: 4–12 mA = 0–100 %</option>
+            <option value="hi">Split: 12–20 mA = 0–100 %</option>
+          </select></label>
+        </div>
+        <label for="gn">Positioner gain (tuning)</label>
+        <div class="ctl-row"><input id="gn" type="range" min="0.2" max="4" step="0.1" value="1"><b class="result" id="gnV">—</b></div>
+        <div class="cfg">
+          <label for="gr"><input id="gr" type="checkbox"> Graphite packing (high friction)</label>
+          <label for="arm"><input id="arm" type="checkbox"> Feedback arm slipped (5 %)</label>
+          <label for="sup"><input id="sup" type="checkbox"> Low supply (10 psig)</label>
+          <label for="lk"><input id="lk" type="checkbox"> Air leak at actuator</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Setpoint</span><b id="roS">—</b></div>
+          <div class="ro"><span>Actual travel</span><b id="roY">—</b></div>
+          <div class="ro"><span>Deviation</span><b id="roE">—</b></div>
+          <div class="ro"><span>Output to actuator</span><b id="roP">—</b></div>
+        </div>
+        <svg id="trend" viewBox="0 0 560 200" width="100%" role="img" aria-label="Trend of setpoint, travel and actuator pressure over the last 12 seconds"></svg>
+        <svg id="sigc" viewBox="0 0 560 190" width="100%" role="img" aria-label="Valve signature: travel against actuator pressure"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 5 of 13</div>
+          <h2 id="dName">Pneumatic relay</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Signal in.</b> The 4–20 mA from the controller arrives at the terminals <button class="ref" data-p="2" type="button">2</button>. It powers the positioner and is the travel setpoint; HART rides on it.</p></li>
+        <li><p><b>Travel is measured.</b> The feedback arm <button class="ref" data-p="8" type="button">8</button> follows the stem connector <button class="ref" data-p="11" type="button">11</button>; the travel sensor <button class="ref" data-p="7" type="button">7</button> reads its angle.</p></li>
+        <li><p><b>The processor compares.</b> The electronics <button class="ref" data-p="3" type="button">3</button> compute deviation = setpoint − travel and decide how much to fill or vent.</p></li>
+        <li><p><b>Air is amplified.</b> The I/P converter <button class="ref" data-p="4" type="button">4</button> makes a small pilot pressure; the relay <button class="ref" data-p="5" type="button">5</button> turns it into high flow to or from the actuator <button class="ref" data-p="10" type="button">10</button>.</p></li>
+        <li><p><b>Repeat until it matches.</b> Air keeps changing until travel equals setpoint, whatever force the spring, process and packing need. Output pressure ends wherever it has to be.</p></li>
+      </ol>
+      <p class="note">A positioner is a small, fast control loop inside the process control loop. Its job is to make the valve go exactly where the controller asks.</p>
+    </section>
+
+    <section class="card stack" id="why">
+      <h2>Why use a positioner</h2>
+      <ul class="tight">
+        <li><b>Overcomes friction:</b> without one, packing friction leaves a deadband of several % (see page 25). With one, resolution is typically 0.25–1 %.</li>
+        <li><b>Overcomes process forces:</b> it adds or removes air until travel is right, so the unbalance force no longer offsets position.</li>
+        <li><b>Speed:</b> the relay moves far more air than a bare I/P, so large actuators stroke quickly.</li>
+        <li><b>Flexibility:</b> split range, reverse action, characterization and travel limits are set in software.</li>
+        <li><b>Diagnostics:</b> it knows signal, travel and pressure, so it can detect friction, leaks, supply problems and sticking.</li>
+      </ul>
+      <p class="note">Switch to "Bypassed (I/P only)" to see the valve sit about 20 % more open than the signal asks (process force) with a friction deadband on top.</p>
+    </section>
+
+    <section class="card stack" id="tune">
+      <h2>Tuning</h2>
+      <ul class="tight">
+        <li>Gain sets how hard the positioner pushes air for a given deviation.</li>
+        <li><b>Too low:</b> slow, sluggish response; small steps may not overcome friction for a long time.</li>
+        <li><b>Too high:</b> overshoot and, with friction, a continuous limit cycle (hunting) around setpoint. The process loop then cycles too.</li>
+        <li>Smart positioners auto-tune during setup; re-tune after changing packing, actuator or trim.</li>
+        <li>Try gain 3–4 with graphite packing and step ±1 % to see hunting.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="split">
+      <h2>Split range</h2>
+      <ul class="tight">
+        <li>Two valves share one controller output: one strokes on 4–12 mA, the other on 12–20 mA (heating/cooling, small/large valve).</li>
+        <li>Configured in each positioner as an input range, not by changing the controller.</li>
+        <li>Leave a small overlap or gap deliberately depending on the process, and document it on the loop sheet.</li>
+        <li>Change the input range in the simulation and move the signal through 12 mA.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="diag">
+      <h2>Diagnostics: valve signature and step response</h2>
+      <ul class="tight">
+        <li><b>Valve signature:</b> slowly ramp actuator pressure up and down and plot travel against pressure. The slope shows the bench set and spring rate; the width of the loop shows friction (friction ≈ width × area ÷ 2).</li>
+        <li><b>Step response:</b> small and large steps show deadband, resolution, overshoot and stroking time.</li>
+        <li><b>Online:</b> smart positioners trend travel deviation, cycles, travel accumulated and supply pressure, and alert before failure.</li>
+        <li>Compare signatures over time: rising friction means packing or guide problems; a shifted start pressure means the spring or bench set changed; a sloping top means the actuator is leaking.</li>
+      </ul>
+      <p class="note">"Run valve signature" ramps the actuator pressure open-loop from 0 to supply and back, and plots the result below the trend.</p>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Calibration and setup</h2>
+      <ol class="tight">
+        <li>Mount the bracket and feedback arm per the kit; with the valve at 50 % travel the arm should be horizontal (minimises linkage error).</li>
+        <li>Set the valve action (air-to-open or air-to-close) and the input range.</li>
+        <li>Run auto travel calibration: the positioner strokes the valve and finds the end points.</li>
+        <li>Run auto-tune, then check with 1 % and 10 % steps.</li>
+        <li>Verify 0, 25, 50, 75, 100 % against the travel scale and record as found / as left.</li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Input</td><td class="m">4–20 mA, HART / fieldbus</td></tr>
+          <tr><td>Minimum current</td><td class="m">≈ 3.6–3.8 mA to operate</td></tr>
+          <tr><td>Supply</td><td class="m">20–100 psig, clean dry air (ISA 7.0.01)</td></tr>
+          <tr><td>Resolution</td><td class="m">≈ 0.1–0.25 % of span</td></tr>
+          <tr><td>Steady-state air use</td><td class="m">low bleed ≈ 0.1–0.5 scfm</td></tr>
+          <tr><td>Travel sensing</td><td class="m">Hall effect (non-contact) or potentiometer</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Clean, dry air:</b> water, oil and dirt are the main cause of positioner failure. Use a filter regulator <button class="ref" data-p="13" type="button">13</button> at each valve.</li>
+        <li><b>Supply pressure:</b> high enough for the actuator's full force plus margin, but below the actuator casing rating.</li>
+        <li><b>Linkage:</b> rigid bracket, no play in the arm and pin. Lost motion here is direct travel error.</li>
+        <li><b>Tubing:</b> size for stroking speed; check every fitting with soap solution.</li>
+        <li><b>Electrical:</b> correct cable entry seals for the hazardous area; observe the minimum terminal voltage (≈ 9–11 V) in the loop budget.</li>
+      </ul>
+      <p class="warnbox">A positioner can move the valve without warning during auto-calibration, tuning or a signature test. Put the loop in manual, tell operations, and keep clear of the yoke and linkage. Shut off and vent supply air before removing the positioner or its linkage.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Valve hunts or cycles at steady signal</td><td>Gain too high; high friction; loose linkage</td><td>Check friction (signature); re-tune; tighten linkage</td></tr>
+          <tr><td class="sym">Travel offset from setpoint, stable</td><td>Feedback arm slipped; calibration lost</td><td>Compare travel scale with positioner reading; recalibrate</td></tr>
+          <tr><td class="sym">Cannot reach full travel</td><td>Supply too low; travel limits set; actuator leak</td><td>Check supply and output gauges at 100 %</td></tr>
+          <tr><td class="sym">Output pressure high at steady travel, hissing</td><td>Leak in tubing or diaphragm; relay leak</td><td>Soap test; look at "relay" or "air mass" diagnostics</td></tr>
+          <tr><td class="sym">Slow response</td><td>Low gain; small tubing; plugged relay</td><td>Step test; check supply filter</td></tr>
+          <tr><td class="sym">Dead, no movement</td><td>Loop current below minimum; supply off; I/P blocked</td><td>Measure mA and terminal voltage; check supply</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Housing, actuator, bracket</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#F2C230"></i>Signal wiring</li>
+        <li><i style="background:#F07C1B"></i>I/P converter</li>
+        <li><i style="background:#B4235A"></i>Travel sensor (magnetic)</li>
+        <li><i style="background:#C9A227"></i>Feedback linkage and stem (moving parts)</li>
+        <li><i style="background:#C87533"></i>Air tubing</li>
+      </ul>
+      <div class="pid">
+        <svg width="190" height="96" viewBox="0 0 190 96" aria-label="Control valve with positioner, electric signal in and pneumatic signal to the actuator">
+          <path d="M10,84 H34 M74,84 H100" stroke="currentColor" stroke-width="1.4"/><path d="M34,70 L34,96 L74,70 L74,96 Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <line x1="54" y1="84" x2="54" y2="50" stroke="currentColor" stroke-width="1.4"/><path d="M38,50 A16,12 0 0 1 70,50 Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <rect x="84" y="30" width="22" height="18" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="95" y="43" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">ZC</text>
+          <path d="M84,40 H70" stroke="currentColor" stroke-width="1.2"/><path d="M78,36 l4,4 M74,36 l4,4" stroke="currentColor"/>
+          <path d="M106,38 H180" stroke="currentColor" stroke-width="1.2" stroke-dasharray="6 3"/><text x="140" y="32" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">4–20 mA</text>
+        </svg>
+        <p>The positioner is often not drawn separately; when it is, a small box on the actuator. Electric signal lines are dashed; pneumatic lines have double slashes.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic digital positioner on the reverse-acting (air-to-open) actuator from page 25 with 100 psi shutoff ΔP. The control law, relay capacity and friction model are simplified for teaching; responses are illustrative.</p>
+</div>

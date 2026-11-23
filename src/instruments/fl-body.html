@@ -1,0 +1,212 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Level · Page 21</div>
+    <h1>Magnetic Float Level: Gauge, Switch and Magnetostrictive Transmitter</h1>
+    <p class="lede">One float with a magnet inside, riding the liquid in a chamber beside the vessel (cut in half). On the outside, three instruments read the same magnet without touching the process: a flag-type level gauge, a reed level switch and a magnetostrictive transmitter. Move the level, change the liquid, and see why the float's buoyancy and the magnet's position decide everything.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#float">Float buoyancy</a><a href="#ms">Magnetostriction</a><a href="#gauge">Level gauge</a><a href="#switch">Float switches</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#cal">Checks</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-104 -188 226 214" role="img" aria-label="Isometric half-section of a float chamber with magnetic level gauge, level switch and magnetostrictive transmitter, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="lv">Liquid level (0 = lower connection, measuring range 0–1.40 m)</label>
+        <div class="ctl-row"><input id="lv" type="range" min="0" max="1.45" step="0.005" value="0.7"><b class="result" id="lvV">—</b></div>
+        <div class="cfg">
+          <label for="sg">Liquid <select id="sg">
+            <option value="1.0" selected>Water (SG 1.00) — float calibration</option>
+            <option value="0.8">Light oil (SG 0.80)</option>
+            <option value="0.5">Propane (SG 0.50)</option>
+            <option value="0.4">Light hydrocarbon (SG 0.40)</option>
+          </select></label>
+        </div>
+        <div class="cfg">
+          <label for="build"><input id="build" type="checkbox"> Buildup on float (+80 g)</label>
+          <label for="coll"><input id="coll" type="checkbox"> Float collapsed / leaking</label>
+          <label for="stuck"><input id="stuck" type="checkbox"> Float stuck (debris)</label>
+          <label for="vib"><input id="vib" type="checkbox"> Flags flipped by vibration</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Float submergence</span><b id="roS">—</b></div>
+          <div class="ro"><span>Gauge / transmitter reading</span><b id="roR">—</b></div>
+          <div class="ro"><span>Transmitter output</span><b id="roM">—</b></div>
+          <div class="ro"><span>High-level switch (LSH, 1.20 m)</span><b id="roW">—</b></div>
+        </div>
+        <svg id="wave" viewBox="0 0 560 190" width="100%" role="img" aria-label="Magnetostrictive timing: current pulse and returning torsional strain pulse"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 4 of 12</div>
+          <h2 id="dName">Float</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>The float follows the surface.</b> The float <button class="ref" data-p="4" type="button">4</button> rides the liquid in the chamber <button class="ref" data-p="3" type="button">3</button>, which is connected to the vessel <button class="ref" data-p="10" type="button">10</button> top and bottom.</p></li>
+        <li><p><b>A magnet marks its height.</b> Magnets <button class="ref" data-p="5" type="button">5</button> inside the float project a field through the non-magnetic chamber wall.</p></li>
+        <li><p><b>The gauge flips flags.</b> Magnetized flags <button class="ref" data-p="6" type="button">6</button> rotate as the float passes, showing liquid below and vapor above. No power, no seals, readable from far away.</p></li>
+        <li><p><b>The switch changes state.</b> A reed switch <button class="ref" data-p="7" type="button">7</button> strapped at the alarm height closes or opens when the magnet passes it.</p></li>
+        <li><p><b>The transmitter times a pulse.</b> The magnetostrictive transmitter <button class="ref" data-p="1" type="button">1</button> sends a current pulse down its waveguide <button class="ref" data-p="2" type="button">2</button>. Where it meets the float's field, it twists the wire; the twist travels back at a known speed. Time of flight = distance to the magnet.</p></li>
+      </ol>
+      <p class="note">Everything outside the chamber reads the magnet, not the liquid. If the float is at the wrong height for any reason, all three instruments agree on the wrong answer.</p>
+    </section>
+
+    <section class="card stack" id="float">
+      <h2>Float buoyancy</h2>
+      <div class="eq">Submergence s = m / (ρ · A)<br>
+      Float sinks if ρ &lt; m / V<br>
+      Reading error = s<sub>cal</sub> − s<sub>actual</sub></div>
+      <ul class="tight">
+        <li>Float here: 75 mm × 300 mm, V = 1.33 L, mass 0.55 kg, so A = 44.2 cm².</li>
+        <li>In water it sinks 12.5 cm; the magnet offset is set for that, so the reading equals the surface.</li>
+        <li>In SG 0.5 it sinks 24.9 cm: everything reads 12.5 cm low unless the float was ordered for that SG.</li>
+        <li>Below SG ≈ 0.42 this float cannot float at all. Floats are specified for the minimum SG (and pressure and temperature) of the service.</li>
+        <li>Floats must also resist the vessel pressure: a float rated for 20 bar will crush at 40 bar and sink.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ms">
+      <h2>Magnetostriction</h2>
+      <div class="eq">d = v · t &nbsp;&nbsp; v ≈ 2 800–2 900 m/s (torsional wave)<br>
+      Level = reference length − d</div>
+      <ul class="tight">
+        <li>A current pulse in the waveguide wire makes a circular magnetic field along its whole length.</li>
+        <li>At the float, that field combines with the float magnet's field. The waveguide twists there (the Wiedemann effect).</li>
+        <li>The twist runs both ways along the wire at the speed of a torsional wave. A pickup in the head detects it; a damper at the far end absorbs the other half.</li>
+        <li>About 0.35 ms per metre: resolution of a few micrometres and accuracy of ±1 mm or better is common.</li>
+        <li>In-tank versions carry two floats on one probe for level and interface, plus RTDs for temperature, and are widely used for tank inventory.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="gauge">
+      <h2>Magnetic level gauge</h2>
+      <ul class="tight">
+        <li>Rotating flags (or a follower shuttle) in a sealed glass or polycarbonate tube outside the chamber. Two colors: commonly red or orange for liquid, white or black for vapor.</li>
+        <li>No glass in contact with the process: safer than a sight glass on hot, toxic or high-pressure service.</li>
+        <li>Flags have a small magnet each, so they latch in position. Vibration, a nearby magnet or welding can flip them.</li>
+        <li>Reset the indicator by running a magnet wand along it, then let the float re-set the flags.</li>
+        <li>Scale in length units or % on the side; heat-traced and insulated versions need frost extensions for cold service.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="switch">
+      <h2>Float switches</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>How it works</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Clamp-on reed switch (shown)</td><td>Reed contact on the chamber outside, operated by the float magnet</td><td>Bistable (latching) versions hold their state after the float passes; set height by moving the clamp</td></tr>
+          <tr><td>Side-mounted float switch</td><td>Hinged float on an arm; magnet coupling through a barrier to the switch</td><td>Classic high/low alarm on tank walls</td></tr>
+          <tr><td>Cable (tilt) float</td><td>Free-hanging float tips over and a ball or tilt switch changes state</td><td>Sumps and lift stations; wide differential</td></tr>
+          <tr><td>Multi-point stem</td><td>Several reed switches in a stem, one floating ring magnet</td><td>Small tanks, pump control</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">For safety functions (SIL), check the switch is wired fail-safe (alarm on loss of power or open circuit) and proof-test it by actually moving the float.</p>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Magnetostrictive accuracy</td><td class="m">±0.5–1 mm, repeatability ±0.1 mm</td></tr>
+          <tr><td>Probe length</td><td class="m">to ≈ 7 m rigid, longer flexible</td></tr>
+          <tr><td>Gauge resolution</td><td class="m">flag pitch ≈ 10 mm</td></tr>
+          <tr><td>Min. SG</td><td class="m">≈ 0.4–0.5, float dependent</td></tr>
+          <tr><td>Pressure</td><td class="m">float and chamber dependent, to ≈ 200 bar</td></tr>
+          <tr><td>Temperature</td><td class="m">−196 to +400 °C (with insulation spacers)</td></tr>
+          <tr><td>Outputs</td><td class="m">4–20 mA HART, fieldbus; switch contacts</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Chamber plumb:</b> the float must move freely over the whole range.</li>
+        <li><b>Non-magnetic chamber:</b> 316 stainless or similar. Carbon steel blocks the magnet.</li>
+        <li><b>Keep magnets away:</b> no carbon steel brackets, other magnets or welding leads near the indicator and probe.</li>
+        <li><b>Transmitter strap:</b> mount the probe at the specified reference height and fix it so it cannot slide. A slipped strap is a level offset.</li>
+        <li><b>Float orientation:</b> many floats have a "this end up" mark because the magnet sits off-centre.</li>
+        <li><b>Hot or cold service:</b> insulate the chamber but use insulation spacers for the indicator and probe.</li>
+      </ul>
+      <p class="warnbox">The chamber is at vessel pressure and contains vessel product. Isolate both block valves, vent and drain before removing the bottom flange to pull or inspect the float.</p>
+    </section>
+
+    <section class="card stack full" id="cal">
+      <h2>Commissioning and checks</h2>
+      <ol class="tight">
+        <li>Confirm the float SG rating matches the actual liquid at operating temperature.</li>
+        <li>Fill the chamber (or bring the vessel up) and compare the gauge, transmitter and a manual reference at two points.</li>
+        <li>Set the transmitter 4 mA and 20 mA points by distance or by actual level ("teach" at known levels).</li>
+        <li>Reset the flag indicator with a magnet wand after shipping or welding nearby.</li>
+        <li>Proof test the switch by moving the level (or float) through the setpoint; check the trip at the control system.</li>
+      </ol>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Gauge and transmitter both read low by a fixed amount</td><td>Lighter liquid than the float design SG; buildup on the float</td><td>Check float SG rating; pull and clean the float</td></tr>
+          <tr><td class="sym">Both read bottom (empty) while vessel has level</td><td>Float collapsed or leaking; liquid too light for the float</td><td>Pull and weigh the float; check pressure rating</td></tr>
+          <tr><td class="sym">Readings frozen</td><td>Float stuck on debris or bent chamber; block valves closed</td><td>Drain and flush; check valves</td></tr>
+          <tr><td class="sym">Gauge disagrees with transmitter</td><td>Flags flipped by vibration or a stray magnet; transmitter strap slipped</td><td>Reset flags with a wand; check the probe reference mark</td></tr>
+          <tr><td class="sym">Transmitter "no float" or lost signal</td><td>Float outside probe active length; magnet weak or too far from probe; wrong float</td><td>Check probe position and distance to chamber; check float magnet</td></tr>
+          <tr><td class="sym">Switch does not trip</td><td>Clamp moved; reed contact welded; magnet too weak</td><td>Move float past switch; check contact with meter</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Chamber, vessel, valves</li>
+        <li><i style="background:#F07C1B"></i>Float (sensing element)</li>
+        <li><i style="background:#B4235A"></i>Magnet and magnetic field</li>
+        <li><i style="background:#3E86C9"></i>Liquid</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#F2C230"></i>Switch wiring</li>
+      </ul>
+      <div class="pid">
+        <svg width="190" height="96" viewBox="0 0 190 96" aria-label="Level gauge LG 121, level transmitter LT 121 and high level switch LSH 121 on one chamber">
+          <rect x="6" y="6" width="40" height="84" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M46,16 H64 M46,80 H64" stroke="currentColor" stroke-width="1.2"/>
+          <rect x="64" y="10" width="12" height="76" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="76" y1="20" x2="94" y2="20" stroke="currentColor"/><circle cx="108" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="108" y="18" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="currentColor">LSH</text><text x="108" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">121</text>
+          <line x1="76" y1="48" x2="94" y2="48" stroke="currentColor"/><circle cx="108" cy="48" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="108" y="46" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="currentColor">LT</text><text x="108" y="56" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">121</text>
+          <line x1="76" y1="76" x2="140" y2="76" stroke="currentColor"/><circle cx="154" cy="76" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="154" y="74" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="currentColor">LG</text><text x="154" y="84" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">121</text>
+        </svg>
+        <p>One chamber, three tags: <b>LG</b> (level gauge), <b>LT</b> (transmitter) and <b>LSH</b> (level switch high). Safety switches on separate chambers are common so one plugged chamber cannot defeat both.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic magnetic level gauge chamber. Float dimensions are scaled up in the drawing; buoyancy uses the stated float, and fault magnitudes are illustrative.</p>
+</div>

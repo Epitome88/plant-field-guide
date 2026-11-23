@@ -1,0 +1,146 @@
+<body>
+<style>
+.pq{display:grid;gap:8px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:color-mix(in srgb,currentColor 3%,transparent)}
+.pq p{margin:0}.pqh{display:grid;gap:2px}.pqh b{font-size:17px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font:inherit;font-size:15px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel,#fff);cursor:pointer;color:inherit}
+.opt:hover:not(:disabled){border-color:currentColor}.opt:disabled{cursor:default;opacity:.75}
+.opt.good{border-color:#2F9E5B;background:color-mix(in srgb,#2F9E5B 14%,transparent);opacity:1}
+.opt.bad{border-color:#C8362A;background:color-mix(in srgb,#C8362A 10%,transparent);text-decoration:line-through}
+.fb{font-size:15px;border-radius:8px}.fb:empty{display:none}
+.fb.good{padding:8px 12px;background:color-mix(in srgb,#2F9E5B 12%,transparent);border-left:4px solid #2F9E5B}
+.fb.bad{padding:8px 12px;background:color-mix(in srgb,#C8362A 10%,transparent);border-left:4px solid #C8362A}
+.pnum{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pnum input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
+.rec{margin:0;padding-left:1.3em;font-size:14.5px;display:grid;gap:3px}
+#pNext{justify-self:start}
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Maintenance strategy · Page 61</div>
+    <h1>Root Cause Analysis: Stopping Repeat Failures</h1>
+    <p class="lede">Replacing the same part three times is a symptom, not a repair. Root cause analysis follows the evidence from the failed part to the physical cause, the condition that created it, and the gap in the system that let it happen, then fixes all of them and checks that it worked. Pump P-305 keeps failing; each run gives you one of three real-world cases. Follow the evidence, not the obvious suspect.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#steps">The method</a><a href="#levels">Three levels of cause</a><a href="#tools">Tools</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Pump P-305 and the evidence around it">
+      <div class="figure">
+        <svg id="rig" viewBox="-74 -70 156 110" role="img" aria-label="Isometric view of pump P-305 with motor, coupling, bearing frame, mechanical seal and casing on a baseplate, its suction piping and supports, discharge piping and valve, the DCS trend screen, a washdown hose station and bagged evidence."></svg>
+      </div>
+      <div class="controls">
+        <div class="pq" id="pq" aria-live="polite"></div>
+        <div class="readouts four">
+          <div class="ro"><span>Step</span><b id="roStep">—</b></div>
+          <div class="ro"><span>Mistakes</span><b id="roMis">0</b></div>
+          <div class="ro"><span>Evidence</span><b id="roEv">0</b></div>
+          <div class="ro"><span>Failing part</span><b id="roCase">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 210" width="100%" role="img" aria-label="Causal chain: problem, physical cause, mechanism, why, and the system root cause, filled in as you work, and whether the corrective actions address it"></svg>
+        <div class="stack"><h2 style="font-size:16px;margin:0">RCA record</h2><ol class="rec" id="rec"></ol></div>
+        <div><button class="btn" type="button" id="pRestart">Start over</button></div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="steps">
+      <h2>The method</h2>
+      <ol class="steps">
+        <li><p><b>Preserve</b> the evidence: parts unwashed, photos, trends, records, people's accounts while fresh.</p></li>
+        <li><p><b>Define</b> the problem: what, where, when, how much. No cause, no blame.</p></li>
+        <li><p><b>Read the part</b>: the failure mode on the part points to a physical cause (pages 07, 55, 56).</p></li>
+        <li><p><b>Find the mechanism</b> in data: trends, oil and vibration reports, alignment and maintenance records.</p></li>
+        <li><p><b>Ask why</b> until you reach a gap in the system: a procedure, standard, design or review.</p></li>
+        <li><p><b>Act</b> at the physical cause and the system cause.</p></li>
+        <li><p><b>Verify</b>: the RCA closes when the failures stop, proved with data.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="levels">
+      <h2>Three levels of cause</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Level</th><th>Question</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Physical</td><td>What broke, and how?</td><td>Seal faces overheated</td></tr>
+          <tr><td>Human</td><td>What action or condition led to it?</td><td>Pump left at shutoff for 40 minutes</td></tr>
+          <tr><td>Latent (system)</td><td>Why did the system allow it?</td><td>Procedure never reviewed after the pump change</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">People usually did what the system led them to do. Fixing the system fixes it for everyone.</p>
+    </section>
+
+    <section class="card stack" id="tools">
+      <h2>Tools</h2>
+      <ul class="tight">
+        <li><b>5 Whys</b>: quick, but needs evidence at each why, and can branch.</li>
+        <li><b>Fishbone (Ishikawa)</b>: brainstorms possible causes by category: method, machine, material, people, environment, measurement.</li>
+        <li><b>Fault tree / logic tree</b>: tests each possible cause against the evidence and rules them in or out.</li>
+        <li><b>Failure mode analysis of the part</b>: bearing (ISO 15243), seal, gear and fracture surfaces.</li>
+        <li><b>Change analysis</b>: what changed just before failures started? Two of the three cases here are changes.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="when">
+      <h2>When to do an RCA</h2>
+      <ul class="tight">
+        <li>Repeat failures (the same failure two or three times in a set period).</li>
+        <li>Any safety or environmental incident, or a near miss.</li>
+        <li>Failures over a cost or downtime threshold.</li>
+        <li>Pick a small number and finish them: one completed RCA beats ten half-done.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Cleaning or scrapping the failed part</td><td>Evidence gone</td><td>Bag and tag it as found</td></tr>
+          <tr><td class="sym">Stopping at "operator error"</td><td>The system cause stays; the next person repeats it</td><td>Ask why they did what they did</td></tr>
+          <tr><td class="sym">Deciding the cause first</td><td>Evidence gets bent to fit</td><td>Let each step be proved by evidence</td></tr>
+          <tr><td class="sym">"Upgrade the part" as the fix</td><td>Better part, same conditions, same failure</td><td>Change the condition</td></tr>
+          <tr><td class="sym">Closing when actions are assigned</td><td>Many actions never happen</td><td>Close on proof: failures stopped</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">An RCA is a learning tool, not a disciplinary one. If people expect blame, the evidence dries up.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#3E86C9"></i>Cause found</li>
+        <li><i style="background:#B4235A"></i>System (root) cause</li>
+        <li><i style="background:#2F9E5B"></i>Corrective actions set</li>
+        <li><i style="background:#F2C230"></i>Evidence tags</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model of three common real cases, simplified. Real RCAs often find more than one contributing cause.</p>
+</div>

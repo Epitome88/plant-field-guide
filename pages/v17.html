@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual Operators and Gearboxes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Operators · Page 17</div>
+    <h1>Manual Operators and Gearboxes</h1>
+    <p class="lede">A butterfly valve with a worm-gear operator, top cover cut away so you can see the worm and the worm wheel quadrant. The gearbox trades turns for force: a 60:1 worm means 15 handwheel turns for a quarter turn of the valve, but a fraction of the effort. Change the valve size, pressure, gear ratio and handwheel, compare it with a plain lever, and see what bad stop settings, a dry gearbox and a worn worm wheel do.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#types">Operator types</a><a href="#size">Sizing</a><a href="#stops">Travel stops</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Gear operator drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-86 -90 200 140" role="img" aria-label="Isometric cutaway of a worm-gear operator on a butterfly valve: valve body, disc, stem, mounting adapter, gearbox housing, worm wheel quadrant, worm, input shaft and bearings, handwheel, travel stops and position indicator; or a lever and notch plate"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Operator">
+            <button type="button" data-op="lever" aria-pressed="false">Lever</button>
+            <button type="button" data-op="worm" aria-pressed="true">Worm gear</button>
+          </div>
+          <div class="seg" role="group" aria-label="Gear ratio">
+            <button type="button" data-ra="30" aria-pressed="false">30:1</button>
+            <button type="button" data-ra="60" aria-pressed="true">60:1</button>
+            <button type="button" data-ra="120" aria-pressed="false">120:1 (two-stage)</button>
+          </div>
+          <div class="seg" role="group" aria-label="Valve size">
+            <button type="button" data-sz="8" aria-pressed="true">8 in</button>
+            <button type="button" data-sz="16" aria-pressed="false">16 in</button>
+            <button type="button" data-sz="24" aria-pressed="false">24 in</button>
+          </div>
+        </div>
+        <label for="pos">Turn the valve to (degrees open)</label>
+        <div class="ctl-row"><input id="pos" type="range" min="0" max="90" step="1" value="0"><b class="result" id="posV">—</b></div>
+        <label for="dp">Pressure differential across the closed valve</label>
+        <div class="ctl-row"><input id="dp" type="range" min="10" max="150" step="5" value="100"><b class="result" id="dpV">—</b></div>
+        <label for="dia">Handwheel diameter</label>
+        <div class="ctl-row"><input id="dia" type="range" min="8" max="30" step="1" value="12"><b class="result" id="diaV">—</b></div>
+        <div class="cfg">
+          <label for="over"><input id="over" type="checkbox"> Closed stop backed out too far</label>
+          <label for="short"><input id="short" type="checkbox"> Closed stop screwed in too far</label>
+          <label for="dry"><input id="dry" type="checkbox"> Gearbox dry and rusted</label>
+          <label for="lash"><input id="lash" type="checkbox"> Worn worm wheel (backlash)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Disc angle · handwheel turns</span><b id="roA">—</b></div>
+          <div class="ro"><span>Valve torque needed</span><b id="roT">—</b></div>
+          <div class="ro"><span id="roFL">Force on the rim</span><b id="roF">—</b></div>
+          <div class="ro"><span>Full stroke</span><b id="roN">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 210" width="100%" role="img" aria-label="Force needed at the handwheel rim or lever across the stroke, with the 80 lbf guideline and the current point"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Handwheel turns the worm.</b> The handwheel <button class="ref" data-p="9" type="button">9</button> spins the input shaft <button class="ref" data-p="8" type="button">8</button> and the worm <button class="ref" data-p="7" type="button">7</button>, a screw-like gear.</p></li>
+        <li><p><b>Worm drives the wheel.</b> Each turn of the worm moves the worm wheel quadrant <button class="ref" data-p="6" type="button">6</button> by one tooth. A 60-tooth wheel gives 60:1, so a quarter turn of the valve takes 15 handwheel turns.</p></li>
+        <li><p><b>Torque goes up, minus friction.</b> Output torque = input torque × ratio × efficiency. Worm gears are only about 30–40% efficient, because the worm slides across the teeth.</p></li>
+        <li><p><b>Self-locking.</b> Below about 50% efficiency the wheel can't drive the worm backwards, so flow torque can't move the disc <button class="ref" data-p="2" type="button">2</button>: the valve stays where you left it, with no latch.</p></li>
+        <li><p><b>Stops and indicator.</b> Adjustable travel stops <button class="ref" data-p="10" type="button">10</button> end the stroke at closed and open; the indicator <button class="ref" data-p="11" type="button">11</button> shows the disc position.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Operator types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Operator</th><th>Used on</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Lever</td><td>Small ball, plug and butterfly valves</td><td>Fast, shows position; no self-locking, so butterflies need a notch plate or latch</td></tr>
+          <tr><td>Worm gear (quarter-turn)</td><td>Butterfly, ball, plug</td><td>Self-locking, adjustable stops, slow; the standard step up from a lever</td></tr>
+          <tr><td>Bevel gear (multi-turn)</td><td>Large gate and globe valves</td><td>Turns the stem nut through 90°; ratios 2:1–6:1; handwheel on the side</td></tr>
+          <tr><td>Spur gear</td><td>Gate and globe valves</td><td>Inline handwheel, efficient (90%+), not self-locking</td></tr>
+          <tr><td>Chainwheel</td><td>Valves high overhead</td><td>Chain loop to floor level; secure the chain so it can't swing into people</td></tr>
+          <tr><td>Extension stem / floor stand</td><td>Buried or pit valves</td><td>Operated from grade with a T-key or stand</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="size">
+      <h2>Sizing</h2>
+      <ul class="tight">
+        <li><b>Rim force</b> = valve torque ÷ (ratio × efficiency × handwheel radius). Many owner specifications limit it to about 80 lbf (350 N) for one person.</li>
+        <li>Size for the <b>highest</b> torque: on a butterfly that's usually breaking it off the seat, or the flow torque near 70–80° open at full ΔP. Add the valve maker's safety factor.</li>
+        <li>A bigger ratio means less force but more turns: 120:1 is 30 turns per stroke, which is slow in an emergency.</li>
+        <li>A bigger handwheel helps, but there's a practical limit (about 24–30 in) before it's awkward to reach and turn.</li>
+        <li>Choose the operator rating with margin: the gearbox must also survive someone heaving on it against a stop.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="stops">
+      <h2>Travel stops</h2>
+      <ul class="tight">
+        <li>Stops set where the gearbox (not the valve) stops turning. On a butterfly the closed stop sets how far the disc goes into the seat.</li>
+        <li><b>Set the closed stop first</b>, with the valve out of the line or depressurised: close until the disc is centred in the seat, then bring the stop bolt in to touch and lock it.</li>
+        <li>Backed out too far: the disc overtravels past centre and leaks, and can damage a resilient seat. Screwed in too far: the disc never reaches the seat and leaks.</li>
+        <li>Then set the open stop at 90° and check the indicator agrees.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ISO 5211</td><td>Part-turn actuator mounting flanges and drives</td></tr>
+          <tr><td>ISO 5210</td><td>Multi-turn actuator attachments</td></tr>
+          <tr><td>MSS SP-91</td><td>Guidelines for manual operation of valves</td></tr>
+          <tr><td>EN 12570</td><td>Sizing the operating element (handwheel, lever)</td></tr>
+          <tr><td>AWWA C504 / C517</td><td>Waterworks butterfly and plug valves, including their manual actuators and stop strength</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Check the grease and the input shaft seal; water in a worm gearbox rusts the worm and seizes it.</li>
+        <li>Exercise rarely used valves on a schedule so they turn when needed.</li>
+        <li>Check stop bolts are locked and the indicator matches the disc after any removal.</li>
+        <li>Never use a cheater bar or valve wrench on a handwheel: it breaks stops, wheels and stems. If it needs more force, find out why.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Too hard to turn</td><td>Gearbox dry or rusted; ratio or handwheel too small for the valve; packing tight; debris in the valve</td><td>Grease; torque the valve alone; operator rating vs valve torque</td></tr>
+          <tr><td class="sym">Valve leaks when "closed"</td><td>Closed stop set wrong; indicator off; seat damaged</td><td>Stop setting with the valve depressurised</td></tr>
+          <tr><td class="sym">Handwheel turns freely, valve doesn't move</td><td>Stripped worm wheel; sheared key or pin; adapter slipping on the stem</td><td>Mark the stem and watch it</td></tr>
+          <tr><td class="sym">Disc drifts or knocks</td><td>Worn worm wheel (backlash); lever not latched</td><td>Free play at the handwheel</td></tr>
+          <tr><td class="sym">Indicator disagrees with flow</td><td>Indicator fitted wrong; adapter on the wrong flat</td><td>Disc position through an open flange or by flow</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Depressurise and lock out before adjusting stops or removing a gearbox: with the gearbox off, flow torque can swing a butterfly disc or ball. Don't stand in line with a chainwheel, and never leave a lever unlatched on a butterfly in flowing service.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Valve, housing, adapter</li>
+        <li><i style="background:#C9A227"></i>Bronze worm wheel</li>
+        <li><i style="background:#7E8893"></i>Steel worm, shaft, stops</li>
+        <li><i style="background:#B4235A"></i>Handwheel and lever</li>
+        <li><i style="background:#3E86C9"></i>Process (dark = higher pressure)</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="100" viewBox="0 0 220 100" aria-label="Manual valve with handwheel symbol">
+          <line x1="10" y1="70" x2="70" y2="70" stroke="currentColor" stroke-width="2"/><line x1="150" y1="70" x2="210" y2="70" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,54 L70,86 L150,54 L150,86 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="110" y1="70" x2="110" y2="34" stroke="currentColor" stroke-width="1.4"/><line x1="92" y1="34" x2="128" y2="34" stroke="currentColor" stroke-width="2"/>
+          <circle cx="110" cy="70" r="3" fill="currentColor"/>
+        </svg>
+        <p>Manual valves usually carry no operator symbol. Where shown, a T on the stem means a handwheel; some drawings add "GO" (gear operator) or "CW" (chainwheel) as a note.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A double-offset butterfly valve. Torques scale roughly with size; worm efficiency is taken as 35% (25% for two-stage, 16% when dry). The 80 lbf rim-force line is a common owner guideline, not a universal limit. Numbers are illustrative.</p>
+</div><script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=2.3,sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tZp=(x,y,z,t,sz,fill)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="middle" transform="matrix(${K},0.5,${-K},0.5,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const rZ=(x0,x1,y0,y1,z)=>[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]];
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const vHc=(r,z0,z1)=>hull(arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const vCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,16).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,16)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,16).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,16)));
+const yCyl=(xc,zc,r,y0,y1)=>hull(arc(a=>[xc+r*Math.cos(a),y0,zc+r*Math.sin(a)],0,360,16).concat(arc(a=>[xc+r*Math.cos(a),y1,zc+r*Math.sin(a)],0,360,16)));
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const pc=p=>lerpC('#D3E3F2','#1F548F',Math.min(1,p/160));
+const HW='#B4235A',BRZ='#C9A227',STL='#7E8893';
+const WY=-9.6,WZ=22.4,ZT=25,HX=15;   // worm axis x, z; housing cut height
+const svg=$('rig');
+let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+st+=polyS([[-26,-16,-14],[26,-16,-14],[26,16,-14],[-26,16,-14]],`fill="currentColor" opacity=".035"`);
+st+=`<g id="dyn"></g><g id="co"></g>`;
+svg.innerHTML=st;
+
+const S={op:'worm',ra:60,sz:8,th:0,thD:0,turns:0,dirty:true,ph:0,knock:0,force:0,T:0};
+const worm=()=>S.op==='worm',lever=()=>S.op==='lever';
+const PARTS=[
+{n:1,name:'Valve body',c:'#A3ADB7',a:()=>[0,0,-12],does:'Wafer butterfly body with the seat and stem bearings.',fails:'Seat damage from over-travel.',tip:'The gearbox sees the valve\'s torque, so the valve maker\'s torque figures size the operator.',spec:'Double-offset, Class 150.'},
+{n:2,name:'Disc',c:'#A3ADB7',a:()=>{const t=S.thD*D;return [-6*Math.sin(t),-6*Math.cos(t),-4];},does:'Turns a quarter turn about the stem.',fails:'Flow torque drives it closed if nothing holds it.',tip:'Flow torque peaks around 70–80° open.',spec:'Stainless or ductile iron.'},
+{n:3,name:'Stem',c:'#7E8893',a:()=>[0.9,0,15],does:'Carries the gearbox output torque to the disc.',fails:'Twisted or sheared by over-torque.',tip:'The stem is often the weakest link: gearbox output is limited to protect it.',spec:'17-4PH stainless.'},
+{n:4,name:'Mounting adapter',c:'#A3ADB7',a:()=>[-4,0,18.6],does:'ISO 5211 flange and drive bush that couple the operator to the valve.',fails:'Loose bolts or worn drive flats: lost motion.',tip:'Check the bush is on the right flats; a 90° error makes the indicator lie.',spec:'ISO 5211 F07–F16.'},
+{n:5,name:'Gearbox housing',c:'#A3ADB7',show:worm,a:()=>[-9,3,21],does:'Cast housing full of grease; top cover cut away here.',fails:'Water ingress: rust and seizing.',tip:'Weatherproof (IP67) boxes for outdoor and buried valves.',spec:'Cast iron or ductile iron.'},
+{n:6,name:'Worm wheel (quadrant)',c:BRZ,show:worm,a:()=>{const a=(-45-S.thD+30)*D;return [4.5*Math.cos(a),4.5*Math.sin(a),23.6];},does:'Bronze toothed segment keyed to the output; turns 90° for the full stroke.',fails:'Teeth wear, giving backlash; stripped by over-torque.',tip:'Only a quarter of the wheel is needed, so quarter-turn boxes use a quadrant.',spec:'Bronze or ductile iron.'},
+{n:7,name:'Worm',c:STL,show:worm,a:()=>[-3,WY,WZ+1.8],does:'Steel screw gear on the input shaft; each turn advances the wheel one tooth.',fails:'Rusts if water gets in; wears with the wheel.',tip:'Lead angle under about 5° makes it self-locking.',spec:'Hardened steel.'},
+{n:8,name:'Input shaft and bearings',c:STL,show:worm,a:()=>[11.5,WY,WZ+0.9],does:'Carries the worm, with thrust bearings at each end.',fails:'Seal leak; bearing wear lets the worm float.',tip:'End float shows up as extra backlash.',spec:'Taper roller or ball bearings.'},
+{n:9,name:'Handwheel',c:HW,show:worm,a:()=>[HX,WY+hwR()*0.7,WZ+hwR()*0.7],does:'Turned by hand; its radius is your lever arm.',fails:'Bent spokes; cheater bars break it.',tip:'Diameter is chosen with the ratio to keep rim force reasonable.',spec:'8–30 in, cast or fabricated.'},
+{n:10,name:'Travel stops',c:STL,show:worm,a:()=>[7.4,0.7,23.1],does:'Adjustable bolts that end the stroke at closed and open.',fails:'Set wrong: valve leaks or over-travels.',tip:'Set the closed stop first, with the valve depressurised.',spec:'Locknutted set screws.'},
+{n:11,name:'Position indicator',c:'#E0533A',a:()=>{const t=S.thD*D;return lever()?[0,0,22]:[2.6*Math.sin(t),2.6*Math.cos(t),25.2];},does:'Shows disc position (here on the hub with the cover off; normally on top of the cover).',fails:'Fitted 90° out; reads open when shut.',tip:'Confirm it against real flow after any work.',spec:'—'},
+{n:12,name:'Lever',c:HW,show:lever,a:()=>{const t=S.thD*D;return [14*Math.sin(t),14*Math.cos(t),21.6];},does:'Turns the valve directly; you supply all the torque.',fails:'Let go unlatched, flow torque swings the disc shut.',tip:'On large butterflies the force gets beyond one person quickly.',spec:'Steel, 10–24 in.'},
+{n:13,name:'Notch plate',c:'#A3ADB7',show:lever,a:()=>[-6,4,19.6],does:'Holds the lever at 10° steps with a spring latch.',fails:'Worn latch: disc creeps shut.',tip:'Page 4 shows a worn latch in action.',spec:'—'}
+];
+const hwR=()=>4+(+$('dia').value-8)/22*7;
+const leg=$('legend');
+const nm=p=>typeof p.name==='function'?p.name():p.name;
+const tx=v=>typeof v==='function'?v():v;
+let sel=1;
+const drawLegend=()=>{leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}${p.show===worm?' (gear)':p.show===lever?' (lever)':''}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');};
+drawLegend();
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:-76,R:104};let co='';const top=-83,bot=43;
+  const all=PARTS.filter(p=>!p.show||p.show()).map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){
+    const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+17,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+const setSeg=(attr,v)=>document.querySelectorAll(`[data-${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o.dataset[attr]===String(v)?'true':'false'));
+function setOp(v){S.op=v;setSeg('op',v);S.dirty=true;drawLegend();showDetail();const on=v==='worm';['dia','dry','lash'].forEach(id=>{$(id).disabled=!on;});document.querySelectorAll('[data-ra]').forEach(b=>b.disabled=!on);}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];if(dim&&p.show&&!p.show())setOp(p.show===worm?'worm':'lever');svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));showDetail();}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+document.querySelectorAll('[data-op]').forEach(b=>b.addEventListener('click',()=>setOp(b.dataset.op)));
+document.querySelectorAll('[data-ra]').forEach(b=>b.addEventListener('click',()=>{S.ra=+b.dataset.ra;setSeg('ra',S.ra);}));
+document.querySelectorAll('[data-sz]').forEach(b=>b.addEventListener('click',()=>{S.sz=+b.dataset.sz;setSeg('sz',S.sz);}));
+$('over').addEventListener('change',()=>{if($('over').checked)$('short').checked=false;});
+$('short').addEventListener('change',()=>{if($('short').checked)$('over').checked=false;});
+
+// ---------- model ----------
+const cfg=()=>({pos:+$('pos').value,dp:+$('dp').value,dia:+$('dia').value,over:$('over').checked,short:$('short').checked,dry:$('dry').checked,lash:$('lash').checked});
+const SZF={8:1,16:7,24:22},LEVL={8:20,16:36,24:48};
+function vTorque(th,c){ // in·lb, worst direction
+  const f=SZF[S.sz],a=Math.max(0,th);
+  const run=(1.2*c.dp+150)+9*c.dp*Math.pow(a/78,3)*Math.exp(3*(1-a/78));
+  const seat=700+2.5*c.dp;
+  const T=a<6?Math.max(run,seat*(1-a/6)+run*(a/6)):run;
+  return T*f;}
+const eff=c=>(S.ra===120?0.25:0.35)*(c.dry?0.45:1);
+function force(th,c){const T=vTorque(th,c);if(lever())return T/LEVL[S.sz];return T/(S.ra*eff(c)*c.dia/2);}
+const thMin=c=>c.over?-6:c.short?5:0;
+function step(dt,c){
+  const tgt=Math.max(thMin(c),Math.min(90,c.pos===0?thMin(c):c.pos));
+  const F=force(S.th,c);S.force=F;S.T=vTorque(S.th,c);
+  let rate;if(lever())rate=F>150?0:F>80?15:45; else{const tps=F>250?0:F>80?0.5:1.2;rate=tps/(S.ra/4)*90;}
+  const d=tgt-S.th;S.th+=Math.max(-rate*dt,Math.min(rate*dt,d));
+  // displayed disc with backlash flutter
+  let th=S.th;if(worm()&&c.lash&&S.th>12&&S.th<85&&c.dp>30){S.ph+=dt;const w=Math.sin(S.ph*9)+0.5*Math.sin(S.ph*23);th-=1.6+1.4*w;if(w<-1.2)S.knock=S.ph;}
+  S.thD=th;
+  S.turns=worm()?S.th/90*S.ra/4:0;
+}
+function chart(c){const x0=60,x1=520,y0=20,y1=180;
+  const pts=[];let mx=0;for(let a=0;a<=90;a+=2){const f=force(a,c);pts.push([a,f]);mx=Math.max(mx,f);}
+  const ym=Math.max(120,Math.min(400,mx*1.15));const X=a=>x0+a/90*(x1-x0),Y=f=>y1-Math.min(f,ym)/ym*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let a=0;a<=90;a+=15)g+=`<line x1="${X(a)}" y1="${y0}" x2="${X(a)}" y2="${y1}" stroke="currentColor" opacity=".08"/><text x="${X(a)}" y="${y1+12}" text-anchor="middle">${a}°</text>`;
+  for(let k=0;k<=4;k++){const f=ym*k/4;g+=`<text x="${x0-4}" y="${Y(f)+3}" text-anchor="end">${f.toFixed(0)}</text>`;}
+  g+=`<text x="${x0-4}" y="${y0-8}" text-anchor="end">lbf</text>`;
+  g+=`<line x1="${x0}" y1="${Y(80)}" x2="${x1}" y2="${Y(80)}" stroke="#B4235A" stroke-dasharray="5 4"/><text x="${x1}" y="${Y(80)-4}" text-anchor="end" fill="#B4235A">80 lbf guideline</text>`;
+  g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="#C9A227" stroke-width="2.4"/>`;
+  if(mx>ym)g+=`<text x="${x0+6}" y="${y0+10}" fill="#B4235A">off scale: up to ${mx.toFixed(0)} lbf</text>`;
+  const a=Math.max(0,S.th);g+=`<circle cx="${X(a)}" cy="${Y(S.force)}" r="5" fill="#E0533A" stroke="#fff" stroke-width="1.5"/>`;
+  g+=`<text x="${(x0+x1)/2}" y="${y1+26}" text-anchor="middle" opacity=".75">disc angle → (force on ${lever()?'lever':'rim'} to keep it moving)</text></g>`;$('chart').innerHTML=g;}
+let last=performance.now(),uiT=0,coT=0,chT=0,lastTh=-99,hwPh=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ts){const c=cfg();let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;
+  const prevTurns=S.turns;for(let k=0;k<4;k++)step(dt/4,c);if(!RM)hwPh+=(S.turns-prevTurns)*360;
+  draw(c);
+  if(ts-coT>150&&(Math.abs(S.thD-lastTh)>2||S.dirty)){coT=ts;lastTh=S.thD;S.dirty=false;callouts();}
+  if(ts-chT>150){chT=ts;chart(c);}
+  if(ts-uiT>250){uiT=ts;ui(c);}
+  requestAnimationFrame(frame);}
+function disc(th){const t=th*D,u=[Math.sin(t),Math.cos(t)];const R=9.6;
+  return arc(f=>[-u[0]*R*Math.abs(Math.cos(f)),-u[1]*R*Math.abs(Math.cos(f)),R*Math.sin(f)],-90,90,30);}
+function draw(c){
+  const th=S.thD,t=th*D,closed=S.th<=1&&!c.over&&!c.short;
+  const up=pc(c.dp),dn=closed?pc(2):pc(c.dp*Math.max(0.05,1-Math.max(0,S.th)/40));
+  let g='';
+  // pipes and body (back halves)
+  g+=part(1,poly(sc(xH(-10,-7,13.5)),`fill="${C.steel}" ${ES}`)+poly(sc(xH(-7,-3.5,10.8)),`fill="${C.steel}" ${ES}`)+poly(sc(xH(-3.5,3.5,14)),`fill="${C.steel}" ${ES}`)+poly(sc(xH(3.5,7,10.8)),`fill="${C.steel}" ${ES}`)+poly(sc(xH(7,10,13.5)),`fill="${C.steel}" ${ES}`));
+  // bore interiors (fluid)
+  g+=part(1,poly(sc(xH(-10,0,10)),`fill="${up}" ${ES}`)+poly(sc(xH(0,10,10)),`fill="${dn}" ${ES}`));
+  // disc (back half)
+  g+=part(2,polyS(disc(th),`fill="#BFC7CF" ${ES}`));
+  // cut faces of pipe walls and body
+  g+=part(1,cutY(-10,-7,10,13.5)+cutY(-10,-7,-13.5,-10)+cutY(-7,-3.5,10,10.8)+cutY(-7,-3.5,-10.8,-10)+cutY(-3.5,3.5,10,14)+cutY(-3.5,3.5,-14,-10)+cutY(7,10,10,13.5)+cutY(7,10,-13.5,-10)+cutY(3.5,7,10,10.8)+cutY(3.5,7,-10.8,-10));
+  // neck
+  g+=part(1,poly(sc(vHc(3.2,14,18)),`fill="${C.steel}" ${ES}`)+cutY(-3.2,-1,14,18)+cutY(1,3.2,14,18));
+  // stem in cut
+  g+=part(3,rY(-0.9,0.9,-10,lever()?21.5:24.5,`fill="${STL}" ${ES}`));
+  // adapter
+  g+=part(4,poly(sc(vHc(5.5,18,19.5)),`fill="${C.steel}" ${ES}`)+cutY(-5.5,-1,18,19.5)+cutY(1,5.5,18,19.5));
+  if(lever()){
+    // notch plate
+    let np=polyS(arc(a=>[7.5*Math.cos(a),7.5*Math.sin(a),20],0,100,20).concat([[0,0,20]]),`fill="${C.steelL}" ${ES}`);
+    for(let a=0;a<=90;a+=10){const r=a*D;np+=`<path d="${path3([[6.6*Math.sin(r),6.6*Math.cos(r),20],[7.5*Math.sin(r),7.5*Math.cos(r),20]])}" stroke="#2a2f35" stroke-width=".7"/>`;}
+    g+=part(13,np);
+    const u=[Math.sin(t),Math.cos(t)],v=[-u[1],u[0]];const L=16;
+    const bar=[[ -2*u[0]+0.8*v[0],-2*u[1]+0.8*v[1]],[L*u[0]+0.8*v[0],L*u[1]+0.8*v[1]],[L*u[0]-0.8*v[0],L*u[1]-0.8*v[1]],[-2*u[0]-0.8*v[0],-2*u[1]-0.8*v[1]]];
+    g+=part(12,poly(hull(bar.map(p=>[p[0]*G,p[1]*G,20.6*G]).concat(bar.map(p=>[p[0]*G,p[1]*G,21.4*G]))),`fill="#8E1C47" ${ES}`)+polyS(bar.map(p=>[p[0],p[1],21.4]),`fill="${HW}" ${ES}`));
+    g+=part(11,`<path d="${path3([[0,0,21.6],[3.4*u[0],3.4*u[1],21.6]])}" stroke="#E0533A" stroke-width="1.6"/>`);
+  } else {
+    // housing: outer box, interior, gears, front walls, cut tops
+    const X0=-9,X1=9,Y0=-13,Y1=6,Z0=19.5,W=1.2;
+    g+=part(5,boxS(X0,X1,Y0,Y1,Z0,ZT,[C.steelL,C.steel,'#B9C1C9']));
+    g+=part(5,polyS(rZ(X0+W,X1-W,Y0+W,Y1-W,20.6),`fill="#4B545C"`)+polyS([[X0+W,Y0+W,20.6],[X0+W,Y1-W,20.6],[X0+W,Y1-W,ZT],[X0+W,Y0+W,ZT]],`fill="#5B6670"`)+polyS([[X0+W,Y0+W,20.6],[X1-W,Y0+W,20.6],[X1-W,Y0+W,ZT],[X0+W,Y0+W,ZT]],`fill="#6B7680"`));
+    // stop bolts (along x at y 0.7)
+    const cs=thMin(c),tipC=5.9-cs*0.12;
+    g+=part(10,poly(sc(xCyl(X0-1.6,-5.9,0.7,22.4,0.7)),`fill="${STL}" ${ES}`)+poly(sc(xCyl(X0-1,X0,0.7,22.4,1.2)),`fill="#5B6670" ${ES}`));
+    g+=part(10,poly(sc(xCyl(tipC,X1,0.7,22.4,0.7)),`fill="${STL}" ${ES}`));
+    // worm wheel quadrant
+    const ca=-45-th,R=7;const sector=z=>[[0,0,z]].concat(arc(a=>[R*Math.cos(a),R*Math.sin(a),z],(ca-52),(ca+52),26));
+    let teeth=[];const n=26;for(let i=0;i<=n;i++){const a=(ca-52+104*i/n)*D,r=i%2?R:R-0.6;teeth.push([r*Math.cos(a),r*Math.sin(a),23.8]);}
+    g+=part(6,poly(sc(hull(sector(21).concat(sector(23.8)))),`fill="#9C7C17" ${ES}`)+polyS([[0,0,23.8]].concat(teeth),`fill="${BRZ}" ${ES}`));
+    g+=part(6,poly(sc(vCyl(0,0,2.6,20.6,24.4)),`fill="${BRZ}" ${ES}`)+polyS(arc(a=>[2.6*Math.cos(a),2.6*Math.sin(a),24.4],0,360,20),`fill="#DCC06A" ${ES}`));
+    g+=part(11,`<path d="${path3([[0,0,24.5],[2.5*Math.sin(t),2.5*Math.cos(t),24.5]])}" stroke="#E0533A" stroke-width="1.6"/>`+polyS(rZ(-0.45,0.45,-0.45,0.45,24.5),`fill="${STL}"`));
+    // worm + shaft (along x)
+    g+=part(8,poly(sc(xCyl(X0+W,X1+5,WY,WZ,0.9)),`fill="${STL}" ${ES}`));
+    g+=part(7,poly(sc(xCyl(-6.5,6.5,WY,WZ,2.2)),`fill="#99A2AB" ${ES}`));
+    let th3='';const ph=((hwPh/360)%1+1)%1;for(let k=-6;k<=6;k++){const x=k+ph-0.5;if(x<-6.3||x>6.3)continue;th3+=`<path d="${path3([[x-0.45,WY-2.15,WZ+0.4],[x,WY,WZ+2.2],[x+0.45,WY+2.15,WZ+0.4]])}" fill="none" stroke="#4B545C" stroke-width=".8"/>`;}
+    g+=part(7,th3);
+    g+=part(8,poly(sc(xCyl(X0+W,X0+2.4,WY,WZ,1.6)),`fill="#5B6670" ${ES}`)+poly(sc(xCyl(X1-2.4,X1-W,WY,WZ,1.6)),`fill="#5B6670" ${ES}`));
+    // front walls + cut tops
+    g+=part(5,boxS(X0,X1,Y1-W,Y1,Z0,ZT,[C.steelL,C.steel,'#B9C1C9'])+boxS(X1-W,X1,Y0,Y1,Z0,ZT,[C.steelL,C.steel,'#B9C1C9']));
+    g+=part(5,cutS(rZ(X0,X1,Y0,Y0+W,ZT))+cutS(rZ(X0,X1,Y1-W,Y1,ZT))+cutS(rZ(X0,X0+W,Y0+W,Y1-W,ZT))+cutS(rZ(X1-W,X1,Y0+W,Y1-W,ZT)));
+    g+=part(10,poly(sc(xCyl(X1,X1+1,0.7,22.4,1.2)),`fill="#5B6670" ${ES}`)+poly(sc(xCyl(X1+1,X1+1.6,0.7,22.4,0.7)),`fill="${STL}" ${ES}`));
+    g+=part(8,poly(sc(xCyl(X1,HX,WY,WZ,0.9)),`fill="${STL}" ${ES}`)+poly(sc(xCyl(X1,X1+1.2,WY,WZ,1.8)),`fill="#5B6670" ${ES}`));
+    // handwheel in the y-z plane at x = HX
+    const hr=hwR(),a0=hwPh*D;
+    const ring=r=>arc(a=>[HX,WY+r*Math.cos(a),WZ+r*Math.sin(a)],0,360,40);
+    let hw=`<path d="${path3(ring(hr))}Z" fill="none" stroke="${HW}" stroke-width="${r1(1.3*G)}"/>`;
+    for(let k=0;k<3;k++){const a=a0+k*120*D;hw+=`<path d="${path3([[HX,WY,WZ],[HX,WY+hr*Math.cos(a),WZ+hr*Math.sin(a)]])}" stroke="${HW}" stroke-width="1.6"/>`;}
+    hw+=poly(sc(xCyl(HX-0.6,HX+0.6,WY,WZ,1.2)),`fill="${HW}" ${ES}`);
+    {const q=[WY+hr*Math.cos(a0),WZ+hr*Math.sin(a0)];hw+=poly(sc(xCyl(HX,HX+2.4,q[0],q[1],0.55)),`fill="#2a2f35"`);}
+    g+=part(9,hw);
+  }
+  if(worm()&&c.lash&&S.ph-S.knock<0.08&&S.th>12)g+=tYp(11,0,4,'KNOCK',4,'#B4235A','start');
+  // flow direction label
+  g+=tYp(-8.5,0.1,-12.6,'FLOW →',2.2,'currentColor','start');
+  $('dyn').innerHTML=g;
+}
+function ui(c){
+  $('posV').textContent=c.pos+'°';$('dpV').textContent=c.dp+' psi';$('diaV').textContent=c.dia+' in';
+  const shown=Math.max(0,S.th);
+  $('roA').textContent=(S.th<0?S.th.toFixed(0):shown.toFixed(0))+'°'+(worm()?' · '+S.turns.toFixed(1)+' turns':'');
+  $('roT').textContent=(S.T/12).toFixed(0)+' ft·lbf';
+  $('roFL').textContent=lever()?`Force on the ${LEVL[S.sz]} in lever`:'Force on the rim';
+  $('roF').textContent=S.force.toFixed(0)+' lbf';
+  const tps=1.2;$('roN').textContent=lever()?'about 2 s':`${S.ra/4} turns · about ${Math.round(S.ra/4/tps)} s`;
+  const n=[];let cls='ok';
+  if(S.force>(lever()?150:250)){cls='warn';n.push(`Can't move it: ${S.force.toFixed(0)} lbf needed on the ${lever()?'lever':'rim'}. `+(lever()?`A ${S.sz} in butterfly at ${c.dp} psi needs a gearbox.`:'Go up a ratio, use a bigger handwheel, or fit a powered actuator.'));}
+  else if(S.force>80){cls='warn';n.push(`Heavy: ${S.force.toFixed(0)} lbf on the ${lever()?'lever':'rim'}, over the 80 lbf guideline. `+(S.th<6?'This is the seating (break-out) torque, the worst point on this valve.':'This is flow torque near its peak.'));}
+  if(worm()&&c.dry){if(cls==='ok')cls='warn';n.push(`Dry, rusted gearbox: efficiency drops from ${S.ra===120?25:35}% to about ${Math.round(eff(c)*100)}%, so the same valve needs more than twice the effort. Grease it and check the shaft seal.`);}
+  if(c.over&&S.th<0.5){cls='warn';n.push('Closed stop backed out: the disc has turned 6° past centre and is lifting off the far side of the seat. It leaks and the seat gets worn.');}
+  if(c.short&&S.th<5.5){cls='warn';n.push('Closed stop screwed in too far: the gearbox stops at 5°, before the disc reaches the seat. The indicator says shut but the valve passes flow.');}
+  if(worm()&&c.lash&&S.th>12&&S.th<85&&c.dp>30){cls='warn';n.push('Worn worm wheel: flow torque rocks the disc in the free play, so it flutters and knocks. Position is a few degrees off the indicator.');}
+  if(lever()&&S.th>10&&S.th<85&&c.dp>=40&&S.force<=150)n.push('Lever: flow torque is trying to swing the disc shut. Only the notch-plate latch holds it; let go with the latch up and it slams, causing water hammer.');
+  if(!n.length){if(S.th<=0.5)n.push(`Closed and sealed. To open: ${S.force.toFixed(0)} lbf on the ${lever()?'lever':'rim'}${worm()?`, ${S.ra/4} handwheel turns to full open`:''}.`);
+    else n.push(`${Math.round(S.th)}° open, needing ${S.force.toFixed(0)} lbf. `+(worm()?`The ${S.ra}:1 worm multiplies your ${S.force.toFixed(0)} lbf on a ${c.dia/2} in radius into ${(S.T/12).toFixed(0)} ft·lbf at the valve, and holds position on its own (self-locking).`:''));}
+  $('status').className='status '+cls;$('status').textContent=n.join(' ');}
+setOp('worm');
+requestAnimationFrame(frame);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

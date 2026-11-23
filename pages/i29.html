@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HART Communication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<style>.lcd{font-family:var(--mono);font-size:13px;background:#C9D8B6;color:#1C2614;border-radius:8px;padding:10px 12px;line-height:1.45;white-space:pre-wrap;min-height:7.5em;border:2px solid #7E8893}
+.bytes{font-family:var(--mono);font-size:12px;display:flex;flex-wrap:wrap;gap:4px}.bytes span{border:1px solid var(--line);border-radius:4px;padding:2px 5px}.bytes span.on{background:#F2C230;color:#1B1D1F;border-color:#C99E0E}.bytes span.bad{background:#B4235A;color:#fff}
+.bytes small{display:block;font-size:9px;opacity:.7}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Signals and loops · Page 29</div>
+    <h1>HART Communication</h1>
+    <p class="lede">A HART transmitter on a 4–20 mA loop with a handheld communicator clipped on. The digital signal is a small tone riding on top of the analog current, so both work on the same two wires at once. Send commands, watch the tone and the bytes go by, and see why the loop needs resistance, why noise and long cables cause trouble, and how multidrop works.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#phy">Physical layer</a><a href="#frame">Message frame</a><a href="#cmds">Commands</a><a href="#load">Load and cable</a><a href="#masters">Masters and multidrop</a><a href="#uses">What HART is used for</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Loop drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-108 -92 220 132" role="img" aria-label="Isometric view of a HART transmitter, loop resistor, power supply and handheld communicator, 9 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="pv">Process value (range 0–10 bar)</label>
+        <div class="ctl-row"><input id="pv" type="range" min="0" max="100" step="0.5" value="62"><b class="result" id="pvV">—</b></div>
+        <div class="cfg">
+          <label for="cmd">Command <select id="cmd">
+            <option value="0">0 · Read unique identifier</option>
+            <option value="1">1 · Read primary variable</option>
+            <option value="3" selected>3 · Read current and dynamic variables</option>
+            <option value="48">48 · Read additional device status</option>
+          </select></label>
+          <button class="btn" type="button" id="send">Send</button>
+        </div>
+        <div class="cfg">
+          <label for="rl">Loop resistance <select id="rl">
+            <option value="250" selected>250 Ω input resistor</option>
+            <option value="100">100 Ω input</option>
+            <option value="50">50 Ω input</option>
+          </select></label>
+          <label for="cx">Communicator connected <select id="cx">
+            <option value="tx" selected>across transmitter terminals</option>
+            <option value="res">across the 250 Ω resistor</option>
+            <option value="psu">across the power supply only</option>
+          </select></label>
+          <label for="len">Cable <select id="len">
+            <option value="300" selected>300 m</option>
+            <option value="1500">1 500 m</option>
+            <option value="3500">3 500 m</option>
+          </select></label>
+        </div>
+        <div class="cfg">
+          <label for="md"><input id="md" type="checkbox"> Multidrop (3 devices, addresses 1–3)</label>
+          <label for="noise"><input id="noise" type="checkbox"> Noise on cable (VFD nearby)</label>
+          <label for="fix"><input id="fix" type="checkbox"> Transmitter left in fixed-current loop test (12 mA)</label>
+          <label for="rng"><input id="rng" type="checkbox"> DCS range 0–16 bar (transmitter 0–10)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Analog loop current</span><b id="roI">—</b></div>
+          <div class="ro"><span>DCS from analog</span><b id="roA">—</b></div>
+          <div class="ro"><span>HART signal at communicator</span><b id="roS">—</b></div>
+          <div class="ro"><span>Last transaction</span><b id="roT">—</b></div>
+        </div>
+        <svg id="wave" viewBox="0 0 560 190" width="100%" role="img" aria-label="Loop current with the HART FSK tone superimposed"></svg>
+        <div class="bytes" id="bytes"></div>
+        <div class="lcd" id="lcd" aria-live="polite"></div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 2 of 9</div>
+          <h2 id="dName">HART modem</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Analog keeps working.</b> The transmitter <button class="ref" data-p="1" type="button">1</button> still sets 4–20 mA for the process value; the control system reads it across the 250 Ω resistor <button class="ref" data-p="5" type="button">5</button>.</p></li>
+        <li><p><b>A master asks.</b> The handheld communicator <button class="ref" data-p="7" type="button">7</button> (or a HART-enabled input card) sends a command as a voltage tone across the loop through its clip leads <button class="ref" data-p="8" type="button">8</button>.</p></li>
+        <li><p><b>The device answers.</b> The modem <button class="ref" data-p="2" type="button">2</button> in the transmitter replies by adding ±0.5 mA tone to the loop current.</p></li>
+        <li><p><b>The tone averages to zero.</b> 1 200 Hz for a 1, 2 200 Hz for a 0. Over any whole bit the extra current averages out, so the analog reading is not disturbed.</p></li>
+        <li><p><b>The resistor makes it a voltage.</b> The tone current through the loop resistance makes a voltage the communicator can hear. No resistance, no signal.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="phy">
+      <h2>Physical layer</h2>
+      <ul class="tight">
+        <li>Bell 202 frequency-shift keying: mark (1) = 1 200 Hz, space (0) = 2 200 Hz, 1 200 bit/s.</li>
+        <li>Device transmits ±0.5 mA (1 mA peak-to-peak); a master transmits ≈ 400–600 mV peak-to-peak.</li>
+        <li>Receivers must detect ≥ 120 mV p-p and ignore ≤ 80 mV p-p.</li>
+        <li>Each byte is 11 bits: start bit, 8 data bits, odd parity bit, stop bit.</li>
+        <li>Phase-continuous switching keeps the signal clean; HART needs little bandwidth and tolerates typical analog filtering in I/O cards.</li>
+      </ul>
+      <div class="eq">Signal at receiver ≈ 1 mA p-p × R<sub>loop</sub><br>250 Ω → 250 mV p-p &nbsp;·&nbsp; 100 Ω → 100 mV p-p</div>
+    </section>
+
+    <section class="card stack" id="frame">
+      <h2>Message frame</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Field</th><th>Bytes</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Preamble</td><td class="m">5–20 × FF</td><td>Lets the receiver lock on</td></tr>
+          <tr><td>Start delimiter</td><td class="m">1</td><td>02 master→slave, 06 slave→master (short frame); 82/86 long frame</td></tr>
+          <tr><td>Address</td><td class="m">1 or 5</td><td>Short: polling address 0–15 (63 in HART 6+); long: unique ID from command 0</td></tr>
+          <tr><td>Command</td><td class="m">1</td><td>What to do</td></tr>
+          <tr><td>Byte count</td><td class="m">1</td><td>Number of data bytes that follow</td></tr>
+          <tr><td>Status</td><td class="m">2</td><td>Response only: communication and device status</td></tr>
+          <tr><td>Data</td><td class="m">0–25+</td><td>Floats are IEEE 754, units are code numbers</td></tr>
+          <tr><td>Checksum</td><td class="m">1</td><td>XOR of all bytes from the delimiter on</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">This page uses short frames for clarity. Real HART 5+ masters use command 0 once, then long-frame addressing with the device's unique ID.</p>
+    </section>
+
+    <section class="card stack" id="cmds">
+      <h2>Commands</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Class</th><th>Examples</th></tr></thead>
+        <tbody>
+          <tr><td>Universal (all devices)</td><td>0 identify · 1 read PV · 2 read current and % · 3 read current and 4 dynamic variables · 6 write polling address · 12–18 read/write tag, message, descriptor · 48 additional status</td></tr>
+          <tr><td>Common practice</td><td>35 write range values · 40 fixed current (loop test) · 41 self-test · 45/46 trim DAC zero/gain · 43 set PV zero</td></tr>
+          <tr><td>Device specific</td><td>Sensor setup, diagnostics, valve signatures, defined in the device description (DD / FDI)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Command 40 (loop test) forces a fixed current. Always return the device to normal mode before leaving: see the "fixed-current" fault.</p>
+    </section>
+
+    <section class="card stack" id="load">
+      <h2>Load resistance and cable</h2>
+      <ul class="tight">
+        <li>HART needs ≈ 230–600 Ω (up to 1 100 Ω) of loop resistance at HART frequencies between the device and the power supply.</li>
+        <li>Power supplies are near 0 Ω for AC: a communicator clipped only across the supply sees almost no signal.</li>
+        <li>If the input card is low-ohm (50–100 Ω), add a HART resistor (≈ 250 Ω) in series, then recheck the voltage budget (page 28).</li>
+        <li>Cable capacitance and loop resistance form a filter. Rule: R × C ≤ 65 µs. With 250 Ω and ≈ 100 pF/m, maximum ≈ 2 600 m.</li>
+        <li>Use twisted shielded pair; keep away from VFD and power cables.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="masters">
+      <h2>Masters, burst mode and multidrop</h2>
+      <ul class="tight">
+        <li>Two masters can share a loop: <b>primary</b> (control system / asset management) and <b>secondary</b> (handheld). They take turns.</li>
+        <li><b>Burst mode:</b> the device sends a chosen response continuously without being asked, ≈ 3–4 updates per second.</li>
+        <li><b>Multidrop:</b> up to 15 devices (63 in HART 6+) in parallel on one pair, each with its own polling address. Analog current is fixed at 4 mA per device; only digital values are used.</li>
+        <li>Multidrop saves wiring for slow monitoring (tank farms) but is too slow for fast control: ≈ 2 values per second total.</li>
+        <li><b>WirelessHART</b> (IEC 62591) carries the same commands over a 2.4 GHz mesh network.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="uses">
+      <h2>What HART is used for</h2>
+      <ul class="tight">
+        <li><b>Commissioning:</b> read tag, range, units and damping; set range (command 35) without applying pressure.</li>
+        <li><b>Loop checks:</b> command 40 forces 4, 12, 20 mA so the control-room reading can be checked end to end.</li>
+        <li><b>Mismatch detection:</b> compare digital PV with the analog value seen by the DCS: a difference means a range mismatch, a stuck output, a card problem or a fixed current left on.</li>
+        <li><b>Diagnostics:</b> device status bits, sensor and electronics alarms, valve positioner signatures (page 26), all without visiting the device.</li>
+        <li><b>Calibration:</b> trim the sensor (zero/span) and the DAC (output current) separately; they are different adjustments.</li>
+      </ul>
+      <p class="warnbox">A handheld can change ranges, force currents and put devices in test modes, which moves the analog signal the control system is using. Coordinate with operations, put the loop in manual, and use intrinsically safe communicators on IS loops.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">"No device found"</td><td>Too little loop resistance; clipped across the supply; device not powered; wrong polling address in multidrop</td><td>Clip across a point with ≥ 250 Ω to the supply; check loop current; poll all addresses</td></tr>
+          <tr><td class="sym">Intermittent communication, retries</td><td>Noise from VFDs or power cables; long cable (R × C too high); poor shield grounding</td><td>Look at the waveform with a HART-aware tester; reroute or shorten; ground shield at one end</td></tr>
+          <tr><td class="sym">Digital PV differs from DCS value</td><td>Range mismatch; device in fixed-current mode; DAC needs trim; input card calibration</td><td>Compare % range; exit loop test; trim the DAC with a reference meter</td></tr>
+          <tr><td class="sym">Analog reading noisy when HART active</td><td>Input card filtering too weak; HART on a non-HART-compatible card</td><td>Check card is HART compatible; add filtering</td></tr>
+          <tr><td class="sym">Device stuck at 4 mA</td><td>Polling address non-zero puts older devices into multidrop (fixed 4 mA)</td><td>Set polling address 0 for analog use (or enable loop current mode in HART 6+)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code</h2>
+      <ul class="keys">
+        <li><i style="background:#3E9B5C"></i>Electronics and modem</li>
+        <li><i style="background:#D23B3B"></i>+ conductor</li>
+        <li><i style="background:#1B1D1F"></i>− conductor</li>
+        <li><i style="background:#F2C230"></i>HART tone and active byte</li>
+        <li><i style="background:#F07C1B"></i>Communicator</li>
+        <li><i style="background:#B4235A"></i>Error or failed byte</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">The waveform is slowed down roughly 10× so the bits are visible. Noise, cable attenuation and retry behaviour are illustrative; frame contents follow the HART universal command layouts in simplified short-frame form.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const path3=pts=>pts.map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const cylZ=(cx,cy,r,z0,z1,n=24)=>{const c0=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,n),c1=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,n);return {sil:hull(c0.concat(c1)),top:c1};};
+const FY=0.15,F=pts=>pts.map(([x,z])=>[x,FY,z]);
+const rF=(x0,z0,x1,z1,attr)=>poly(F([[x0,z0],[x1,z0],[x1,z1],[x0,z1]]),attr);
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x,y,z);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="600" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const wire=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1.3}" stroke-linejoin="round" stroke-linecap="round"/>`;
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+// backplate panel
+s+=box(-72,72,-4,0,0,60,[C.steelL,C.steel,'#B9C1C9'])+rF(-70,2,70,58,`fill="#F2EFE6" ${ES}`);
+// PSU, resistor, terminals
+s+=part(6,box(40,62,0,7,38,54,['#E6E9EC','#AEB7C0','#C8D0D7'])+tYp(51,7.1,47,'24 VDC',3,'#1B1D1F')+tYp(58,7.1,40,'+',3,'#D23B3B')+tYp(44,7.1,40,'−',3,'#1B1D1F'));
+s+=part(5,box(40,62,0,7,16,28,['#5DB57A','#2E7A47','#3E9B5C'])+poly([[43,7.05,20],[59,7.05,20],[59,7.05,24],[43,7.05,24]],`fill="#F4F4F2" ${ES}`)+tYp(51,7.1,25.6,'AI card · 250 Ω',2.4,'#F4F4F2')+wire([[43,7.1,22],[46,7.1,22],[47,7.1,23.4],[48.5,7.1,20.6],[50,7.1,23.4],[51.5,7.1,20.6],[53,7.1,23.4],[54.5,7.1,20.6],[56,7.1,22],[59,7.1,22]],'#1B1D1F',0.8));
+s+=part(4,box(14,32,0,6,6,13,['#9AA4AE','#6E7882','#7E8893'])+tYp(18,6.1,14.5,'+',2.8,'#D23B3B')+tYp(24,6.1,14.5,'−',2.8,'#1B1D1F')+tYp(30,6.1,14.5,'T',2.6,'#F07C1B'));
+// panel wiring: PSU+ → terminal + ; terminal − → resistor → PSU −
+s+=part(3,wire(F([[58,38],[58,32],[18,32],[18,13]]),'#D23B3B',1.4)+wire(F([[24,13],[24,22],[40,22]]),'#1B1D1F',1.4)+wire(F([[62,22],[66,22],[66,36],[44,36],[44,38]]),'#1B1D1F',1.4));
+// field cable to transmitter
+s+=part(3,wire([[18,3,6],[18,14,0.5],[-34,14,0.5],[-40,14,10]],'#F2C230',3.4)+wire([[17.2,3,6],[17.2,13.2,0.5],[-34.8,13.2,0.5],[-40.8,13.2,10]],'#D23B3B',0.8)+wire([[24,3,6],[24,14.8,0.5],[-33.2,14.8,0.5],[-39.2,14.8,10]],'#1B1D1F',0.8));
+s+=`<g id="multi"></g>`;
+// transmitter (cover off) on bracket
+s+=part(1,box(-52,-46,0,10,18,22,['#9AA4AE','#6E7882','#7E8893'])+box(-58,-40,6,20,4,18,['#9AA4AE','#6E7882','#7E8893'])+poly(cylZ(-49,13,8,18,30,24).sil,`fill="#3E9B5C" ${ES}`)+poly(cylZ(-49,13,8,18,30,24).top,`fill="#2E7A47" ${ES}`)+poly(arc(a=>[-49+6.6*Math.cos(a),13+6.6*Math.sin(a),30.05],0,360,24),`fill="#1E5A33" ${ES}`));
+s+=part(2,poly([[-53,12,30.1],[-45,12,30.1],[-45,16,30.1],[-53,16,30.1]],`fill="#1B1D1F" ${ES}`)+poly([[-52,10,30.1],[-50,10,30.1],[-50,11.5,30.1],[-52,11.5,30.1]],`fill="#C9A227"`)+poly([[-48,10,30.1],[-46,10,30.1],[-46,11.5,30.1],[-48,11.5,30.1]],`fill="#C9A227"`));
+{const q=P(-49,16.4,30.1);s+=`<text x="${r1(q[0])}" y="${r1(q[1])}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="2.6" fill="#F2C230" font-weight="700">HART</text>`;}
+s+=`<g id="addr"></g>`;
+// communicator
+s+=part(7,box(-14,4,16,24,2,34,['#F49A4A','#B85A0F','#F07C1B'])+poly([[-12,24.05,20],[2,24.05,20],[2,24.05,31],[-12,24.05,31]],`fill="#C9D8B6" ${ES}`)+`<g id="cscr"></g>`);
+{let k='';for(let r=0;r<4;r++)for(let c=0;c<3;c++){const x=-11+c*4.5,z=16-r*3.2;k+=poly([[x,24.06,z],[x+3,24.06,z],[x+3,24.06,z+2.2],[x,24.06,z+2.2]],`fill="#2A2F35"`);}s+=part(7,k);}
+s+=`<g id="leads"></g><g id="tone"></g>`;
+const PARTS=[
+{n:1,name:'Smart transmitter',c:'#3E9B5C',side:'L',a:[-57,13,24],does:'Sets the 4–20 mA analog current and answers HART commands at the same time. Cover removed to show the electronics.',fails:'Left in fixed-current or multidrop mode, the analog no longer follows the process.',tip:'Check the device tag with command 13 before changing anything: make sure you are on the right instrument.',spec:'HART 7, 4–20 mA.'},
+{n:2,name:'HART modem',c:'#1B1D1F',side:'L',a:[-53,14,30],does:'Bell 202 FSK modem: sends ±0.5 mA tones and decodes master commands.',fails:'Rarely fails; most "no comm" problems are loop resistance or wiring.',tip:'A device that answers but shows stale data may have a stuck sensor, not a comm problem.',spec:'1 200 bit/s, 1 200/2 200 Hz.'},
+{n:3,name:'Loop cable',c:'#F2C230',side:'L',a:[-10,14,0.5],does:'Twisted pair carrying both the analog current and the HART tone.',fails:'Long runs filter the tone (R×C); unshielded runs pick up noise.',tip:'Keep R × C under 65 µs.',spec:'≈ 100 pF/m.'},
+{n:4,name:'Terminals and test points',c:'#9AA4AE',side:'R',a:[30,6,13],does:'Where you can clip on a communicator. The T terminal is a HART test point.',fails:'Clipping across the supply side gives no signal.',tip:'Clip across the device side of the resistor, or across the transmitter.',spec:'—'},
+{n:5,name:'Input card with 250 Ω',c:'#3E9B5C',side:'R',a:[62,4,22],does:'Measures the analog current. Its resistor also gives HART the impedance it needs.',fails:'50–100 Ω cards need an added HART resistor.',tip:'HART-enabled cards can also poll the device as the primary master.',spec:'250 Ω.'},
+{n:6,name:'24 VDC supply',c:'#C8D0D7',side:'R',a:[62,4,48],does:'Powers the loop. Looks like a short circuit to the HART tone.',fails:'Noisy switching supplies can corrupt HART.',tip:'Never clip a communicator across the supply alone.',spec:'—'},
+{n:7,name:'HART communicator',c:'#F07C1B',side:'R',a:[4,20,30],does:'Handheld secondary master: reads and writes device data, runs methods, loop tests and trims.',fails:'Out-of-date device descriptions (DDs) hide device-specific menus.',tip:'Update DD libraries; use an IS-rated communicator in hazardous areas.',spec:'Secondary master.'},
+{n:8,name:'Clip leads',c:'#D23B3B',side:'R',a:[-4,22,4],does:'Connect the communicator in parallel with the loop. Polarity does not matter for HART.',fails:'Poor clips cause intermittent communication.',tip:'You never break the loop to use HART.',spec:'—'},
+{n:9,name:'Multidrop devices',c:'#3E9B5C',side:'L',a:[-62,30,10],does:'Extra transmitters in parallel on the same pair, each with its own polling address.',fails:'Two devices with the same address answer at once and collide.',tip:'Each multidrop device draws a fixed 4 mA; only digital values are used.',spec:'Up to 15 (63 in HART 6+).'}
+];
+const colX={L:-98,R:102};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+20,-84);prev=o.y;});
+  const over=list.length?list[list.length-1].y-30:0;if(over>0)list.forEach(o=>o.y-=over);
+  if(list.length&&list[0].y<-84){const n=list.length;list.forEach((o,i)=>o.y=-84+i*(114/(n-1)));}
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" id="lead${o.p.n}" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}" data-bx="${bx}" data-by="${r1(by)}"/><circle class="dot" id="dot${o.p.n}" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=2;
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+function moveLead(n,pt){const ld=$('lead'+n),dt=$('dot'+n);if(!ld)return;const q=P(...pt),bx=+ld.dataset.bx,by=+ld.dataset.by,dx=q[0]-bx,dy=q[1]-by,L=Math.hypot(dx,dy)||1;
+  ld.setAttribute('x1',r1(bx+dx/L*8.5));ld.setAttribute('y1',r1(by+dy/L*8.5));ld.setAttribute('x2',r1(q[0]));ld.setAttribute('y2',r1(q[1]));dt.setAttribute('cx',r1(q[0]));dt.setAttribute('cy',r1(q[1]));}
+
+// ---------- HART model ----------
+const f2b=v=>{const b=new DataView(new ArrayBuffer(4));b.setFloat32(0,v);return [0,1,2,3].map(i=>b.getUint8(i));};
+const hx=b=>b.toString(16).toUpperCase().padStart(2,'0');
+function cfg(){return {pv:+$('pv').value,cmd:+$('cmd').value,R:+$('rl').value,cx:$('cx').value,len:+$('len').value,md:$('md').checked,noise:$('noise').checked,fix:$('fix').checked,rng:$('rng').checked};}
+function analog(c){const pvb=c.pv/10;let I=c.md?4:(c.fix?12:4+16*c.pv/100);return {I,pvb};}
+function link(c){
+  const Rhart=c.cx==='psu'?3:c.R;const C=c.len*100e-12,RC=c.R*C;
+  const att=1/Math.sqrt(1+Math.pow(2*Math.PI*2200*RC,2));
+  const mv=1.0*Rhart*att;const noise=c.noise?70:6;
+  let ok=true,why='';
+  if(mv<120){ok=false;why=mv<80?'too small':'marginal';}
+  return {mv,RC:RC*1e6,att,noise,ok,why};
+}
+function frames(c,addr){
+  const A=analog(c);const pa=0x80|addr;
+  const req=[0x02,pa,c.cmd,0x00];req.push(req.reduce((a,b)=>a^b,0));
+  let data=[],fields=[];
+  if(c.cmd===0){data=[254,0x26,0x0A,5,7,1,2,3,0x0C,0x00,0x21,0x4F];fields=['254 expansion','mfr 0x26','device type','min preambles 5','HART rev 7','device rev 1','sw rev 2','hw rev 3','flags','device ID ×3'];}
+  else if(c.cmd===1){data=[7,...f2b(A.pvb)];fields=['units 7 = bar','PV (float)'];}
+  else if(c.cmd===3){data=[...f2b(A.I),7,...f2b(A.pvb),32,...f2b(24.7)];fields=['loop current (float)','PV units 7 = bar','PV (float)','SV units 32 = °C','SV sensor temp (float)'];}
+  else{data=[0,0,0,c.fix?0x02:0x00,0,0];fields=['device-specific status ×3','extended status','operating mode','std status'];}
+  const st2=[0x00,(c.fix?0x08:0)|(c.md?0:0)];
+  const rsp=[0x06,pa,c.cmd,data.length+2,...st2,...data];rsp.push(rsp.reduce((a,b)=>a^b,0));
+  return {req,rsp,fields,A};
+}
+// bit stream for a byte list (with preamble)
+const bitsOf=bytes=>{const out=[];for(const b of bytes){out.push(0);let ones=0;for(let i=0;i<8;i++){const v=(b>>i)&1;out.push(v);ones+=v;}out.push(ones%2?0:1);out.push(1);}return out;};
+let tx=null,lastResult=null;
+const BPS=120;
+function startTx(){const c=cfg();const L=link(c);
+  const addrs=c.md?[1,2,3]:[0];const addr=c.md?2:0;
+  const F=frames(c,addr);
+  const pre=[0xFF,0xFF,0xFF,0xFF,0xFF];
+  const reqB=[...pre,...F.req],rspB=[...pre,...F.rsp];
+  // decide outcome
+  let fail=null,retries=0;
+  if(!L.ok)fail=L.mv<80?'nodev':'marginal';
+  let badByte=-1;
+  if(!fail&&c.noise){if(Math.random()<0.55){retries=1;badByte=pre.length+2+Math.floor(Math.random()*(F.rsp.length-2));}if(Math.random()<0.25){fail='noise';}}
+  if(!fail&&L.RC>65){if(Math.random()<0.5){retries+=1;badByte=pre.length+3+Math.floor(Math.random()*(F.rsp.length-3));}}
+  if(fail==='marginal'&&Math.random()<0.4){fail=null;retries=2;}
+  tx={t:0,c,L,F,reqB,rspB,reqBits:bitsOf(reqB),rspBits:fail==='nodev'||fail==='noise'&&false?[]:bitsOf(rspB),fail,retries,badByte,gap:24};
+  if(fail==='nodev')tx.rspBits=[];
+  {const seq=[];let c0=0;const add=(bits,who,a)=>{for(const b of bits){const cyc=b?1:1.833;seq.push({bit:b,who,a,cyc,c0});c0+=cyc;}};
+   add(tx.reqBits,'m',c.cx==='psu'?0.02:0.22);for(let k=0;k<tx.gap;k++)seq.push({bit:'',who:'g',a:0,cyc:0,c0});add(tx.rspBits,'s',c.cx==='psu'?0.01:0.5*L.att);tx.seq=seq;}
+  $('send').disabled=true;
+}
+function curBit(){if(!tx)return null;const n1=tx.reqBits.length,g=tx.gap,n2=tx.rspBits.length;const b=Math.floor(tx.t*BPS);
+  if(b<n1)return {who:'m',i:b,bit:tx.reqBits[b]};if(b<n1+g)return {who:'gap'};if(b<n1+g+n2)return {who:'s',i:b-n1-g,bit:tx.rspBits[b-n1-g]};return {who:'done'};}
+// waveform history samples
+let hist=[];let phase=0,last=performance.now(),T=0;
+function frame(ts){const dt=Math.min(0.05,(ts-last)/1000);last=ts;T+=dt;const c=cfg();const A=analog(c);const L=link(c);
+  let amp=0,f=0,who='idle';
+  if(tx){tx.t+=dt;const cb=curBit();if(cb&&cb.who==='done'){finish();}else if(cb&&(cb.who==='m'||cb.who==='s')){who=cb.who;f=cb.bit?1:1.833;amp=cb.who==='s'?0.5*(c.cx==='psu'?0.02:L.att):0.22;}}
+  const nz=c.noise?(Math.random()-0.5)*0.35+0.12*Math.sin(T*157):0;
+  const samp=[T,A.I+amp*Math.sin(phase)+nz,who];
+  hist.push(samp);while(hist.length&&hist[0][0]<T-0.25)hist.shift();
+  draw(c,A,L);requestAnimationFrame(frame);}
+function finish(){const t=tx;tx=null;$('send').disabled=false;lastResult=t;showResult(t);}
+// ---------- drawing ----------
+let uiT=0;
+function draw(c,A,L){
+  // wave chart: analytic FSK over a window of bits
+  const x0=48,x1=545,y0=14,y1=150,WB=12;const Imin=A.I-1.1,Imax=A.I+1.1;const Y=v=>y1-(v-Imin)/(Imax-Imin)*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let v=Math.ceil(Imin*2)/2;v<=Imax;v+=0.5)g+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="currentColor" opacity=".08"/><text x="${x0-4}" y="${Y(v)+3}" text-anchor="end">${v.toFixed(1)}</text>`;
+  g+=`<text x="4" y="${y0-4}" opacity=".7">mA</text>`;
+  let d='';const seq=tx?tx.seq:null;const pos=tx?tx.t*BPS:0;
+  for(let i=0;i<=700;i++){const xb=pos-WB+WB*i/700;let v=A.I;
+    if(seq&&xb>=0&&xb<seq.length){const k=Math.floor(xb),fr=xb-k,sgm=seq[k];if(sgm.a>0){const ph=2*Math.PI*(sgm.c0+sgm.cyc*fr);v+=sgm.a*Math.sin(ph);}}
+    if(c.noise)v+=0.16*Math.sin(i*0.37+T*40)+0.1*Math.sin(i*1.31+T*23)+0.08*Math.sin(i*2.9);
+    d+=(i?'L':'M')+(x0+(x1-x0)*i/700).toFixed(1)+','+Y(v).toFixed(1);}
+  g+=`<path d="${d}" fill="none" stroke="#3E86C9" stroke-width="1.4"/>`;
+  g+=`<line x1="${x0}" y1="${Y(A.I)}" x2="${x1}" y2="${Y(A.I)}" stroke="#E0A100" stroke-width="1.2" stroke-dasharray="5 4"/><text x="${x1}" y="${Y(A.I+0.9)}" text-anchor="end" fill="#B07D00">analog ${A.I.toFixed(2)} mA = average of the trace</text>`;
+  if(seq){for(let k=Math.ceil(pos-WB);k<pos;k++){if(k<0||k>=seq.length||seq[k].a===0)continue;const xx=x0+(x1-x0)*(k-(pos-WB))/WB;g+=`<line x1="${xx.toFixed(1)}" y1="${y1}" x2="${xx.toFixed(1)}" y2="${y1+3}" stroke="currentColor" opacity=".4"/><text x="${(xx+(x1-x0)/WB/2).toFixed(1)}" y="${y1+12}" text-anchor="middle" font-size="8" fill="${seq[k].who==='s'?'#2E7A47':'#B07D00'}">${seq[k].bit}</text>`;}}
+  const cb=curBit();let lab='idle: no HART traffic';if(cb&&cb.who==='m')lab=`master → device (${c.cx==='psu'?'tone shorted by supply':'voltage tone'}): 1 = 1 200 Hz, 0 = 2 200 Hz`;else if(cb&&cb.who==='s')lab=`device → master: ±0.5 mA tone${L.att<0.95?' (rounded by cable)':''}`;else if(cb&&cb.who==='gap')lab=tx&&tx.fail==='nodev'?'waiting for reply… (none)':'device processing…';
+  g+=`<text x="${x0}" y="${y1+26}" fill="${cb&&cb.who==='s'?'#2E7A47':'currentColor'}">${lab}</text><text x="${x1}" y="${y1+26}" text-anchor="end" opacity=".6">last 12 bits · ≈ 10× slower than real</text></g>`;
+  $('wave').innerHTML=g;
+  // tone ring near transmitter/communicator
+  let tn='';if(cb&&(cb.who==='m'||cb.who==='s')){const p=cb.who==='s'?P(-49,13,34):P(-5,24,36);for(let k=0;k<3;k++){const r=3+((T*6+k)%3)*2.2;tn+=`<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="${r.toFixed(1)}" fill="none" stroke="#F2C230" stroke-width=".9" opacity="${(1-((T*6+k)%3)/3).toFixed(2)}"/>`;}}
+  $('tone').innerHTML=tn;
+  if(T-uiT>0.1){uiT=T;ui(c,A,L);drawBytes();}
+}
+function drawLeads(c){
+  const pts=c.cx==='tx'?[[-52,10.7,30.2],[-47,10.7,30.2]]:c.cx==='res'?[[43,7.2,22],[59,7.2,22]]:[[58,7.2,40],[44,7.2,40]];
+  let g='';const top=[[-8,24,2],[-2,24,2]];
+  pts.forEach((p,i)=>{const a=P(...top[i]),b=P(...p);const mx=(a[0]+b[0])/2,my=Math.max(a[1],b[1])+10;g+=`<path d="M${r1(a[0])},${r1(a[1])} Q${r1(mx)},${r1(my)} ${r1(b[0])},${r1(b[1])}" fill="none" stroke="${i?'#1B1D1F':'#D23B3B'}" stroke-width="1"/><circle cx="${r1(b[0])}" cy="${r1(b[1])}" r="1.3" fill="${i?'#1B1D1F':'#D23B3B'}"/>`;});
+  $('leads').innerHTML=`<g class="part" data-p="8">${g}</g>`;moveLead(8,[(pts[0][0]+pts[1][0])/2,pts[0][1],pts[0][2]]);
+  // multidrop devices
+  let m='';if(c.md){for(let k=0;k<2;k++){const x=-66+k*14,y=34;m+=box(x-4,x+4,y-4,y+4,0,10,['#5DB57A','#2E7A47','#3E9B5C'])+wire([[x,y,0.3],[-34,14+k*0.6,0.5]],'#F2C230',1.6);const q=P(x,y+4,11);m+=`<text x="${r1(q[0])}" y="${r1(q[1])}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="3.6" fill="currentColor" font-weight="700">#${k===0?1:3}</text>`;}}
+  $('multi').innerHTML=`<g class="part" data-p="9" opacity="${c.md?1:0}">${m}</g>`;const c9=svg.querySelector('.callout[data-p="9"]');if(c9)c9.style.opacity=c.md?'':'.3';
+  const q=P(-49,13,38);$('addr').innerHTML=`<text x="${r1(q[0])}" y="${r1(q[1])}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="3.8" font-weight="700" fill="currentColor">${c.md?'#2':'addr 0'}</text>`;
+}
+function drawBytes(){
+  const t=tx||lastResult;if(!t){$('bytes').innerHTML='<span>Press Send to transmit a command.</span>';return;}
+  const cb=tx?curBit():null;const reqN=t.reqB.length,rspN=t.rspB.length;
+  const act=cb&&cb.who==='m'?['m',Math.floor(cb.i/11)]:cb&&cb.who==='s'?['s',Math.floor(cb.i/11)]:null;
+  const lab=(i,isR)=>{const pre=5;if(i<pre)return 'pre';const k=i-pre;const names=isR?['SD','addr','cmd','bc','st1','st2']:['SD','addr','cmd','bc'];const n=isR?rspN:reqN;if(k===n-pre-1)return 'chk';return names[k]||'data';};
+  let h='<span style="border:none">M→D</span>';t.reqB.forEach((b,i)=>{const on=act&&act[0]==='m'&&act[1]===i;h+=`<span class="${on?'on':''}">${hx(b)}<small>${lab(i,false)}</small></span>`;});
+  h+='<span style="border:none;flex-basis:100%;height:0;padding:0"></span><span style="border:none">D→M</span>';
+  if(t.fail==='nodev'){h+='<span class="bad">no reply</span>';}
+  else t.rspB.forEach((b,i)=>{const on=act&&act[0]==='s'&&act[1]===i;const bad=!tx&&t.badByte===i;h+=`<span class="${on?'on':bad?'bad':''}">${hx(b)}<small>${lab(i,true)}</small></span>`;});
+  $('bytes').innerHTML=h;
+}
+function showResult(t){
+  const c=t.c,A=t.F.A;let L=[];
+  if(t.fail==='nodev'||t.fail==='marginal'){L=['No device found','','Check loop resistance','and connection point.'];}
+  else if(t.fail==='noise'){L=['Communication error','(checksum / parity)','after 3 retries','','Check noise and shielding.'];}
+  else{const hdr=c.md?'PT-129  addr 2':'PT-129  addr 0';
+    if(c.cmd===0)L=[hdr,'Mfr 0x26  Type 0x0A','HART rev 7  Dev rev 1','Device ID 0C0021…','Preambles 5'];
+    else if(c.cmd===1)L=[hdr,'PV  '+A.pvb.toFixed(3)+' bar'];
+    else if(c.cmd===3)L=[hdr,'AO  '+A.I.toFixed(3)+' mA','PV  '+A.pvb.toFixed(3)+' bar','SV  24.70 °C (sensor)'];
+    else L=[hdr,'Status OK'+(c.fix?'':''),c.fix?'Loop current FIXED':'No device alarms',c.fix?'(command 40 active)':''];
+    if(t.retries)L.push('','('+t.retries+' retr'+(t.retries>1?'ies':'y')+' needed)');}
+  $('lcd').textContent=L.join('\n');
+  // small screen in drawing
+  const sc=L.slice(0,4).map((l,i)=>tYp(-11.5,24.1,29.6-i*2.6,l.slice(0,22),1.7,'#1C2614','start')).join('');$('cscr').innerHTML=sc;
+}
+function ui(c,A,L){
+  $('pvV').textContent=c.pv.toFixed(1)+' % ('+A.pvb.toFixed(2)+' bar)';
+  $('roI').textContent=A.I.toFixed(2)+' mA';
+  const dcsRange=c.rng?16:10;const fromA=(A.I-4)/16*dcsRange;$('roA').textContent=fromA.toFixed(2)+' bar';
+  $('roS').textContent=(c.cx==='psu'?3:L.mv).toFixed(0)+' mV p-p';
+  $('roT').textContent=tx?'sending…':lastResult?(lastResult.fail?'failed':(lastResult.retries?'OK after retry':'OK')):'—';
+  drawLeads(c);
+  const st=$('status');const notes=[];let cls='ok';
+  let msg=`Analog ${A.I.toFixed(2)} mA = ${fromA.toFixed(2)} bar at the DCS; digital PV = ${A.pvb.toFixed(2)} bar. HART reply at the communicator ≈ ${(c.cx==='psu'?3:L.mv).toFixed(0)} mV p-p (needs ≥ 120). R × C = ${L.RC.toFixed(0)} µs (limit 65).`;
+  if(c.cx==='psu'){cls='warn';notes.push('Clipped across the power supply only: the supply is almost a short circuit to the tone, so the communicator hears nothing. Move the clips to the transmitter or across the resistor.');}
+  else if(L.mv<80){cls='warn';notes.push(`With ${c.R} Ω the reply is only ${L.mv.toFixed(0)} mV p-p: too small to decode. Add a 250 Ω HART resistor in series (and recheck the voltage budget).`);}
+  else if(L.mv<120){cls='warn';notes.push(`${L.mv.toFixed(0)} mV p-p is below the 120 mV receive threshold: communication will be unreliable.`);}
+  if(L.RC>65){cls='warn';notes.push(`${c.len} m of cable gives R × C = ${L.RC.toFixed(0)} µs, over the 65 µs limit: the tone is rounded off (×${L.att.toFixed(2)}) and bit errors cause retries.`);}
+  if(c.noise){cls='warn';notes.push('Noise from a nearby VFD is added to the loop: watch the waveform. Expect checksum/parity errors and retries; reroute the cable and ground the shield at one end.');}
+  if(c.fix&&!c.md){cls='warn';notes.push(`Loop test left on: the analog output is fixed at 12.00 mA (${fromA.toFixed(2)} bar at the DCS) while the real PV is ${A.pvb.toFixed(2)} bar. Command 48 status shows it; exit loop test.`);}
+  if(c.rng&&!c.md){cls='warn';notes.push(`Range mismatch: the transmitter is ranged 0–10 bar but the DCS uses 0–16 bar, so the DCS shows ${fromA.toFixed(2)} bar vs digital ${A.pvb.toFixed(2)}. HART mismatch alarms catch this.`);}
+  if(c.md)notes.push('Multidrop: every device draws a fixed 4 mA, so the analog value means nothing; the communicator polls address 2 for the value.');
+  if(Math.abs(fromA-A.pvb)<0.01&&!c.md&&!notes.length)notes.push('Analog and digital agree.');
+  st.className='status '+cls;st.textContent=msg+' '+notes.join(' ');reSel();
+}
+$('send').addEventListener('click',()=>{if(!tx)startTx();});
+['pv','cmd','rl','cx','len','md','noise','fix','rng'].forEach(id=>$(id).addEventListener('change',()=>{uiT=-1;}));
+$('lcd').textContent='HART communicator\nPress Send to poll the device.';
+requestAnimationFrame(frame);
+select(2,false);
+})();
+</script>
+</body>
+</html>

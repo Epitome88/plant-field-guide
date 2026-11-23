@@ -1,0 +1,175 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Millwright skills · Page 53</div>
+    <h1>Dust Collection: Pulse-Jet Baghouse, Fan and Hoods</h1>
+    <p class="lede">A dust collector only works if enough air is moving at every hood. As the bags load with dust, the pressure drop rises, the fan slides back on its curve and airflow falls, until dust escapes at the hoods. Pulse cleaning knocks the cake off and keeps the system in balance. This page cuts open a baghouse, hopper and airlock, and models the fan, ductwork and cleaning cycle. Each job hides one of six faults: read the differential pressure gauge, listen to the pulses and look inside.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#dp">Reading dP</a><a href="#clean">Pulse cleaning</a><a href="#hoods">Hoods and ducts</a><a href="#fire">Combustible dust</a><a href="#trouble">Fault table</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Baghouse drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-70 -62 146 112" role="img" aria-label="Isometric view of a pulse-jet baghouse cut open: dirty-air inlet from the hoods and duct, filter bags on wire cages hanging from the tubesheet with dust cake, blowpipes and diaphragm valves on the compressed-air header, clean-air plenum, hopper with dust level and rotary airlock, differential pressure gauge, exhaust fan with belt drive and motor, and the stack with a broken-bag detector."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New job</button>
+          <span class="note">Cleaning</span>
+          <div class="seg" role="group" aria-label="Cleaning mode"><button type="button" data-cm="dem" aria-pressed="true">On demand (dP)</button><button type="button" data-cm="time" aria-pressed="false">Timed, continuous</button><button type="button" data-cm="off" aria-pressed="false">Off</button></div>
+        </div>
+        <div class="cfg">
+          <label for="ld">Dust load</label><input type="range" id="ld" min="0" max="100" step="5" value="50"><output id="ldO">50 %</output>
+          <label for="dm">Damper</label><input type="range" id="dm" min="30" max="100" step="5" value="100"><output id="dmO">100 %</output>
+        </div>
+        <div class="cfg">
+          <span class="note">Checks:</span>
+          <button class="btn" type="button" data-ck="dp">Read the dP gauge and trend</button>
+          <button class="btn" type="button" data-ck="air">Pulse header pressure</button>
+          <button class="btn" type="button" data-ck="lis">Listen to the pulse sequence</button>
+          <button class="btn" type="button" data-ck="hop">Check hopper and airlock</button>
+          <button class="btn" type="button" data-ck="clean">Look at the clean side of the tubesheet</button>
+          <button class="btn" type="button" data-ck="bag">Pull a bag and look at the cake</button>
+          <button class="btn" type="button" data-ck="fan">Fan speed and belts</button>
+        </div>
+        <div class="cfg">
+          <label for="dg">Diagnosis</label>
+          <select id="dg"><option value="">— choose —</option><option value="D1">Broken bag</option><option value="D2">Diaphragm valve failed (one row not cleaned)</option><option value="D3">Pulse air pressure too low</option><option value="D4">Hopper plugged (airlock stopped)</option><option value="D5">Bags blinded by moisture</option><option value="D6">Fan belts slipping</option><option value="X">Replace all the bags</option></select>
+          <button class="btn" type="button" id="bFix">Fix it</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Bag dP</span><b id="roD">—</b></div>
+          <div class="ro"><span>Airflow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Stack detector</span><b id="roE">—</b></div>
+          <div class="ro"><span>Job</span><b id="roJ">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Fan curve and system curve with the operating point and the airflow needed at the hoods, the dP and stack-detector trend over the last minute, and the log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ul class="tight">
+        <li>The fan pulls dusty air from the hoods through ducts into the dirty side of the baghouse.</li>
+        <li>Air passes through the felt bags from outside to inside. Dust builds a cake on the outside of each bag; the cake itself does much of the filtering.</li>
+        <li>Clean air rises through the bag tops and the tubesheet into the clean plenum, then to the fan and stack.</li>
+        <li>Pulses of compressed air down each row of bags flex them and knock the cake into the hopper. The rotary airlock lets dust out without letting air in.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="dp">
+      <h2>Reading dP</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Bag dP (in WC)</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td>Under 2</td><td>Low: new bags, a broken bag, a bypass, or low airflow</td></tr>
+          <tr><td>3–5</td><td>Normal operating band for most felt bags</td></tr>
+          <tr><td>Over 6 and rising</td><td>Cleaning not working, bags blinding, or hopper backing up</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">A sudden drop in dP with a jump on the stack detector usually means a broken bag. A slow climb that cleaning can't bring back means blinding.</p>
+    </section>
+
+    <section class="card stack" id="clean">
+      <h2>Pulse cleaning</h2>
+      <ul class="tight">
+        <li>A timer board fires each row's diaphragm valve in turn for about 0.1 s.</li>
+        <li>On demand: start cleaning above a high dP setpoint, stop below a low one. Less compressed air, longer bag life.</li>
+        <li>Pulse air needs about 90 psi. Low pressure gives weak pulses that don't clear the cake.</li>
+        <li>Each pulse should be a sharp "crack". A row that stays quiet has a failed diaphragm, solenoid or wiring.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="hoods">
+      <h2>Hoods and ducts</h2>
+      <ul class="tight">
+        <li>Hoods need enough airflow to capture dust at the source (capture velocity).</li>
+        <li>Ducts need enough velocity to keep dust airborne: often 3,500–4,500 fpm. Too slow and dust settles and plugs the duct.</li>
+        <li>Adding hoods or closing dampers changes the balance for every other branch.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="fire">
+      <h2>Combustible dust</h2>
+      <ul class="tight">
+        <li>Many dusts (wood, grain, sugar, plastics, metals) can explode when suspended in air with an ignition source.</li>
+        <li>Collectors handling them need explosion venting or suppression, isolation valves in the ducts, and spark detection where sparks are possible.</li>
+        <li>Keep dust from building up on beams and ledges around the plant: a small explosion can lift it and cause a much larger one.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>NFPA 652 / 654 / 664</td><td>Combustible dust, general and wood</td></tr>
+          <tr><td>NFPA 68 / 69</td><td>Explosion venting and prevention</td></tr>
+          <tr><td>ACGIH Industrial Ventilation manual</td><td>Hood and duct design</td></tr>
+          <tr><td>OSHA 1910.94 / 1910.1000</td><td>Ventilation and exposure limits</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>The six faults in this exercise</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Fault</th><th>dP</th><th>Other signs</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Broken bag</td><td>Drops</td><td>Stack detector high; dust streak on the clean side of the tubesheet</td></tr>
+          <tr><td class="sym">Failed diaphragm valve</td><td>Climbs slowly</td><td>One row silent in the pulse sequence</td></tr>
+          <tr><td class="sym">Low pulse air</td><td>High, cleaning runs constantly</td><td>Header gauge well under 90 psi; weak pulses</td></tr>
+          <tr><td class="sym">Hopper plugged</td><td>Climbs</td><td>Airlock stopped; dust level up into the bags</td></tr>
+          <tr><td class="sym">Bags blinded</td><td>High even after cleaning</td><td>Cake is damp and pasty; won't release</td></tr>
+          <tr><td class="sym">Fan belts slipping</td><td>Low</td><td>Low airflow, fan under speed, belts glazed</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Baghouses are confined spaces with moving equipment and stored pneumatic energy, and the dust may be combustible or toxic. Lock out the fan, airlock and pulse air (and bleed the header) before entry or bag changes, follow confined space entry rules (page 54), and wear respiratory protection suited to the dust.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#B89A6A"></i>Dust cake / dirty air</li>
+        <li><i style="background:#DCEBF7"></i>Clean air</li>
+        <li><i style="background:#E2C25A"></i>Pulse firing</li>
+        <li><i style="background:#C8362A"></i>Fault</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="70" viewBox="0 0 200 70" aria-label="Filter symbol">
+          <g stroke="currentColor" stroke-width="1.6" fill="none"><path d="M100 8 L130 35 L100 62 L70 35 Z"/><line x1="100" y1="8" x2="100" y2="62" stroke-dasharray="4 3"/><line x1="0" y1="35" x2="70" y2="35"/><line x1="130" y1="35" x2="200" y2="35"/></g>
+        </svg>
+        <p>ISO filter symbol (a diamond with a dashed line), used for dust collectors on P&amp;IDs, usually with a PDI tag for the dP gauge.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A simplified model of a 4,800 cfm, 36-bag collector. Values are illustrative.</p>
+</div>

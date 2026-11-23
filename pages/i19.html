@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DP Level Measurement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Level · Page 19</div>
+    <h1>DP Level Measurement</h1>
+    <p class="lede">A differential pressure transmitter measuring level on a tank cut in half, with its impulse lines and reference leg in view. Liquid head pushes on the high side; the low side cancels the tank pressure. Change level, product, tank type and transmitter height, and see how the range has to be set, and what happens when legs fill, drain or get vented.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#head">Hydrostatics</a><a href="#legs">Open, dry and wet leg</a><a href="#range">Range calculation</a><a href="#elev">Elevation and suppression</a><a href="#other">Other DP methods</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#cal">Calibration</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-100 -106 214 182" role="img" aria-label="Isometric half-section of a tank with a DP level transmitter, impulse line and reference leg, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Tank and leg type">
+          <button type="button" data-cfg="open" aria-pressed="false">Open tank</button>
+          <button type="button" data-cfg="dry" aria-pressed="true">Closed, dry leg</button>
+          <button type="button" data-cfg="wet" aria-pressed="false">Closed, wet leg</button>
+        </div>
+        <label for="lv">Tank level from bottom (lower tap at 0.5 m, upper tap at 6.0 m)</label>
+        <div class="ctl-row"><input id="lv" type="range" min="0" max="6.3" step="0.01" value="3.0"><b class="result" id="lvV">—</b></div>
+        <label for="pv">Tank pressure (vapor space)</label>
+        <div class="ctl-row"><input id="pv" type="range" min="0" max="200" step="1" value="50"><b class="result" id="pvV">—</b></div>
+        <label for="ht">Transmitter below the lower tap</label>
+        <div class="ctl-row"><input id="ht" type="range" min="0" max="2" step="0.05" value="1.0"><b class="result" id="htV">—</b></div>
+        <div class="cfg">
+          <label for="sg">Product <select id="sg">
+            <option value="1.0" selected>Water (SG 1.00)</option>
+            <option value="0.85">Diesel (SG 0.85)</option>
+            <option value="1.2">Brine (SG 1.20)</option>
+            <option value="1.84">Sulfuric acid 98 % (SG 1.84)</option>
+          </select></label>
+          <label for="rng"><input id="rng" type="checkbox" checked> Ranged for this product's SG</label>
+        </div>
+        <div class="cfg">
+          <label for="cond"><input id="cond" type="checkbox"> Condensate in dry leg (1.5 m)</label>
+          <label for="drain"><input id="drain" type="checkbox"> Wet leg partly drained (1.5 m)</label>
+          <label for="vent"><input id="vent" type="checkbox"> LP side vented on a closed tank</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Differential pressure</span><b id="roDP">—</b></div>
+          <div class="ro"><span>Calibrated range</span><b id="roR">—</b></div>
+          <div class="ro"><span>Output</span><b id="roM">—</b></div>
+          <div class="ro"><span>Indicated level</span><b id="roL">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Differential pressure against level: actual line and calibrated line"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 8 of 12</div>
+          <h2 id="dName">Reference leg</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Liquid makes head.</b> The weight of liquid above the lower tap <button class="ref" data-p="5" type="button">5</button> pushes on the high side <button class="ref" data-p="2" type="button">2</button> through the impulse line <button class="ref" data-p="7" type="button">7</button>.</p></li>
+        <li><p><b>The low side cancels tank pressure.</b> On a closed tank, the low side <button class="ref" data-p="3" type="button">3</button> is piped to the vapor space through the upper tap <button class="ref" data-p="6" type="button">6</button> and reference leg <button class="ref" data-p="8" type="button">8</button>, so the vapor pressure appears on both sides and drops out.</p></li>
+        <li><p><b>The transmitter measures the difference.</b> DP = head of liquid + head of the line below the tap − head of any liquid in the reference leg.</p></li>
+        <li><p><b>Ranging turns DP into level.</b> The 4 mA and 20 mA points (LRV and URV) are set to the DP at empty and full, which includes those fixed line heads. That is zero elevation or suppression.</p></li>
+        <li><p><b>Density is part of the answer.</b> DP measures head, so level is only right when the product SG matches the SG used to range it.</p></li>
+      </ol>
+      <p class="note">DP level is simple, robust and well understood, and it works in foam, vapors and agitation. Its weak points are density changes and the impulse lines themselves.</p>
+    </section>
+
+    <section class="card stack" id="head">
+      <h2>Hydrostatics</h2>
+      <div class="eq">P = ρ · g · h = SG · γ<sub>w</sub> · h<br>
+      γ<sub>w</sub> = 9.807 kPa per m of water (at 4 °C)<br>
+      1 m H₂O = 9.807 kPa = 39.37 inH₂O = 1.422 psi</div>
+      <ul class="tight">
+        <li>Head depends only on vertical height and density, not on tank shape or pipe size.</li>
+        <li>Transmitters are often ranged in inH₂O or mmH₂O. Check whether the reference is 4 °C, 20 °C or 60 °F water (≈ 0.2 % difference).</li>
+        <li>Level = DP / (SG · γ<sub>w</sub>), measured from the lower tap. Anything below the tap is not measured.</li>
+        <li>Temperature changes SG: hot water at 90 °C has SG ≈ 0.965, so a tank ranged cold reads about 3.5 % low when hot.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="legs">
+      <h2>Open tank, dry leg and wet leg</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Setup</th><th>Low side</th><th>DP at the transmitter</th><th>Use when</th><th>Watch for</th></tr></thead>
+        <tbody>
+          <tr><td>Open (vented) tank</td><td>Open to atmosphere</td><td class="m">SG·γ·(L + h)</td><td>Tank at atmospheric pressure</td><td>Blocked or wet vent; a gauge transmitter or level transmitter alone would also work</td></tr>
+          <tr><td>Closed, dry leg</td><td>Piped to the vapor space, line kept empty</td><td class="m">SG·γ·(L + h)</td><td>Non-condensing vapor</td><td>Condensate collecting in the leg: reads low. Slope the leg and drain it, or use a condensate pot</td></tr>
+          <tr><td>Closed, wet leg</td><td>Leg kept full of a fill liquid</td><td class="m">SG·γ·(L + h) − SG<sub>f</sub>·γ·(H + h)</td><td>Condensing vapors, steam drums, or where a dry leg will not stay dry</td><td>Leg losing fill (leak, evaporation): reads high. DP is negative at low level, and the transmitter is reverse-acting in effect</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">L = level above lower tap, h = transmitter below lower tap, H = distance between taps, SG<sub>f</sub> = reference fill SG. Gas weight in a dry leg is ignored.</p>
+    </section>
+
+    <section class="card stack" id="range">
+      <h2>Range calculation (live)</h2>
+      <div class="eq" id="calc">—</div>
+      <p class="note">This updates with the simulation settings. Span = SG · γ<sub>w</sub> · 5.0 m (lower tap to 5.0 m above it). The fixed heads move both LRV and URV equally and do not change the span.</p>
+    </section>
+
+    <section class="card stack" id="elev">
+      <h2>Zero elevation and suppression</h2>
+      <ul class="tight">
+        <li><b>Zero suppression:</b> LRV is positive. Usually because the transmitter is below the lower tap and the impulse line adds head even at empty. Example (water, transmitter 1 m below the tap, 5 m span): 9.8 to 58.8 kPa.</li>
+        <li><b>Zero elevation:</b> LRV is negative. Usually from a wet leg, which pushes harder on the low side than the empty tank does on the high side. Example (water in the tank and in the leg, taps 5.5 m apart, transmitter 1 m below): −53.9 to −4.9 kPa.</li>
+        <li>Most smart transmitters accept negative LRVs directly; older analog ones needed elevation or suppression kits.</li>
+        <li>Wet leg on the "wrong" side? Some installs swap the legs (wet leg on the high side) to get positive DP. Then the transmitter range is reversed (LRV &gt; URV).</li>
+        <li>Move the "Transmitter below the lower tap" slider and watch the LRV and URV shift together.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="other">
+      <h2>Other DP level methods</h2>
+      <ul class="tight">
+        <li><b>Diaphragm seals and capillaries:</b> replace impulse lines and legs for dirty, corrosive, hot or freezing service. The capillary fill acts like a permanent wet leg (see page 04).</li>
+        <li><b>Electronic remote sensors (two sensors):</b> two pressure sensors linked by a cable; DP is calculated. No capillary temperature errors; best on tall tanks with low static pressure.</li>
+        <li><b>Bubbler (dip tube):</b> air or nitrogen bubbles slowly out of a tube near the bottom; the purge pressure equals the head. Good for slurries and sumps.</li>
+        <li><b>Density and interface:</b> two transmitters at known vertical spacing give density; DP across a fixed span inside an interface zone gives interface position.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Accuracy</td><td class="m">±0.04–0.1 % of span (transmitter)</td></tr>
+          <tr><td>System accuracy</td><td class="m">usually set by SG uncertainty and leg conditions</td></tr>
+          <tr><td>Range limits</td><td class="m">e.g. 0–25 kPa up to 0–2 MPa per sensor range</td></tr>
+          <tr><td>Static pressure</td><td class="m">to ≈ 14–40 MPa</td></tr>
+          <tr><td>Turndown</td><td class="m">up to 100:1 or more</td></tr>
+          <tr><td>Output</td><td class="m">4–20 mA HART, fieldbus</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Liquid service:</b> mount the transmitter below the lower tap so the impulse line stays full of liquid and any gas rises back into the tank. Slope lines continuously (≈ 1:12 or more), with no high points that trap gas.</li>
+        <li><b>Dry legs:</b> slope down toward the transmitter with a drain, or up to a condensate pot that drains back to the tank. Insulate or heat-trace where condensation is likely.</li>
+        <li><b>Wet legs:</b> provide a fill tee or seal pot at the top so the leg can be topped up to a known height. Use a fill fluid that does not evaporate, freeze or mix with the process.</li>
+        <li><b>Both legs at the same temperature:</b> route them together; a sunny side or heat-traced single leg changes fill SG.</li>
+        <li><b>Manifold:</b> a 3- or 5-valve manifold for isolation, equalizing and venting.</li>
+        <li><b>Lower tap position:</b> above any sediment level, but low enough for the measured range. Do not put it in the outlet nozzle where flow causes dynamic pressure.</li>
+      </ul>
+      <p class="warnbox">Impulse lines and legs are at tank pressure and may contain hot, toxic or corrosive process. Follow the site isolation and vent procedure, open the equalizing valve before isolating, and never open a leg drain on a pressurized tank without checking where it discharges.</p>
+    </section>
+
+    <section class="card stack full" id="cal">
+      <h2>Calibration and commissioning</h2>
+      <ol class="tight">
+        <li>Calculate LRV and URV from the actual tap elevations, transmitter elevation, product SG and fill SG. Measure elevations; drawings are often wrong.</li>
+        <li>Bench or in-place: apply LRV and URV pressures with a calibrator, check 0, 25, 50, 75 and 100 % (as found / as left).</li>
+        <li>On a wet leg, fill the leg completely to the fill tee before checking zero. A half-filled leg gives a false zero.</li>
+        <li>In place with the tank in service: equalize, check zero at DP = 0 (should read the output for DP = 0, not 4 mA unless LRV = 0).</li>
+        <li>Compare with a manual dip or sight glass at a stable level and record SG used.</li>
+      </ol>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reads low, worse over time (dry leg)</td><td>Condensate filling the dry leg</td><td>Drain the leg; check slope, pot and tracing</td></tr>
+          <tr><td class="sym">Reads high, drifting up (wet leg)</td><td>Wet leg losing fill (leak, evaporation)</td><td>Refill to the fill tee; look for leaks at fittings and manifold</td></tr>
+          <tr><td class="sym">Reading moves with tank pressure</td><td>LP side open to atmosphere or isolated; reference leg blocked</td><td>Check manifold valve positions and the upper root valve</td></tr>
+          <tr><td class="sym">Constant percentage error</td><td>Product SG different from ranging SG; temperature change</td><td>Sample SG; re-range or use density compensation</td></tr>
+          <tr><td class="sym">Stuck at 0 % with liquid in tank</td><td>Level below lower tap; plugged HP tap; equalizer open</td><td>Close the equalizing valve; rod out or blow down the tap</td></tr>
+          <tr><td class="sym">Noisy reading</td><td>Agitation, tap near inlet or outlet, gas in liquid lines</td><td>Move taps; vent the HP line; increase damping</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Tank, valves, transmitter body</li>
+        <li><i style="background:#3E86C9"></i>Process liquid</li>
+        <li><i style="background:#E3B04B"></i>Wet leg fill</li>
+        <li><i style="background:#D9E4EE"></i>Vapor / gas</li>
+        <li><i style="background:#F07C1B"></i>Sensing module</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+      </ul>
+      <div class="pid">
+        <svg width="170" height="96" viewBox="0 0 170 96" aria-label="DP level transmitter LT 119 with high and low connections">
+          <rect x="8" y="6" width="54" height="84" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M12,44 H58" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2"/>
+          <path d="M62,80 H96 V66" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M62,14 H124 V44" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="110" cy="62" r="18" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="110" y="60" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">LT</text>
+          <text x="110" y="72" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">119</text>
+          <text x="90" y="91" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">H</text>
+          <text x="128" y="40" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">L</text>
+        </svg>
+        <p>Tagged <b>LT</b> (a DP cell measuring level). P&amp;IDs often mark the H and L connections and show the wet leg with its fill tee.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic DP level installation. Head values use γ<sub>w</sub> = 9.807 kPa/m; gas weight in a dry leg is ignored; the 1.5 m condensate and drained-leg faults are illustrative.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const U=12,TR=26,TT=78,ZL=6,ZU=72,Hm=5.5,GW=9.80665,SGF=1.0,SPAN=5.0;
+const XV=TR+11,XH=TR+16,XL=TR+28;
+const cyl=(cx,cy,r,z0,z1,n=24)=>{const c0=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,n),c1=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,n);return {sil:hull(c0.concat(c1)),top:c1};};
+const path3=pts=>pts.map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const pipe=(pts,col)=>`<path d="${path3(pts)}" fill="none" stroke="#3B4248" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+const GAS='#D9E4EE',FILL='#E3B04B',PROC='#3E86C9';
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FA7DA"/><stop offset="1" stop-color="#3E86C9"/></linearGradient></defs>`;
+// skirt and tank back half
+{const half=(z,r=TR+3)=>arc(a=>[r*Math.cos(a),r*Math.sin(a),z],180,360,36);
+ s+=part(9,poly(hull(half(-24,TR).concat(half(0,TR))),`fill="${C.steelD}" ${ES}`));
+ s+=part(9,poly(hull(half(-3).concat(half(TT+3))),`fill="${C.steel}" ${ES}`)+poly(half(TT+3),`fill="${C.steelL}" ${ES}`));
+ s+=part(9,poly([[-TR,0,0],[TR,0,0],[TR,0,TT],[-TR,0,TT]],`fill="#4B545D"`));
+ const a=P(0,-TR,0),b=P(0,-TR,TT);s+=`<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="#5E6873" stroke-width="1"/>`;}
+s+=`<g id="liq"></g>`;
+s+=part(9,cut([[-TR-3,0,-3],[-TR,0,-3],[-TR,0,TT+3],[-TR-3,0,TT+3]])+cut([[TR,0,-3],[TR+3,0,-3],[TR+3,0,TT+3],[TR,0,TT+3]])+cut([[-TR,0,-3],[TR,0,-3],[TR,0,0],[-TR,0,0]])+cut([[-TR,0,TT],[TR,0,TT],[TR,0,TT+3],[-TR,0,TT+3]]));
+s+=`<g id="ext"></g><g id="dims"></g>`;
+
+const PARTS=[
+{n:1,name:'Transmitter electronics',c:'#3E9B5C',side:'R',a:[TR+22,5,0],does:'Converts the measured DP into a 4–20 mA level signal using the LRV and URV you set.',fails:'Wrong LRV/URV for the real elevations or SG is the most common DP level error.',tip:'Write the calculation (elevations, SGs, LRV, URV) on the data sheet and in the transmitter tag description so the next tech can check it.',spec:'4–20 mA HART; ±0.04–0.1 % of span.'},
+{n:2,name:'High-pressure (H) side',c:'#F07C1B',side:'R',a:[XH,0,0],does:'Sees tank pressure plus the head of liquid above the lower tap, plus the head in the impulse line down to the transmitter.',fails:'Gas trapped in the H line changes the head; a plugged tap freezes the reading.',tip:'Vent the H side at the manifold until only liquid comes out.',spec:'Process isolating diaphragm, oil filled to the sensor.'},
+{n:3,name:'Low-pressure (L) side',c:'#F07C1B',side:'R',a:[XL,0,0],does:'Sees the vapor-space pressure (closed tank) or atmosphere (open tank), plus the head of any liquid in the reference leg.',fails:'Left vented on a closed tank, the reading rises and falls with tank pressure.',tip:'On an open tank, protect the L port vent from rain and insects; a wet or plugged vent shifts zero.',spec:'Same sensor module as H side.'},
+{n:4,name:'3-valve manifold',c:'#A3ADB7',side:'R',a:[TR+22,4,0],does:'Isolates the transmitter and equalizes the H and L sides for zero checks.',fails:'A leaking equalizing valve bypasses DP and reads low; wrong valve sequence can shock the sensor or drain a wet leg.',tip:'Isolate: open equalizer first, then close H and L block valves. Return to service: open H, close equalizer, open L.',spec:'3- or 5-valve, rated for tank pressure.'},
+{n:5,name:'Lower tap and root valve',c:'#A3ADB7',side:'R',a:[XV,0,ZL],does:'Connects the H side to the liquid. The level zero (LRV) is set here.',fails:'Sediment plugs it; a tap in a flowing outlet adds velocity effects.',tip:'Nothing below the lower tap is measured. Know the tank volume under it.',spec:'Here 0.5 m above the tank bottom.'},
+{n:6,name:'Upper tap and root valve',c:'#A3ADB7',side:'R',a:[XV,0,ZU],does:'Connects the L side to the vapor space on a closed tank.',fails:'Liquid reaching this tap (overfill) floods a dry leg.',tip:'Must be above the highest level you will ever measure.',spec:'Here 6.0 m above the bottom; H = 5.5 m between taps.'},
+{n:7,name:'Impulse line (H side)',c:PROC,side:'R',a:[XH,0,0],does:'Carries liquid head to the H side. Its vertical drop adds to DP at all levels (zero suppression).',fails:'Gas pockets, freezing, plugging.',tip:'Slope continuously down to the transmitter; heat-trace where it can freeze.',spec:'½ in tubing typical.'},
+{n:8,name:'Reference leg (L side)',c:FILL,side:'R',a:[XL,0,40],does:'Carries vapor-space pressure to the L side. Dry: kept empty. Wet: kept full of a known fill liquid.',fails:'Dry leg fills with condensate (reads low); wet leg loses fill (reads high).',tip:'If a dry leg will not stay dry, make it a wet leg on purpose and range for it.',spec:'Wet fill: water, glycol mix or a compatible oil; SG known.'},
+{n:9,name:'Tank',c:'#A3ADB7',side:'L',a:[-TR-1.5,0,28],does:'Holds the product. Its shape does not matter to DP; only vertical height does.',fails:'Tank pressure changes cancel only if the L side is connected correctly.',tip:'For volume, apply a strapping table to the level; DP itself gives level (or mass, with SG).',spec:'Here 6.5 m tall.'},
+{n:10,name:'Liquid',c:PROC,side:'L',a:[-15,0,15],does:'Creates head pressure: SG × 9.807 kPa per metre.',fails:'SG changes with product and temperature, and DP level changes with it.',tip:'DP × area / g is mass. That is why DP level is popular for inventory by weight.',spec:'Pick the product to change SG.'},
+{n:11,name:'Vapor space',c:GAS,side:'L',a:[-15,0,65],does:'Gas above the liquid, at tank pressure. On a closed tank, this pressure acts on both H and L sides.',fails:'Condensing vapors fill dry legs.',tip:'Know whether the vapor condenses before choosing dry or wet leg.',spec:'0–200 kPa here.'},
+{n:12,name:'Fill tee / vent',c:FILL,side:'R',a:[XL,0,ZU+2],does:'On a wet leg, the top tee or seal pot where the leg is filled to a fixed height. On an open tank, the L side vent.',fails:'Fill tee left low, or leg not refilled after maintenance.',tip:'After any manifold work on a wet leg, refill at the tee before trusting the zero.',spec:'Fill to the same height every time; that height is in your LRV.'}
+];
+const zt0=ZL-1*U-6;
+const dyn={1:[TR+22,5,zt0-12],2:[XH-1,-5,zt0-3.5],3:[XL+1,-5,zt0-3.5],4:[TR+31,0,zt0+1.5],7:[XH,0,(ZL+zt0)/2]};
+PARTS.forEach(p=>{if(dyn[p.n])p.a=dyn[p.n];});
+const colX={L:-88,R:100};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+18,-98);prev=o.y;});
+  const over=list.length?list[list.length-1].y-67:0;if(over>0)list.forEach(o=>o.y-=over);if(list.length&&list[0].y<-98){const n=list.length;list.forEach((o,i)=>o.y=n>1?-98+i*(165/(n-1)):-98);}
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" id="lead${o.p.n}" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}" data-bx="${bx}" data-by="${r1(by)}"/><circle class="dot" id="dot${o.p.n}" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=8;
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+function moveLead(n,pt){const ld=$('lead'+n),dt=$('dot'+n);if(!ld)return;const q=P(...pt),bx=+ld.dataset.bx,by=+ld.dataset.by,dx=q[0]-bx,dy=q[1]-by,L=Math.hypot(dx,dy)||1;
+  ld.setAttribute('x1',r1(bx+dx/L*8.5));ld.setAttribute('y1',r1(by+dy/L*8.5));ld.setAttribute('x2',r1(q[0]));ld.setAttribute('y2',r1(q[1]));dt.setAttribute('cx',r1(q[0]));dt.setAttribute('cy',r1(q[1]));}
+
+let cfg='dry';
+function model(o){
+  o=o||{};
+  const lv=o.lv??+$('lv').value,sg=+$('sg').value,h=+$('ht').value,closed=cfg!=='open';
+  const pv=closed?+$('pv').value:0,rng=$('rng').checked,cond=cfg==='dry'&&$('cond').checked,drain=cfg==='wet'&&$('drain').checked,vent=closed&&$('vent').checked;
+  const L=Math.max(0,lv-0.5);
+  const HP=pv+sg*GW*(L+h);
+  let LP=0;
+  if(vent)LP=0;
+  else if(cfg==='dry')LP=pv+(cond?1.0*GW*1.5:0);
+  else if(cfg==='wet')LP=pv+SGF*GW*((Hm+h)-(drain?1.5:0));
+  const DP=HP-LP;
+  const sgr=rng?sg:1.0;
+  const LRV=sgr*GW*h-(cfg==='wet'?SGF*GW*(Hm+h):0),URV=LRV+sgr*GW*SPAN;
+  const pct=(DP-LRV)/(URV-LRV);const mAraw=4+16*pct;const mA=Math.max(3.8,Math.min(20.5,mAraw));
+  const Lind=0.5+SPAN*(mA-4)/16;
+  return {lv,sg,h,closed,pv,rng,cond,drain,vent,L,HP,LP,DP,sgr,LRV,URV,pct,mA,mAraw,Lind};
+}
+function draw(m){
+  const zl=m.lv*U,zt=ZL-m.h*U-6,half=z=>arc(a=>[TR*Math.cos(a),TR*Math.sin(a),z],180,360,36);
+  let g='';
+  if(m.closed&&m.pv>0)g+=`<g class="part" data-p="11">${poly([[-TR,0,zl],[TR,0,zl],[TR,0,TT],[-TR,0,TT]],`fill="${GAS}" opacity="${(0.15+0.45*m.pv/200).toFixed(2)}"`)}</g>`;
+  else g+=`<g class="part" data-p="11">${poly([[-TR,0,zl],[TR,0,zl],[TR,0,TT],[-TR,0,TT]],`fill="${GAS}" opacity=".08"`)}</g>`;
+  if(zl>0.1)g+=`<g class="part" data-p="10">${poly([[-TR,0,0],[TR,0,0],[TR,0,zl],[-TR,0,zl]],`fill="url(#water)" opacity=".88"`)+poly(half(zl),`fill="#7FB4E6" opacity=".8" stroke="#E8F2FB" stroke-width=".5"`)}</g>`;
+  $('liq').innerHTML=g;
+  let e='';
+  // vent on roof for open tank
+  if(!m.closed){const v=cyl(-10,-6,2,TT+3,TT+11,14);e+=part(9,poly(v.sil,`fill="${C.steel}" ${ES}`)+poly(v.top,`fill="#2A2F35" ${ES}`));}
+  // lower nozzle, valve
+  const noz=(z)=>{const n=xFull(TR+3,TR+9,0,z,1.8);return poly(n.sil,`fill="${C.steel}" ${ES}`)+poly(n.cap,`fill="${C.steelL}" ${ES}`)+box(TR+9,TR+13,-2.2,2.2,z-2.2,z+2.2,[C.steelL,C.steel,'#B9C1C9'])+box(TR+10.4,TR+11.6,-0.6,0.6,z+2.2,z+5,['#B4235A','#8E1B47','#C93D70']);};
+  e+=part(5,noz(ZL));
+  // HP impulse line
+  e+=part(7,pipe([[TR+13,0,ZL],[XH,0,ZL],[XH,0,zt+3]],PROC));
+  if(m.closed){
+    e+=part(6,noz(ZU));
+    // reference leg segments
+    const top=[[TR+13,0,ZU],[XL,0,ZU]],vert0=ZU,vert1=zt+3;
+    let legs='';
+    if(cfg==='dry'){legs+=pipe([...top,[XL,0,vert1]],GAS);if(m.cond)legs+=pipe([[XL,0,vert1+1.5*U],[XL,0,vert1]],PROC);}
+    else{if(m.drain){legs+=pipe([...top,[XL,0,vert0-1.5*U]],GAS)+pipe([[XL,0,vert0-1.5*U],[XL,0,vert1]],FILL);}else legs+=pipe([...top,[XL,0,vert1]],FILL);}
+    e+=part(8,legs);
+    if(cfg==='wet')e+=part(12,box(XL-2.5,XL+2.5,-2.5,2.5,ZU-3,ZU+4,[C.steelL,C.steel,'#B9C1C9'])+box(XL-1.2,XL+1.2,-1.2,1.2,ZU+4,ZU+6.5,['#2A2F35','#1B1D1F','#2A2F35']));
+    else e+=part(12,box(XL-1.6,XL+1.6,-1.6,1.6,ZU-2,ZU+2,[C.steelL,C.steel,'#B9C1C9']));
+  } else {
+    e+=part(12,pipe([[XL,0,zt+3],[XL,0,zt+10]],GAS)+box(XL-1.8,XL+1.8,-1.8,1.8,zt+10,zt+12,['#2A2F35','#1B1D1F','#2A2F35']));
+  }
+  if(m.vent)e+=part(3,box(XL+3,XL+6,-1,1,zt+1,zt+3,['#B4235A','#8E1B47','#C93D70']));
+  // manifold, transmitter
+  e+=part(4,box(TR+13,TR+31,-4,4,zt,zt+3,[C.steelL,C.steel,'#B9C1C9'])+box(TR+20,TR+24,4,6,zt,zt+3,['#C9A227','#A88720','#D9B640']));
+  e+=part(2,box(TR+14,TR+22,-5,5,zt-7,zt,['#F49A4A','#D06A12','#F07C1B']));
+  e+=part(3,box(TR+22,TR+30,-5,5,zt-7,zt,['#F49A4A','#D06A12','#F07C1B']));
+  const q1=P(TR+18,5,zt-3.5),q2=P(TR+26,5,zt-3.5);
+  e+=`<text x="${r1(q1[0])}" y="${r1(q1[1]+1.5)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="4.5" font-weight="700" fill="#3A1C05" transform="rotate(30 ${r1(q1[0])} ${r1(q1[1])})">H</text><text x="${r1(q2[0])}" y="${r1(q2[1]+1.5)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="4.5" font-weight="700" fill="#3A1C05" transform="rotate(30 ${r1(q2[0])} ${r1(q2[1])})">L</text>`;
+  e+=part(1,box(TR+17,TR+27,-5,5,zt-17,zt-7,['#5DB57A','#2E7A47','#3E9B5C'])+poly([[TR+18.5,5,zt-15.5],[TR+25.5,5,zt-15.5],[TR+25.5,5,zt-9],[TR+18.5,5,zt-9]],`fill="#B7C79C" ${ES}`));
+  const q=P(TR+22,5,zt-12.2);e+=`<text id="lcd" x="${r1(q[0])}" y="${r1(q[1]+1.3)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="3.5" font-weight="600" fill="#1C2614" transform="rotate(30 ${r1(q[0])} ${r1(q[1])})">${m.mA.toFixed(1)}mA</text>`;
+  $('ext').innerHTML=e;
+  // dims on the left of the tank
+  const x=-TR-9,pA=P(x,0,ZL),pL=P(x,0,Math.max(ZL,zl)),pU=P(x,0,ZU),pT=P(x,0,zt-3.5);
+  const tk=q=>`<line x1="${r1(q[0]-3)}" y1="${r1(q[1])}" x2="${r1(q[0]+3)}" y2="${r1(q[1])}" stroke="currentColor" stroke-width="1"/>`;
+  const ln=(a,b,c,w=1.4,da='')=>`<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="${c}" stroke-width="${w}" ${da}/>`;
+  const lab=(a,b,t,dx=-3)=>`<text x="${r1((a[0]+b[0])/2+dx)}" y="${r1((a[1]+b[1])/2+2)}" text-anchor="end" class="figlabel" style="font-size:5.2px">${t}</text>`;
+  // extension guide lines from taps and transmitter to dimension line
+  const g1=P(TR+13,0,ZL),g2=P(TR+13,0,ZU),g3=P(TR+14,0,zt-3.5);
+  let d=`<g style="color:var(--ink)">`;
+  d+=ln(pA,pU,'#9AA4AE',1,'stroke-dasharray="2 1.5"')+ln(pA,pL,PROC,1.8)+ln(pA,pT,'#F07C1B',1.8);
+  d+=[pA,pU,pT].map(tk).join('')+tk(pL);
+  d+=lab(pA,pU,'H 5.5 m',-6)+(zl>ZL+8?lab(pA,pL,'L',3).replace('text-anchor="end"','text-anchor="start"'):'')+(m.h>0.25?lab(pA,pT,'h',-3):'');
+  d+=`</g>`;
+  $('dims').innerHTML=d;
+  moveLead(1,[TR+22,5,zt-12]);moveLead(2,[XH-1,-5,zt-3.5]);moveLead(3,[XL+1,-5,zt-3.5]);moveLead(4,[TR+31,0,zt+1.5]);moveLead(7,[XH,0,(ZL+zt+3)/2]);
+  moveLead(8,cfg==='open'?[XL,0,zt+6]:[XL,0,40]);moveLead(12,cfg==='open'?[XL,0,zt+11]:[XL,0,ZU+2]);
+  svg.querySelectorAll('.callout[data-p="6"],.callout[data-p="8"]').forEach(c=>c.style.opacity=cfg==='open'?'.25':'');
+  moveLead(10,[-15,0,Math.max(1,zl/2)]);moveLead(11,[-15,0,(zl+TT)/2]);
+}
+const f1=v=>(v>=0?'':'−')+Math.abs(v).toFixed(1),f2=v=>(v>=0?'':'−')+Math.abs(v).toFixed(2);
+function update(){
+  const m=model();
+  $('lvV').textContent=m.lv.toFixed(2)+' m';$('pvV').textContent=m.closed?m.pv+' kPa(g)':'atmospheric';$('htV').textContent=m.h.toFixed(2)+' m';
+  $('pv').disabled=!m.closed;
+  draw(m);
+  $('roDP').textContent=f2(m.DP)+' kPa';
+  $('roR').textContent=f1(m.LRV)+' to '+f1(m.URV)+' kPa';
+  $('roM').textContent=m.mA.toFixed(2)+' mA';
+  $('roL').textContent=m.Lind.toFixed(2)+' m';
+  // calc box
+  const kind=m.LRV>0.05?'Zero suppression (LRV above 0)':m.LRV<-0.05?'Zero elevation (LRV below 0)':'No elevation or suppression (LRV = 0)';
+  const leg=cfg==='open'?'open tank':cfg==='dry'?'closed tank, dry leg':'closed tank, wet leg (fill SG 1.00)';
+  let c=`${leg}, ranged SG ${m.sgr.toFixed(2)}, h = ${m.h.toFixed(2)} m${cfg==='wet'?', H = 5.5 m':''}<br>`;
+  c+=cfg==='wet'?`LRV = ${m.sgr.toFixed(2)}·9.807·${m.h.toFixed(2)} − 1.00·9.807·${(Hm+m.h).toFixed(2)} = ${f2(m.LRV)} kPa<br>`:`LRV = ${m.sgr.toFixed(2)}·9.807·${m.h.toFixed(2)} = ${f2(m.LRV)} kPa<br>`;
+  c+=`URV = LRV + ${m.sgr.toFixed(2)}·9.807·5.0 = ${f2(m.URV)} kPa<br>Span = ${(m.URV-m.LRV).toFixed(2)} kPa = ${((m.URV-m.LRV)/0.24909).toFixed(1)} inH₂O<br>${kind}`;
+  $('calc').innerHTML=c;
+  // status
+  const st=$('status'),err=m.Lind-Math.min(5.5,Math.max(0.5,m.lv));let cls='ok',msg='';
+  const notes=[];
+  if(m.vent)notes.push(`The L side is vented while the tank is at ${m.pv} kPa. Tank pressure now pushes only on the H side, adding ${(m.pv/(m.sg*GW)).toFixed(2)} m of false level.`);
+  if(m.cond)notes.push(`1.5 m of condensate in the dry leg adds ${(GW*1.5).toFixed(1)} kPa to the L side, so the reading drops by ${(1.5/m.sg).toFixed(2)} m.`);
+  if(m.drain)notes.push(`The wet leg is 1.5 m short of fill, so the L side is ${(GW*1.5).toFixed(1)} kPa low and the reading rises by ${(1.5/m.sg).toFixed(2)} m.`);
+  if(!m.rng&&m.sg!==1)notes.push(`Ranged for water (SG 1.00) but the product SG is ${m.sg.toFixed(2)}: level above the tap reads ${((m.sg-1)*100).toFixed(0)} % ${m.sg>1?'high':'low'}${m.h>0?', and the fixed impulse-line head also comes out wrong':''}.`);
+  if(m.lv<0.5)notes.push('Level is below the lower tap. The transmitter cannot see it and reads 0 % (the impulse line stays full).');
+  if(m.mAraw>20.5)notes.push('DP is above URV: output saturates at 20.5 mA (NAMUR NE43).');
+  else if(m.mAraw<3.8)notes.push('DP is below LRV: output saturates at 3.8 mA.');
+  if(Math.abs(err)>0.02||notes.length){cls=Math.abs(err)>0.02?'warn':'ok';}
+  const base=`DP = H − L = ${f2(m.HP)} − ${f2(m.LP)} = ${f2(m.DP)} kPa → ${(m.pct*100).toFixed(1)} % of range → ${m.mA.toFixed(2)} mA → ${m.Lind.toFixed(2)} m.`;
+  msg=base+(Math.abs(err)>0.02?` Actual ${m.lv.toFixed(2)} m, error ${(err>=0?'+':'−')+Math.abs(err).toFixed(2)} m.`:m.lv>=0.5&&m.lv<=5.5?' Matches the actual level.':'')+(notes.length?' '+notes.join(' '):'')+(cfg!=='open'&&!m.vent&&m.pv>0&&Math.abs(err)<=0.02&&m.lv>=0.5?` The ${m.pv} kPa tank pressure is on both sides and cancels.`:'');
+  st.className='status '+cls;st.textContent=msg;
+  chart(m);reSel();
+}
+function chart(m){
+  const x0=52,x1=545,y0=14,y1=180,LX=6.3;
+  const pts=[];for(let i=0;i<=63;i++){const lv=i/10;pts.push([lv,model({lv}).DP]);}
+  const calA=[0.5,m.LRV],calB=[5.5,m.URV];
+  let ymin=Math.min(...pts.map(p=>p[1]),m.LRV),ymax=Math.max(...pts.map(p=>p[1]),m.URV);
+  const pad=(ymax-ymin)*0.08+1;ymin-=pad;ymax+=pad;
+  const X=v=>x0+v/LX*(x1-x0),Y=v=>y1-(v-ymin)/(ymax-ymin)*(y1-y0);
+  const step=[2,5,10,20,25,50,100].find(s0=>(ymax-ymin)/s0<=7)||100;
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let v=Math.ceil(ymin/step)*step;v<=ymax;v+=step)g+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="currentColor" opacity="${v===0?.4:.08}"/><text x="${x0-4}" y="${Y(v)+3}" text-anchor="end">${v}</text>`;
+  for(let v=0;v<=6;v++)g+=`<text x="${X(v)}" y="${y1+13}" text-anchor="middle">${v}</text>`;
+  g+=`<text x="${x1}" y="${y1+26}" text-anchor="end" opacity=".7">tank level, m</text><text x="${x0-4}" y="${y0-4}" text-anchor="end" opacity=".7">kPa</text>`;
+  g+=`<rect x="${X(0)}" y="${y0}" width="${X(0.5)-X(0)}" height="${y1-y0}" fill="currentColor" opacity=".06"/>`;
+  g+=`<text x="${X(5.5)+4}" y="${Y(m.URV)+3}" fill="#B07D00">URV</text><text x="${X(0.5)+4}" y="${Y(m.LRV)+12}" fill="#B07D00">LRV</text>`;
+  g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="#3E86C9" stroke-width="2"/>`;
+  g+=`<line x1="${X(calA[0])}" y1="${Y(calA[1])}" x2="${X(calB[0])}" y2="${Y(calB[1])}" stroke="#E0A100" stroke-width="2" stroke-dasharray="6 4"/>`;
+  // indicated projection
+  const li=Math.max(0.5,Math.min(5.5,0.5+SPAN*m.pct)),dpc=Math.max(Math.min(m.DP,Math.max(m.LRV,m.URV)),Math.min(m.LRV,m.URV));
+  g+=`<path d="M${X(m.lv)},${Y(m.DP)} H${X(li)} V${y1}" fill="none" stroke="#B4235A" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+  g+=`<circle cx="${X(m.lv)}" cy="${Y(m.DP)}" r="4.5" fill="#3E86C9" stroke="#fff" stroke-width="1.5"/><circle cx="${X(li)}" cy="${Y(dpc)}" r="3.5" fill="#B4235A"/>`;
+  g+=`<text x="${X(li)}" y="${y1-4}" text-anchor="middle" fill="#B4235A" font-size="8">indicated</text>`;
+  g+=`<g transform="translate(${x0+8},${y0+4})"><line x1="0" y1="4" x2="16" y2="4" stroke="#3E86C9" stroke-width="2"/><text x="20" y="7">actual DP</text><line x1="90" y1="4" x2="106" y2="4" stroke="#E0A100" stroke-width="2" stroke-dasharray="6 4"/><text x="110" y="7">calibrated range</text></g>`;
+  g+=`</g>`;$('chart').innerHTML=g;
+}
+document.querySelectorAll('[data-cfg]').forEach(b=>b.addEventListener('click',()=>{cfg=b.dataset.cfg;document.querySelectorAll('[data-cfg]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));update();}));
+['lv','pv','ht','sg','rng','cond','drain','vent'].forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update);});
+update();
+select(8,false);
+})();
+</script>
+</body>
+</html>

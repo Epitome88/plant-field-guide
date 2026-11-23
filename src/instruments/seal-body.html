@@ -1,0 +1,198 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Pressure · Page 04</div>
+    <h1>Diaphragm Seal and Capillary</h1>
+    <p class="lede">A threaded in-line diaphragm seal with an armored capillary, cut in half to show the inside. A seal keeps corrosive, hot, viscous or plugging process away from the instrument by passing pressure through a sealed fill fluid. Raise the transmitter above or below the seal and change the fill to see the head effect a seal system adds.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#head">Head effect</a><a href="#temp">Temperature and response</a><a href="#fills">Fill fluids</a><a href="#types">Seal types</a><a href="#cal">Calibration</a><a href="#trouble">Troubleshooting</a><a href="#install">Installation</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -104 212 150" role="img" aria-label="Isometric half-section of a diaphragm seal with 13 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="pr">Process pressure at the seal</label>
+        <div class="ctl-row"><input id="pr" type="range" min="-14" max="300" step="0.5" value="50"><b class="result" id="prV">50.0 psig</b></div>
+        <label for="el">Transmitter height relative to the seal</label>
+        <div class="ctl-row"><input id="el" type="range" min="-20" max="20" step="0.5" value="8"><b class="result" id="elV">8.0 ft above</b></div>
+        <div class="cfg">
+          <label for="fill">Fill fluid <select id="fill">
+            <option value="0.93" selected>Silicone DC 200 (SG 0.93)</option>
+            <option value="1.07">Silicone DC 704 (SG 1.07)</option>
+            <option value="0.85">Low-temp silicone (SG 0.85)</option>
+            <option value="0.92">Food-grade oil, Neobee (SG 0.92)</option>
+            <option value="1.13">Glycerin/water (SG 1.13)</option>
+            <option value="1.85">Halocarbon (SG 1.85)</option>
+          </select></label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Process</span><b id="roP">50.0 psig</b></div>
+          <div class="ro"><span>Fill head</span><b id="roH">−3.22 psi</b></div>
+          <div class="ro"><span>Transmitter sees</span><b id="roT">46.78 psig</b></div>
+          <div class="ro"><span>Fill at transmitter</span><b id="roA">61.5 psia</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 7 of 13</div>
+          <h2 id="dName">Diaphragm</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>The process stays outside.</b> Process enters the lower housing <button class="ref" data-p="10" type="button">10</button> and fills the shallow cavity <button class="ref" data-p="12" type="button">12</button> under the diaphragm. The flushing port <button class="ref" data-p="11" type="button">11</button> lets you clean it out.</p></li>
+        <li><p><b>The diaphragm passes pressure.</b> The thin, flexible diaphragm <button class="ref" data-p="7" type="button">7</button> is the only wetted barrier. It is soft enough that pressure on one side equals pressure on the other.</p></li>
+        <li><p><b>The fill carries it.</b> Above the diaphragm, a factory vacuum-filled, incompressible fluid <button class="ref" data-p="6" type="button">6</button> fills every space, out through the capillary <button class="ref" data-p="2" type="button">2</button> to the instrument.</p></li>
+        <li><p><b>The instrument measures it.</b> The transmitter or gauge sees process pressure plus or minus the weight of the fill column between the seal and the instrument.</p></li>
+        <li><p><b>The system is one unit.</b> The seal, capillary and instrument are filled and sealed together. Opening any joint lets air in and ruins the system.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="head">
+      <h2>Head effect</h2>
+      <svg id="elev" viewBox="0 0 320 200" width="100%" style="max-width:440px" role="img" aria-label="Transmitter height relative to seal"></svg>
+      <div class="eq">Head (psi) = SG<sub>fill</sub> × h (ft) × 0.4335<br>
+      Head (inH₂O) = SG<sub>fill</sub> × h (in)<br>
+      Transmitter below seal → reads high · above seal → reads low</div>
+      <p class="note">The offset is constant, so it is removed with a zero trim or by shifting LRV/URV after installation. It matters most on low ranges: 8 ft of silicone is about 89 inH₂O, more than a whole 0–25 inH₂O range.</p>
+      <p class="note"><b>Vacuum service:</b> mounting the transmitter above the seal lowers the absolute pressure in the fill at the top of the capillary. If it drops near the fill's vapor pressure, the fill boils or releases gas and the reading becomes wrong or dead. On vacuum service, mount the transmitter at or below the seal.</p>
+    </section>
+
+    <section class="card stack" id="temp">
+      <h2>Temperature and response time</h2>
+      <p class="note" style="color:var(--ink)">The fill expands as it warms. The only thing that can give is the diaphragm, and pushing it takes a little pressure. That pressure shows up as an error. More fill volume means more error; a bigger, softer diaphragm means less.</p>
+      <div class="form">
+        <label for="tA">Ambient (°C) <input id="tA" type="number" value="40" step="1"></label>
+        <label for="dSz">Diaphragm <select id="dSz"><option value="2">2 in</option><option value="3" selected>3 in</option><option value="4">4 in</option></select></label>
+        <label for="cap">Capillary (ft) <input id="cap" type="number" value="10" step="1" min="0"></label>
+      </div>
+      <div class="eq" id="tOut"></div>
+      <p class="note">Relative to a 3 in seal on 10 ft of capillary with a 20 °C swing from the 20 °C reference; calibrated after installation. Illustrative only, since the real figure depends on the seal design: use the manufacturer's sizing tool for numbers. The diaphragm in the drawing bows with temperature.</p>
+      <div class="eq">Response time ∝ μ<sub>fill</sub> × L<sub>capillary</sub> / r<sub>bore</sub>⁴</div>
+      <p class="note">Viscosity rises sharply in the cold, so a long capillary with a thick fill can take seconds to respond in winter. Keep capillaries short, use a low-viscosity fill for cold sites, and for DP systems make both sides the same length.</p>
+    </section>
+
+    <section class="card stack" id="fills">
+      <h2>Fill fluids</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Fill</th><th>SG</th><th>Approx. range</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Silicone DC 200</td><td class="m">0.93</td><td class="m">−45 to 205 °C</td><td>General purpose</td></tr>
+          <tr><td>Silicone DC 704</td><td class="m">1.07</td><td class="m">0 to 315 °C</td><td>High temperature, vacuum</td></tr>
+          <tr><td>Low-temp silicone</td><td class="m">0.85</td><td class="m">−75 to 145 °C</td><td>Cold climates</td></tr>
+          <tr><td>Neobee M-20</td><td class="m">0.92</td><td class="m">−18 to 205 °C</td><td>Food and pharma</td></tr>
+          <tr><td>Glycerin/water</td><td class="m">1.13</td><td class="m">−15 to 93 °C</td><td>Food, low cost</td></tr>
+          <tr><td>Halocarbon</td><td class="m">1.85</td><td class="m">−45 to 160 °C</td><td>Oxygen, chlorine, oxidizers</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Approximate values. Ranges also depend on process pressure, and are much narrower under vacuum. Check the seal datasheet.</p>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Seal types</h2>
+      <ul class="tight">
+        <li><b>Threaded in-line</b> (shown): screws into a pipe tap or tee. Common on gauges and pressure switches.</li>
+        <li><b>Flush flanged:</b> diaphragm sits flush with a pipe or tank flange. Used for level and DP on tanks.</li>
+        <li><b>Extended diaphragm:</b> projects through a nozzle so the diaphragm is flush with the tank wall, so solids cannot pack the nozzle.</li>
+        <li><b>Pancake / wafer:</b> thin seal clamped between a process flange and a blind flange.</li>
+        <li><b>Saddle or flow-through:</b> mounts on the pipe so the process sweeps the diaphragm clean. Good for slurries.</li>
+        <li><b>Sanitary (Tri-Clamp):</b> crevice-free, cleanable seals for food and pharma.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Calibration</h2>
+      <ul class="tight">
+        <li>Calibrate the seal, capillary and instrument <b>as one system</b>. Apply reference pressure at the seal, through the process connection or the flushing port.</li>
+        <li>Never unscrew the instrument, capillary or fill screw to "bench check" the transmitter. The fill drains, air gets in, and the system must go back to the factory.</li>
+        <li>After installation, do a zero trim (or rerange) with the seal at process zero to remove the head offset for that mounting height.</li>
+        <li>If the mounting height changes, the offset changes. Re-zero after any move.</li>
+        <li>Record the ambient temperature during calibration. Seal systems drift with temperature, so a check on a hot day may not match one on a cold day.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Constant offset after install</td><td>Head of the fill column between seal and transmitter</td><td>Calculate the head from SG × height; zero trim</td></tr>
+          <tr><td class="sym">Drifts with weather or sun</td><td>Fill expansion; one capillary in the sun on a DP system</td><td>Shade or insulate capillaries; run DP capillaries together; consider a larger diaphragm</td></tr>
+          <tr><td class="sym">Sluggish when cold</td><td>Fill viscosity rising, long capillary</td><td>Shorter capillary, low-temperature fill, or heat tracing</td></tr>
+          <tr><td class="sym">Flat or dead reading</td><td>Fill lost: kinked or cut capillary, opened fill screw or joint, punctured diaphragm</td><td>Inspect the capillary and joints; the system must be replaced or refilled at the factory</td></tr>
+          <tr><td class="sym">Erratic on vacuum</td><td>Fill boiling or outgassing; transmitter above the seal</td><td>Move the transmitter to or below the seal; use a vacuum-rated fill and fill process</td></tr>
+          <tr><td class="sym">Reading shifted after cleaning</td><td>Diaphragm dented or deformed</td><td>Inspect; never touch the diaphragm with tools</td></tr>
+          <tr><td class="sym">Process leak at seal</td><td>Housing gasket or flushing plug</td><td>Isolate and depressurize before tightening; do not loosen housing bolts on a filled seal</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation and safety</h2>
+      <ul class="tight">
+        <li>Never loosen the housing bolts that hold the upper housing to the diaphragm, or the fill screw. These are factory settings on the filled side.</li>
+        <li>Do not kink, crush or pull on the capillary. Coil the extra length in a loose loop and support it along its run.</li>
+        <li>Keep the capillary out of the sun and away from hot lines. On DP systems run both capillaries together so they see the same temperature.</li>
+        <li>On vacuum service, mount the transmitter at or below the seal.</li>
+        <li>Choose diaphragm material for the process: 316L SS, Alloy C-276, tantalum, Monel, PTFE-coated and others.</li>
+        <li>Use the flushing port to clean the lower housing in service rather than removing the seal.</li>
+      </ul>
+      <p class="warnbox">The lower housing is at process pressure and may hold hot or hazardous fluid. Isolate, depressurize and drain through the flushing port before removing a seal from service.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Housings and armor</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+        <li><i style="background:#E3B04B"></i>Fill fluid</li>
+        <li><i style="background:#F07C1B"></i>Diaphragm</li>
+        <li><i style="background:#1B1D1F"></i>Seals</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="170" height="90" viewBox="0 0 170 90" aria-label="Transmitter connected to a seal by capillary">
+          <rect x="6" y="52" width="22" height="12" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <line x1="17" y1="64" x2="17" y2="84" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M28,58 H110" stroke="currentColor" stroke-width="1.3"/>
+          <g stroke="currentColor" stroke-width="1.1">
+            <path d="M42,54 l6,8 M48,54 l-6,8 M62,54 l6,8 M68,54 l-6,8 M82,54 l6,8 M88,54 l-6,8"/>
+          </g>
+          <line x1="110" y1="58" x2="128" y2="44" stroke="currentColor" stroke-width="1.3"/>
+          <circle cx="140" cy="34" r="20" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="140" y="32" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">PIT</text>
+          <text x="140" y="45" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">104</text>
+        </svg>
+        <p>In ISA-5.1 a capillary is drawn as a line with small x marks. The seal is shown as a small element on the process connection; its exact shape varies by site drawing standard.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic threaded diaphragm seal; designs, fills and values vary by manufacturer. Always work from the manufacturer's data and your site's lockout procedures.</p>
+</div>

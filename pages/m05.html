@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progressive Cavity Pump</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Pumps · Page 05</div>
+    <h1>Progressive Cavity Pump</h1>
+    <p class="lede">A single-helix steel rotor turns inside a double-helix rubber stator. The gaps between them form sealed cavities that travel steadily from suction to discharge, so the pump moves sludge, pastes and shear-sensitive liquids gently and without pulses. Cut it open along its length, change the speed, the liquid and the discharge, and see slip across the stages, a worn or swollen stator, dry running, a blocked discharge and reverse rotation.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#stage">Stages and pressure</a><a href="#stat">Stator materials</a><a href="#use">Where it fits</a><a href="#inst">Installation</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Progressive cavity pump drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-107 -64 233 150" role="img" aria-label="Isometric half-section along a progressive cavity pump: elastomer stator in its tube, helical rotor, travelling cavities, suction housing and inlet, connecting rod with joints, shaft seal, bearing housing, gearmotor drive, discharge end, tie rods, stator temperature sensor, discharge pressure switch and base frame"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Start pump</button>
+          <div class="seg" role="group" aria-label="Liquid">
+            <button type="button" data-fl="1" aria-pressed="false">Water</button>
+            <button type="button" data-fl="1000" aria-pressed="true">Sludge (solids)</button>
+            <button type="button" data-fl="50000" aria-pressed="false">Paste 50,000 cP</button>
+          </div>
+        </div>
+        <label for="rpm">Speed</label>
+        <div class="ctl-row"><input id="rpm" type="range" min="40" max="500" step="10" value="250"><b class="result" id="rpmV">—</b></div>
+        <label for="dv">Discharge valve opening</label>
+        <div class="ctl-row"><input id="dv" type="range" min="0" max="100" step="1" value="60"><b class="result" id="dvV">—</b></div>
+        <div class="cfg">
+          <label for="psw"><input id="psw" type="checkbox" checked> Pressure switch and dry-run sensor in service</label>
+          <label for="worn"><input id="worn" type="checkbox"> Stator and rotor worn</label>
+          <label for="swl"><input id="swl" type="checkbox"> Stator swollen (wrong elastomer)</label>
+          <label for="dry"><input id="dry" type="checkbox"> Suction runs empty</label>
+          <label for="rev"><input id="rev" type="checkbox"> Reverse rotation</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Flow · slip</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Discharge · per stage</span><b id="roP">—</b></div>
+          <div class="ro"><span>Torque · power</span><b id="roT">—</b></div>
+          <div class="ro"><span>Stator temperature</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 240" width="100%" role="img" aria-label="Flow against discharge pressure at several speeds, with slip, the pressure rating, the system curve and the operating point"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Rotor in stator.</b> The rotor <button class="ref" data-p="2" type="button">2</button> is a single helix; the stator <button class="ref" data-p="1" type="button">1</button> is a double helix with twice the pitch. They touch along sealing lines, leaving a chain of separate cavities <button class="ref" data-p="3" type="button">3</button>.</p></li>
+        <li><p><b>Cavities travel.</b> As the rotor turns, it also rolls around inside the stator, and the cavities move steadily from suction to discharge without changing size: no pulses, no squeezing.</p></li>
+        <li><p><b>The wobble.</b> Because the rotor's centre orbits the stator's axis, the drive goes through a connecting rod with two joints <button class="ref" data-p="5" type="button">5</button> (or a flexible shaft).</p></li>
+        <li><p><b>Flow ∝ speed.</b> Each turn moves a fixed volume; slip back across the sealing lines grows with pressure per stage and with wear.</p></li>
+        <li><p><b>Reversible.</b> Turn it the other way and it pumps the other way.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="stage">
+      <h2>Stages and pressure</h2>
+      <ul class="tight">
+        <li>One stage is one stator pitch: one complete sealed cavity. Each stage holds about 75–90 psi (5–6 bar).</li>
+        <li>More pressure needs more stages, so a longer pump. This one has three stages: about 225 psi.</li>
+        <li>Over-pressure forces liquid past the sealing lines (slip) and can tear or lift the elastomer.</li>
+        <li>A PC pump is positive displacement: a closed discharge will push pressure up until something fails, so it needs a pressure switch or relief.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="stat">
+      <h2>Stator materials</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Elastomer</th><th>Suits</th><th>Avoid</th></tr></thead>
+        <tbody>
+          <tr><td>Natural rubber</td><td>Abrasive water-based slurries</td><td>Oils, heat</td></tr>
+          <tr><td>Nitrile (NBR)</td><td>Oils, sludge with grease, general use</td><td>Ozone, strong oxidisers</td></tr>
+          <tr><td>EPDM</td><td>Hot water, acids, alkalis</td><td>Oils, hydrocarbons</td></tr>
+          <tr><td>FKM (Viton)</td><td>Solvents, hydrocarbons, heat</td><td>Ketones; costly</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">A swollen stator grips the rotor too hard: high starting torque, heat and early failure. Check compatibility at the real temperature.</p>
+    </section>
+
+    <section class="card stack" id="use">
+      <h2>Where it fits</h2>
+      <ul class="tight">
+        <li>Wastewater sludge, biosolids, polymer dosing, food (fruit, dough, cream), adhesives, drilling mud, oil wells.</li>
+        <li>Low shear and no pulses: polymer solutions and emulsions don't break down.</li>
+        <li>Handles solids up to a fraction of the cavity size and high viscosity.</li>
+        <li>Downsides: long, wearing stator; must never run dry.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="inst">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Fit dry-run protection (stator temperature sensor or flow switch) and a discharge pressure switch, wired to stop the pump.</li>
+        <li>Leave room to pull the stator off the rotor: about the stator length plus some.</li>
+        <li>Prime the pump before first start; even a few seconds dry can burn the stator.</li>
+        <li>Use a speed reducer or VFD to keep speed down on abrasive or viscous duties.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 676</td><td>Rotary positive displacement pumps</td></tr>
+          <tr><td>ANSI/HI 3.1–3.5</td><td>Rotary pumps, including progressing cavity</td></tr>
+          <tr><td>3-A / EHEDG</td><td>Hygienic designs for food service</td></tr>
+          <tr><td>ATEX / IECEx</td><td>Pumps in explosive atmospheres</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Track flow at a set speed and pressure: rising slip means a worn stator or rotor.</li>
+        <li>Grease or check the joint seals on the connecting rod; a failed joint seal lets grit in.</li>
+        <li>When replacing the stator, inspect the rotor's chrome: scored or worn rotors destroy new stators.</li>
+        <li>Flush before long stops so solids don't set in the cavities.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Low flow</td><td>Worn stator or rotor; speed too high for a viscous liquid; suction starved; pressure above rating</td><td>Flow vs speed at known pressure</td></tr>
+          <tr><td class="sym">Won't start, trips on torque</td><td>Swollen stator; solids set in the cavities; new tight stator</td><td>Elastomer compatibility; flush</td></tr>
+          <tr><td class="sym">Rubber pieces in the discharge</td><td>Dry running; over-pressure; abrasive at high speed</td><td>Dry-run sensor; discharge pressure</td></tr>
+          <tr><td class="sym">Knocking at the suction end</td><td>Worn connecting-rod joints</td><td>Joint play</td></tr>
+          <tr><td class="sym">Seal leaking</td><td>Seal sees discharge pressure when run in reverse; worn sleeve</td><td>Rotation direction</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out the drive and release pressure on both sides before opening the pump. Stator replacement involves heavy parts and a rotor that can shift suddenly; support both. Never bypass the dry-run or pressure protection.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#2A2D30"></i>Elastomer stator</li>
+        <li><i style="background:#C8D0D7"></i>Chrome rotor</li>
+        <li><i style="background:#A3ADB7"></i>Housings, tube</li>
+        <li><i style="background:#4E7DB0"></i>Gearmotor</li>
+        <li><i style="background:#8B6B3E"></i>Sludge (dark = higher pressure)</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="100" viewBox="0 0 220 100" aria-label="Progressive cavity pump symbol">
+          <line x1="10" y1="50" x2="62" y2="50" stroke="currentColor" stroke-width="2"/><circle cx="90" cy="50" r="28" fill="none" stroke="currentColor" stroke-width="2"/><line x1="118" y1="50" x2="200" y2="50" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,50 C76,38 82,38 88,50 S100,62 106,50 S112,38 112,44" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <p>A pump circle with a helix inside, or a plain PD pump symbol with "PC" noted; tagged P-xxx.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 3-stage pump: 0.06 gal/rev (18 gpm at 300 rpm), rated 225 psi, 5 hp gearmotor. Stator heating on dry running is sped up. Numbers are illustrative.</p>
+</div><script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=2.0,sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,16).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,16)));
+const vH2=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||18);
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const FL={1:['#D3E3F2','#1F548F'],1000:['#D9C7A8','#5E4422'],50000:['#E6D3B3','#7A4E1C']};
+const STL='#7E8893',BLK='#2A2D30',CHR='#D3D9DE';
+// geometry
+const R=1.5,E=0.65,PS=8,L0=-24;
+const XS=[];for(let x=L0;x<=0.001;x+=0.25)XS.push(+x.toFixed(2));
+const PROF=XS.map(x=>{const a=2*Math.PI*x/PS,c=Math.cos(a),s=Math.sin(a);let lo=null,hi=null;
+  for(let z=-3;z<=3;z+=0.01){let t=z*c;t=Math.max(-2*E,Math.min(2*E,t));const d2=(t*s)**2+(z-t*c)**2;if(d2<=R*R){if(lo===null)lo=z;hi=z;}}return [lo,hi];});
+const svg=$('rig');
+let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+st+=polyS([[-36,-12,-11],[42,-12,-11],[42,8,-11],[-36,8,-11]],`fill="currentColor" opacity=".04"`);
+st+=part(13,boxS(-30,40,-7,4,-10.6,-9,[C.steelL,C.steel,'#B9C1C9'])+boxS(-27,-24,-5,0,-9,-5.4,[C.steelL,C.steel,'#B9C1C9'])+boxS(3,9,-5,0,-9,-6.4,[C.steelL,C.steel,'#B9C1C9'])+boxS(16,21,-4,0,-9,-4.4,[C.steelL,C.steel,'#B9C1C9'])+boxS(24,38,-5,3,-9,-5,[C.steelL,C.steel,'#B9C1C9']));
+st+=part(10,poly(sc(xCyl(-27,1,-4.8,5.6,0.35)),`fill="${STL}"`)+poly(sc(xCyl(-27,1,-4.8,-5.6,0.35)),`fill="${STL}"`));
+st+=part(9,poly(sc(xH(-34,-27,2.6)),`fill="${C.steel}" ${ES}`)+poly(sc(xH(-28.5,-27,5.8)),`fill="${C.steelL}" ${ES}`)+poly(sc(xH(-27,-24,5.8)),`fill="${C.steel}" ${ES}`));
+st+=part(1,poly(sc(xH(-24,0,5.4)),`fill="${C.steel}" ${ES}`));
+st+=part(4,poly(sc(xH(0,12,6.4)),`fill="${C.steel}" ${ES}`)+poly(sc(vH2(5.5,2.8,6.4,11)),`fill="${C.steel}" ${ES}`)+poly(sc(vH2(5.5,4.2,11,12)),`fill="${C.steelL}" ${ES}`));
+st+=part(7,poly(sc(xH(12,22,4.4)),`fill="${C.steel}" ${ES}`));
+st+=part(8,boxS(23,31,-5,3,-5,5,['#8FA3B8','#5D6E80','#6E7F90'])+poly(sc(xCyl(31,40,-1,0,4.2)),`fill="#4E7DB0" ${ES}`));
+st+=`<g id="dyn"></g><g id="co"></g>`;
+svg.innerHTML=st;
+
+const S={run:false,fl:1000,rpm:0,th:0,P:0,Q:0,Qth:0,slip:0,T:0,hp:0,Ts:75,burn:false,trip:'',ovT:0,t:0,startT:0,peak:0};
+const PARTS=[
+{n:1,name:'Stator',c:BLK,a:()=>[-12,0,4.4],does:'Steel tube lined with a moulded elastomer double helix: the stationary half of every cavity.',fails:'Burns in seconds dry; tears from over-pressure; swells in the wrong chemical.',tip:'A stator is the main wear part: budget for it.',spec:'NBR, NR, EPDM, FKM; 3 stages.'},
+{n:2,name:'Rotor',c:CHR,a:()=>[-18,0,0.5],does:'Single-helix steel rotor that turns and rolls inside the stator.',fails:'Chrome worn or scored: chews new stators.',tip:'Undersized rotors are used for hot duties where the stator expands.',spec:'Hard-chrome tool steel.'},
+{n:3,name:'Cavities',c:'#8B6B3E',a:()=>[-6,0,2.2],does:'Sealed pockets between rotor and stator that travel steadily from suction to discharge.',fails:'Leak back (slip) when pressure per stage is too high or parts are worn.',tip:'Same size all the way: no crushing of solids or shearing of polymer.',spec:'—'},
+{n:4,name:'Suction housing and inlet',c:'#A3ADB7',a:()=>[8.2,0,11.4],does:'Feeds liquid to the rotor and houses the connecting rod.',fails:'Bridging of thick sludge over the inlet.',tip:'Hopper or auger-fed versions handle cake that won\'t flow on its own.',spec:'—'},
+{n:5,name:'Connecting rod and joints',c:'#C9A227',a:()=>[6,0,1.2],does:'Takes the drive from the straight shaft to the orbiting rotor through two pin or gear joints.',fails:'Joint seal failure lets grit in; joints wear and knock.',tip:'Grease-filled joints have their own sleeves: check them at every stator change.',spec:'—'},
+{n:6,name:'Shaft seal',c:BLK,a:()=>[13.2,0,2.6],does:'Packing or mechanical seal where the drive shaft enters the suction housing.',fails:'Sees full discharge pressure if the pump runs in reverse.',tip:'Low pressure on the suction side normally makes this an easy seal.',spec:'Packing or cartridge seal.'},
+{n:7,name:'Bearing housing',c:'#A3ADB7',a:()=>[18,0,4.4],does:'Carries the drive shaft and the axial thrust from the rotor.',fails:'—',tip:'Some designs use the gearbox bearings instead (close-coupled).',spec:'—'},
+{n:8,name:'Gearmotor drive',c:'#4E7DB0',a:()=>[36,-1,4.2],does:'Low-speed, high-torque drive: PC pumps typically run 50–400 rpm.',fails:'Overloads on start with a tight or swollen stator.',tip:'Use a VFD with high starting torque.',spec:'5 hp with reducer.'},
+{n:9,name:'Discharge end',c:'#A3ADB7',a:()=>[-31,0,2.6],does:'Collects flow from the last cavity.',fails:'—',tip:'Reverse the rotation and this becomes the suction.',spec:'—'},
+{n:10,name:'Tie rods',c:STL,a:()=>[-20,-4.8,6],does:'Clamp the stator between the suction and discharge housings.',fails:'Uneven tightening distorts the stator.',tip:'Loosen them and slide the stator off the rotor to replace it.',spec:'—'},
+{n:11,name:'Dry-run sensor',c:'#E0533A',a:()=>[-12,0,6.6],does:'Temperature sensor in the stator that stops the pump if it starts to overheat.',fails:'Bypassed: one dry start can ruin the stator.',tip:'A flow switch or a pressure switch on the suction also works.',spec:'PTC or RTD.'},
+{n:12,name:'Discharge pressure switch',c:'#2F9E5B',a:()=>[-30,0,5.6],does:'Stops the pump before a blocked line over-pressures it.',fails:'—',tip:'Use a diaphragm-seal gauge on sludge.',spec:'Set 10% over normal.'},
+{n:13,name:'Base frame',c:'#A3ADB7',a:()=>[-28,4,-10],does:'Supports the long pump and drive in line.',fails:'—',tip:'Leave room to pull the stator.',spec:'—'}
+];
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1;
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:-97,R:116};let co="";const top=-56,bot=78;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+17,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=n;svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));showDetail();}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+document.querySelectorAll('[data-fl]').forEach(b=>b.addEventListener('click',()=>{S.fl=+b.dataset.fl;document.querySelectorAll('[data-fl]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));}));
+$('bRun').addEventListener('click',()=>{if(S.run){S.run=false;}else{if(S.burn){S.burn=false;S.Ts=75;S.msgNew=S.t;}S.run=true;S.trip='';S.startT=S.t;S.peak=0;}$('bRun').textContent=S.run?'Stop pump':(S.burn?'Fit new stator and start':'Start pump');});
+
+// ---------- model ----------
+const DISP=0.06,RATE=225,TMAX=130;
+const cfg=()=>({rpm:+$('rpm').value,dv:+$('dv').value/100,psw:$('psw').checked,worn:$('worn').checked,swl:$('swl').checked,dry:$('dry').checked,rev:$('rev').checked});
+const vmax=f=>f<=1?500:f<=1000?300:150;
+const slipQ=(P,c)=>{let s=0.012*Math.pow(Math.max(0,P),1.2)/Math.pow(S.fl,0.35)*(c.worn?3:1)*(S.burn?6:1);if(P>RATE)s*=1+(P/RATE-1)*6;return s;};
+const sysQ=(P,c)=>{if(c.dv<0.02||P<=10)return 0;const kl=0.01*Math.sqrt(S.fl),kv=0.15/c.dv;return (-kl+Math.sqrt(kl*kl+4*kv*(P-10)))/(2*kv);};
+function stop(why){S.run=false;S.trip=why;S.tripT=S.Ts;$('bRun').textContent=S.burn?'Fit new stator and start':'Start pump';}
+function step(dt,c){S.t+=dt;
+  const target=S.run&&!(c.swl&&S.t-S.startT<1.5)?c.rpm:0;S.rpm+=Math.max(-dt*400,Math.min(dt*400,target-S.rpm));
+  const fill=S.rpm>vmax(S.fl)&&S.fl>1000?Math.pow(vmax(S.fl)/S.rpm,0.7):1;
+  const qth=c.dry?0:DISP*S.rpm*fill;S.Qth=qth;
+  const net=P=>qth-slipQ(P,c)-sysQ(P,c);let Peq;
+  if(qth<0.05)Peq=0;else{let lo=0,hi=2000;if(net(hi)>0)Peq=hi;else{for(let i=0;i<50;i++){const m=(lo+hi)/2;if(net(m)>0)lo=m;else hi=m;}Peq=(lo+hi)/2;}}
+  if(Peq>S.P+20)S.P+=Math.min(Peq-S.P,150*dt);else S.P+=(Peq-S.P)*Math.min(1,dt*4);
+  S.slip=slipQ(S.P,c);S.Q=Math.max(0,qth-S.slip);if(c.rev)S.Q=-S.Q;S.peak=Math.max(S.peak,S.P);
+  // torque & temperature
+  const tf=25*(c.swl?3:1)*(S.fl>=50000?1.5:1),start=S.run&&S.t-S.startT<1.2?2:1;S.T=S.rpm>1||S.run?tf*start+0.184*S.P:0;S.hp=S.T*S.rpm/5252;
+  if(S.T>TMAX&&S.run){S.ovT+=dt;if(S.ovT>0.6){stop(S.t-S.startT<1.5?'start':'torque');}}else S.ovT=Math.max(0,S.ovT-dt);
+  const tgt=75+25*S.rpm/500*(c.swl?2:1);if(c.dry&&S.rpm>5)S.Ts+=dt*22;else S.Ts+=(tgt-S.Ts)*Math.min(1,dt*0.3);
+  if(S.Ts>250&&!S.burn){S.burn=true;}
+  if(c.psw&&S.run){if(S.Ts>140&&c.dry)stop('dry');if(S.P>RATE*1.1)stop('press');}
+  if(!RM)S.th+=(c.rev?-1:1)*S.rpm/60*2*Math.PI*dt*0.35;}
+function chart(c){const x0=56,x1=470,PM=400,X=p=>x0+Math.min(p,PM)/PM*(x1-x0);const y0=14,y1=196,QM=32,Y=q=>y1-Math.max(0,Math.min(q,QM))/QM*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let p=0;p<=PM;p+=100)g+=`<line x1="${X(p)}" y1="${y0}" x2="${X(p)}" y2="${y1}" stroke="currentColor" opacity=".07"/><text x="${X(p)}" y="${y1+12}" text-anchor="middle">${p}</text>`;
+  for(let q=0;q<=QM;q+=8)g+=`<text x="${x0-4}" y="${Y(q)+3}" text-anchor="end">${q}</text>`;
+  g+=`<text x="${x0-4}" y="${y0-4}" text-anchor="end">gpm</text><text x="${x1}" y="${y1+26}" text-anchor="end" opacity=".7">discharge pressure, psi</text>`;
+  for(const r of [100,200,300,400,500]){let d='';for(let p=0;p<=PM;p+=4){const q=Math.max(0,DISP*r-slipQ(p,c));d+=(p?'L':'M')+X(p).toFixed(1)+','+Y(q).toFixed(1);}const cur=Math.abs(r-c.rpm)<50;g+=`<path d="${d}" fill="none" stroke="#C9A227" stroke-width="${cur?2.4:1}" opacity="${cur?1:.55}"/><text x="${x0+4}" y="${Y(DISP*r)-3}" fill="#9C7C17">${r} rpm</text>`;}
+  {let d='';for(let p=10;p<=PM;p+=4){const q=sysQ(p+0.001,c);d+=(p>10?'L':'M')+X(p).toFixed(1)+','+Y(q).toFixed(1);}if(c.dv>=0.02)g+=`<path d="${d}" fill="none" stroke="#3E86C9" stroke-width="2"/>`;}
+  g+=`<line x1="${X(RATE)}" y1="${y0}" x2="${X(RATE)}" y2="${y1}" stroke="#B4235A" stroke-dasharray="3 3"/><text x="${X(RATE)+3}" y="${y0+10}" fill="#B4235A">3 stages × 75 psi</text>`;
+  g+=`<circle cx="${X(S.P)}" cy="${Y(Math.abs(S.Q))}" r="5" fill="#E0533A" stroke="#fff" stroke-width="1.5"/><text x="${x1+6}" y="40" fill="#C9A227">pump</text><text x="${x1+6}" y="52" fill="#3E86C9">system</text></g>`;
+  $('chart').innerHTML=g;}
+let last=performance.now(),uiT=0,chT=0,coDone=false;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ts){const c=cfg();let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;
+  for(let k=0;k<4;k++)step(dt/4,c);draw(c);if(!coDone){coDone=true;callouts();}
+  if(ts-chT>200){chT=ts;chart(c);}if(ts-uiT>250){uiT=ts;ui(c);}requestAnimationFrame(frame);}
+// ---------- drawing ----------
+function draw(c){const fc=FL[S.fl],pcol=p=>lerpC(fc[0],fc[1],Math.min(1,Math.max(0,p)/250));
+  const Pd=c.rev?0:S.P,Pin=c.rev?S.P:0,dry=c.dry;let g='';
+  // discharge end
+  g+=part(9,cutYm(-34,-27,2.6,3.1)+cutYm(-28.5,-27,3.1,5.8)+cutY(-27,-24,5,5.8)+cutY(-27,-24,-5.8,-5)+rY(-34,-24,-2.6,2.6,`fill="${dry?'#EEF1F4':pcol(Pd)}"`)+rY(-27,-24,-5,5,`fill="${dry?'#EEF1F4':pcol(Pd)}"`));
+  // stator tube and fluid slices
+  g+=part(1,cutYm(-24,0,4.6,5.4));
+  let fl='';for(let i=0;i<XS.length-1;i++){const x=XS[i],x2=XS[i+1],[lo,hi]=PROF[i],[lo2,hi2]=PROF[i+1];const f=-x/24,p=c.rev?Pin*(1-f):Pd*f+Pin*(1-f);
+    fl+=polyS(Y0([[x,lo],[x2,lo2],[x2,hi2],[x,hi]]),`fill="${dry?'#EEF1F4':pcol(p)}"`);}
+  g+=part(3,fl);
+  const top=XS.map((x,i)=>[x,PROF[i][1]]),bot=XS.map((x,i)=>[x,PROF[i][0]]);
+  g+=part(1,polyS(Y0(top.concat([[0,4.6],[L0,4.6]])),`fill="${S.burn?'#5A2B1E':BLK}" ${ES}`)+polyS(Y0(bot.concat([[0,-4.6],[L0,-4.6]])),`fill="${S.burn?'#5A2B1E':BLK}" ${ES}`));
+  // rotor band
+  const th=S.th,rt=[],rb=[];for(let x=L0-0.5;x<=0.8;x+=0.25){const a=2*Math.PI*x/PS,s=2*E*Math.cos(a-th),yc=s*Math.sin(a),zc=s*Math.cos(a),h=Math.sqrt(Math.max(0,R*R-yc*yc));rt.push([x,zc+h]);rb.push([x,zc-h]);}
+  g+=part(2,polyS(Y0(rt.concat(rb.slice().reverse())),`fill="${CHR}" ${ES}`)+polyS(Y0(rt.concat(rb.slice().reverse())),`fill="url(#hatch)" opacity=".5"`));
+  // suction housing
+  const zr=E*Math.cos(th);
+  g+=part(4,cutYm(0,12,5.4,6.4)+cutY(11.4,12,1.6,5.4)+cutY(11.4,12,-5.4,-1.6)+rY(0,11.4,-5.4,5.4,`fill="${dry?'#F4F6F8':pcol(Pin)}"`)+cutY(3,3.8,6.4,11)+cutY(7.2,8,6.4,11)+rY(3.8,7.2,5.4,11,`fill="${dry?'#F4F6F8':pcol(Pin)}"`)+cutY(1.6,9.4,11,12));
+  if(dry)g+=part(4,rY(0,11.4,-5.4,-4.4,`fill="#BFA77E" opacity=".6"`));
+  // connecting rod
+  {const ax=1.4,az=zr,bx=10.4,bz=0,L=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/L*0.55,nz=(bx-ax)/L*0.55;
+    g+=part(5,polyS(Y0([[ax+nx,az+nz],[bx+nx,bz+nz],[bx-nx,bz-nz],[ax-nx,az-nz]]),`fill="#C9A227" ${ES}`)+polyS(circ(ax,az,1.1),`fill="#9C7C17" ${ES}`)+polyS(circ(bx,bz,1.1),`fill="#9C7C17" ${ES}`)+rY(0.4,1.4,az-1.3,az+1.3,`fill="${CHR}" ${ES}`));}
+  // shaft, seal, bearing housing
+  g+=part(7,cutYm(14.6,22,2.6,4.4)+cutYm(14.6,15.4,1.2,2.6)+cutYm(21.2,22,1.2,2.6));
+  g+=rY(10.4,24,-1.2,1.2,`fill="${STL}" ${ES}`);
+  {let mk='';const a=S.th*1.0;for(let k=0;k<3;k++){const aa=a+k*2.09,sa=Math.sin(aa);if(sa<0.2)continue;mk+=`<path d="${path3([[12.4,0,1.2*Math.cos(aa)],[23.6,0,1.2*Math.cos(aa)]])}" stroke="#DCE1E5" stroke-width=".5"/>`;}g+=mk;}
+  g+=part(6,cutYm(12,14.6,2.6,3.6)+(()=>{let p='';for(let k=0;k<4;k++)p+=rY(12.2+k*0.55,12.65+k*0.55,1.2,2.6,`fill="${BLK}" ${ES}`)+rY(12.2+k*0.55,12.65+k*0.55,-2.6,-1.2,`fill="${BLK}" ${ES}`);return p;})());
+  g+=part(7,polyS(circ(16.6,1.9,0.6,12),`fill="#5B6670"`)+polyS(circ(16.6,-1.9,0.6,12),`fill="#5B6670"`)+polyS(circ(19.6,1.9,0.6,12),`fill="#5B6670"`)+polyS(circ(19.6,-1.9,0.6,12),`fill="#5B6670"`));
+  // sensors
+  g+=part(11,rY(-12.6,-11.4,5.4,6.8,`fill="${S.Ts>140?'#E0533A':'#2F9E5B'}" ${ES}`)+tYp(-12,0.05,7.2,Math.round(S.Ts)+'°F',1.4,'currentColor'));
+  g+=part(12,rY(-30.3,-29.7,2.6,4.2,`fill="${STL}" ${ES}`)+polyS(circ(-30,5.6,1.4,20),`fill="#F4F1EA" stroke="#2a2f35" stroke-width=".5"`)+(()=>{const f=Math.min(1,Pd/400),a=(225-270*f)*D;return `<path d="${path3([[-30,0,5.6],[-30+1.1*Math.cos(a),0,5.6+1.1*Math.sin(a)]])}" stroke="#B4235A" stroke-width=".8"/>`;})());
+  g+=part(8,tYp(35,3.0,0,S.run?Math.round(S.rpm)+' rpm':'OFF',1.8,'#fff'));
+  g+=tYp(-31,0.1,-4.2,c.rev?'IN →':'← OUT',1.8,'currentColor')+tYp(5.5,0.1,12.8,c.rev?'OUT ↑':'IN ↓',1.8,'currentColor');
+  if(S.burn)g+=tYp(-20,0.1,-7.6,'STATOR BURNED',2.2,'#B4235A','start');
+  $('dyn').innerHTML=g;}
+function ui(c){
+  $('rpmV').textContent=c.rpm+' rpm';$('dvV').textContent=Math.round(c.dv*100)+'% open';
+  $('roQ').textContent=S.Q.toFixed(1)+' · '+S.slip.toFixed(1)+' gpm';$('roP').textContent=S.P.toFixed(0)+' psi · '+(S.P/3).toFixed(0)+' psi';
+  $('roT').textContent=S.T.toFixed(0)+' lb·ft · '+S.hp.toFixed(1)+' hp';$('roS').textContent=Math.round(S.Ts)+' °F';
+  const n=[];let cls='ok';
+  if(S.trip==='dry'){cls='warn';n.push(`Dry-run protection stopped the pump at ${Math.round(S.tripT)} °F stator temperature: the suction ran empty. The stator survived because the sensor was in service.`);}
+  if(S.trip==='press'){cls='warn';n.push(`The pressure switch stopped the pump at ${S.peak.toFixed(0)} psi: the discharge is blocked.`);}
+  if(S.trip==='start'){cls='warn';n.push(c.swl?'Won\'t start: the swollen stator grips the rotor so hard that breakaway torque exceeds the drive. Check elastomer compatibility.':'Tripped on starting torque.');}
+  if(S.trip==='torque'){cls='warn';n.push(`Drive tripped on torque (${S.T.toFixed(0)} lb·ft) at ${S.peak.toFixed(0)} psi.`+(!c.psw?' With no pressure switch, the blocked discharge drove the pressure far past the 225 psi rating: expect a torn stator or a broken connecting rod.':''));}
+  if(S.burn){cls='warn';n.push('Stator burned: dry running destroyed the elastomer in seconds. Slip is now huge and rubber is going downstream. Fit a new stator.');}
+  if(S.run){
+    if(c.dry&&!S.burn&&!c.psw){cls='warn';n.push(`Running dry with no protection: the stator is at ${Math.round(S.Ts)} °F and climbing. Without liquid to cool and lubricate it, the rubber burns at the sealing lines.`);}
+    else if(c.dry&&!S.burn){cls='warn';n.push(`Suction empty: stator heating (${Math.round(S.Ts)} °F); the dry-run sensor trips at 140 °F.`);}
+    if(S.P>RATE&&!c.rev){cls='warn';n.push(`${S.P.toFixed(0)} psi is over the 225 psi rating for 3 stages (${(S.P/3).toFixed(0)} psi per stage): slip shoots up and the elastomer can tear.`);}
+    if(c.dv<0.02&&S.P<RATE&&!c.rev){cls='warn';n.push('Discharge valve shut: pressure is climbing. A PC pump is positive displacement, so something must stop it.');}
+    if(S.rpm>vmax(S.fl)+5){cls='warn';n.push(S.fl>1000?`Too fast for paste: the cavities can't fill (max about ${vmax(S.fl)} rpm), so output falls and the stator wears.`:`Above the ${vmax(S.fl)} rpm guide for ${S.fl>1?'abrasive sludge':'this duty'}: stator and rotor wear rises steeply with speed.`);}
+    if(c.worn&&!S.burn){cls='warn';n.push(`Worn stator and rotor: slip is ${S.slip.toFixed(1)} gpm, three times normal. Raising the speed hides it for a while.`);}
+    if(c.rev){cls='warn';n.push('Reverse rotation: the pump now pushes towards the suction housing. That\'s useful for clearing blockages, but the shaft seal and suction housing now see discharge pressure.');}
+    if(S.fl===1&&!c.worn)n.push('On water a PC pump slips more and wears the stator without the lubrication a sludge gives. Use a centrifugal pump for clean water.');
+    if(!n.length)n.push(`Moving ${S.Q.toFixed(1)} gpm at ${S.P.toFixed(0)} psi (${(S.P/3).toFixed(0)} psi per stage). Flow is set by speed: ${(DISP*c.rpm).toFixed(1)} gpm displaced, ${S.slip.toFixed(1)} gpm slipping back.`);}
+  else if(!n.length)n.push('Stopped. Press Start pump.');
+  $('status').className='status '+cls;$('status').textContent=n.join(' ');}
+requestAnimationFrame(frame);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

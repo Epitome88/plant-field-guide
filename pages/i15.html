@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turbine Flowmeter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Flow · Page 15</div>
+    <h1>Turbine Flowmeter</h1>
+    <p class="lede">A flanged liquid turbine meter with the body cut in half and the internals shown whole. The flow spins a bladed rotor, and a magnetic pickup counts each blade as it passes: one pulse per blade. Change the flow, size and viscosity, then wear the bearings or send a gas slug through to see how the K-factor holds up.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#k">K-factor and linearity</a><a href="#visc">Viscosity</a><a href="#pickup">Pickups</a><a href="#specs">Specs</a><a href="#prove">Proving</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-112 -118 252 196" role="img" aria-label="Isometric half-section of a turbine flowmeter with 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="q">Flow rate</label>
+        <div class="ctl-row"><input id="q" type="range" min="0" max="130" step="0.5" value="60"><b class="result" id="qV">—</b></div>
+        <div class="cfg">
+          <label for="size">Meter <select id="size">
+            <option value="1">1 in</option><option value="2" selected>2 in</option><option value="3">3 in</option><option value="4">4 in</option>
+          </select></label>
+          <label for="visc">Fluid <select id="visc">
+            <option value="1" selected>Water (1 cSt)</option>
+            <option value="5">Light oil (5 cSt)</option>
+            <option value="30">Medium oil (30 cSt)</option>
+            <option value="100">Heavy oil (100 cSt)</option>
+          </select></label>
+          <label for="fault">Condition <select id="fault">
+            <option value="ok" selected>Good condition</option>
+            <option value="brg">Worn bearings</option>
+            <option value="blade">Damaged blade (debris)</option>
+            <option value="gas">Gas slug during line fill</option>
+          </select></label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Rotor speed</span><b id="roR">—</b></div>
+          <div class="ro"><span>Pulse frequency</span><b id="roF">—</b></div>
+          <div class="ro"><span>Indicated flow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Error</span><b id="roE">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 5 of 12</div>
+          <h2 id="dName">Rotor</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>The flow is straightened.</b> Vanes on the upstream support <button class="ref" data-p="3" type="button">3</button> remove swirl so the rotor sees straight flow.</p></li>
+        <li><p><b>The rotor spins.</b> Liquid pushes on the angled blades of the rotor <button class="ref" data-p="5" type="button">5</button>. Like a windmill, its speed is proportional to the fluid velocity.</p></li>
+        <li><p><b>Bearings keep it free.</b> The rotor turns on a shaft in low-friction bearings <button class="ref" data-p="6" type="button">6</button>, held by supports at each end.</p></li>
+        <li><p><b>The pickup counts blades.</b> Each blade tip passing the magnetic pickup <button class="ref" data-p="8" type="button">8</button> disturbs its field and makes one pulse. Pulse rate is proportional to flow.</p></li>
+        <li><p><b>Pulses become flow.</b> The preamplifier <button class="ref" data-p="10" type="button">10</button> squares up the signal. A flow computer divides frequency by the K-factor for rate and counts pulses for total.</p></li>
+      </ol>
+      <p class="note">Turbine meters are fast and very repeatable, and are widely used for custody transfer of clean, low-viscosity liquids and gases. They do not like dirt, viscosity changes or overspeed.</p>
+    </section>
+
+    <section class="card stack" id="k">
+      <h2>K-factor and linearity</h2>
+      <div class="eq">Q = f / K &nbsp;&nbsp; (rate)<br>V = N / K &nbsp;&nbsp; (total, N = pulse count)<br>f = blades × rotor rev/s</div>
+      <svg id="kChart" viewBox="0 0 320 150" width="100%" style="max-width:440px" role="img" aria-label="K-factor versus flow rate"></svg>
+      <p class="note">K is nearly constant over the linear range (often ±0.25–0.5 % over 10:1). At low flow, bearing friction and fluid drag slow the rotor so it under-reads; below a minimum it stops entirely. The marker follows the slider. K-factors and ranges on this page are typical values, not a specific meter's.</p>
+    </section>
+
+    <section class="card stack" id="visc">
+      <h2>Viscosity</h2>
+      <ul class="tight">
+        <li>Viscosity drags on the blades and the hub. The thicker the liquid, the more the K-factor changes, especially at low flow.</li>
+        <li>Turbine meters are normally calibrated on water or a fluid of similar viscosity. On oils they need calibration on the actual product, or a universal viscosity curve (K plotted against f/ν) that combines frequency and viscosity into one curve.</li>
+        <li>If the product temperature changes, its viscosity changes, so a meter that was accurate in summer may drift in winter.</li>
+        <li>Above roughly 30–50 cSt, a turbine meter's linear range shrinks a lot. Positive displacement or Coriolis meters are usually better for heavy oils.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="pickup">
+      <h2>Pickups</h2>
+      <svg id="wave" viewBox="0 0 320 100" width="100%" style="max-width:440px" role="img" aria-label="Pickup signal"></svg>
+      <ul class="tight">
+        <li><b>Magnetic (reluctance) pickup:</b> a coil around a magnet. Each passing ferrous blade makes an AC pulse. The voltage grows with speed, so it is very small at low flow. The magnet also adds a little drag on the rotor.</li>
+        <li><b>RF (modulated carrier) pickup:</b> senses blades with a high-frequency field instead of a magnet. No magnetic drag, so better at low flows and with non-magnetic blades.</li>
+        <li><b>Dual pickups</b> give two signals out of phase for pulse-fidelity checking in custody transfer (API MPMS chapter 5.5).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Linearity</td><td class="m">±0.25–0.5 % over the rated range</td></tr>
+          <tr><td>Repeatability</td><td class="m">±0.02–0.1 %</td></tr>
+          <tr><td>Turndown</td><td class="m">≈ 10:1 (wider with proving)</td></tr>
+          <tr><td>K-factor</td><td class="m">hundreds of pulses/gal (1 in) to a few (8 in)</td></tr>
+          <tr><td>Viscosity</td><td class="m">best below ≈ 5 cSt; usable to ≈ 50 cSt with calibration</td></tr>
+          <tr><td>Response</td><td class="m">milliseconds; good for batching</td></tr>
+          <tr><td>Pressure loss</td><td class="m">≈ 3–7 psi at max flow</td></tr>
+          <tr><td>Bearings</td><td class="m">ball, tungsten carbide sleeve, or ceramic</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="prove">
+      <h2>Proving and calibration</h2>
+      <ul class="tight">
+        <li>The factory calibration gives a K-factor (often a multi-point curve) on a reference fluid.</li>
+        <li>For custody transfer, the meter is <b>proved</b> in place against a prover (a known volume) on the actual product. The ratio gives a meter factor applied by the flow computer.</li>
+        <li>A rising or wandering meter factor is the early warning of bearing wear, blade damage or deposits.</li>
+        <li>Electronics are checked by injecting a known frequency at the preamplifier input.</li>
+        <li>Bearings and rotor are wear parts. Many meters have replaceable internals that keep the body in the line, but they must be recalibrated afterwards.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Strainer upstream,</b> mesh sized for the meter. Debris breaks blades and wears bearings.</li>
+        <li><b>Straight run:</b> about 10 diameters upstream and 5 downstream, or use a flow conditioner. Swirl changes the rotor speed directly.</li>
+        <li><b>Keep it full of liquid:</b> use an air eliminator if gas can collect. Gas going through a liquid meter drives the rotor far past its rated speed.</li>
+        <li><b>Fill lines slowly.</b> Opening a valve on an empty line pushes air through the meter at very high speed and can wreck the bearings in seconds.</li>
+        <li><b>Back pressure</b> high enough to prevent flashing and cavitation, and control valves downstream of the meter.</li>
+        <li>Mount horizontal unless the meter is rated for vertical installation.</li>
+      </ul>
+      <p class="warnbox">Turbine meters are common on fuel and product loading lines. Isolate, depressurize and drain before removing a meter or its internals, and follow the site's hot-work and bonding rules for flammable liquids.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reads low, worse at low flow</td><td>Worn bearings, increased viscosity, deposits on the rotor</td><td>Compare against a prover; check product temperature and viscosity; inspect bearings</td></tr>
+          <tr><td class="sym">No pulses</td><td>Rotor jammed by debris, broken shaft, pickup or preamp failure</td><td>Check strainer; inject a test frequency at the preamp; inspect internals</td></tr>
+          <tr><td class="sym">Missing or extra pulses</td><td>Noise pickup on signal cable, weak signal at low flow, damaged blade</td><td>Use shielded cable away from power; check signal amplitude; check blade count</td></tr>
+          <tr><td class="sym">Meter factor drifting</td><td>Bearing wear, blade erosion or coating</td><td>Trend the meter factor; plan internals replacement</td></tr>
+          <tr><td class="sym">Sudden failure after startup</td><td>Overspeed from gas or air during line fill</td><td>Fill lines slowly; add an air eliminator</td></tr>
+          <tr><td class="sym">Reads high with swirl</td><td>Upstream elbows out of plane, missing straightening vanes</td><td>Add straight run or a flow conditioner</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, supports, rotor</li>
+        <li><i style="background:#3E86C9"></i>Process liquid</li>
+        <li><i style="background:#C87533"></i>Pickup coil</li>
+        <li><i style="background:#C9A227"></i>Bearings</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="180" height="90" viewBox="0 0 180 90" aria-label="Turbine meter FT 115">
+          <line x1="0" y1="72" x2="66" y2="72" stroke="currentColor" stroke-width="2"/><line x1="114" y1="72" x2="180" y2="72" stroke="currentColor" stroke-width="2"/>
+          <rect x="66" y="60" width="48" height="24" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M80,72 L100,72 M84,64 L96,80 M96,64 L84,80" stroke="currentColor" stroke-width="1.3"/>
+          <line x1="90" y1="60" x2="90" y2="50" stroke="currentColor" stroke-width="1.3"/>
+          <circle cx="90" cy="28" r="22" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="90" y="26" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="currentColor">FT</text>
+          <text x="90" y="40" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">115</text>
+        </svg>
+        <p>Tagged <b>FE/FT</b>; a turbine element is often drawn as a box with a rotor symbol. A meter feeding a totalizer may be tagged <b>FQ</b> or <b>FQT</b>.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic liquid turbine meter. K-factors, ranges and fault effects are typical or illustrative; check the manufacturer's data and calibration certificate.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const xHalf=(x0,x1,r)=>{const c=x=>arc(a=>[x,r*Math.cos(a),r*Math.sin(a)],90,270,24);return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};};
+const xFull2=(x0,x1,r)=>{const c=x=>arc(a=>[x,r*Math.cos(a),r*Math.sin(a)],0,360,24);return {sil:hull(c(x0).concat(c(x1))),cap:c(x1),c0:c(x0)};};
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FA7DA"/><stop offset="1" stop-color="#3E86C9"/></linearGradient>
+<marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker></defs>`;
+const R=26,PX=80,RT=23,RH=7;
+// back halves: pipes, flanges, body
+{const up=xHalf(-PX,-48,30),fu=xHalf(-48,-40,50),bd=xHalf(-40,40,34),fd=xHalf(40,48,50),dn=xHalf(48,PX,30);
+ s+=part(12,poly(up.sil,`fill="${C.steel}" ${ES}`)+poly(fu.sil,`fill="${C.steel}" ${ES}`)+poly(fu.cap,`fill="${C.steelL}" ${ES}`));
+ s+=part(1,poly(bd.sil,`fill="${C.steel}" ${ES}`)+poly(arc(a=>[-40,34*Math.cos(a),34*Math.sin(a)],90,135,8).concat(arc(a=>[40,34*Math.cos(a),34*Math.sin(a)],135,90,8)),`fill="${C.steelL}" ${ES}`));
+ s+=part(12,poly(fd.sil,`fill="${C.steel}" ${ES}`)+poly(fd.cap,`fill="${C.steelL}" ${ES}`)+poly(dn.sil,`fill="${C.steel}" ${ES}`));
+ const o=arc(a=>[PX,30*Math.cos(a),30*Math.sin(a)],90,270,24),i=arc(a=>[PX,R*Math.cos(a),R*Math.sin(a)],270,90,24);
+ s+=part(12,poly(o.concat(i),`fill="${C.steelL}" ${ES}`));}
+// 9 pickup boss and 10 preamp (behind/above, at y=0 cut through)
+// interior back wall + liquid
+s+=part(11,poly([[-PX,0,-R],[PX,0,-R],[PX,0,R],[-PX,0,R]],`fill="#56606A"`)+poly([[-PX,0,-R],[PX,0,-R],[PX,0,R],[-PX,0,R]],`fill="url(#water)" opacity=".55"`));
+// 2 upstream support with 3 straightening vanes (cut in half like the body would show them whole: shown whole)
+{const hub=xFull2(-36,-14,RH);
+ const vane=(a)=>{const c=Math.cos(a*D),sn=Math.sin(a*D);return poly([[-34,RH*c,RH*sn],[-16,RH*c,RH*sn],[-16,R*c,R*sn],[-34,R*c,R*sn]],`fill="#B9C1C9" ${ES}`);};
+ s+=part(3,vane(180)+vane(270));
+ s+=part(2,poly(hub.sil,`fill="${C.steel}" ${ES}`)+poly(hub.cap,`fill="${C.steelL}" ${ES}`)+poly(arc(a=>[-36,RH*Math.cos(a),RH*Math.sin(a)],0,360,24),`fill="${C.steelL}" ${ES}`));
+ s+=part(3,vane(90)+vane(0));}
+// rotor (dynamic): back blades, hub, front blades; 6 bearings, 7 shaft
+s+=`<g id="bladesBack" class="part" data-p="5"></g>`;
+{const sh=xFull2(-14,18,1.6);s+=part(7,poly(sh.sil,`fill="#8E98A2" ${ES}`));
+ const b1=xFull2(-14,-9,3.4),b2=xFull2(9,14,3.4);s+=part(6,poly(b1.sil,`fill="${C.brass}" ${ES}`)+poly(b2.sil,`fill="${C.brass}" ${ES}`)+poly(b2.cap,`fill="#DCC06A" ${ES}`));
+ const hub=xFull2(-8,8,RH);s+=part(5,poly(hub.sil,`fill="#9AA4AE" ${ES}`)+poly(hub.cap,`fill="${C.steelL}" ${ES}`));}
+s+=`<g id="bladesFront" class="part" data-p="5"></g>`;
+// 4 downstream support (hub + cone + vanes)
+{const hub=xFull2(14,34,RH),cone=arc(a=>[42,0.1*Math.cos(a),0.1*Math.sin(a)],0,360,4);
+ const vane=(a)=>{const c=Math.cos(a*D),sn=Math.sin(a*D);return poly([[16,RH*c,RH*sn],[32,RH*c,RH*sn],[32,R*c,R*sn],[16,R*c,R*sn]],`fill="#B9C1C9" ${ES}`);};
+ s+=part(4,vane(180)+vane(270)+poly(hull(hub.c0.concat(hub.cap).concat(cone.map(p=>P(...p)))),`fill="${C.steel}" ${ES}`)+vane(0)+vane(90));}
+// body/pipe cut strips (top has the pickup boss)
+const rr=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+for(const sg of [1,-1]){const R2=(x0,x1,a,b)=>sg>0?rr(x0,x1,a,b):rr(x0,x1,-b,-a);
+  s+=part(12,cut(R2(-PX,-48,R,30))+cut(R2(48,PX,R,30))+cut(R2(-48,-40,R,50))+cut(R2(40,48,R,50)));
+  s+=part(1,sg>0?cut(rr(-40,-6,R,34))+cut(rr(6,40,R,34)):cut(R2(-40,40,R,34)));}
+// 8 pickup: boss, coil, magnet (in section) and 9 boss
+s+=part(9,cut(rr(-6,-3.5,R,46))+cut(rr(3.5,6,R,46))+poly(rr(-3.5,3.5,R+0.5,46),`fill="#343B42" ${ES}`));
+s+=part(8,gY(`<rect x="-3.2" y="${R+5}" width="6.4" height="10" fill="${'#C87533'}" stroke="#2a2f35" stroke-width=".3"/><rect x="-1.4" y="${R+0.8}" width="2.8" height="16" fill="#5A6470" stroke="#2a2f35" stroke-width=".3"/><path d="M-1,${R+17} V50 M1,${R+17} V50" stroke="#F2C230" stroke-width=".8"/>`));
+// 10 preamp box
+s+=part(10,box(-10,10,-8,8,50,64,[C.steelL,C.steel,'#B9C1C9'])+poly([[-6,8,53],[6,8,53],[6,8,61],[-6,8,61]],`fill="#3E9B5C" ${ES}`));
+// flow arrow
+{const a=P(-76,0,38),b=P(-58,0,38);s+=`<g class="base"><line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#fa)"/><text x="${r1(a[0])}" y="${r1(a[1]-4)}" class="figlabel" style="font-size:6px">FLOW</text></g>`;}
+
+const PARTS=[
+{n:1,name:'Meter body',c:'#A3ADB7',side:'L',a:[-30,-24,24],does:'Pressure-holding housing that carries the internals and the pickup boss.',fails:'Corrosion or erosion of the bore, which changes the flow area.',tip:'The body stays in the line when internals are swapped; the new internals need a new K-factor.',spec:'316 SS or carbon steel; flanged or threaded ends.'},
+{n:2,name:'Upstream support',c:'#A3ADB7',side:'L',a:[-30,0,-6],does:'Holds the front end of the shaft and carries the straightening vanes.',fails:'Loose or bent supports misalign the rotor.',tip:'Check that supports are seated and locked whenever the internals are replaced.',spec:'Hub with four or more radial vanes.'},
+{n:3,name:'Straightening vanes',c:'#B9C1C9',side:'L',a:[-26,-R+2,0],does:'Flat vanes that remove swirl before the rotor.',fails:'Debris catches on them; they cannot fix heavy swirl from out-of-plane elbows.',tip:'They help, but they do not replace upstream straight run.',spec:'Integral to the support.'},
+{n:4,name:'Downstream support',c:'#A3ADB7',side:'R',a:[30,0,-6],does:'Holds the back end of the shaft and helps the flow recover smoothly after the rotor.',fails:'Same as the upstream support.',tip:'Some designs use hydraulic thrust from the cone to balance the rotor and reduce bearing load.',spec:'Hub, vanes and tail cone.'},
+{n:5,name:'Rotor',c:'#9AA4AE',side:'R',a:[0,-6,18],does:'Bladed wheel set at an angle to the flow. It spins at a speed proportional to velocity, and each blade makes one pulse at the pickup.',fails:'Blade damage from debris, erosion, coating, overspeed.',tip:'Count the blades when inspecting; a missing or bent blade shifts K immediately.',spec:'Typically 6–12 blades; magnetic stainless steel for reluctance pickups.'},
+{n:6,name:'Bearings',c:'#C9A227',side:'R',a:[12,-3,3],does:'Support the rotor with very low friction.',fails:'Wear and dirt raise friction, so the meter reads low at low flow and stops sooner. Overspeed can destroy them in seconds.',tip:'A meter that needs more flow than usual to start turning has worn bearings.',spec:'Ball bearings, or tungsten carbide or ceramic sleeve bearings.'},
+{n:7,name:'Shaft',c:'#8E98A2',side:'L',a:[-12,0,1.5],does:'Carries the rotor between the two supports.',fails:'Bending or breaking after a jam or overspeed.',tip:'A bent shaft makes the rotor rub; the signal becomes irregular.',spec:'Hardened stainless.'},
+{n:8,name:'Magnetic pickup',c:'#C87533',side:'L',a:[-3,0,R+10],does:'Coil around a magnet. Each blade tip passing below it changes the magnetic flux and induces a voltage pulse.',fails:'Open coil, loose fit (gap too large), cable noise.',tip:'Signal voltage rises with speed. At low flow it can be only tens of millivolts, so keep the cable short and shielded.',spec:'Reluctance or RF (modulated carrier) type.'},
+{n:9,name:'Pickup boss',c:'#A3ADB7',side:'R',a:[6,0,42],does:'Threaded port in the body that holds the pickup at the right distance from the blade tips.',fails:'Pickup not fully seated, so the signal is weak.',tip:'Thread the pickup in fully; the gap to the blades is set by the boss.',spec:'Usually not wetted: the pickup reads through the body wall.'},
+{n:10,name:'Preamplifier',c:'#3E9B5C',side:'R',a:[10,0,60],does:'Amplifies and squares the small pickup signal into clean pulses for a flow computer, or converts to 4–20 mA.',fails:'Water ingress, wrong trigger sensitivity.',tip:'If pulses are missing at low flow, check the preamp sensitivity setting.',spec:'Pulse output, sometimes 4–20 mA with display.'},
+{n:11,name:'Process liquid',c:'#3E86C9',side:'L',a:[-62,0,-12],does:'Clean, low-viscosity liquid driving the rotor.',fails:'Dirt, gas, high or changing viscosity.',tip:'Turbines need a strainer and single-phase flow.',spec:'Water, fuels, light oils, cryogens; gas versions exist.'},
+{n:12,name:'Flanges and pipe',c:'#A3ADB7',side:'R',a:[62,-20,30],does:'Connect the meter into the line.',fails:'Gaskets protruding into the flow.',tip:'Center the gaskets and keep straight run clear of fittings.',spec:'ASME, EN or JIS flanges.'}
+];
+const colX={L:-94,R:120};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+20,-108);prev=o.y;});
+  const over=list.length?list[list.length-1].y-70:0;if(over>0)list.forEach(o=>o.y-=over);
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=5;
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);
+  svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',+g.dataset.p===n));
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// meter data (typical): K pulses/gal, min and max linear flow gpm, blades
+const MT={1:{K:880,qmin:5,qmax:50,bl:6},2:{K:52,qmin:15,qmax:150,bl:8},3:{K:22,qmin:40,qmax:400,bl:8},4:{K:13,qmin:60,qmax:600,bl:10}};
+let phase=0,gasT=0;
+function kRatio(qf,nu,fault){ // indicated/actual as a function of flow fraction of min
+  const x=qf; // Q/Qmin
+  let r=1-0.035*Math.pow(Math.max(0,1-x),1.3)-0.0015*(nu-1)/Math.max(x,0.2); // low-flow droop + viscosity
+  if(x>=1)r=1+0.002*Math.sin(x*1.3)-0.0015*(nu-1)/x;
+  if(fault==='brg')r-=0.06/Math.pow(x,1.4);
+  if(fault==='blade')r-=0.02;
+  return r;
+}
+function stall(fault,nu){return (fault==='brg'?0.45:0.2)*(1+0.02*(nu-1));}
+function calc(){
+  const size=$('size').value,M=MT[size],nu=+$('visc').value,fault=$('fault').value;
+  const pct=+$('q').value;let q=M.qmax*pct/100;
+  if(fault==='gas'&&gasT>0)q=M.qmax*1.6;
+  const x=q/M.qmin,st=stall(fault,nu);
+  let r=x<st?0:kRatio(x,nu,fault);
+  const qi=q*r,f=qi/60*M.K,rpm=f/M.bl*60;
+  return {size,M,nu,fault,pct,q,qi,f,rpm,r,x,st};
+}
+function update(){
+  const c=calc(),st=$('status');
+  $('qV').textContent=c.q.toFixed(1)+' gpm ('+c.pct.toFixed(0)+' % of max)';
+  $('roR').textContent=c.rpm.toFixed(0)+' rpm';$('roF').textContent=c.f.toFixed(1)+' Hz';
+  $('roQ').textContent=c.qi.toFixed(1)+' gpm';
+  const err=c.q>0?(c.r-1)*100:0;$('roE').textContent=(c.q>0?(err>=0?'+':'')+err.toFixed(2)+' %':'—');
+  const base=`K = ${c.M.K} pulses/gal; linear range ${c.M.qmin}–${c.M.qmax} gpm (typical).`;
+  if(c.fault==='gas'&&gasT>0){st.className='status warn';st.textContent=`Gas slug: air pushed through a liquid meter at line fill drives the rotor to about ${(c.q/c.M.qmax*100).toFixed(0)} % of rated speed and beyond. Bearings can fail in seconds. Fill lines slowly and use an air eliminator.`;}
+  else if(c.q>0&&c.r===0){st.className='status warn';st.textContent=`Below the starting flow: friction and drag are greater than the drive force, so the rotor stops and the meter reads zero. ${c.fault==='brg'?'Worn bearings raise this threshold.':''}`;}
+  else if(c.pct>100){st.className='status warn';st.textContent='Over the rated maximum: accuracy may hold briefly, but bearing wear rises fast. Size the meter for normal flow at 30–80 % of max.';}
+  else if(c.fault==='brg'){st.className='status warn';st.textContent=`Worn bearings: extra friction makes the rotor slip, so it reads low, and much worse at low flow (illustrative). The meter factor trend shows this first. `+base;}
+  else if(c.fault==='blade'){st.className='status warn';st.textContent='Damaged blade: the rotor turns slower for the same flow and pulses can be missed, so K shifts (illustrative). Replace internals and recalibrate. '+base;}
+  else if(c.x<1&&c.q>0){st.className='status warn';st.textContent=`Below the linear range (${c.M.qmin} gpm): bearing friction and drag make the meter under-read by ${Math.abs(err).toFixed(1)} %. `+base;}
+  else if(c.nu>=30){st.className='status warn';st.textContent=`High viscosity (${c.nu} cSt): drag changes K, most at low flow. Calibrate on the actual product or consider PD or Coriolis. `+base;}
+  else{st.className='status ok';st.textContent=`f = ${c.f.toFixed(1)} Hz ÷ K ${c.M.K} pulses/gal × 60 = ${c.qi.toFixed(1)} gpm. `+base;}
+  kChart(c);wave(c);
+}
+function kChart(c){
+  const x0=40,x1=310,y0=14,y1=118,X=q=>x0+q/(c.M.qmax*1.2)*(x1-x0),Y=r=>y0+(1.01-r)/(0.06)*(y1-y0);
+  let d='';for(let i=1;i<=120;i++){const q=c.M.qmax*1.2*i/120,x=q/c.M.qmin;if(x<stall(c.fault,c.nu))continue;const r=kRatio(x,c.nu,c.fault);d+=(d?'L':'M')+X(q).toFixed(1)+','+Math.min(y1,Y(r)).toFixed(1);}
+  const yr=c.r>0?Math.min(y1,Y(c.r)):y1;
+  $('kChart').innerHTML=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">
+  <rect x="${X(c.M.qmin)}" y="${Y(1.005)}" width="${X(c.M.qmax)-X(c.M.qmin)}" height="${Y(0.995)-Y(1.005)}" fill="#3E9B5C" opacity=".15"/>
+  <line x1="${x0}" y1="${Y(1)}" x2="${x1}" y2="${Y(1)}" stroke="currentColor" opacity=".3" stroke-dasharray="3 3"/>
+  <path d="${d}" fill="none" stroke="#3E86C9" stroke-width="2"/>
+  <line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="currentColor" opacity=".4"/>
+  <text x="${x0-4}" y="${Y(1)+3}" text-anchor="end">K</text><text x="${x0-4}" y="${Y(0.97)+3}" text-anchor="end">−3%</text>
+  <text x="${X(c.M.qmin)}" y="${y1+12}" text-anchor="middle">min</text><text x="${X(c.M.qmax)}" y="${y1+12}" text-anchor="middle">max</text><text x="${x1}" y="${y1+24}" text-anchor="end" opacity=".7">flow →</text>
+  <circle cx="${X(Math.min(c.q,c.M.qmax*1.2))}" cy="${yr}" r="5" fill="#B4235A"/></g>`;
+}
+function wave(c){
+  const x0=10,x1=310,mid=50,amp=Math.min(40,4+c.f/ (c.size==='1'?40:6));let d='';
+  const n=Math.max(0,Math.min(14,Math.round(c.f/ (c.size==='1'?50:5))));
+  for(let i=0;i<=300;i++){const t=i/300,x=x0+(x1-x0)*t;const y=n?amp*Math.sin(2*Math.PI*n*t)*Math.exp(-0)*(Math.abs(Math.sin(Math.PI*n*t))>0.3?1:0.6):0;d+=(i?'L':'M')+x.toFixed(1)+','+(mid-y).toFixed(1);}
+  $('wave').innerHTML=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor"><line x1="${x0}" y1="${mid}" x2="${x1}" y2="${mid}" stroke="currentColor" opacity=".25"/><path d="${d}" fill="none" stroke="#C87533" stroke-width="1.6"/><text x="${x1}" y="96" text-anchor="end" opacity=".75">amplitude and pulse rate both rise with flow (schematic)</text></g>`;
+}
+// rotor drawing
+function blades(ph){
+  const bl=MT[$('size').value].bl,list=[];
+  for(let i=0;i<bl;i++){const a=ph+i*2*Math.PI/bl,a2=a+0.35;
+    const pts=[[-6,RH*Math.cos(a),RH*Math.sin(a)],[6,RH*Math.cos(a2),RH*Math.sin(a2)],[6,RT*Math.cos(a2),RT*Math.sin(a2)],[-6,RT*Math.cos(a),RT*Math.sin(a)]];
+    const depth=Math.cos(a+0.17);const shade=Math.round(150+60*Math.sin(a+0.17));
+    list.push({depth,svg:poly(pts,`fill="rgb(${shade-70},${shade-20},${shade+20})" ${ES}`)});}
+  list.sort((u,v)=>u.depth-v.depth);
+  $('bladesBack').innerHTML=list.filter(b=>b.depth<0).map(b=>b.svg).join('');
+  $('bladesFront').innerHTML=list.filter(b=>b.depth>=0).map(b=>b.svg).join('');
+  ['bladesBack','bladesFront'].forEach(id=>$(id).classList.toggle('sel',svg.classList.contains('focus')&&sel===5));
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=performance.now(),acc=0;
+function tick(now){const dt=Math.min(0.1,(now-last)/1000);last=now;const c=calc();
+  const vis=Math.min(c.rpm/60,2.2); // visible rev/s, capped
+  phase+=dt*vis*2*Math.PI*0.6;blades(phase);
+  if(gasT>0){gasT-=dt;if(gasT<=0)update();}
+  acc+=dt;if(acc>0.3){acc=0;if(gasT>0)update();}
+  requestAnimationFrame(tick);}
+$('fault').addEventListener('change',()=>{if($('fault').value==='gas')gasT=4;update();});
+['q','size','visc'].forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update);});
+update();blades(0.3);if(!reduce)requestAnimationFrame(tick);
+select(5,false);
+})();
+</script>
+</body>
+</html>

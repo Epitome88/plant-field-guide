@@ -1,0 +1,159 @@
+<body>
+<style>select{font:inherit;font-family:var(--mono);font-size:15px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Working safely · Page 70</div>
+    <h1>Fall Protection and Ladders</h1>
+    <p class="lede">Falls are one of the top killers in plants and on job sites, and most of them are from less than 20 ft. Set up an extension ladder: angle, length and duty rating. Then rig a fall arrest system on an open-sided platform and check that it would actually stop you before you hit the level below. A lanyard that's fine on a 20 ft deck can let you hit the floor from 10 ft.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#hier">Order of protection</a><a href="#lad">Ladders</a><a href="#pfas">Fall arrest system</a><a href="#clr">Fall clearance</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Ladder and platform">
+      <div class="figure">
+        <svg id="rig" viewBox="-72 -82 144 116" role="img" aria-label="Isometric view of a building wall with an extension ladder leaning on it, its feet a set distance out and its top extending past the roof edge, and an open-sided platform with a guardrail on one side, an overhead beam with a beam clamp anchor, a self-retracting lifeline or lanyard down to a worker's harness D-ring, and the floor below at the clearance distance."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Task</span>
+          <div class="seg" role="group" aria-label="Task"><button type="button" data-md="lad" aria-pressed="true">Set up the ladder</button><button type="button" data-md="fall" aria-pressed="false">Rig fall arrest</button></div>
+          <button class="btn" type="button" id="bNew">Next job</button>
+        </div>
+        <div class="note" id="job" style="font-size:15px"></div>
+        <div class="stack" id="cLad">
+          <div class="cfg"><label for="bd">Feet out from the wall</label><input id="bd" type="range" min="1" max="10" step="0.5" value="2"><b id="bdv" style="min-width:4em">2 ft</b></div>
+          <div class="cfg"><label for="ll">Ladder</label><select id="ll"><option value="16">16 ft extension</option><option value="20">20 ft extension</option><option value="24" selected>24 ft extension</option><option value="28">28 ft extension</option><option value="32">32 ft extension</option></select>
+            <label for="dr">Duty rating</label><select id="dr"><option value="200">Type III, 200 lb</option><option value="225">Type II, 225 lb</option><option value="250" selected>Type I, 250 lb</option><option value="300">Type IA, 300 lb</option><option value="375">Type IAA, 375 lb</option></select></div>
+        </div>
+        <div class="stack" id="cFall" hidden>
+          <div class="cfg"><label for="an">Anchor</label><select id="an"><option value="7">Beam clamp overhead (7 ft above deck)</option><option value="5">Column strap at D-ring height (5 ft)</option><option value="0">Eye bolt at foot level (0 ft)</option></select></div>
+          <div class="cfg"><label for="cn">Connector</label><select id="cn"><option value="lan">6 ft shock-absorbing lanyard</option><option value="srl">Self-retracting lifeline (Class A)</option></select></div>
+        </div>
+        <div class="cfg"><button class="btn pri" type="button" id="bChk">Check it</button></div>
+        <div class="readouts four">
+          <div class="ro"><span id="roL1">Angle</span><b id="ro1">—</b></div>
+          <div class="ro"><span id="roL2">Above landing</span><b id="ro2">—</b></div>
+          <div class="ro"><span>Verdict</span><b id="ro3">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">0 / 0</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 210" width="100%" role="img" aria-label="Ladder side view with the 4 to 1 ratio and extension above the landing, or a fall clearance stack: free fall, deceleration, harness stretch, D-ring to feet and safety margin against the distance to the level below"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="hier">
+      <h2>Order of protection</h2>
+      <ol class="tight">
+        <li><b>Eliminate</b>: do the work from the ground (lower the equipment, use extension tools).</li>
+        <li><b>Passive protection</b>: guardrails, covers, platforms, scissor lifts. Nothing to wear or remember.</li>
+        <li><b>Fall restraint</b>: a short tether that can't reach the edge. You can't fall, so no clearance is needed.</li>
+        <li><b>Fall arrest</b>: harness, connector and anchor that stop a fall in progress. Needs clearance and a rescue plan.</li>
+        <li><b>Administrative</b>: warning lines, a safety monitor. Last choice.</li>
+      </ol>
+      <p class="note">Protection is required at 4 ft in general industry (OSHA 1910 Subpart D) and 6 ft in construction (1926 Subpart M), and at any height over dangerous equipment.</p>
+    </section>
+
+    <section class="card stack" id="lad">
+      <h2>Ladders</h2>
+      <ul class="tight">
+        <li><b>4 to 1</b>: one foot out for every 4 ft of working length (about 75½°). Stand at the feet with your toes at the rails and arms straight out: your hands should reach the rung.</li>
+        <li><b>3 ft above</b> the landing, and secured at the top. An extension ladder's sections overlap at least 3 ft (up to 36 ft), so a 20 ft ladder reaches about 17 ft.</li>
+        <li><b>Duty rating</b> covers you, your clothes, tools and materials: Type III 200, II 225, I 250, IA 300, IAA 375 lb.</li>
+        <li>Three points of contact; face the ladder; don't carry loads in your hands. Never stand on the top two rungs of an extension ladder or the top cap or step of a stepladder.</li>
+        <li>Fiberglass near electrical; aluminum conducts. Inspect before each use; tag out bent rails, loose rungs and missing feet.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="pfas">
+      <h2>Fall arrest system: A, B, C, D</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Requirement</th></tr></thead>
+        <tbody>
+          <tr><td>Anchorage</td><td>5,000 lb per person, or designed by a qualified person with a safety factor of 2. Overhead if you can.</td></tr>
+          <tr><td>Body support</td><td>Full-body harness, dorsal D-ring between the shoulder blades, snug fit. No body belts for arrest.</td></tr>
+          <tr><td>Connector</td><td>Shock-absorbing lanyard or SRL; locking snap hooks; limit free fall to 6 ft and arrest force to 1,800 lb.</td></tr>
+          <tr><td>Descent and rescue</td><td>A written plan to get a fallen worker down fast. Hanging in a harness can cause suspension trauma within minutes.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="clr">
+      <h2>Fall clearance</h2>
+      <ul class="tight">
+        <li>Below the anchor you need: free fall + deceleration (up to 3.5 ft for a shock pack) + D-ring to feet (about 5 ft) + harness stretch (about 1 ft) + a safety margin (2 ft or more).</li>
+        <li>A 6 ft lanyard on an overhead anchor 7 ft up needs about <b>10½ ft</b> below the deck. The same lanyard tied at D-ring height needs about <b>12½ ft</b>.</li>
+        <li>An SRL locks within inches, so it needs far less, about <b>5 ft</b> with an overhead anchor. That's why SRLs are used on low decks.</li>
+        <li>Tied off at your feet, a 6 ft lanyard gives 11 ft of free fall. That's over the 6 ft limit, so you'd need gear rated for 12 ft free fall, and a lot more clearance.</li>
+        <li>Swing fall: an anchor off to one side swings you into whatever is below. Keep the anchor overhead.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>OSHA 1910.21–30 (Subpart D)</td><td>Walking-working surfaces, ladders, fall protection, training (general industry)</td></tr>
+          <tr><td>OSHA 1910.140</td><td>Personal fall protection systems</td></tr>
+          <tr><td>OSHA 1926 Subparts M and X</td><td>Fall protection and ladders in construction</td></tr>
+          <tr><td>ANSI A14.1 / A14.2 / A14.5</td><td>Wood, metal and fiberglass portable ladders</td></tr>
+          <tr><td>ANSI/ASSP Z359 series</td><td>Fall protection code: harnesses, lanyards, SRLs, anchors, rescue</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Ladder set too steep</td><td>It tips backward as you climb</td><td>4 to 1; tie off the top</td></tr>
+          <tr><td class="sym">Ladder set too shallow</td><td>Feet kick out; rails overloaded</td><td>4 to 1; secure the feet</td></tr>
+          <tr><td class="sym">Lanyard on a low deck</td><td>You hit the floor before it arrests</td><td>SRL on an overhead anchor; work out the clearance</td></tr>
+          <tr><td class="sym">Tying off to handrail or conduit</td><td>Anchor fails under a 1,800 lb load</td><td>Rated anchor or structural steel picked by a competent person</td></tr>
+          <tr><td class="sym">Loose leg straps</td><td>Serious injury in the fall</td><td>Fit the harness: flat hand under the leg straps</td></tr>
+          <tr><td class="sym">No rescue plan</td><td>Suspension trauma while waiting</td><td>Plan the rescue before anyone goes up</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Clearance numbers on this page are rule-of-thumb. Use the maker's clearance charts for the actual lanyard or SRL, and have a competent person approve the anchor.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#E2C25A"></i>Fiberglass ladder</li>
+        <li><i style="background:#C8362A"></i>Lanyard or lifeline</li>
+        <li><i style="background:#3D6A99"></i>Anchor and beam</li>
+        <li><i style="background:#2F9E5B"></i>Guardrail</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model. Follow your site's fall protection program.</p>
+</div>

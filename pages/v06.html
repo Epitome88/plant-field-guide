@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knife Gate Valve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Isolation valves · Page 06</div>
+    <h1>Knife Gate Valve</h1>
+    <p class="lede">A 6 in wafer knife gate valve cut in half between its flanges: a thin blade with a sharpened edge slides straight down through the flow and cuts through solids to seal on the seat. There's no bonnet: the blade passes out through a packing gland under a rising-stem yoke. Run it on water or slurry, choose metal or resilient seats, and see why flushing, pressure direction and packing matter.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#seats">Seats and direction</a><a href="#slurry">Slurry service</a><a href="#packing">Packing</a><a href="#act">Operators</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Knife gate valve drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-92 -104 196 146" role="img" aria-label="Isometric half-section of a knife gate valve with blade, seat, packing, gland, yoke, rising stem, yoke nut, handwheel, flush port and mating flanges, 13 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="turns">Handwheel (turns from closed)</label>
+        <div class="ctl-row"><input id="turns" type="range" min="0" max="13" step="0.1" value="13"><b class="result" id="turnsV">—</b></div>
+        <div class="cfg">
+          <button class="btn" type="button" id="close">Close</button>
+          <button class="btn" type="button" id="open">Open</button>
+          <button class="btn" type="button" id="flush">Flush seat area</button>
+        </div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Fluid">
+            <button type="button" data-fl="water" aria-pressed="false">Water</button>
+            <button type="button" data-fl="slurry" aria-pressed="true">Slurry</button>
+          </div>
+          <div class="seg" role="group" aria-label="Seat">
+            <button type="button" data-st="metal" aria-pressed="true">Metal seat</button>
+            <button type="button" data-st="res" aria-pressed="false">Resilient seat</button>
+          </div>
+          <div class="seg" role="group" aria-label="Pressure direction">
+            <button type="button" data-dr="ok" aria-pressed="true">Pressure as marked</button>
+            <button type="button" data-dr="rev" aria-pressed="false">Reversed</button>
+          </div>
+        </div>
+        <label for="p1">Line pressure</label>
+        <div class="ctl-row"><input id="p1" type="range" min="10" max="150" step="5" value="60"><b class="result" id="p1V">—</b></div>
+        <div class="cfg">
+          <label for="pack"><input id="pack" type="checkbox"> Worn packing</label>
+          <label for="seat"><input id="seat" type="checkbox"> Damaged seat</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Blade travel · opening</span><b id="roL">—</b></div>
+          <div class="ro"><span>Flow · valve ΔP</span><b id="roF">—</b></div>
+          <div class="ro"><span>Velocity under blade</span><b id="roV">—</b></div>
+          <div class="ro"><span>Thrust · rim force</span><b id="roR">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1 of 13</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A blade, not a wedge.</b> The blade <button class="ref" data-p="2" type="button">2</button> is a flat plate with a sharpened bottom edge. Closing, it slices through solids that would jam a wedge gate.</p></li>
+        <li><p><b>No bonnet.</b> The blade passes out of the top of the body through packing <button class="ref" data-p="4" type="button">4</button> held down by a gland <button class="ref" data-p="5" type="button">5</button>. That keeps the valve short and light.</p></li>
+        <li><p><b>Rising stem.</b> The handwheel <button class="ref" data-p="9" type="button">9</button> turns the yoke nut <button class="ref" data-p="8" type="button">8</button>; the stem <button class="ref" data-p="7" type="button">7</button> is pinned to the blade by a clevis <button class="ref" data-p="11" type="button">11</button> and rises and falls with it, so you can see how far open it is.</p></li>
+        <li><p><b>Pressure seals it.</b> On a unidirectional valve, line pressure pushes the blade sideways against the seat <button class="ref" data-p="3" type="button">3</button>.</p></li>
+        <li><p><b>Fully open, the bore is clear.</b> The blade lifts right out of the flow, so a knife gate is close to full bore with very little pressure drop.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="seats">
+      <h2>Seats and pressure direction</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Metal seat</th><th>Resilient seat</th></tr></thead>
+        <tbody>
+          <tr><td>Seals</td><td>One direction</td><td>Usually both directions</td></tr>
+          <tr><td>Shutoff</td><td>Small leakage allowed by the standard</td><td>Tight (bubble-tight on many designs)</td></tr>
+          <tr><td>Good for</td><td>Abrasive slurry, high temperature, dry solids</td><td>Water, pulp stock, light slurry, where tight shutoff matters</td></tr>
+          <tr><td>Weak spot</td><td>Leaks if pressure is applied from the wrong side</td><td>Cut by sharp solids; temperature limited by the elastomer</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">A unidirectional knife gate has an arrow or "seat side" marking on the body. Install it so the line pressure pushes the blade onto the seat. Reversed, pressure pushes the blade away from the seat and it leaks.</p>
+    </section>
+
+    <section class="card stack" id="slurry">
+      <h2>Slurry service</h2>
+      <ul class="tight">
+        <li>Solids settle in the bottom of the body and the seat groove. Closing on them packs them down, so the blade stops short and leaks.</li>
+        <li><b>Flush ports</b> <button class="ref" data-p="10" type="button">10</button> in the body let you blast the seat area clear with water before closing.</li>
+        <li><b>Deflector cones</b> protect the seat from the flow when open.</li>
+        <li><b>Slurry knife gates</b> have two urethane or rubber sleeves that seal on each other when open and clamp the blade between them when closed, so solids never reach the body cavity. They usually purge some slurry out of the bottom as they close.</li>
+        <li><b>V-port</b> blades are for throttling. A standard knife gate part open vibrates and its blade and seat erode.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="packing">
+      <h2>Packing</h2>
+      <ul class="tight">
+        <li>Knife gate packing seals around a flat blade, not a round stem. Square braided rings fill the rectangular box. That's harder to seal and it's the most common leak.</li>
+        <li>Tighten the gland nuts evenly in small steps while the valve is cycled. Over-tightening raises thrust and scores the blade.</li>
+        <li>A scored or bent blade will chew any new packing. Replace or polish the blade first.</li>
+        <li>Some valves have a lantern ring and flush connection in the packing for slurry or hazardous service.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="act">
+      <h2>Operators</h2>
+      <ul class="tight">
+        <li><b>Handwheel, rising stem:</b> shown here. Grease the stem threads; cover them with a stem protector in dirty areas.</li>
+        <li><b>Bevel gear:</b> larger sizes, to keep the rim force reasonable.</li>
+        <li><b>Pneumatic cylinder:</b> very common on knife gates: fast and simple, often with limit switches.</li>
+        <li><b>Electric or hydraulic:</b> large sizes and remote or high-thrust service.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>MSS SP-81</td><td>Stainless steel, bonnetless, flanged knife gate valves, including seat leakage limits</td></tr>
+          <tr><td>MSS SP-135</td><td>High-pressure knife gate valves</td></tr>
+          <tr><td>TAPPI TIS 405-8</td><td>Face-to-face dimensions for pulp and paper service</td></tr>
+          <tr><td>ASME B16.5 / AWWA flanges</td><td>Drilling of the mating flanges (check the valve's drilling before ordering bolts)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Flush the seat area before closing in slurry, and cycle valves that stay open, so solids don't set up in the body.</li>
+        <li>Check the gland for leaks every round. Adjust it before it gets bad: a running leak cuts the packing and blade.</li>
+        <li>Grease the stem and yoke nut. Keep the exposed stem clean.</li>
+        <li>Check the blade for scoring and bending each time the packing is replaced.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Won't close fully</td><td>Solids packed in the seat area; bent blade; stem stop set wrong</td><td>Open and flush; don't force it with a cheater bar</td></tr>
+          <tr><td class="sym">Passes when closed</td><td>Packed solids; pressure on the wrong side of a unidirectional valve; worn or cut seat</td><td>Flow arrow vs actual pressure; flush; seat condition</td></tr>
+          <tr><td class="sym">Packing leak</td><td>Worn packing; gland loose or cocked; scored blade</td><td>Tighten the gland evenly; inspect the blade</td></tr>
+          <tr><td class="sym">Hard to operate</td><td>High ΔP across a closed blade; dry stem threads; over-tight packing; solids</td><td>Equalise pressure; grease; back off the gland slightly</td></tr>
+          <tr><td class="sym">Vibration or chatter part open</td><td>Throttling with a standard blade</td><td>Run fully open or closed; use a V-port blade to throttle</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">The blade is sharp and moves with a lot of force: never put hands near the body slot or a cylinder-operated blade unless it's locked out and the air bled off. Depressurise and drain the line before working on the packing.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, yoke, flanges</li>
+        <li><i style="background:#C9A227"></i>Blade and stem</li>
+        <li><i style="background:#8F7518"></i>Metal seat, yoke nut</li>
+        <li><i style="background:#1B1D1F"></i>Packing, resilient seat</li>
+        <li><i style="background:#6B5A45"></i>Settled solids</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="90" viewBox="0 0 220 90" aria-label="Gate valve symbol, used for knife gate valves">
+          <line x1="10" y1="60" x2="70" y2="60" stroke="currentColor" stroke-width="2"/><line x1="150" y1="60" x2="210" y2="60" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,44 L70,76 L150,44 L150,76 Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <line x1="110" y1="60" x2="110" y2="24" stroke="currentColor" stroke-width="1.4"/><line x1="96" y1="24" x2="124" y2="24" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <p>Usually drawn with the plain gate valve bow tie, sometimes tagged "KGV" or given its own symbol in the legend. The T on top is a handwheel.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The line is a 6 in system sized for about 10 ft/s with the valve fully open; slurry is treated as water for flow. Blade thickness, seat size and settled solids are exaggerated in the drawing. Thrusts, leak rates and rim forces are illustrative, not data for a particular valve.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x,y,z);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="600" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>pts.map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>poly([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const cutY=(x0,x1,z0,z1)=>cut([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,24).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,24)));
+const vCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,14).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,14)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,12).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,12)));
+const BR=C.brass,BRD='#8F7518',BLK='#1B1D1F',MUD='#6B5A45';
+const RB=11,BW=12.5,BH=42,ZC=-12.2,TRAV=23.8,TURNS=13,SL=40;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const pc=(p,p1,sl)=>lerpC(sl?'#C9C2B2':'#BBD5EE',sl?'#6E5B3E':'#245E9E',p1>0?p/p1:0);
+const svg=$('rig');
+const BOLT=[112.5,157.5,202.5,247.5].map(a=>[16.5*Math.cos(a*D),16.5*Math.sin(a*D)]);
+let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<pattern id="hatchB" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(80,60,10,.35)" stroke-width=".8"/></pattern>
+<marker id="ahw" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#fff"/></marker></defs>`;
+st+=poly([[-40,-30,-24],[40,-30,-24],[40,10,-24],[-40,10,-24]],`fill="currentColor" opacity=".035"`);
+let s12=poly(xH(-26,-9,13),`fill="${C.steel}" ${ES}`);for(const b of BOLT)s12+=poly(xCyl(-11,-9,b[0],b[1],1.7),`fill="${C.steelD}" ${ES}`);s12+=poly(xH(-9,-5,20),`fill="${C.steel}" ${ES}`);
+st+=part(12,s12);
+st+=part(1,poly(xH(-5,5,18),`fill="${C.steel}" ${ES}`)+box(-6,6,-15,0,18,27,[C.steelL,C.steel,'#B9C1C9']));
+st+=part(6,box(-1.5,1.5,-17,-14,27,62,[C.steelL,C.steel,'#B9C1C9'])+box(-3,3,-17,0,62,65,[C.steelL,C.steel,'#B9C1C9']));
+let s12b=poly(xH(5,9,20),`fill="${C.steel}" ${ES}`);for(const b of BOLT)s12b+=poly(xCyl(9,11,b[0],b[1],1.7),`fill="${C.steelD}" ${ES}`);s12b+=poly(xH(9,26,13),`fill="${C.steel}" ${ES}`);
+st+=part(12,s12b);
+st+=`<g id="dyn"></g><g id="co"></g>`;
+svg.innerHTML=st;
+
+const S={tv:13,ph:0,fl:'slurry',stt:'metal',dr:'ok',hb:0,flushed:false,dirty:true,msg:'',msgT:0,flushAnim:0,stuck:false};
+const SEAT={metal:['Machined ring on the body. Line pressure pushes the blade sideways onto it.','Eroded by slurry; leaks if pressure comes from the wrong side.','Check the arrow or "seat side" marking against the real pressure direction.','Integral metal seat; unidirectional.'],
+ res:['Elastomer ring that the blade squeezes into; seals in both directions.','Cut by sharp solids; hardens with heat.','Pick the elastomer for the fluid and temperature.','EPDM, NBR or natural rubber; often replaceable.']};
+const zbOf=tv=>ZC+tv/TURNS*TRAV;
+const PARTS=[
+{n:1,name:'Body',c:'#A3ADB7',a:()=>[5,0,-16],does:'Short wafer body with the bore, the seat and a slot for the blade; the packing box is cast on top. No bonnet.',fails:'Solids pack into the bottom pocket; erosion around the seat.',tip:'Wafer bodies are thin: support heavy actuators and don\'t let the pipe hang on the valve.',spec:'CF8M or ductile iron; bonnetless.'},
+{n:2,name:'Blade (knife)',c:'#C9A227',a:()=>S.zb<6?[0.7,-4,S.zb+4]:[0.7,0,30.5],does:'Stainless plate with a bevelled, sharpened bottom edge that cuts through solids as it closes.',fails:'Scored, bent by forcing it shut on packed solids, or eroded when throttled.',tip:'A scored blade ruins new packing: polish or replace the blade first.',spec:'316 stainless; hardened or chrome-plated for abrasive service.'},
+{n:3,name:'Seat',c:'#8F7518',a:()=>[2.2,0,-10],does:()=>SEAT[S.stt][0],fails:()=>SEAT[S.stt][1],tip:()=>SEAT[S.stt][2],spec:()=>SEAT[S.stt][3]},
+{n:4,name:'Packing',c:'#1B1D1F',a:()=>[-3.5,0,22],does:'Square braided rings that seal around the flat blade.',fails:'Wears and leaks: the most common knife gate problem.',tip:'Adjust little and often, while cycling the valve.',spec:'PTFE, synthetic fibre or graphite braid; 3–5 rings.'},
+{n:5,name:'Gland follower',c:'#A3ADB7',a:()=>[6.5,0,28],does:'Presses the packing down; adjusted with nuts on studs.',fails:'Cocked by uneven tightening, so one side leaks.',tip:'Keep the gap equal on both sides as you tighten.',spec:'—'},
+{n:6,name:'Yoke',c:'#A3ADB7',a:()=>[1.5,-15.5,46],does:'Posts and top plate that carry the yoke nut above the packing.',fails:'Bent by forcing the handwheel.',tip:'On many designs the yoke unbolts to give room for repacking.',spec:'Steel posts or a cast yoke.'},
+{n:7,name:'Stem (rising)',c:'#C9A227',a:()=>[1.5,0,S.zb+BH+14],does:'Threaded stem that rises and falls with the blade, showing its position.',fails:'Threads worn, bent or full of dirt.',tip:'Fit a stem cover in dirty areas and keep the threads greased.',spec:'Stainless, acme thread.'},
+{n:8,name:'Yoke nut',c:'#8F7518',a:()=>[2.2,0,63.5],does:'Bronze nut turned by the handwheel; drives the stem up and down.',fails:'Worn threads give backlash.',tip:'Grease it through the fitting on the yoke plate.',spec:'Bronze.'},
+{n:9,name:'Handwheel',c:'#3A4148',a:()=>[10.4,-6,67.4],does:'Fixed to the yoke nut: it turns but doesn\'t rise.',fails:'Forced shut to "make sure", which bends the blade.',tip:'If it won\'t close, open it a little and flush. Don\'t use a wheel key.',spec:'Counter-clockwise opens.'},
+{n:10,name:'Flush port',c:'#7E8893',a:()=>[0,0,-19.5],does:'Tapped holes in the bottom of the body for flushing water, plugged when not used.',fails:'Blocked with solids; plugs seized.',tip:'Flush with the valve slightly open just before closing in slurry.',spec:'1/2–1 in NPT.'},
+{n:11,name:'Blade clevis',c:'#8F7518',a:()=>[2,0,S.zb+BH+1.5],does:'Pins the stem to the top of the blade.',fails:'Worn pin gives lost motion; a sheared pin leaves the blade behind.',tip:'Stem moves but the flow doesn\'t change? Check the clevis pin.',spec:'Stainless pin and clevis.'},
+{n:12,name:'Mating flanges and bolting',c:'#7E8893',a:()=>[-9,0,18],does:'The pipe flanges each side; through-bolts clamp the wafer body.',fails:'Uneven bolting distorts the body and seat.',tip:'Check the valve\'s flange drilling (ASME, AWWA, metric) before ordering bolts.',spec:'—'},
+{n:13,name:'Flow path',c:'#3E86C9',a:()=>[18,0,-5],does:'With the blade fully out, a clear, nearly full-bore path.',fails:'Throttling erodes the seat and blade and makes the blade chatter.',tip:'Run it fully open or fully closed.',spec:'K about 0.2 fully open.'}
+];
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=1;const tx=v=>typeof v==='function'?v():v;
+function callouts(){const colX={L:-80,R:92};let co='';const top=-98,bot=34;
+  const all=PARTS.map(p=>({p,A:P(...p.a())})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){
+    const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+18,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*7.5)}" y1="${r1(by+dy/L*7.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="10" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="7.4"/><text x="${bx}" y="${r1(by+2.6)}" text-anchor="middle" style="font-size:7.4px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=n;svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));showDetail();}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+const segBind=(attr,key)=>document.querySelectorAll(`[data-${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[data-${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));S[key]=b.dataset[attr];S.dirty=true;if(key==='fl'&&S.fl==='water'){S.hb=0;}showDetail();}));
+segBind('fl','fl');segBind('st','stt');segBind('dr','dr');
+$('close').addEventListener('click',()=>{$('turns').value=0;});
+$('open').addEventListener('click',()=>{$('turns').value=13;});
+$('flush').addEventListener('click',()=>{S.msgT=performance.now();S.flushAnim=performance.now();
+  if(S.fl==='water'){S.msg='Flushed: nothing has settled in clean water.';S.flushed=true;return;}
+  if(S.zb>-9.6){S.hb=0;S.flushed=true;S.stuck=false;S.msg='Flushed with the blade part open: the settled solids have been washed out of the seat area. Close it now.';}
+  else{S.hb*=0.5;S.msg='Flushing against a closed blade only clears part of it. Open the valve a turn or two, flush, then close.';}});
+
+// ---------- model ----------
+const G2=2*32.174,AP=0.2006,AIN=28.3,SF=0.15,WR=6.5;
+const cfg=()=>({turns:+$('turns').value,p1:+$('p1').value,pack:$('pack').checked,seat:$('seat').checked,fl:S.fl,st:S.stt,dr:S.dr});
+const segFrac=h=>{h=Math.max(0,Math.min(2*RB,h));const R=RB;if(h<=0)return 0;const A=R*R*Math.acos((R-h)/R)-(R-h)*Math.sqrt(Math.max(0,2*R*h-h*h));return A/(Math.PI*R*R);};
+function hyd(zb,c){const a=segFrac(zb+RB);const KL=(c.p1/0.433)*G2/100-0.2;
+  let leakK=0;
+  if(a<=1e-4){let q=0;if(c.st==='metal')q+=c.dr==='rev'?3:0.15;if(c.seat)q+=1.5;q*=Math.sqrt(c.p1/60);return {a:0,Q:q,v:0,dPv:c.p1,K:Infinity,leak:q};}
+  const Cc=0.62+0.38*a*a*a,K=Math.pow(1/(Cc*a)-1,2)+0.2,v=Math.sqrt(c.p1/0.433*G2/(KL+K)),Q=v*AP*448.8,dPv=K*v*v/G2*0.433;return {a,Q,v,dPv,K,vj:v/(Cc*a),leak:0};}
+function thrust(zb,c,h,closing){const mu=c.st==='metal'?0.25:0.35,load=h.a>0?h.dPv:c.p1,cover=1-h.a;
+  let F=mu*load*AIN*cover+(c.pack?250:700);
+  if(closing&&zb<-10.4)F+=c.st==='metal'?600:1500;if(closing&&S.stuck)F+=4500;return F;}
+let last=performance.now(),uiT=0,coT=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ts){const c=cfg();const dt=Math.max(0,Math.min(0.1,(ts-last)/1000));last=ts;
+  const prev=S.tv;const rate=RM?100:3.5;let tgt=c.turns;
+  const minTv=S.hb>0?(-RB+S.hb-ZC)/TRAV*TURNS:0;
+  if(tgt<minTv){tgt=minTv;S.stuck=c.turns<minTv-0.05;}else S.stuck=false;
+  S.tv+=Math.max(-rate*dt,Math.min(rate*dt,tgt-S.tv));S.closing=S.tv<prev-1e-4||S.stuck;
+  const zbPrev=zbOf(prev);S.zb=zbOf(S.tv);
+  if(c.fl==='slurry'){if(S.zb>3)S.flushed=false;
+    if(!S.flushed&&zbPrev>-8&&S.zb<=-8&&S.hb<0.1){S.hb=2.6;}}
+  if(S.msg&&ts-S.msgT>8000)S.msg='';
+  S.h=hyd(S.zb,c);draw(c,dt);
+  if(ts-coT>120&&(Math.abs(S.tv-prev)>1e-4||S.dirty)){coT=ts;S.dirty=false;callouts();}
+  if(ts-uiT>250){uiT=ts;ui(c);}
+  requestAnimationFrame(frame);}
+function draw(c,dt){
+  const h=S.h,p1=c.p1,sl=c.fl==='slurry',rev=c.dr==='rev';
+  const pUp=p1,pDn=h.a>0?Math.max(0,p1-h.dPv):0,pL=rev?pDn:pUp,pR=rev?pUp:pDn;
+  const zb=S.zb,zt=zb+BH,bx=rev&&c.st==='metal'?-0.6:0;
+  let g='';
+  g+=part(13,poly(xH(-26,-0.8,RB),`fill="${pc(pL,p1,sl)}"`)+poly(xH(0.8,26,RB),`fill="${pc(pR,p1,sl)}"`));
+  // blade back face (visible through bore)
+  const bot=y=>zb+(BW-Math.sqrt(Math.max(0,BW*BW-y*y)));
+  const X0=0.7+bx,clip=(lo,hi)=>{const L=[],R=[];for(let k=0;k<=24;k++){const y=-BW*k/24,a=lo(y),b=hi(y);if(b>a+0.05){L.push([X0,y,a]);R.push([X0,y,b]);}}return L.length>1?L.concat(R.reverse()):null;};
+  const pa=clip(y=>bot(y),y=>Math.min(zt,Math.abs(y)<RB?Math.sqrt(RB*RB-y*y):-99)),pb=clip(y=>Math.max(29,bot(y)),y=>zt);
+  let bl='';for(const pp of [pa,pb])if(pp)bl+=poly(pp,`fill="${BR}" ${ES}`);
+  g+=part(2,bl);
+  // solids buildup
+  if(S.hb>0.05){const zh=-RB+S.hb,w=Math.sqrt(Math.max(0,RB*RB-zh*zh));g+=part(13,poly([[-5,0,zh],[5,0,zh],[5,-w,zh],[-5,-w,zh]],`fill="#8A7759" ${ES}`)+rY(-5,5,-RB-1.3,zh,`fill="${MUD}"`));}
+  // particles
+  if(!RM)S.ph=(S.ph+dt*Math.min(3,h.v*0.12))%1;
+  let f='';const dir=rev?-1:1;
+  if(h.Q>1&&h.a>0){const n=30,zTop=Math.min(RB-1,zb-0.5);for(let k=0;k<n;k++){let u=(S.ph+k/n+((k*37)%11)/110)%1;if(dir<0)u=1-u;const x=-26+52*u,fr=(((k*53)%15))/14,zz=-RB+1+fr*(RB*2-2);const z=Math.abs(x)<6?Math.min(zz,-RB+1+fr*Math.max(0.5,zTop+RB-1)):zz;const q=P(x,0,z);f+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${sl?1:0.85}" fill="${sl?'#E9DFC9':'#fff'}" opacity=".85"/>`;}}
+  if(h.a===0&&h.leak>0.2&&!RM){for(let k=0;k<6;k++){const u=((performance.now()/900)+k/6)%1,x=dir*(1+u*14),z=-RB+1.5+u;const q=P(x,0,z);f+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r=".7" fill="#fff" opacity=".9"/>`;}}
+  if(performance.now()-S.flushAnim<1800&&!RM){for(let k=0;k<10;k++){const u=((performance.now()/300)+k/10)%1,x=((k%5)-2)*1.6,z=-RB-1+u*6;const q=P(x,0,z);f+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r=".9" fill="#CFE6FA"/>`;}}
+  g+=part(13,f);
+  // cut: pipes/flanges
+  let pf='';for(const s of [-1,1]){const xa=s<0?[-26,-9]:[9,26],xf=s<0?[-9,-5]:[5,9];pf+=cutY(xa[0],xa[1],RB,13)+cutY(xa[0],xa[1],-13,-RB)+cutY(xf[0],xf[1],RB,20)+cutY(xf[0],xf[1],-20,-RB)+rY(s<0?-5.3:5,s<0?-5:5.3,RB,17,`fill="${BLK}"`)+rY(s<0?-5.3:5,s<0?-5:5.3,-17,-RB,`fill="${BLK}"`);}
+  g+=part(12,pf);
+  // cut: body (with blade slot and bottom pocket)
+  const TOP=[[-5,RB],[-0.8,RB],[-0.8,18],[-3.5,18],[-3.5,25.5],[-6,25.5],[-6,18],[-5,18]],TOPR=TOP.map(p=>[-p[0],p[1]]);
+  const BOT=[[-5,-18],[-1.2,-18],[-1.2,-12.6],[-0.8,-12.6],[-0.8,-RB],[-5,-RB]],BOTR=BOT.map(p=>[-p[0],p[1]]);
+  g+=part(1,cut(Y0(TOP))+cut(Y0(TOPR))+cut(Y0(BOT))+cut(Y0(BOTR))+rY(-0.8,0.8,-12.9,-RB,`fill="${S.hb>0.05?MUD:pc(p1*0.5,p1,sl)}"`));
+  g+=part(10,rY(-1.2,1.2,-18,-12.9,`fill="${C.steelD}" ${ES}`)+rY(-2.4,2.4,-20.4,-18,`fill="${C.steelD}" ${ES}`));
+  // seat
+  let sv='';if(c.st==='metal'){sv+=rY(0.75,2.2,RB-1.4,RB,`fill="${BRD}" ${ES}`)+rY(0.75,2.2,-RB,-RB+1.4,`fill="${BRD}" ${ES}`);}
+  else{for(const s of [-1,1])sv+=rY(s<0?-2:0.75,s<0?-0.75:2,RB-1.3,RB,`fill="${BLK}"`)+rY(s<0?-2:0.75,s<0?-0.75:2,-RB,-RB+1.3,`fill="${BLK}"`);}
+  if(c.seat)sv+=`<path d="${path3([[1.2,0,-RB+0.2],[1.9,0,-RB+1.1],[1.2,0,-RB+1.3]])}" fill="none" stroke="#B4235A" stroke-width=".6"/>`;
+  g+=part(3,sv);
+  // blade cut strip
+  const BL=[[-0.7+bx,zb+1.6],[0.7+bx,zb],[0.7+bx,zt],[-0.7+bx,zt]];
+  g+=part(2,poly(Y0(BL),`fill="${BR}" ${ES}`)+poly(Y0(BL),`fill="url(#hatchB)"`));
+  // packing & gland
+  g+=part(4,rY(-3.5,-0.8,18.3,25.5,`fill="${BLK}"`)+rY(0.8,3.5,18.3,25.5,`fill="${BLK}"`));
+  const GL=[[0.8,25.5],[3.5,25.5],[3.5,27],[6.5,27],[6.5,29],[0.8,29]];
+  g+=part(5,poly(Y0(GL),`fill="${C.steelL}" ${ES}`)+poly(Y0(GL.map(p=>[-p[0],p[1]])),`fill="${C.steelL}" ${ES}`)+rY(-5.6,-4.8,24,31.5,`fill="#5B6670" ${ES}`)+rY(4.8,5.6,24,31.5,`fill="#5B6670" ${ES}`)+rY(-6.2,-4.2,29,30.6,`fill="#5B6670" ${ES}`)+rY(4.2,6.2,29,30.6,`fill="#5B6670" ${ES}`));
+  if(c.pack&&!RM){let lk='';for(let k=0;k<3;k++){const u=((performance.now()/1100)+k/3)%1;const q=P(1.2,0,29-u*9);lk+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${(0.9*(1-u*0.4)).toFixed(2)}" fill="${sl?'#9C8A6A':'#6FA7DA'}"/>`;}g+=part(4,lk);}
+  // clevis, stem
+  g+=part(11,rY(-2,2,zt,zt+3,`fill="${BRD}" ${ES}`)+`<circle cx="${r1(P(0,0,zt+1.5)[0])}" cy="${r1(P(0,0,zt+1.5)[1])}" r="0.8" fill="#2a2f35"/>`);
+  let sh=rY(-1.5,1.5,zt+3,zt+3+SL,`fill="${BR}" ${ES}`);for(let z=Math.max(zt+8,30);z<zt+3+SL-1;z+=1.3)sh+=`<path d="${path3([[-1.5,0,z],[1.5,0,z+0.6]])}" stroke="#7a6014" stroke-width=".35"/>`;
+  sh+=rY(-1.9,1.9,zt+3+SL,zt+4+SL,`fill="${BRD}" ${ES}`);
+  g+=part(7,sh);
+  // yoke plate cut + nut
+  g+=part(6,cutY(-3,-2.2,62,65)+cutY(2.2,3,62,65));
+  g+=part(8,rY(-2.2,-1.5,61,66.5,`fill="${BRD}" ${ES}`)+rY(1.5,2.2,61,66.5,`fill="${BRD}" ${ES}`));
+  // handwheel
+  const zr=67.4,Rw=12,ang=S.tv*2*Math.PI;const ring=r=>arc(a=>[r*Math.cos(a),r*Math.sin(a),zr],0,360,40);
+  let w=`<path d="${path3(ring(Rw))}Z" fill="none" stroke="#2a2f35" stroke-width="3.2"/><path d="${path3(ring(Rw))}Z" fill="none" stroke="#5B6670" stroke-width="2"/>`;
+  for(let k=0;k<3;k++){const a=ang+k*2*Math.PI/3;w+=`<path d="${path3([[0,0,zr],[Rw*Math.cos(a),Rw*Math.sin(a),zr]])}" stroke="#2a2f35" stroke-width="2"/><path d="${path3([[0,0,zr],[Rw*Math.cos(a),Rw*Math.sin(a),zr]])}" stroke="#5B6670" stroke-width="1.1"/>`;}
+  w+=poly(hull(arc(a=>[3.2*Math.cos(a),3.2*Math.sin(a),zr-0.8],0,360,14).concat(arc(a=>[3.2*Math.cos(a),3.2*Math.sin(a),zr+0.8],0,360,14))),`fill="#5B6670" ${ES}`);
+  g+=part(9,w);
+  // stem above wheel (redraw so it shows through hub)
+  if(zt+3+SL>zr+0.8){g+=part(7,poly(hull(arc(a=>[1.5*Math.cos(a),1.5*Math.sin(a),zr+0.8],0,360,12).concat(arc(a=>[1.5*Math.cos(a),1.5*Math.sin(a),zt+4+SL],0,360,12))),`fill="${BR}" ${ES}`)+poly(arc(a=>[1.9*Math.cos(a),1.9*Math.sin(a),zt+4+SL],0,360,12),`fill="${BRD}" ${ES}`));}
+  const ax=rev?[-14,-22]:[-22,-14];
+  g+=`<path d="${path3([[ax[0],0,-6.5],[ax[1],0,-6.5]])}" stroke="#fff" stroke-width="1.4" marker-end="url(#ahw)"/>`+tYp(-18,0.1,-4.3,'FLOW',2.1,'#fff');
+  g+=tYp(17,0.1,-15,'6"  KGV  '+(c.st==='metal'?'MS':'RS'),2.1,'#2a2f35');
+  $('dyn').innerHTML=g;
+}
+function ui(c){
+  const h=S.h,F=thrust(S.zb,c,h,true),Fo=thrust(S.zb,c,h,false),rim=Math.max(4,(S.closing?F:Fo)*SF/WR);
+  $('turnsV').textContent=c.turns.toFixed(1)+' turns';$('p1V').textContent=c.p1+' psig';
+  $('roL').textContent=(S.tv/TURNS*6.5).toFixed(1)+' in · '+(h.a*100).toFixed(0)+' %';
+  $('roF').textContent=h.Q.toFixed(h.Q<10?1:0)+' gpm · '+(h.a>0?h.dPv.toFixed(h.dPv<10?1:0):c.p1)+' psi';
+  $('roV').textContent=h.a>0?(h.vj).toFixed(1)+' ft/s':'—';
+  $('roR').textContent=(S.closing?F:Fo).toFixed(0)+' lbf · '+rim.toFixed(0)+' lbf';
+  const n=[];let cls='ok';
+  if(S.msg)n.push(S.msg);
+  if(S.stuck){cls='warn';n.push(`The blade has hit solids packed in the bottom of the body and stopped ${((S.hb)/RB*3).toFixed(1)} in short. Forcing it bends the blade. Open it a turn or two and flush the seat area.`);}
+  if(h.a===0){n.push(`Closed: ${c.p1} psi held.`);
+    if(c.st==='metal'&&c.dr==='rev'){cls='warn';n.push(`Pressure is on the seat side: it pushes the blade away from the metal seat, which passes about ${h.leak.toFixed(1)} gpm. Turn the valve round to match the arrow, or use a bidirectional resilient-seated valve.`);}
+    else if(c.st==='metal')n.push(`Pressure holds the blade on the metal seat. A small leak (about ${h.leak.toFixed(2)} gpm here) is normal and allowed for metal-seated knife gates.`);
+    else n.push('The blade is squeezed into the resilient seat: tight shutoff in either direction.');
+    if(c.seat){cls='warn';n.push('The damaged seat adds to the leak.');}}
+  else{n.push(`${(h.a*100).toFixed(0)} % open: ${h.Q.toFixed(0)} gpm, ${h.dPv.toFixed(h.dPv<10?1:0)} psi across the valve.`);
+    if(h.a<0.85&&h.a>0){cls='warn';n.push(`Throttling: about ${h.vj.toFixed(0)} ft/s jets under the blade${c.fl==='slurry'?' with solids in it':''}. The blade chatters and the seat erodes. Use a V-port knife gate to throttle.`);}
+    if(c.fl==='slurry'&&S.zb>3&&!S.flushed)n.push('Solids are settling in the bottom of the body. Flush before closing.');}
+  if(c.pack){cls='warn';n.push('Packing leaking along the blade.');}
+  if(rim>80){cls='warn';n.push(`About ${rim.toFixed(0)} lbf on the rim: fit a bevel gear or cylinder for this duty.`);}
+  if(/Flushing against/.test(S.msg))cls='warn';
+  $('status').className='status '+cls;$('status').textContent=n.join(' ');
+}
+requestAnimationFrame(frame);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

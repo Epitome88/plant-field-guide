@@ -1,0 +1,158 @@
+<body>
+<style>select{font:inherit;font-family:var(--mono);font-size:15px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Working safely · Page 71</div>
+    <h1>Overhead Cranes and Forklifts</h1>
+    <p class="lede">An overhead crane and a forklift both lift loads you can't hold, so most of the skill is deciding before you lift. Do the pre-shift check on a bridge crane and decide whether it's fit to use. Then work out what a forklift can really carry when the load sticks out past the 24 in load center on its data plate.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#crane">Overhead crane</a><a href="#pre">Pre-shift check</a><a href="#fork">Forklift capacity</a><a href="#drive">Driving and stability</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Crane bay with forklift">
+      <div class="figure">
+        <svg id="rig" viewBox="-74 -82 148 116" role="img" aria-label="Isometric view of a crane bay: runway beams on columns, a bridge girder spanning them, a trolley and hoist with wire rope down to a hook block and a load on a skid, a pendant control hanging from the trolley, and a forklift on the floor with its mast, forks and a load whose center sits a set distance out from the fork face."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Task</span>
+          <div class="seg" role="group" aria-label="Task"><button type="button" data-md="crane" aria-pressed="true">Pre-shift crane check</button><button type="button" data-md="fork" aria-pressed="false">Forklift capacity</button></div>
+          <button class="btn" type="button" id="bNew">Next</button>
+        </div>
+        <div class="note" id="job" style="font-size:15px"></div>
+        <div class="stack" id="cCrane">
+          <div class="cfg" id="ckBtns"></div>
+          <ol class="note" id="log" style="margin:0;padding-left:1.3em"></ol>
+          <div class="cfg"><button class="btn pri" type="button" id="bGo">OK to use</button><button class="btn" type="button" id="bTag">Tag it out</button></div>
+        </div>
+        <div class="stack" id="cFork" hidden>
+          <div class="cfg"><label for="fk">Forklift</label><select id="fk"><option value="3000">3,000 lb at 24 in</option><option value="5000" selected>5,000 lb at 24 in</option><option value="8000">8,000 lb at 24 in</option></select></div>
+          <div class="cfg"><button class="btn pri" type="button" id="bLift">Lift it</button><button class="btn" type="button" id="bNo">Too heavy for this truck</button></div>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span id="roL1">Checks</span><b id="ro1">—</b></div>
+          <div class="ro"><span id="roL2">Load</span><b id="ro2">—</b></div>
+          <div class="ro"><span>Last call</span><b id="ro3">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">0 / 0</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 200" width="100%" role="img" aria-label="Pre-shift checklist with removal limits, or forklift side view with the load center, front axle and capacity worked out"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="crane">
+      <h2>Overhead crane</h2>
+      <ul class="tight">
+        <li>The <b>bridge</b> runs along the runway; the <b>trolley</b> runs across the bridge; the <b>hoist</b> lifts. Rated capacity is marked on both sides of the bridge and on the hoist block.</li>
+        <li>Center the hook over the load's center of gravity before you lift. Side pulls and drags are not allowed: the rope jumps the drum grooves.</li>
+        <li>Lift a few inches and stop: check the brake holds and the load is level (rigging, page 50).</li>
+        <li>Never carry a load over people. Sound the warning; use tag lines; land it on blocking.</li>
+        <li>One person gives signals, using the standard hand signals. Anyone may give STOP.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="pre">
+      <h2>Pre-shift check</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Check</th><th>Take it out of service if</th></tr></thead>
+        <tbody>
+          <tr><td>Upper limit switch</td><td>Hook doesn't stop when raised slowly (test with no load)</td></tr>
+          <tr><td>Hook</td><td>Throat opened over 5% (max 1/4 in), twisted over 10°, cracks, latch missing or broken</td></tr>
+          <tr><td>Wire rope</td><td>12 broken wires in one lay, or 4 in one strand in one lay; kinks, birdcaging, crushing</td></tr>
+          <tr><td>Pendant</td><td>Buttons stick or are unmarked; stop button doesn't kill power</td></tr>
+          <tr><td>Brakes</td><td>Load drifts after you let go</td></tr>
+          <tr><td>Chain (chain hoists)</td><td>Stretch, gouges, twisted links</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Simplified from ASME B30.2 and B30.10. Periodic inspections by a qualified person are also required and recorded.</p>
+    </section>
+
+    <section class="card stack" id="fork">
+      <h2>Forklift capacity</h2>
+      <ul class="tight">
+        <li>The <b>data plate</b> gives capacity at a <b>load center</b>, usually 24 in: the distance from the fork face to the load's center of gravity.</li>
+        <li>A longer load puts its center farther out. The truck tips about the front axle, so capacity drops roughly as the moments: capacity × (24 + A) ÷ (actual load center + A), where A is axle center to fork face.</li>
+        <li>Attachments (side shifters, clamps) and high lift heights reduce capacity further: the plate shows them.</li>
+        <li>Never add counterweight or people to the back to lift more.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="drive">
+      <h2>Driving and stability</h2>
+      <ul class="tight">
+        <li>The <b>stability triangle</b> runs between the front wheels and the rear axle pivot. Tip-over happens when the combined center of gravity leaves it: turning fast, raised loads, slopes.</li>
+        <li>Travel with forks 4–6 in up and tilted back. Look in the direction of travel; go backward if the load blocks your view.</li>
+        <li>On ramps keep the load uphill. Wear the seat belt; if it tips, stay in, brace and lean away.</li>
+        <li>Operators must be trained and evaluated, with re-evaluation at least every 3 years.</li>
+        <li>Daily pre-use check: forks, chains, mast, hydraulics, tires, horn, brakes, lights, seat belt.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>OSHA 1910.179</td><td>Overhead and gantry cranes</td></tr>
+          <tr><td>ASME B30.2 / B30.10 / B30.16</td><td>Overhead cranes; hooks; overhead hoists</td></tr>
+          <tr><td>OSHA 1910.178</td><td>Powered industrial trucks (forklifts)</td></tr>
+          <tr><td>ANSI/ITSDF B56.1</td><td>Safety standard for low and high lift trucks</td></tr>
+          <tr><td>ANSI A92 / OSHA 1910.67</td><td>Aerial work platforms and scissor lifts</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Using the upper limit switch as a normal stop</td><td>It wears and one day doesn't trip: two-blocking breaks the rope</td><td>Stop with the button; test the limit once a shift</td></tr>
+          <tr><td class="sym">Side pulling a load into place</td><td>Rope jumps the drum, load swings</td><td>Move the bridge and trolley over the load</td></tr>
+          <tr><td class="sym">Lifting a long load "because it's under 5,000 lb"</td><td>Rear wheels lift; truck tips forward</td><td>Work out capacity at the real load center</td></tr>
+          <tr><td class="sym">Turning with a raised load</td><td>Lateral tip-over</td><td>Lower it, then turn slowly</td></tr>
+          <tr><td class="sym">Riding the forks or the hook</td><td>Falls, crushing</td><td>Use a man lift or work platform</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Capacities here are worked examples. The truck's data plate and the crane's rated load govern, including attachments and lift height.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#E2C25A"></i>Crane and hook (safety yellow)</li>
+        <li><i style="background:#C8362A"></i>Out of service or load center</li>
+        <li><i style="background:#3D6A99"></i>Load</li>
+        <li><i style="background:#5B6670"></i>Structure</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model. Only trained and authorized operators may run cranes and forklifts.</p>
+</div>

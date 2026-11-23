@@ -1,0 +1,181 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Millwright skills · Page 50</div>
+    <h1>Rigging and Lifting: Sling Angles, Center of Gravity and Capacity</h1>
+    <p class="lede">Moving a pump skid with an overhead crane is everyday millwright work, and the arithmetic matters. Sling tension rises fast as the angle flattens. A center of gravity that isn't centred puts more load on one leg and tilts the load. Chokers and bends cut a sling's capacity. This page rigs a skid in 3D: choose the hitch, sling length and size, shackles and a spreader bar, then lift and see every leg's tension and the tilt. Each job is a different load to rig safely.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#angle">Sling angle</a><a href="#cg">Center of gravity</a><a href="#hitch">Hitches</a><a href="#hw">Hardware</a><a href="#plan">Lift plan</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Rigging drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-77 -72 154 124" role="img" aria-label="Isometric view of a crane hook block lifting a pump-and-motor skid with a two-leg bridle or a spreader bar: slings with their angle marked, shackles on lifting lugs, the center of gravity marker, a tag line, and tension labels on each leg coloured by how close it is to its rated load."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New job</button>
+          <button class="btn" type="button" id="bLift">Lift it</button>
+          <button class="btn" type="button" id="bDown">Set it down</button>
+        </div>
+        <div class="cfg">
+          <span class="note">Rig</span>
+          <div class="seg" role="group" aria-label="Rigging"><button type="button" data-rg="br" aria-pressed="true">Two-leg bridle</button><button type="button" data-rg="sb" aria-pressed="false">Spreader bar</button></div>
+          <span class="note">Hitch</span>
+          <div class="seg" role="group" aria-label="Hitch"><button type="button" data-hc="v" aria-pressed="true">Vertical (to shackle)</button><button type="button" data-hc="c" aria-pressed="false">Choker</button><button type="button" data-hc="b" aria-pressed="false">Basket</button></div>
+        </div>
+        <div class="cfg">
+          <label for="L">Sling length</label><input type="range" id="L" min="4" max="16" step="0.5" value="6"><output id="LO">6 ft</output>
+          <label for="dL">Motor-end leg</label><input type="range" id="dL" min="-2" max="2" step="0.25" value="0"><output id="dLO">±0 ft</output>
+        </div>
+        <div class="cfg">
+          <label for="sl">Sling</label>
+          <select id="sl"><option value="3200">Web sling 2 in, 1-ply (3,200 lb vertical)</option><option value="2600">Round sling, purple (2,600 lb)</option><option value="5300" selected>Round sling, green (5,300 lb)</option><option value="8400">Round sling, yellow (8,400 lb)</option><option value="5200">Wire rope 1/2 in IWRC (5,200 lb)</option><option value="11200">Wire rope 3/4 in IWRC (11,200 lb)</option><option value="7100">Alloy chain 3/8 in Gr 80 (7,100 lb)</option></select>
+          <label for="sh">Shackles</label>
+          <select id="sh"><option value="4000">1/2 in (2 t / 4,000 lb)</option><option value="6500" selected>5/8 in (3.25 t / 6,500 lb)</option><option value="9500">3/4 in (4.75 t / 9,500 lb)</option></select>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Sling angle</span><b id="roA">—</b></div>
+          <div class="ro"><span>Leg tensions</span><b id="roT">—</b></div>
+          <div class="ro"><span>Tilt</span><b id="roTl">—</b></div>
+          <div class="ro"><span>Job</span><b id="roJ">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Load factor against sling angle chart with the current angle marked, a utilisation bar for each sling, shackle and the crane, and the lift log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="angle">
+      <h2>Sling angle</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Angle from horizontal</th><th>Load factor (1 / sin)</th><th>Each leg of a 2-leg lift</th></tr></thead>
+        <tbody>
+          <tr><td>90° (vertical)</td><td>1.000</td><td>50 % of the load</td></tr>
+          <tr><td>60°</td><td>1.155</td><td>58 %</td></tr>
+          <tr><td>45°</td><td>1.414</td><td>71 %</td></tr>
+          <tr><td>30°</td><td>2.000</td><td>100 %</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Below 30° the tension climbs steeply; most sites prohibit it. Aim for 60° or steeper. Quick check: tension = (share of load) × sling length ÷ height of the hook above the lug.</p>
+    </section>
+
+    <section class="card stack" id="cg">
+      <h2>Center of gravity</h2>
+      <ul class="tight">
+        <li>A freely hanging load turns until its CG is directly below the hook.</li>
+        <li>If the CG is closer to one lug, that leg carries more, and with equal slings the load tilts toward the heavy end.</li>
+        <li>Leg share for a 2-point lift: the leg nearer the CG carries (distance from the CG to the <i>other</i> lug) ÷ (distance between lugs).</li>
+        <li>Correct tilt with a shorter sling at the heavy end, an adjustable leg, or a spreader bar with the hook over the CG.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="hitch">
+      <h2>Hitches</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Hitch</th><th>Capacity vs vertical</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Vertical (eye to shackle)</td><td>100 %</td><td>Simplest; needs lugs or attachment points</td></tr>
+          <tr><td>Choker</td><td>About 75–80 % (at a choke angle of 120° or more)</td><td>Lower if the choke is pulled tighter; doesn't grip a smooth load well</td></tr>
+          <tr><td>Basket</td><td>Up to 200 % with vertical legs</td><td>Both legs share; still subject to the sling angle; the load can roll out</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Bending a wire rope around a small pin or edge also reduces its strength (D/d ratio). Protect slings from sharp edges with softeners.</p>
+    </section>
+
+    <section class="card stack" id="hw">
+      <h2>Hardware</h2>
+      <ul class="tight">
+        <li><b>Shackles:</b> rated working load stamped on the body; load in line with the bow, pin fully seated and moused or cotter-pinned.</li>
+        <li><b>Hooks:</b> safety latch closed; never tip-load.</li>
+        <li><b>Slings:</b> legible tag with WLL for each hitch; inspect before each use for cuts, broken wires, stretched links or heat damage. No tag, no lift.</li>
+        <li><b>Lugs:</b> designed for the direction of pull; side loading a lug or eye bolt cuts its capacity sharply.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="plan">
+      <h2>Lift plan</h2>
+      <ol class="steps">
+        <li><p>Know the weight (nameplate, drawing, or calculate) and where the CG is.</p></li>
+        <li><p>Add the rigging weight; check the crane's capacity at the radius.</p></li>
+        <li><p>Pick attachment points, hitch and sling angle; calculate each leg.</p></li>
+        <li><p>Select slings and hardware with margin over the calculated loads.</p></li>
+        <li><p>Clear the area, assign one signal person, use a tag line.</p></li>
+        <li><p>Lift a few inches, check balance and brakes, then continue.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ASME B30.9</td><td>Slings: ratings, inspection, removal criteria</td></tr>
+          <tr><td>ASME B30.26</td><td>Rigging hardware: shackles, hooks, eye bolts</td></tr>
+          <tr><td>ASME B30.2 / B30.17</td><td>Overhead cranes</td></tr>
+          <tr><td>OSHA 1910.184</td><td>Slings in general industry</td></tr>
+          <tr><td>ASME P30.1</td><td>Lift planning</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>What happens</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Short slings, flat angle</td><td>Leg tension doubles at 30° and keeps climbing</td><td>Longer slings or a spreader bar</td></tr>
+          <tr><td class="sym">Assuming the CG is in the middle</td><td>One leg overloaded; load tilts or swings</td><td>Find the CG; adjust leg lengths</td></tr>
+          <tr><td class="sym">Using vertical ratings for a choker</td><td>Sling overloaded by 25 % or more</td><td>Use the choker rating on the tag</td></tr>
+          <tr><td class="sym">Undersized shackle</td><td>The weakest link fails first</td><td>Rate every component for its leg load</td></tr>
+          <tr><td class="sym">Side-loading eye bolts</td><td>Capacity drops sharply; bolt bends or breaks</td><td>Shoulder eye bolts in line, or a spreader</td></tr>
+          <tr><td class="sym">Standing under the load</td><td>No margin if anything fails</td><td>Stay clear; guide it with a tag line</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Ratings on this page are generic, illustrative numbers. Always use the rated loads on the actual sling tags and hardware markings, the crane's load chart, and your site's lift plan requirements. Critical lifts need a written plan and a qualified rigger.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#2F9E5B"></i>Leg under 80 % of WLL</li>
+        <li><i style="background:#E2C25A"></i>80–100 %</li>
+        <li><i style="background:#C8362A"></i>Overloaded</li>
+        <li><i style="background:#2A3036"></i>CG marker</li>
+      </ul>
+      <div class="pid">
+        <svg width="80" height="70" viewBox="0 0 80 70" aria-label="Center of gravity symbol">
+          <circle cx="40" cy="35" r="20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M40 15 A20 20 0 0 1 60 35 L40 35 Z" fill="currentColor"/><path d="M40 55 A20 20 0 0 1 20 35 L40 35 Z" fill="currentColor"/>
+        </svg>
+        <p>The center of gravity symbol used on equipment drawings and load labels.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 2D statics model of a freely hanging load. Sling and hardware ratings shown are illustrative only.</p>
+</div>

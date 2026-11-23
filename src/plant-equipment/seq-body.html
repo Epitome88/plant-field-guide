@@ -1,0 +1,170 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · PLC programming and operations · Page 37</div>
+    <h1>Timers, Counters and Sequences</h1>
+    <p class="lede">Most machine programs are a sequence of steps, each held open by a condition or a timer, with counters keeping score. This mixing tank fills to a high level, mixes for a set time, drains to low level with a short run-on, and counts batches until the lot is done. The sequence diagram and live timer and counter blocks show exactly which step is active and why it hasn't moved on. Then pause mid-mix with the wrong timer type, jam the inlet valve, fail the high-level switch and count without a one-shot.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#tmr">Timers</a><a href="#ctr">Counters</a><a href="#seq">Sequences</a><a href="#fault">Step fault timers</a><a href="#hold">Hold and abort</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Mix tank drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -60 192 120" role="img" aria-label="Isometric cutaway of a batch mixing tank: inlet valve on the top, agitator motor and gearbox with shaft and turning impeller, liquid level, high, high-high and low level switches, outlet valve and pump to the drain, a PLC cabinet and an HMI showing the active step, timer and batch count."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bStart">Start lot</button>
+          <button class="btn" type="button" id="bHold">Hold</button>
+          <button class="btn" type="button" id="bAbort">Abort / reset</button>
+          <div class="seg" role="group" aria-label="Mix timer type">
+            <button type="button" data-tt="ton" aria-pressed="true">Mix timer: TON</button>
+            <button type="button" data-tt="rto" aria-pressed="false">Mix timer: RTO</button>
+          </div>
+        </div>
+        <label for="mt">Mix time preset</label>
+        <div class="ctl-row"><input id="mt" type="range" min="5" max="30" step="1" value="12"><b class="result" id="mtV">—</b></div>
+        <label for="bp">Batches per lot (counter preset)</label>
+        <div class="ctl-row"><input id="bp" type="range" min="1" max="8" step="1" value="3"><b class="result" id="bpV">—</b></div>
+        <div class="cfg">
+          <label for="fv"><input id="fv" type="checkbox"> Inlet valve stuck shut</label>
+          <label for="fh"><input id="fh" type="checkbox"> High-level switch failed (never trips)</label>
+          <label for="fo"><input id="fo" type="checkbox"> Batch count uses ADD without a one-shot</label>
+          <label for="hh"><input id="hh" type="checkbox" checked> High-high switch wired to close the valve</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Step</span><b id="roS">—</b></div>
+          <div class="ro"><span>Level</span><b id="roL">—</b></div>
+          <div class="ro"><span>Mix timer ACC / PRE</span><b id="roT">—</b></div>
+          <div class="ro"><span>Batches / preset</span><b id="roC">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Sequence diagram with steps Idle, Fill, Mix, Drain and Count joined by their transition conditions, the active step highlighted, and live instruction blocks for the fill fault timer, mix timer, drain run-on timer and batch counter showing preset, accumulator and status bits"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="tmr">
+      <h2>Timers</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Does</th><th>When the rung goes false</th></tr></thead>
+        <tbody>
+          <tr><td>TON (on-delay)</td><td>DN turns on after the rung has been true for PRE</td><td>ACC resets to 0</td></tr>
+          <tr><td>TOF (off-delay)</td><td>DN stays on for PRE after the rung goes false</td><td>Starts timing</td></tr>
+          <tr><td>RTO (retentive)</td><td>Accumulates time over several true periods</td><td>Holds ACC; needs a RES to clear</td></tr>
+        </tbody>
+      </table></div>
+      <p>Status bits: EN (rung true), TT (timing), DN (done). ACC is the elapsed time; PRE is the setpoint. IEC 61131-3 names: TON, TOF, TP (pulse).</p>
+    </section>
+
+    <section class="card stack" id="ctr">
+      <h2>Counters</h2>
+      <ul class="tight">
+        <li><b>CTU</b> counts up on each false-to-true transition of its rung; <b>CTD</b> counts down; <b>RES</b> clears it.</li>
+        <li>DN turns on when ACC ≥ PRE, and the counter keeps counting past it.</li>
+        <li>Math instructions such as ADD run every scan the rung is true: use a <b>one-shot</b> (ONS) or they'll count at scan rate.</li>
+        <li>Counters and RTOs are usually retentive, so they survive a power cycle. Decide where they get reset.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="seq">
+      <h2>Sequences</h2>
+      <ul class="tight">
+        <li>Hold the step number in an integer (or one bit per step). Each step has <b>actions</b> (outputs on) and a <b>transition</b> (condition to move on).</li>
+        <li>Outputs are driven from the step in one place: "valve open = step 1", not latched in many places.</li>
+        <li>Only one step should be active at a time (unless the design has parallel branches).</li>
+        <li>Sequential function chart (SFC) is the IEC 61131-3 graphical language for this; ladder, structured text and CASE statements work too.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="fault">
+      <h2>Step fault timers</h2>
+      <ul class="tight">
+        <li>Every step waiting on the outside world gets a <b>watchdog timer</b>: if the transition doesn't come in time, alarm and hold.</li>
+        <li>Fill too long: valve stuck, supply off, level switch failed.</li>
+        <li>Back up critical limits with an independent device: a high-high switch that closes the valve directly (or a safety-instrumented function).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="hold">
+      <h2>Hold, restart and abort (ISA-88)</h2>
+      <ul class="tight">
+        <li><b>Hold</b> pauses the step and puts equipment in a safe state; <b>restart</b> resumes it.</li>
+        <li>Decide what each timer should do on hold. A TON loses its time; an RTO keeps it.</li>
+        <li><b>Abort</b> ends the batch and resets the step; reset counters only where you mean to (end of lot).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>IEC 61131-3</td><td>Timer and counter function blocks; SFC</td></tr>
+          <tr><td>ISA-88 (IEC 61512)</td><td>Batch control: procedures, states, modes</td></tr>
+          <tr><td>ISA-106</td><td>Procedure automation for continuous processes</td></tr>
+          <tr><td>IEC 61511</td><td>Safety-instrumented systems (independent high-high)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting sequences</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Stuck in a step</td><td>Transition condition never true: switch, valve feedback, timer not enabled</td><td>The transition rung online: which contact is false?</td></tr>
+          <tr><td class="sym">Mix time too long after a pause</td><td>TON reset during the hold</td><td>Timer type; hold logic</td></tr>
+          <tr><td class="sym">Count jumps by hundreds</td><td>ADD without one-shot</td><td>Edge detection on the count rung</td></tr>
+          <tr><td class="sym">Lot ends immediately</td><td>Counter not reset at the end of the last lot</td><td>Where RES is triggered</td></tr>
+          <tr><td class="sym">Overfill</td><td>High-level switch failed and no independent high-high</td><td>Switch test; fill fault timer</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Sequences move equipment on their own: valves open, agitators start. Before going into a tank or near moving parts, the sequence must be in a safe state and the equipment locked out (page 31), not just "held". Test sequence changes with the equipment isolated or in simulation, and step through every abort and hold path.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#2F9E5B"></i>Active step / DN bit on</li>
+        <li><i style="background:#E2C25A"></i>Timing (TT)</li>
+        <li><i style="background:#E0533A"></i>Fault</li>
+        <li><i style="background:#3E86C9"></i>Liquid</li>
+      </ul>
+      <div class="pid">
+        <svg width="160" height="90" viewBox="0 0 160 90" aria-label="SFC step and transition">
+          <g stroke="currentColor" stroke-width="2" fill="none"><rect x="50" y="5" width="60" height="22"/><line x1="80" y1="27" x2="80" y2="60"/><line x1="66" y1="44" x2="94" y2="44" stroke-width="3"/><rect x="50" y="60" width="60" height="22"/></g>
+          <g font-size="10" fill="currentColor" text-anchor="middle"><text x="80" y="20">1 FILL</text><text x="80" y="75">2 MIX</text><text x="128" y="48" font-size="9">LSH</text></g>
+        </svg>
+        <p>In SFC, steps are boxes and transitions are bars with their condition alongside. The active step is shown with a token or highlighted.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Times are shown in real seconds for clarity; real mix times are minutes. The PLC scans every 10 ms.</p>
+</div>

@@ -1,0 +1,188 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Millwright skills · Page 52</div>
+    <h1>Pneumatic Circuits: FRL, Valves, Cylinders and Speed Control</h1>
+    <p class="lede">Air cylinders open gates, clamp parts and push product on almost every line. This page cuts open a double-acting cylinder driven by a 5/2 solenoid valve through an FRL, with flow controls at the ports and reed switches telling the PLC where the piston is. Adjust pressure, load and speed, and compare single and double solenoid valves on a power loss. Each new job hides one of six common faults: find it with the gauge, your ears and your eyes.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#valves">Valves</a><a href="#speed">Speed control</a><a href="#force">Force</a><a href="#air">Air quality</a><a href="#trouble">Fault table</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Pneumatic circuit drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-73 -70 152 114" role="img" aria-label="Isometric view of a pneumatic circuit: filter-regulator-lubricator with drain and gauge, a 5/2 solenoid valve on a manifold with mufflers, hoses to flow controls at both cylinder ports, a double-acting cylinder cut open to show piston, seals, cushions and air pressure in each chamber, reed switches with LEDs, the rod pushing a sliding gate, and the PLC output lamps."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New job</button>
+          <button class="btn" type="button" id="bAuto" aria-pressed="true">Auto cycle</button>
+          <button class="btn" type="button" id="bPwr">Simulate power loss</button>
+          <span class="note">Valve</span>
+          <div class="seg" role="group" aria-label="Valve type"><button type="button" data-vt="dbl" aria-pressed="true">Double solenoid</button><button type="button" data-vt="sgl" aria-pressed="false">Single, spring return</button></div>
+        </div>
+        <div class="cfg">
+          <label for="p">Regulator</label><input type="range" id="p" min="30" max="110" step="5" value="80"><output id="pO">80 psi</output>
+          <label for="ld">Load</label><input type="range" id="ld" min="0" max="250" step="10" value="90"><output id="ldO">90 lb</output>
+        </div>
+        <div class="cfg">
+          <label for="fe">Extend speed knob</label><input type="range" id="fe" min="5" max="100" step="5" value="55"><output id="feO">55 %</output>
+          <label for="fr">Retract speed knob</label><input type="range" id="fr" min="5" max="100" step="5" value="55"><output id="frO">55 %</output>
+        </div>
+        <div class="cfg">
+          <span class="note">Checks:</span>
+          <button class="btn" type="button" data-ck="gauge">Gauge during the stroke</button>
+          <button class="btn" type="button" data-ck="hiss">Listen at the mufflers at rest</button>
+          <button class="btn" type="button" data-ck="bowl">Look at the FRL</button>
+          <button class="btn" type="button" data-ck="reed">Watch the reed switch LEDs</button>
+          <button class="btn" type="button" data-ck="fc">Look at the flow controls</button>
+          <button class="btn" type="button" data-ck="exh">Feel the exhaust while it strokes</button>
+        </div>
+        <div class="cfg">
+          <label for="dg">Diagnosis</label>
+          <select id="dg"><option value="">— choose —</option><option value="P1">Piston seal leaking (bypass)</option><option value="P2">Flow control fitted backwards (meter-in)</option><option value="P3">Exhaust muffler plugged</option><option value="P4">Filter element clogged (pressure drops under flow)</option><option value="P5">Extended reed switch slipped out of position</option><option value="P6">Water in the air: valve sticking</option><option value="X">Replace the cylinder</option></select>
+          <button class="btn" type="button" id="bFix">Fix it</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Cycle time</span><b id="roC">—</b></div>
+          <div class="ro"><span>Cap / rod pressure</span><b id="roP">—</b></div>
+          <div class="ro"><span>Force out</span><b id="roF">—</b></div>
+          <div class="ro"><span>Job</span><b id="roJ">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Trend of piston position, cap and rod-end pressures and the PLC outputs and inputs over the last 12 seconds, and the job log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ul class="tight">
+        <li>The FRL cleans the air, sets the pressure and (if needed) adds oil mist.</li>
+        <li>The 5/2 valve has five ports (supply, two outlets A and B, two exhausts) and two positions. One outlet pressurises one end of the cylinder while the other end exhausts.</li>
+        <li>The cylinder converts pressure to force: force = pressure × piston area. The rod side has less area because the rod takes some of it.</li>
+        <li>Reed switches on the barrel sense a magnet in the piston and tell the PLC when the cylinder has reached each end.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="valves">
+      <h2>Valves</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>On power loss</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Single solenoid, spring return</td><td>Returns to its spring position</td><td>When there's a defined safe position</td></tr>
+          <tr><td>Double solenoid</td><td>Stays where it was</td><td>When the last position must be held</td></tr>
+          <tr><td>5/3 closed centre</td><td>Centres, trapping air in both ends</td><td>Mid-stroke stopping (but stored energy)</td></tr>
+          <tr><td>5/3 exhaust centre</td><td>Centres, venting both ends</td><td>Free to move by hand when stopped</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">On a power loss, which way does the machine move? That's a safety decision, and it's part of the machine's risk assessment.</p>
+    </section>
+
+    <section class="card stack" id="speed">
+      <h2>Speed control</h2>
+      <ul class="tight">
+        <li>A flow control is a needle valve with a check valve. Air flows freely one way and is throttled the other.</li>
+        <li><b>Meter-out</b> (throttle the air leaving the cylinder) is the normal choice: the trapped back-pressure cushions the piston and gives smooth, load-independent speed.</li>
+        <li><b>Meter-in</b> (throttle the air entering) lets the piston stick and jump (stick-slip), especially with light or overrunning loads.</li>
+        <li>The arrow on the body shows the free-flow direction. Fitted backwards, a meter-out control becomes meter-in.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="force">
+      <h2>Force</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>2 in bore, 5/8 in rod</th></tr></thead>
+        <tbody>
+          <tr><td>Extend area</td><td>3.14 in²</td></tr>
+          <tr><td>Retract area</td><td>2.83 in²</td></tr>
+          <tr><td>Extend force at 80 psi</td><td>251 lb (theoretical)</td></tr>
+          <tr><td>Retract force at 80 psi</td><td>226 lb</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Size cylinders so the load is no more than about 50–70 % of theoretical force; the rest goes to friction, back-pressure and acceleration.</p>
+    </section>
+
+    <section class="card stack" id="air">
+      <h2>Air quality</h2>
+      <ul class="tight">
+        <li>Water condenses as compressed air cools; it washes out lubrication and makes spools and seals stick (page 12).</li>
+        <li>Drain filter bowls (or use auto drains) and replace elements when the dP indicator says so.</li>
+        <li>If you start lubricating a valve or cylinder, keep lubricating it: the oil washes out the factory grease.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ISO 1219</td><td>Fluid power symbols</td></tr>
+          <tr><td>ISO 4414</td><td>Pneumatic system safety</td></tr>
+          <tr><td>ISO 8573-1</td><td>Compressed air purity classes</td></tr>
+          <tr><td>ISO 15552</td><td>Cylinder mounting dimensions</td></tr>
+          <tr><td>OSHA 1910.147</td><td>Lockout: bleed stored air too</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>The six faults in this exercise</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Fault</th><th>Symptom</th><th>Check that proves it</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Piston seal leaking</td><td>Slow and weak, worse with load</td><td>Continuous hiss from the exhaust muffler while held at the end</td></tr>
+          <tr><td class="sym">Flow control backwards</td><td>Jerky, jumpy extend; knob barely controls it</td><td>Arrow on the flow control points the wrong way</td></tr>
+          <tr><td class="sym">Plugged muffler</td><td>Extend slow even with the knob wide open</td><td>Weak exhaust; rod-end pressure stays high during the stroke</td></tr>
+          <tr><td class="sym">Clogged filter element</td><td>Stalls or slows on the stroke under load</td><td>Gauge drops well below the set pressure while moving</td></tr>
+          <tr><td class="sym">Reed switch slipped</td><td>Cylinder extends, then the machine waits</td><td>Extended LED never lights</td></tr>
+          <tr><td class="sym">Water in the air</td><td>Valve shifts late or randomly</td><td>Filter bowl full of water, drain stuck</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Cylinders store energy: trapped air can move a load after the valve is off or the power is cut. Lock out the air supply, bleed both ends of the cylinder, and block or lower loads before working on pneumatic equipment. Never use compressed air to clean clothing or skin.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#3E86C9"></i>Pressurised air</li>
+        <li><i style="background:#B9D3EA"></i>Exhausting / low pressure</li>
+        <li><i style="background:#2F9E5B"></i>Reed switch made</li>
+        <li><i style="background:#E2C25A"></i>Solenoid energised</li>
+      </ul>
+      <div class="pid">
+        <svg width="240" height="70" viewBox="0 0 240 70" aria-label="5/2 valve symbol">
+          <g stroke="currentColor" stroke-width="1.6" fill="none"><rect x="60" y="15" width="50" height="34"/><rect x="110" y="15" width="50" height="34"/><path d="M70 45 L90 19 M100 45 L80 19"/><path d="M120 45 V19 M150 45 V19"/><rect x="40" y="22" width="20" height="20"/><rect x="160" y="22" width="20" height="20"/><path d="M44 26 L56 38 M176 26 L164 38"/></g>
+          <g font-size="8" fill="currentColor"><text x="74" y="62">P</text><text x="98" y="62">EA</text><text x="76" y="12">A</text><text x="98" y="12">B</text></g>
+        </svg>
+        <p>ISO 1219 symbol for a 5/2 double-solenoid valve: two squares for the two positions, arrows showing the flow paths in each.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A simplified training model of a 2 in bore × 8 in stroke cylinder. Speeds and pressures are illustrative.</p>
+</div>

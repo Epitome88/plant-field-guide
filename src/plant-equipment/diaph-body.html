@@ -1,0 +1,197 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Pumps · Page 04</div>
+    <h1>Diaphragm Pumps: AODD and Metering</h1>
+    <p class="lede">Two pumps that move liquid with a flexing diaphragm and a pair of check valves. The <b>air-operated double-diaphragm (AODD)</b> pump is driven by compressed air, can run dry and can be dead-headed safely, so it's everywhere for transfer, sumps and slurries. The <b>metering pump</b> is motor-driven with an adjustable stroke, for dosing chemicals accurately. Cut both open, run them, and see pulsation, siphoning, a ruptured diaphragm, worn check balls, an iced air valve and gas in the head.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How AODD works</a><a href="#mhow">How metering works</a><a href="#cmp">Choosing</a><a href="#pul">Pulsation</a><a href="#inst">Installation</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Diaphragm pump drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-86 -70 200 140" role="img" aria-label="Isometric half-section of a diaphragm pump: an air-operated double-diaphragm pump with air valve, diaphragms, shaft, check balls and manifolds, or a metering pump with head, diaphragm, double ball checks, eccentric drive, stroke knob, backpressure and relief valves, calibration column and dampener"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Pump type">
+            <button type="button" data-md="aodd" aria-pressed="true">AODD (air-driven)</button>
+            <button type="button" data-md="meter" aria-pressed="false">Metering (motor)</button>
+          </div>
+          <button class="btn" type="button" id="bRun">Start</button>
+        </div>
+        <div class="g-aodd">
+          <label for="pa">Air supply pressure</label>
+          <div class="ctl-row"><input id="pa" type="range" min="15" max="120" step="5" value="80"><b class="result" id="paV">—</b></div>
+          <label for="dv">Discharge valve opening</label>
+          <div class="ctl-row"><input id="dv" type="range" min="0" max="100" step="1" value="60"><b class="result" id="dvV">—</b></div>
+          <div class="cfg">
+            <label for="damp"><input id="damp" type="checkbox"> Pulsation dampener fitted</label>
+            <label for="rup"><input id="rup" type="checkbox"> Diaphragm ruptured</label>
+            <label for="ball"><input id="ball" type="checkbox"> Check ball worn</label>
+            <label for="ice"><input id="ice" type="checkbox"> Air valve icing (wet air)</label>
+            <label for="starve"><input id="starve" type="checkbox"> Suction strainer plugged</label>
+          </div>
+        </div>
+        <div class="g-meter" hidden>
+          <label for="sl">Stroke length</label>
+          <div class="ctl-row"><input id="sl" type="range" min="0" max="100" step="5" value="60"><b class="result" id="slV">—</b></div>
+          <label for="spm">Speed (strokes per minute)</label>
+          <div class="ctl-row"><input id="spm" type="range" min="12" max="120" step="2" value="90"><b class="result" id="spmV">—</b></div>
+          <label for="pdm">Process line pressure at the injection point</label>
+          <div class="ctl-row"><input id="pdm" type="range" min="0" max="150" step="5" value="40"><b class="result" id="pdmV">—</b></div>
+          <div class="cfg">
+            <label for="bpv"><input id="bpv" type="checkbox" checked> Backpressure valve fitted</label>
+            <label for="mdamp"><input id="mdamp" type="checkbox"> Pulsation dampener fitted</label>
+            <label for="gas"><input id="gas" type="checkbox"> Gas in the pump head</label>
+            <label for="mball"><input id="mball" type="checkbox"> Discharge check ball dirty</label>
+            <label for="blk"><input id="blk" type="checkbox"> Injection valve blocked</label>
+          </div>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span id="roQL">Flow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Discharge (mean · swing)</span><b id="roP">—</b></div>
+          <div class="ro"><span id="roCL">Cycle rate</span><b id="roC">—</b></div>
+          <div class="ro"><span id="roAL">Air use</span><b id="roA">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Flow against discharge pressure for the selected pump with the operating point, and a live trace of discharge pressure showing pulsation"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How an AODD pump works</h2>
+      <ol class="steps">
+        <li><p><b>Air pushes one diaphragm.</b> The air valve <button class="ref" data-p="2" type="button">2</button> sends air behind one diaphragm <button class="ref" data-p="3" type="button">3</button>, pushing it outward and forcing liquid out of that chamber through its top check ball <button class="ref" data-p="7" type="button">7</button>.</p></li>
+        <li><p><b>The shaft pulls the other.</b> The shaft <button class="ref" data-p="4" type="button">4</button> joins the two diaphragms, so the other one is pulled inward, drawing liquid in through its bottom check ball <button class="ref" data-p="6" type="button">6</button>.</p></li>
+        <li><p><b>Shift and repeat.</b> At the end of the stroke the air valve shifts, the other side is pressurised, and the motion reverses. The spent air leaves through the muffler <button class="ref" data-p="10" type="button">10</button>.</p></li>
+        <li><p><b>Pressure-limited.</b> Discharge pressure can't exceed the air pressure (1:1 ratio pumps). Close the discharge and the pump simply stalls, with no damage; open it and it starts again.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="mhow">
+      <h2>How a metering pump works</h2>
+      <ol class="steps">
+        <li><p><b>Motor and eccentric.</b> A motor and gearbox turn an eccentric that moves the diaphragm back and forth a set distance each stroke.</p></li>
+        <li><p><b>Double ball checks</b> on suction and discharge make each stroke move a precise volume.</p></li>
+        <li><p><b>Flow = stroke length × speed × displacement.</b> Stroke length (the knob) gives about 10:1 turndown; speed (a VFD or pulse input) gives more.</p></li>
+        <li><p><b>Accuracy needs backpressure.</b> A backpressure valve keeps the discharge above the suction so liquid can't siphon straight through the checks; a relief valve protects against a blocked line.</p></li>
+        <li><p><b>Check it.</b> A calibration column on the suction measures the real draw-down per minute.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="cmp">
+      <h2>Choosing</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>AODD</th><th>Metering</th></tr></thead>
+        <tbody>
+          <tr><td>Drive</td><td>Compressed air</td><td>Electric motor</td></tr>
+          <tr><td>Flow accuracy</td><td>Rough: varies with pressure</td><td>±1% repeatable</td></tr>
+          <tr><td>Dead-head</td><td>Safe: just stalls</td><td>Needs a relief valve</td></tr>
+          <tr><td>Run dry</td><td>Yes</td><td>Short periods only</td></tr>
+          <tr><td>Solids, slurries</td><td>Good (flap valves for large solids)</td><td>Poor</td></tr>
+          <tr><td>Typical use</td><td>Transfer, drums, sumps, paint, slurry</td><td>Chemical dosing: chlorine, acid, caustic, polymer</td></tr>
+          <tr><td>Hazardous areas</td><td>Intrinsically non-electric</td><td>Needs rated motor</td></tr>
+          <tr><td>Running cost</td><td>High: compressed air is expensive</td><td>Low</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="pul">
+      <h2>Pulsation</h2>
+      <ul class="tight">
+        <li>Both pumps deliver in pulses: flow stops at every stroke reversal.</li>
+        <li>Pulses shake piping, upset flow meters and can hammer valves. Long thin discharge lines make it worse.</li>
+        <li>A <b>pulsation dampener</b> (an air or gas cushion) close to the pump smooths it; charge it to about 80% of line pressure.</li>
+        <li>Size piping for peak flow, not average: about 3× average for a single-head metering pump.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="inst">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>AODD:</b> clean, dry air with a filter, regulator and (for some valves) lubricator. Wet air ices the air valve. Pipe the exhaust away if a ruptured diaphragm could spray product.</li>
+        <li><b>Metering:</b> flooded suction where possible, short suction line, backpressure valve, relief valve back to the tank, calibration column, and an injection quill at the process line.</li>
+        <li>Fit isolation valves and a drain so the head can be flushed before maintenance.</li>
+        <li>Check diaphragm and ball material compatibility with the chemical.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 675</td><td>Positive displacement pumps: controlled volume (metering)</td></tr>
+          <tr><td>ANSI/HI 10.1–10.6</td><td>Air-operated pumps</td></tr>
+          <tr><td>ANSI/HI 7.1–7.5</td><td>Controlled-volume metering pumps</td></tr>
+          <tr><td>ATEX / IECEx</td><td>AODD pumps in explosive atmospheres (conductive bodies, grounding)</td></tr>
+          <tr><td>ISO 8573-1</td><td>Compressed air purity classes</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">AODD cycles but little flow</td><td>Worn or stuck check balls; plugged suction; air leaking past</td><td>Balls and seats</td></tr>
+          <tr><td class="sym">AODD stops or stalls</td><td>Discharge closed (normal); air valve iced; centre-stalled at low air pressure; dirty air</td><td>Frost on the muffler; air pressure at the pump</td></tr>
+          <tr><td class="sym">Product in the air exhaust</td><td>Ruptured diaphragm</td><td>Stop now; contain the exhaust</td></tr>
+          <tr><td class="sym">Metering pump over-feeds</td><td>Siphoning: no backpressure valve, discharge below suction</td><td>Backpressure valve setting</td></tr>
+          <tr><td class="sym">Metering pump under-feeds or no flow</td><td>Gas in the head (bleach, peroxide off-gas); dirty or worn checks; stroke length slipped</td><td>Prime and degas; calibration column</td></tr>
+          <tr><td class="sym">Relief lifting, pressure high</td><td>Blocked injection quill (scale)</td><td>Pull and clean the quill</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Many dosing chemicals are corrosive or toxic: wear the right PPE, and flush and drain the head before opening it. Bleed air pressure off an AODD pump before working on it; a dead-headed AODD still holds discharge pressure. Never close the discharge of a metering pump without a working relief valve.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, covers</li>
+        <li><i style="background:#2A2D30"></i>Diaphragms</li>
+        <li><i style="background:#C9A227"></i>Check balls, shaft</li>
+        <li><i style="background:#9CC9E8"></i>Compressed air</li>
+        <li><i style="background:#2A9D8F"></i>Liquid (dark = higher pressure)</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="100" viewBox="0 0 220 100" aria-label="Diaphragm pump symbol">
+          <line x1="10" y1="60" x2="62" y2="60" stroke="currentColor" stroke-width="2"/><circle cx="90" cy="60" r="28" fill="none" stroke="currentColor" stroke-width="2"/><line x1="118" y1="60" x2="200" y2="60" stroke="currentColor" stroke-width="2"/>
+          <path d="M80,42 Q90,60 80,78 M100,42 Q90,60 100,78" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="90" y="20" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">P-201 (AOD)</text>
+        </svg>
+        <p>A pump circle with a diaphragm inside; the drive is noted (AOD for air-operated, M for motor). Metering pumps are often tagged by chemical, for example "NaOCl dosing pump".</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">AODD: a 1 in pump, about 50 gpm open-flow at 100 psi air, 0.18 gal per cycle. Metering: 10 gph at 100% stroke and 120 spm, rated 150 psi, with a backpressure valve set at 25 psi. Numbers are illustrative.</p>
+</div>

@@ -1,0 +1,212 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Temperature · Page 05</div>
+    <h1>Thermocouple Assembly</h1>
+    <p class="lede">A type K mineral-insulated thermocouple with a spring-loaded connection head, cut in half to show the inside. A thermocouple makes a tiny voltage from a temperature difference. Set the process, head and instrument temperatures, then try the wiring mistakes that cause most thermocouple errors in the field.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#physics">Seebeck and CJC</a><a href="#types">Types and colors</a><a href="#junction">Junctions</a><a href="#specs">Accuracy</a><a href="#cal">Testing</a><a href="#trouble">Troubleshooting</a><a href="#install">Installation</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-80 -98 190 232" role="img" aria-label="Isometric half-section of a thermocouple assembly with 13 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="tH">Process temperature at the hot junction</label>
+        <div class="ctl-row"><input id="tH" type="range" min="-100" max="1250" step="1" value="400"><b class="result" id="tHv">400 °C</b></div>
+        <label for="tJ">Connection head temperature</label>
+        <div class="ctl-row"><input id="tJ" type="range" min="-20" max="150" step="1" value="60"><b class="result" id="tJv">60 °C</b></div>
+        <label for="tI">Instrument terminal temperature (cold junction)</label>
+        <div class="ctl-row"><input id="tI" type="range" min="-20" max="60" step="1" value="25"><b class="result" id="tIv">25 °C</b></div>
+        <div class="cfg">
+          <label for="ext">Extension wire <select id="ext">
+            <option value="ok" selected>Type KX, correct polarity</option>
+            <option value="cu">Copper (wrong)</option>
+            <option value="rev">Type KX, swapped at the head</option>
+          </select></label>
+          <label for="cjc"><input id="cjc" type="checkbox" checked> Cold junction compensation</label>
+          <label for="open"><input id="open" type="checkbox"> Broken thermocouple</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>TC voltage at head</span><b id="roA">—</b></div>
+          <div class="ro"><span>Voltage at instrument</span><b id="roB">—</b></div>
+          <div class="ro"><span>CJC adds</span><b id="roC">—</b></div>
+          <div class="ro"><span>Instrument reads</span><b id="roD">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 13 of 13</div>
+          <h2 id="dName">Hot junction</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Two different metals meet.</b> Two thermoelement wires <button class="ref" data-p="12" type="button">12</button> of different alloys are welded together at the tip, forming the hot junction <button class="ref" data-p="13" type="button">13</button>.</p></li>
+        <li><p><b>Heat makes a voltage.</b> Along any wire with a temperature gradient, a small voltage appears (the Seebeck effect). Because the two alloys respond differently, the pair produces a net voltage of a few tens of microvolts per °C.</p></li>
+        <li><p><b>It is a difference.</b> The voltage depends on the temperature difference between the hot junction and the point where the alloy wires end, the cold junction at the instrument terminals.</p></li>
+        <li><p><b>The alloy has to continue.</b> From the terminal block <button class="ref" data-p="3" type="button">3</button> the signal must travel on matching thermocouple extension wire <button class="ref" data-p="6" type="button">6</button>. Copper here moves the cold junction to the head and adds an error.</p></li>
+        <li><p><b>The instrument compensates.</b> The transmitter measures its own terminal temperature, adds back the voltage the cold junction subtracted (CJC), and converts the total to temperature using the type's reference table.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="physics">
+      <h2>Seebeck voltage and cold junction compensation</h2>
+      <div class="eq">V<sub>measured</sub> = E(T<sub>hot</sub>) − E(T<sub>cold</sub>)<br>
+      E(T<sub>hot</sub>) = V<sub>measured</sub> + E(T<sub>cold</sub>) &nbsp;← CJC<br>
+      T<sub>hot</sub> = E<sup>−1</sup>(E(T<sub>hot</sub>))</div>
+      <p class="note">E(T) is the type's reference function: the voltage with the cold junction at 0 °C (NIST ITS-90 tables). It is not a straight line, so you cannot simply add temperatures; you add voltages and convert at the end. The live values above use the NIST type K reference function.</p>
+      <p class="note"><b>Law of intermediate metals:</b> copper terminals and screws inside the instrument add no error, as long as both ends of the copper are at the same temperature. That is why CJC sensors sit right on the terminal block, and why a draft or heat source across the terminals causes errors.</p>
+      <p class="note"><b>Sensitivity of type K:</b> about 41 µV/°C. A 1 °C error is only 0.04 mV, so a few microvolts of noise, a bad splice or a dissimilar connector matters.</p>
+    </section>
+
+    <section class="card stack full" id="types">
+      <h2>Types, ranges and color codes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Alloys (+ / −)</th><th>Typical range</th><th>≈ µV/°C</th><th>ANSI + / − / jacket</th><th>IEC + / −</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">K</td><td>Chromel / Alumel</td><td class="m">−200 to 1250 °C</td><td class="m">41</td><td>Yellow / Red / Yellow</td><td>Green / White</td><td>General purpose; the − leg is magnetic</td></tr>
+          <tr><td class="sym">J</td><td>Iron / Constantan</td><td class="m">0 to 750 °C</td><td class="m">52</td><td>White / Red / Black</td><td>Black / White</td><td>Iron leg rusts; older plants</td></tr>
+          <tr><td class="sym">T</td><td>Copper / Constantan</td><td class="m">−200 to 350 °C</td><td class="m">43</td><td>Blue / Red / Blue</td><td>Brown / White</td><td>Good at low and cryogenic temperatures</td></tr>
+          <tr><td class="sym">E</td><td>Chromel / Constantan</td><td class="m">−200 to 900 °C</td><td class="m">68</td><td>Purple / Red / Purple</td><td>Violet / White</td><td>Highest output</td></tr>
+          <tr><td class="sym">N</td><td>Nicrosil / Nisil</td><td class="m">−200 to 1250 °C</td><td class="m">39</td><td>Orange / Red / Orange</td><td>Pink / White</td><td>More stable than K at high temperature</td></tr>
+          <tr><td class="sym">R / S</td><td>Pt-Rh / Pt</td><td class="m">0 to 1450 °C</td><td class="m">10–12</td><td>Black / Red / Green</td><td>Orange / White</td><td>Noble metal; furnaces, labs</td></tr>
+          <tr><td class="sym">B</td><td>Pt-30%Rh / Pt-6%Rh</td><td class="m">870 to 1700 °C</td><td class="m">≈ 9 at high T</td><td>Gray / Red / Gray</td><td>Gray / White</td><td>Almost no output below 50 °C</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">In ANSI (North American) color code the negative lead is always <b>red</b>. In IEC 60584 it is always <b>white</b>. Mixing standards on one job is a classic cause of reversed polarity.</p>
+    </section>
+
+    <section class="card stack" id="junction">
+      <h2>Junction types</h2>
+      <svg viewBox="0 0 330 120" width="100%" style="max-width:420px" role="img" aria-label="Grounded, ungrounded and exposed junctions">
+        <g font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor" text-anchor="middle">
+          <g transform="translate(20,8)">
+            <path d="M0,0 V70 Q0,88 18,88 Q36,88 36,70 V0" fill="#BCC3CA" stroke="currentColor"/><path d="M4,0 V70 Q4,84 18,84 Q32,84 32,70 V0" fill="#F2F0EA"/>
+            <path d="M13,0 V78 M23,0 V78" stroke="#F2C230" stroke-width="2.4"/><path d="M23,0 V78" stroke="#D64545" stroke-width="2.4"/><circle cx="18" cy="83" r="5" fill="#F07C1B"/>
+            <text x="18" y="108">Grounded</text></g>
+          <g transform="translate(140,8)">
+            <path d="M0,0 V70 Q0,88 18,88 Q36,88 36,70 V0" fill="#BCC3CA" stroke="currentColor"/><path d="M4,0 V70 Q4,84 18,84 Q32,84 32,70 V0" fill="#F2F0EA"/>
+            <path d="M13,0 V70 M23,0 V70" stroke="#F2C230" stroke-width="2.4"/><path d="M23,0 V70" stroke="#D64545" stroke-width="2.4"/><circle cx="18" cy="72" r="5" fill="#F07C1B"/>
+            <text x="18" y="108">Ungrounded</text></g>
+          <g transform="translate(260,8)">
+            <path d="M0,0 V60 H4 V0" fill="#BCC3CA" stroke="currentColor"/><path d="M32,0 V60 H36 V0" fill="#BCC3CA" stroke="currentColor"/><path d="M4,0 V60 H32 V0" fill="#F2F0EA"/>
+            <path d="M13,0 V80 M23,0 V80" stroke="#F2C230" stroke-width="2.4"/><path d="M23,0 V80" stroke="#D64545" stroke-width="2.4"/><circle cx="18" cy="82" r="5" fill="#F07C1B"/>
+            <text x="18" y="108">Exposed</text></g>
+        </g>
+      </svg>
+      <ul class="tight">
+        <li><b>Grounded</b> (shown in the drawing): welded to the sheath tip. Fastest response, but the sheath ties the circuit to ground, so it can pick up ground loops and noise.</li>
+        <li><b>Ungrounded:</b> isolated from the sheath by the MgO. Slightly slower, but electrically isolated. The usual choice with isolated transmitters and in noisy plants.</li>
+        <li><b>Exposed:</b> bead sticks out of the sheath. Fastest of all, but unprotected. Gas temperature only, never liquids or corrosive service.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Accuracy (standard limits)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Standard limits</th><th>Special limits</th></tr></thead>
+        <tbody>
+          <tr><td>K, J, N</td><td class="m">±2.2 °C or ±0.75 %</td><td class="m">±1.1 °C or ±0.4 %</td></tr>
+          <tr><td>T</td><td class="m">±1.0 °C or ±0.75 %</td><td class="m">±0.5 °C or ±0.4 %</td></tr>
+          <tr><td>E</td><td class="m">±1.7 °C or ±0.5 %</td><td class="m">±1.0 °C or ±0.4 %</td></tr>
+          <tr><td>R, S</td><td class="m">±1.5 °C or ±0.25 %</td><td class="m">±0.6 °C or ±0.1 %</td></tr>
+        </tbody>
+      </table></div>
+      <div class="cfg"><label for="accT">At <input id="accT" type="number" value="400" step="10"> °C, type K standard tolerance is</label> <b class="result" id="accOut"></b></div>
+      <p class="note">Per ASTM E230 for new wire, whichever is greater (percent applies to the reading in °C above 0 °C). Extension wire has its own, wider tolerance. Thermocouples also drift with time at temperature, especially type K above about 800 °C.</p>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Testing and calibration</h2>
+      <ul class="tight">
+        <li><b>Loop check:</b> disconnect the TC at the transmitter and inject millivolts with a calibrator set to type K with its own CJC on. The calibrator handles the cold junction, so you can enter a temperature directly.</li>
+        <li><b>Sensor check:</b> compare against a reference probe in a dry-block or bath. Thermocouples cannot be adjusted; if one is out, replace it.</li>
+        <li><b>Continuity:</b> a healthy MI thermocouple measures a few ohms to tens of ohms loop resistance, depending on length and wire size. Open circuit means a broken element.</li>
+        <li><b>Insulation:</b> for an ungrounded junction, test leads to sheath with a low-voltage insulation tester. Low readings mean moisture in the MgO.</li>
+        <li><b>Polarity check:</b> warm the tip by hand or with a heat gun. The reading must go up. If it goes down, a pair is reversed somewhere.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reads upscale or downscale fixed</td><td>Open thermocouple; the transmitter's burnout detection drives the output to its alarm</td><td>Measure loop resistance at the head; check terminal screws</td></tr>
+          <tr><td class="sym">Reads backwards (falls when heated)</td><td>Polarity reversed at one splice or terminal</td><td>Heat test; check red is − (ANSI) at every termination</td></tr>
+          <tr><td class="sym">Error that changes with head temperature</td><td>Copper or wrong-type extension wire; mismatched connector</td><td>Check the extension wire type and color; use TC-alloy connectors</td></tr>
+          <tr><td class="sym">Error of about twice the head temperature effect</td><td>Extension wire reversed at one end</td><td>Swap the extension pair at the head</td></tr>
+          <tr><td class="sym">Noisy or jumpy</td><td>Grounded junction plus grounded input (ground loop), shield grounded at both ends, run next to power cable</td><td>Use an isolated transmitter or ungrounded junction; ground shield at one end; separate from power</td></tr>
+          <tr><td class="sym">Slowly drifts low over months</td><td>Thermoelectric drift; type K "green rot" in reducing atmospheres</td><td>Replace; consider type N or a protective well</td></tr>
+          <tr><td class="sym">Slow response</td><td>Large sheath or well, sensor not touching the well bottom</td><td>Check spring-loading and immersion; use a smaller sheath</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation and safety</h2>
+      <ul class="tight">
+        <li>Use thermocouple extension wire of the matching type from the head to the instrument. Use TC-alloy connectors and terminal blocks, never copper ones, at any splice.</li>
+        <li>Install in a thermowell on any pressurized or flowing process so the sensor can be changed without opening the process.</li>
+        <li>Make sure the spring-loaded sensor bottoms in the well. An air gap at the tip slows response and reads low.</li>
+        <li>Immerse at least 10 sheath diameters (better 15–20) past the process wall to avoid conduction error from the cooler fitting.</li>
+        <li>Keep extension wire away from power cable and VFD output leads; use twisted, shielded pairs, shield grounded at one end.</li>
+        <li>Consider a head-mounted transmitter: it converts to 4–20 mA at the head, so no long extension-wire runs are needed.</li>
+      </ul>
+      <p class="warnbox">The fitting holds back process pressure. Never loosen a thermocouple compression or threaded fitting on a pressurized line unless it is installed in a thermowell.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Head and fittings</li>
+        <li><i style="background:#F07C1B"></i>Hot junction</li>
+        <li><i style="background:#F2C230"></i>+ leg (type K, ANSI)</li>
+        <li><i style="background:#D64545"></i>− leg (ANSI)</li>
+        <li><i style="background:#F2F0EA"></i>MgO insulation</li>
+        <li><i style="background:#E8E1D3"></i>Ceramic terminal block</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="140" height="80" viewBox="0 0 140 80" aria-label="ISA symbol TE 105 connected to TT 105">
+          <circle cx="28" cy="40" r="20" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="28" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">TE</text>
+          <text x="28" y="51" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">105</text>
+          <line x1="48" y1="40" x2="92" y2="40" stroke="currentColor" stroke-width="1.3" stroke-dasharray="5 3"/>
+          <circle cx="112" cy="40" r="20" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="112" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">TT</text>
+          <text x="112" y="51" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">105</text>
+        </svg>
+        <p>The thermocouple is a <b>TE</b> (temperature element) and its transmitter a <b>TT</b>. The dashed line is an electrical signal. The thermowell, if shown, is a <b>TW</b>.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic type K MI thermocouple assembly. Ranges and tolerances are typical; check ASTM E230 and the manufacturer's data for the exact sensor.</p>
+</div>

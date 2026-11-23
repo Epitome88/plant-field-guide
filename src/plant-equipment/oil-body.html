@@ -1,0 +1,151 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Maintenance strategy · Page 60</div>
+    <h1>Oil Analysis and the Lubrication Program</h1>
+    <p class="lede">Oil is the machine's blood test. A good sample, taken the same way every time, shows water, dirt, wear metal and tired oil long before a gearbox gets noisy. Take a sample from the conveyor drive's gear reducer, read the lab report against its limits and trend, and decide what's wrong and what to do. Look at the machine too: the breather, sight glass, thermometer and the top-up can all hold clues. Each reducer has a different story.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#sample">Taking a good sample</a><a href="#report">Reading the report</a><a href="#program">The lubrication program</a><a href="#grease">Greasing</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Gear reducer, cut away, with sampling points">
+      <div class="figure">
+        <svg id="rig" viewBox="-70 -60 140 100" role="img" aria-label="Isometric cutaway of a gear reducer showing the input pinion and output gear dipping in the oil sump, with the sight glass, desiccant breather, sample valve and bottle, magnetic drain plug, thermometer, and a top-up container on the floor."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Sample from</span>
+          <div class="seg" role="group" aria-label="Sample point"><button type="button" data-sm="valve" aria-pressed="true">Sample valve, running, warm</button><button type="button" data-sm="drain" aria-pressed="false">Drain plug</button><button type="button" data-sm="top" aria-pressed="false">Fill port, stopped, cold</button></div>
+          <button class="btn" type="button" id="bTake">Take sample</button>
+        </div>
+        <div class="cfg">
+          <label for="dg">Diagnosis</label>
+          <select id="dg"><option value="">— choose —</option><option value="ok">Healthy: keep the interval</option><option value="water">Water ingress</option><option value="dirt">Dirt ingress</option><option value="wear">Active gear or bearing wear</option><option value="mix">Wrong oil added</option><option value="ox">Oxidized, overheated oil</option></select>
+          <button class="btn" type="button" id="bDx">Submit</button>
+          <button class="btn" type="button" id="bNew">Next reducer</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Sample</span><b id="roSm">—</b></div>
+          <div class="ro"><span>Oil temp</span><b id="roT">—</b></div>
+          <div class="ro"><span>Flags</span><b id="roF">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Lab report: viscosity, water, ISO 4406 particle code, iron, silicon, PQ index and acid number, with limits, the last three results and this sample, flagged by color"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="sample">
+      <h2>Taking a good sample</h2>
+      <ul class="tight">
+        <li>From a <b>sample valve in the live, mixed oil</b>: mid-sump or on a return line, with the machine running or just stopped and at working temperature.</li>
+        <li>Flush the valve and probe first (about ten times the dead volume) into a waste bottle.</li>
+        <li>Clean, certified bottle; fill about three-quarters; cap it at once; label it with the asset, date, hours and oil.</li>
+        <li><b>Same point, same way, every time</b>: a trend is only as good as its consistency.</li>
+        <li>Drain plugs collect sediment and water (falsely bad); cold, stopped top samples miss what has settled (falsely good).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="report">
+      <h2>Reading the report</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Test</th><th>Tells you</th><th>Limits used here</th></tr></thead>
+        <tbody>
+          <tr><td>Viscosity at 40 °C</td><td>Right oil? Thinned by mixing, thickened by oxidation</td><td>ISO VG 220 ±10 %: 198–242 cSt</td></tr>
+          <tr><td>Water (Karl Fischer)</td><td>Leaks, condensation, washdown</td><td>Alert 500, critical 1000 ppm</td></tr>
+          <tr><td>ISO 4406 particle code</td><td>Particles per mL at 4/6/14 µm</td><td>Target 17/15/12, alert 19/17/14</td></tr>
+          <tr><td>Iron (Fe)</td><td>Gear and bearing wear</td><td>Alert 75, critical 150 ppm</td></tr>
+          <tr><td>Silicon (Si)</td><td>Dirt (silica)</td><td>Alert 15, critical 25 ppm</td></tr>
+          <tr><td>PQ index</td><td>Large ferrous wear particles</td><td>Alert 50</td></tr>
+          <tr><td>Acid number (AN)</td><td>Oxidation, additive depletion</td><td>Alert 1.0 mg KOH/g</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Each ISO 4406 step up roughly doubles the particle count. Trend matters more than one number.</p>
+    </section>
+
+    <section class="card stack" id="program">
+      <h2>The lubrication program</h2>
+      <ul class="tight">
+        <li><b>Right lubricant</b>: a lube survey for every point, and color-coded tags on the machine that match the containers.</li>
+        <li><b>Clean storage</b>: sealed, labeled, filtered transfer containers; drums indoors, on their sides or covered.</li>
+        <li><b>Keep it clean and dry</b>: desiccant breathers, quick-connect fill and sample ports, filter carts for top-ups.</li>
+        <li><b>Right amount, right time</b>: routes with quantities and intervals, not "a few pumps".</li>
+        <li><b>Condition-based</b>: change oil on its condition, not just the calendar.</li>
+        <li><b>Trained people</b> and a record for every point.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="grease">
+      <h2>Greasing bearings</h2>
+      <ul class="tight">
+        <li>Quantity per relube, in grams: about 0.005 × D × B (bearing OD and width in mm). For a 6311 (120 × 29): about 17 g.</li>
+        <li>Know your gun: calibrate it (grams per stroke) on a scale.</li>
+        <li>Interval depends on speed, size, temperature and contamination; the bearing maker gives charts. Hot bearings halve it for every 15 °C.</li>
+        <li>Over-greasing causes heat; grease slowly, with the relief plug out, and watch temperature or ultrasound (page 07).</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Sampling from the drain</td><td>Sediment and water: a false alarm</td><td>Sample valve in the live zone</td></tr>
+          <tr><td class="sym">Sampling cold and stopped</td><td>Debris settled: a false all-clear</td><td>Running or just stopped, warm</td></tr>
+          <tr><td class="sym">Open fill caps and plain vents</td><td>Dust and humid air in every cycle</td><td>Desiccant breather, sealed ports</td></tr>
+          <tr><td class="sym">"Close enough" top-up oil</td><td>Viscosity off, additives clash</td><td>Color-coded containers matching the tag</td></tr>
+          <tr><td class="sym">Changing oil without finding the cause</td><td>The water or dirt comes back</td><td>Fix the source, then change or filter</td></tr>
+          <tr><td class="sym">Grease "till it comes out"</td><td>Overheated bearings, blown seals</td><td>Calculated quantity, calibrated gun</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Hot oil burns. Sample with guards in place using a fixed sample valve, never by reaching into rotating equipment. Lock out before opening covers or drains.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#C98A1B"></i>Healthy oil</li>
+        <li><i style="background:#D9C7A0"></i>Water-contaminated (milky)</li>
+        <li><i style="background:#4A2E0E"></i>Oxidized (dark)</li>
+        <li><i style="background:#3E86C9"></i>Dry desiccant</li>
+        <li><i style="background:#E87AA8"></i>Saturated desiccant</li>
+      </ul>
+      <div class="pid">
+        <svg width="140" height="70" viewBox="0 0 140 70" aria-label="Lubricant tag with color and shape code">
+          <rect x="10" y="10" width="50" height="50" rx="6" fill="#C9A227" stroke="currentColor"/>
+          <polygon points="85,12 125,35 85,58" fill="#3E86C9" stroke="currentColor"/>
+          <text x="35" y="40" text-anchor="middle" font-size="12" font-family="IBM Plex Mono, monospace" fill="#1A1A1A">G220</text>
+        </svg>
+        <p>Lube tags use a color and shape per lubricant, matching the container, so the wrong oil can't go in by mistake.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model with simplified limits. Use your lab's and the equipment maker's limits.</p>
+</div>

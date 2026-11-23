@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLC and DCS I/O</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Signals and loops · Page 30</div>
+    <h1>PLC and DCS I/O</h1>
+    <p class="lede">A controller rack with power supply, CPU and the four basic I/O card types, each wired to a field device. Follow a pressure from transmitter to raw counts to engineering units on the operator display, drive a control valve from an analog output, match sourcing and sinking digital wiring, and see how scan time can miss a short pulse.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#ai">Analog input and scaling</a><a href="#ao">Analog output</a><a href="#di">Digital input</a><a href="#do">Digital output</a><a href="#scan">Scan cycle</a><a href="#plcdcs">PLC vs DCS</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="I/O drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-112 -96 224 150" role="img" aria-label="Isometric view of a controller rack with AI, AO, DI and DO cards wired to field devices, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <h3 style="margin:0">Analog input</h3>
+        <label for="pv">Pressure at PT-130 (transmitter 0–10 bar)</label>
+        <div class="ctl-row"><input id="pv" type="range" min="-1" max="11" step="0.05" value="6.5"><b class="result" id="pvV">—</b></div>
+        <div class="cfg">
+          <label for="plat">Card raw format <select id="plat">
+            <option value="s7" selected>0–27 648 counts (S7 style)</option>
+            <option value="gen">6 400–32 000 counts (0 mA = 0)</option>
+          </select></label>
+          <label for="aiF">AI fault <select id="aiF">
+            <option value="none" selected>None</option>
+            <option value="brk">Wire break</option>
+            <option value="rng">PLC scaled 0–16 bar (transmitter 0–10)</option>
+          </select></label>
+        </div>
+        <h3 style="margin:0">Analog output</h3>
+        <label for="co">Controller output to FV-130</label>
+        <div class="ctl-row"><input id="co" type="range" min="0" max="100" step="0.5" value="40"><b class="result" id="coV">—</b></div>
+        <div class="cfg"><label for="aoF"><input id="aoF" type="checkbox"> AO wire disconnected at positioner</label></div>
+        <h3 style="margin:0">Digital input and output</h3>
+        <div class="cfg">
+          <label for="sen">ZS-130 sensor <select id="sen"><option value="pnp" selected>PNP (sourcing)</option><option value="npn">NPN (sinking)</option></select></label>
+          <label for="card">DI card <select id="card"><option value="sink" selected>Sinking input</option><option value="src">Sourcing input</option></select></label>
+          <label for="tgt"><input id="tgt" type="checkbox"> Target in front of sensor</label>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="pulse">Short pulse (20 ms)</button>
+          <label for="latch"><input id="latch" type="checkbox"> Pulse-catch input</label>
+        </div>
+        <label for="scan">Controller scan time</label>
+        <div class="ctl-row"><input id="scan" type="range" min="5" max="200" step="5" value="80"><b class="result" id="scanV">—</b></div>
+        <div class="cfg">
+          <label for="docmd"><input id="docmd" type="checkbox"> Command XV-130 solenoid ON</label>
+          <label for="fuse"><input id="fuse" type="checkbox"> DO channel fuse blown</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>AI: mA → raw counts</span><b id="roAI">—</b></div>
+          <div class="ro"><span>AI in engineering units</span><b id="roEU">—</b></div>
+          <div class="ro"><span>AO: counts → mA → valve</span><b id="roAO">—</b></div>
+          <div class="ro"><span>DI seen · DO field</span><b id="roD">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 210" width="100%" role="img" aria-label="Scan timeline: scans, field digital input and the controller's input image"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 3 of 12</div>
+          <h2 id="dName">Analog input card</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Field signals land on cards.</b> Each I/O card <button class="ref" data-p="3" type="button">3</button>–<button class="ref" data-p="6" type="button">6</button> converts one kind of field signal: analog in, analog out, digital in, digital out.</p></li>
+        <li><p><b>The backplane carries data.</b> Cards talk to the CPU <button class="ref" data-p="2" type="button">2</button> over the backplane <button class="ref" data-p="7" type="button">7</button> (or a remote I/O network).</p></li>
+        <li><p><b>The CPU scans.</b> Read all inputs into an input image, run the program, write the output image to the cards. Repeat.</p></li>
+        <li><p><b>Raw becomes engineering units.</b> Analog inputs arrive as counts; the program or the card scales them to bar, °C, %.</p></li>
+        <li><p><b>Operators see the result.</b> The display <button class="ref" data-p="12" type="button">12</button> shows values with quality (good, bad, uncertain) and alarms.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="ai">
+      <h2>Analog input and scaling</h2>
+      <div class="eq">EU = EU<sub>min</sub> + (raw − raw<sub>4mA</sub>) / (raw<sub>20mA</sub> − raw<sub>4mA</sub>) × (EU<sub>max</sub> − EU<sub>min</sub>)</div>
+      <ul class="tight">
+        <li>Cards measure the voltage across an internal resistor (page 28) and digitize it, typically 12–16 bits.</li>
+        <li>Raw formats differ by platform: e.g. 0–27 648 for 4–20 mA with headroom for over- and under-range; or proportional counts where 0 mA = 0.</li>
+        <li>The range in the controller must match the transmitter range. A mismatch is a constant percentage error that looks "almost right".</li>
+        <li>Under-range below ≈ 3.6 mA and over-range above ≈ 21 mA should be flagged BAD (NAMUR NE43) and alarmed, not used for control.</li>
+        <li>Filtering, square-root extraction (DP flow) and clamping are configured per channel; know where they are applied, once.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ao">
+      <h2>Analog output</h2>
+      <ul class="tight">
+        <li>The AO card sources 4–20 mA into the load: positioner, I/P or drive (pages 26–27).</li>
+        <li>It has a compliance voltage (≈ 18–24 V): total load must be within it.</li>
+        <li>Many AO cards detect an open loop because they cannot push the current; the channel goes BAD and the controller can alarm or switch to manual.</li>
+        <li>On loss of signal, the valve goes to its air-failure position (page 25), not to "0 % output" in the controller.</li>
+        <li>Readback: some cards report the actual current, which lets you compare demand and delivered signal.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="di">
+      <h2>Digital input: sourcing and sinking</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Field device</th><th>Switches</th><th>Needs card</th></tr></thead>
+        <tbody>
+          <tr><td>PNP (sourcing) sensor</td><td>+24 V onto the signal wire</td><td>Sinking input (common to 0 V)</td></tr>
+          <tr><td>NPN (sinking) sensor</td><td>Signal wire to 0 V</td><td>Sourcing input (common to +24 V)</td></tr>
+          <tr><td>Dry contact (switch, relay)</td><td>Either</td><td>Either, with the common wired to match</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li>Current must flow through the input: a sourcing device needs a sinking input, and vice versa.</li>
+        <li>Mismatched, the sensor's own LED may light but the card never sees it.</li>
+        <li>IEC 61131-2 Type 1/3 inputs: ON above ≈ 11–15 V, OFF below ≈ 5 V. Leakage from 2-wire sensors can hold an input ON.</li>
+        <li>NAMUR (EN 60947-5-6) sensors use 8.2 V and current levels so the card can also detect a broken wire or short.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="do">
+      <h2>Digital output</h2>
+      <ul class="tight">
+        <li><b>Transistor (sourcing):</b> switches +24 VDC to the load. Fast, no wear; load current ≈ 0.5–2 A per channel.</li>
+        <li><b>Relay:</b> dry contact for AC or different voltages; slower and wears out.</li>
+        <li>Inductive loads (solenoids, relay coils) need suppression: a diode on DC, an RC or varistor on AC.</li>
+        <li>The channel LED shows the controller's command, not the field. A blown fuse or open wire leaves the LED ON with the solenoid off, unless the card has output diagnostics.</li>
+        <li>Large loads (motors, heaters) go through interposing relays or contactors.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="scan">
+      <h2>The scan cycle</h2>
+      <ul class="tight">
+        <li>Inputs are copied into memory at the start of each scan; the program never sees changes during the scan.</li>
+        <li>A digital pulse shorter than the scan (plus input filter time) can be missed completely.</li>
+        <li>Fixes: pulse-catch (latching) inputs, high-speed counter cards, interrupt inputs, or a faster task for that logic.</li>
+        <li>Total response = input filter + up to 2 scans + output delay. A 80 ms scan can take ≈ 170 ms from field change to output.</li>
+        <li>DCS controllers run function blocks at fixed periods (e.g. 100 ms, 1 s) instead of as-fast-as-possible scans.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="plcdcs">
+      <h2>PLC vs DCS</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>PLC</th><th>DCS</th></tr></thead>
+        <tbody>
+          <tr><td>Typical use</td><td>Machines, packaging, discrete and sequence control</td><td>Continuous process plants</td></tr>
+          <tr><td>Programming</td><td>Ladder, structured text, function blocks (IEC 61131-3)</td><td>Function-block libraries, configured more than programmed</td></tr>
+          <tr><td>Database</td><td>Separate PLC and HMI tags</td><td>One plant-wide database for control, HMI, alarms, history</td></tr>
+          <tr><td>Redundancy</td><td>Optional</td><td>Standard: controllers, networks, power, often I/O</td></tr>
+          <tr><td>I/O</td><td>Rack and remote I/O</td><td>Marshalled or configurable (CHARMS, universal I/O)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">The lines have blurred: modern PLCs run process loops and modern DCSs run sequences. Safety instrumented systems (SIS) use separate, certified controllers and I/O.</p>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Segregate wiring:</b> analog, discrete DC, AC and IS circuits in separate ducts or with spacing.</li>
+        <li><b>Commons and returns:</b> check whether channels are isolated or share a common; don't mix field supplies on a shared common.</li>
+        <li><b>Fusing:</b> fuse each field circuit or group so one short doesn't take down a card.</li>
+        <li><b>Labeling:</b> every wire and terminal matches the loop drawing and I/O list (tag, card, channel).</li>
+        <li><b>Spare capacity:</b> leave ≈ 10–20 % spare channels and rack space.</li>
+        <li><b>Hot swap:</b> know whether cards can be removed under power, and what the outputs do when they are.</li>
+      </ul>
+      <p class="warnbox">Forcing inputs or outputs, removing cards or downloading programs can move equipment. Follow the site's management-of-change and lockout procedures, and confirm with operations before forcing or disabling anything.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Analog value constant % wrong</td><td>Scaling range ≠ transmitter range</td><td>Compare raw counts, mA and the configured EU range</td></tr>
+          <tr><td class="sym">Analog BAD / under-range</td><td>Open wire, blown fuse, transmitter alarm low</td><td>Measure mA at the card terminals (page 28)</td></tr>
+          <tr><td class="sym">Sensor LED on, input off</td><td>Sourcing/sinking mismatch; common not wired</td><td>Measure voltage from input terminal to card common</td></tr>
+          <tr><td class="sym">Input flickers or stays on</td><td>Leakage current from 2-wire sensor; induced voltage on long runs</td><td>Add a load (bleeder) resistor; check filter time</td></tr>
+          <tr><td class="sym">Short events missed</td><td>Pulse shorter than scan plus filter</td><td>Use pulse-catch or counter input; shorten task period</td></tr>
+          <tr><td class="sym">DO LED on, device off</td><td>Blown fuse, open wire, wrong supply</td><td>Measure voltage at the output terminal and at the device</td></tr>
+          <tr><td class="sym">Valve not following AO</td><td>Open AO loop, positioner fault, air supply</td><td>Check AO readback/diagnostics, then mA at the positioner</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code</h2>
+      <ul class="keys">
+        <li><i style="background:#3E9B5C"></i>Electronics and cards</li>
+        <li><i style="background:#D23B3B"></i>+24 V</li>
+        <li><i style="background:#2F6EA8"></i>0 V / common</li>
+        <li><i style="background:#F2C230"></i>Signal wiring and lit LEDs</li>
+        <li><i style="background:#B4235A"></i>Fault</li>
+        <li><i style="background:#A3ADB7"></i>Rack and enclosures</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">Shown is a generic modular controller. Raw count formats are examples of common schemes, not a specific product; the scan is simplified to one read-execute-write cycle.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const path3=pts=>pts.map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const cylZ=(cx,cy,r,z0,z1,n=24)=>{const c0=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,n),c1=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,n);return {sil:hull(c0.concat(c1)),top:c1};};
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x,y,z);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="600" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const wire=(pts,col,w,extra)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1.2}" stroke-linejoin="round" stroke-linecap="round" ${extra||''}/>`;
+const MODS=[['PSU',-52,-38,'#C8D0D7'],['CPU',-38,-22,'#5E6873'],['AI',-22,-10,'#3E9B5C'],['AO',-10,2,'#3E9B5C'],['DI',2,14,'#3E9B5C'],['DO',14,26,'#3E9B5C']];
+const FY=10.05;
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+s+=poly([[-90,-10,0],[90,-10,0],[90,60,0],[-90,60,0]],`fill="currentColor" opacity=".035"`);
+// backplate + rack rail
+s+=box(-58,34,-4,0,12,58,[C.steelL,C.steel,'#B9C1C9'])+poly([[-56,0.05,14],[32,0.05,14],[32,0.05,56],[-56,0.05,56]],`fill="#F2EFE6"`);
+s+=part(7,box(-54,28,0,3,22,24,['#9AA4AE','#6E7882','#7E8893'])+box(-54,28,0,3,52,54,['#9AA4AE','#6E7882','#7E8893']));
+// modules
+MODS.forEach(([n,x0,x1,c],i)=>{const pn=i+1;s+=part(pn,box(x0+0.3,x1-0.3,0,10,24,52,[i<2?'#E6E9EC':'#5DB57A',i<2?'#AEB7C0':'#2E7A47',c])+tYp((x0+x1)/2,FY,48,n,3,i<2?'#1B1D1F':'#F4F4F2')+box(x0+1.2,x1-1.2,6,10.6,24.5,30,['#E6E9EC','#AEB7C0','#C8D0D7']));});
+s+=part(2,poly([[-36,FY,36],[-24,FY,36],[-24,FY,44],[-36,FY,44]],`fill="#1B1D1F"`)+tYp(-30,FY,39,'RUN',2.2,'#7CFC9A'));
+s+=part(1,tYp(-45,FY,40,'24 VDC',2.2,'#1B1D1F'));
+s+=`<g id="leds"></g>`;
+// field devices
+// PT-130 transmitter (left back)
+s+=part(8,poly(cylZ(-78,18,1.2,0,16,10).sil,`fill="#7E8893" ${ES}`)+box(-82,-74,14,22,16,22,['#9AA4AE','#6E7882','#7E8893'])+poly(cylZ(-78,18,4.6,22,28,18).sil,`fill="#3E9B5C" ${ES}`)+poly(cylZ(-78,18,4.6,22,28,18).top,`fill="#5DB57A" ${ES}`));
+// FV-130 valve: pipe + body + actuator
+s+=part(9,box(-74,-40,38,44,2,6,['#9AA4AE','#6E7882','#7E8893'])+box(-62,-52,36,46,0,9,[C.steelL,C.steel,'#B9C1C9'])+poly(cylZ(-57,41,1,9,18,10).sil,`fill="#C9A227" ${ES}`)+poly(cylZ(-57,41,9,18,25,24).sil,`fill="${C.steelL}" ${ES}`)+poly(cylZ(-57,41,9,18,25,24).top,`fill="#D8DEE4" ${ES}`)+box(-48,-42,36,42,10,18,['#E6E9EC','#AEB7C0','#C8D0D7']));
+s+=`<g id="vpos"></g>`;
+// ZS-130 proximity sensor + target
+s+=part(10,box(4,8,40,52,2,8,['#9AA4AE','#6E7882','#7E8893'])+poly(cylZ(6,46,2,8,16,14).sil,`fill="#5E6873" ${ES}`)+`<g id="senLed"></g>`);
+s+=`<g id="tgtG"></g>`;
+// XV-130 solenoid valve
+s+=part(11,box(30,52,40,46,2,6,['#9AA4AE','#6E7882','#7E8893'])+box(36,46,38,48,0,9,[C.steelL,C.steel,'#B9C1C9'])+`<g id="solG"></g>`);
+// HMI
+s+=part(12,box(44,78,-6,2,26,50,['#3B4248','#1B1D1F','#2A2F35'])+poly([[46,2.05,28],[76,2.05,28],[76,2.05,48],[46,2.05,48]],`fill="#0E1A24"`)+`<g id="hmi"></g>`+box(58,64,-4,0,12,26,['#5E6873','#3B4248','#4E5760']));
+// wiring (dynamic colours)
+s+=`<g id="wires"></g>`;
+const PARTS=[
+{n:1,name:'Power supply module',c:'#C8D0D7',side:'L',a:[-45,10,50],does:'Powers the rack backplane; field 24 VDC usually comes from separate supplies.',fails:'Overloaded by field devices if shared; brown-out resets the CPU.',tip:'Keep field power separate from logic power, with its own fusing.',spec:'24 VDC in, backplane power out.'},
+{n:2,name:'CPU / controller',c:'#5E6873',side:'L',a:[-30,10,46],does:'Runs the program in a repeating scan: read inputs, execute logic, write outputs.',fails:'Scan time grows with program size; watchdog trips on overrun.',tip:'Check scan time statistics before adding fast logic.',spec:'Scan ≈ 5–200 ms.'},
+{n:3,name:'Analog input card',c:'#3E9B5C',side:'L',a:[-16,10,40],does:'Measures 4–20 mA and converts it to raw counts.',fails:'Wire break, over/under range, calibration drift.',tip:'Read raw counts, then mA, then EU: tells you if a problem is wiring, card or scaling.',spec:'16-bit, 250 Ω.'},
+{n:4,name:'Analog output card',c:'#3E9B5C',side:'R',a:[-4,10,40],does:'Drives 4–20 mA to a positioner or I/P.',fails:'Open loop; load above compliance voltage.',tip:'Use the AO open-wire diagnostic and alarm it.',spec:'Compliance ≈ 20 V.'},
+{n:5,name:'Digital input card',c:'#3E9B5C',side:'R',a:[8,10,40],does:'Reads on/off signals from switches and sensors into the input image.',fails:'Sourcing/sinking mismatch; leakage current holds input on.',tip:'The channel LED shows what the card sees; compare with the sensor LED.',spec:'24 VDC, ≈ 3–7 ms filter.'},
+{n:6,name:'Digital output card',c:'#3E9B5C',side:'R',a:[20,10,40],does:'Switches 24 VDC to solenoids, relays and indicators.',fails:'Blown channel fuse; inductive kick without suppression.',tip:'LED on means "commanded on", not "device on".',spec:'0.5 A per channel, sourcing.'},
+{n:7,name:'Backplane / rack',c:'#9AA4AE',side:'L',a:[-54,3,23],does:'Connects modules to power and the CPU data bus.',fails:'Bent connector pins; module not fully seated.',tip:'After replacing a card, check it is seated and configured in the hardware tree.',spec:'—'},
+{n:8,name:'PT-130 pressure transmitter',c:'#3E9B5C',side:'L',a:[-82,18,26],does:'Field device for the analog input: 0–10 bar as 4–20 mA.',fails:'See pages 01 and 28.',tip:'Its range must match the AI scaling.',spec:'0–10 bar.'},
+{n:9,name:'FV-130 control valve',c:'#A3ADB7',side:'L',a:[-66,41,22],does:'Field device for the analog output: positioner turns 4–20 mA into valve travel.',fails:'Loss of signal sends it to its fail position (closed here).',tip:'See pages 23–27.',spec:'Fail closed.'},
+{n:10,name:'ZS-130 proximity sensor',c:'#5E6873',side:'R',a:[8,46,14],does:'Field device for the digital input: detects a metal target.',fails:'Wrong type (PNP/NPN) for the card; target too far.',tip:'Its LED shows the sensor switching, not that the card sees it.',spec:'3-wire, 24 VDC.'},
+{n:11,name:'XV-130 solenoid valve',c:'#A3ADB7',side:'R',a:[46,43,10],does:'Field device for the digital output: energizes to open.',fails:'Coil burnt; no suppression diode.',tip:'Check voltage at the coil, not just at the card.',spec:'24 VDC, 0.3 A.'},
+{n:12,name:'Operator display (HMI)',c:'#1B1D1F',side:'R',a:[78,2,44],does:'Shows values in engineering units with quality and alarm states.',fails:'Shows "good-looking" values if scaling is wrong.',tip:'Always check quality flags; BAD values should not be trusted or used for control.',spec:'—'}
+];
+const colX={L:-102,R:104};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+20,-88);prev=o.y;});
+  const over=list.length?list[list.length-1].y-44:0;if(over>0)list.forEach(o=>o.y-=over);
+  if(list.length&&list[0].y<-88){const n=list.length;list.forEach((o,i)=>o.y=-88+i*(132/(n-1)));}
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" id="lead${o.p.n}" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}" data-bx="${bx}" data-by="${r1(by)}"/><circle class="dot" id="dot${o.p.n}" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=3;
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// ---------- model ----------
+let now=0,lastScan=0,diImage=false,latched=false,pulseT=-1e9,pulses=[],hist=[],scans=[],missed=null;
+const PW=20;
+function cfg(){return {pv:+$('pv').value,plat:$('plat').value,aiF:$('aiF').value,co:+$('co').value,aoF:$('aoF').checked,sen:$('sen').value,card:$('card').value,tgt:$('tgt').checked,latch:$('latch').checked,scan:+$('scan').value,docmd:$('docmd').checked,fuse:$('fuse').checked};}
+function ai(c){let I=c.aiF==='brk'?0:Math.max(3.8,Math.min(20.5,4+16*c.pv/10));
+  let raw,q='GOOD';
+  if(c.plat==='s7'){if(I<1.185){raw=-32768;q='BAD (under-range / wire break)';}else{raw=Math.round((I-4)/16*27648);if(raw>32511){raw=32767;q='BAD (over-range)';}}}
+  else{raw=Math.round(I/20*32000);}
+  if(q==='GOOD'&&I<3.6)q='BAD (wire break)';else if(q==='GOOD'&&(I<3.8||I>20.5))q='UNCERTAIN';
+  const r4=c.plat==='s7'?0:6400,r20=c.plat==='s7'?27648:32000,EUmax=c.aiF==='rng'?16:10;
+  const eu=(raw-r4)/(r20-r4)*EUmax;return {I,raw,q,eu,EUmax,r4,r20};}
+function ao(c){const raw=Math.round(c.co/100*27648),I=c.aoF?0:4+16*c.co/100,valve=c.aoF?0:c.co;return {raw,I,valve,q:c.aoF?'BAD (open loop)':'GOOD'};}
+function diField(c){const pulse=pulses.some(p=>now>=p&&now<p+PW);return c.tgt||pulse;}
+const compat=c=>(c.sen==='pnp'&&c.card==='sink')||(c.sen==='npn'&&c.card==='src');
+function step(dt,c){now+=dt;
+  const f=diField(c),seen=f&&compat(c);
+  if(seen&&c.latch)latched=true;
+  if(now-lastScan>=c.scan){lastScan=now;diImage=(c.latch?latched:seen)||(seen);latched=false;scans.push(now);
+    // check missed pulses
+    pulses.forEach(p=>{if(!p.done&&now>p+PW){}});}
+  hist.push([now,f,diImage]);while(hist.length&&hist[0][0]<now-1000)hist.shift();while(scans.length&&scans[0]<now-1000)scans.shift();
+}
+// pulse capture tracking
+let pulseLog=[];
+function firePulse(){const t0=now+5;pulses.push(t0);pulseLog.push({t0,caught:false,checked:false});}
+// ---------- drawing ----------
+function draw(c,A,O){
+  const comp=compat(c),f=diField(c),sOn=f;
+  // LEDs on module fronts
+  const led=(x,z,on,col)=>poly(arc(a=>[x+0.9*Math.cos(a),FY,z+0.9*Math.sin(a)],0,360,10),`fill="${on?col:'#2A3A2A'}" stroke="#111" stroke-width=".2"`);
+  let l='';l+=led(-19,44,A.q.startsWith('GOOD'),'#7CFC9A')+led(-13,44,A.q.startsWith('BAD'),'#FF5A5A');
+  l+=led(-7,44,!c.aoF,'#7CFC9A')+led(-1,44,c.aoF,'#FF5A5A');
+  l+=led(5,44,diImage,'#F2C230')+tYp(10,FY,43.4,'IN0',1.8,'#F4F4F2');
+  l+=led(17,44,c.docmd,'#F2C230')+tYp(22,FY,43.4,'OUT0',1.8,'#F4F4F2')+led(17,40,c.fuse&&c.docmd,'#FF5A5A');
+  $('leds').innerHTML=l;
+  // valve position marker
+  const vz=9+9*O.valve/100;$('vpos').innerHTML=part(9,box(-58,-56,40,42,vz,vz+1,['#B4235A','#8E1B47','#C93D70']));
+  // sensor LED, target
+  $('senLed').innerHTML=poly(cylZ(6,46,2.1,14.5,16,12).top,`fill="${sOn?'#F2C230':'#3A3A2A'}"`);
+  $('tgtG').innerHTML=part(10,box(c.tgt?2:-4,c.tgt?10:2,54,56,10,18,['#E6E9EC','#9AA4AE','#C8D0D7']));
+  const solOn=c.docmd&&!c.fuse;
+  $('solG').innerHTML=box(38,44,40,46,9,17,[solOn?'#F7D45C':'#5DB57A',solOn?'#C99E0E':'#2E7A47',solOn?'#F2C230':'#3E9B5C']);
+  // wires: field connections from module terminals
+  let w='';
+  const term=(x)=>[x,10.4,25];
+  w+=wire([term(-17),[-17,26,1],[-74,26,1],[-74,18,16]],A.q.startsWith('BAD')?'#B4235A':'#F2C230',1.6,c.aiF==='brk'?'stroke-dasharray="3 2"':'');
+  w+=wire([term(-5),[-5,30,1],[-45,30,1],[-45,36,10]],c.aoF?'#B4235A':'#F2C230',1.6,c.aoF?'stroke-dasharray="3 2"':'');
+  w+=wire([term(7),[7,38,1],[6,42,3]],comp?'#F2C230':'#B4235A',1.6);
+  w+=wire([term(20),[20,34,1],[41,34,1],[41,40,13]],c.fuse?'#B4235A':'#F2C230',1.6,c.fuse?'stroke-dasharray="3 2"':'');
+  // supply rails to sensor
+  w+=wire([[-46,10.4,25],[-46,14,4],[2,40,2]],'#D23B3B',0.8)+wire([[-44,10.4,25],[-44,16,4],[3,41,2]],'#2F6EA8',0.8);
+  $('wires').innerHTML=w;
+  // HMI
+  const hl=(y,t,col)=>tYp(47,2.1,46-y*4.2,t,2.6,col,'start');
+  let h=hl(0,'PT-130  '+(A.q.startsWith('BAD')?'BAD':A.eu.toFixed(2)+' bar'),A.q.startsWith('BAD')?'#FF5A5A':A.q==='UNCERTAIN'?'#F2C230':'#7CFC9A');
+  h+=hl(1,'FV-130  '+(c.aoF?'BAD':c.co.toFixed(0)+' %'),c.aoF?'#FF5A5A':'#7CFC9A');
+  h+=hl(2,'ZS-130  '+(diImage?'ON':'OFF'),diImage?'#F2C230':'#9AA4AE');
+  h+=hl(3,'XV-130  '+(c.docmd?'OPEN cmd':'CLOSED'),c.docmd?'#F2C230':'#9AA4AE');
+  $('hmi').innerHTML=h;
+}
+function chart(c){
+  const x0=70,x1=545,X=t=>x0+(t-(now-1000))/1000*(x1-x0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  g+=`<text x="4" y="30">scans</text><text x="4" y="74">field DI</text><text x="4" y="118">PLC image</text><text x="4" y="164">pulses</text>`;
+  for(const t of scans){const x=X(t);if(x<x0||x>x1-(x1-x0)*c.scan/1000)continue;const wpx=Math.max(3,(x1-x0)*Math.min(c.scan,c.scan)/1000);g+=`<rect x="${x.toFixed(1)}" y="18" width="${Math.min(wpx*0.12+2,wpx).toFixed(1)}" height="16" fill="#3E86C9"/><rect x="${(x+Math.min(wpx*0.12+2,wpx)).toFixed(1)}" y="18" width="${(wpx*0.6).toFixed(1)}" height="16" fill="#9AA4AE" opacity=".6"/><rect x="${(x+wpx*0.75).toFixed(1)}" y="18" width="${(wpx*0.12+1).toFixed(1)}" height="16" fill="#3E9B5C"/>`;}
+  const row=(k,y0,col)=>{let d='';hist.forEach((h,i)=>{const x=X(h[0]),y=h[k]?y0-16:y0;d+=(i?'L':'M')+x.toFixed(1)+','+y;});return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2"/>`;};
+  g+=row(1,80,'#F2C230')+row(2,124,'#3E86C9');
+  pulseLog.forEach(p=>{const x=X(p.t0);if(x<x0-20)return;g+=`<rect x="${x.toFixed(1)}" y="150" width="${(PW/1000*(x1-x0)).toFixed(1)}" height="16" fill="${p.checked?(p.caught?'#3E9B5C':'#B4235A'):'#F2C230'}"/><text x="${(x+6).toFixed(1)}" y="180" fill="${p.caught?'#2E7A47':'#B4235A'}">${p.checked?(p.caught?'caught':'MISSED'):''}</text>`;});
+  g+=`<text x="${x1}" y="200" text-anchor="end" opacity=".7">last 1 s · blue = read inputs, gray = execute, green = write outputs</text></g>`;
+  $('chart').innerHTML=g;
+}
+let last=performance.now(),uiT=0;
+function frame(ts){const dtw=Math.min(50,ts-last);last=ts;const c=cfg();
+  // step in 1 ms increments
+  for(let i=0;i<dtw;i++){step(1,c);
+    // evaluate pulse capture: a pulse is caught if diImage was true at any scan whose read happened during it (or latched)
+    for(const p of pulseLog){if(p.checked)continue;if(now>p.t0+PW+c.scan+2){p.checked=true;}
+      if(!p.caught&&scans.length&&scans[scans.length-1]===now&&diImage&&!c.tgt&&now>=p.t0)p.caught=true;}}
+  pulseLog=pulseLog.filter(p=>p.t0>now-1100);pulses=pulses.filter(p=>p>now-1100);
+  const A=ai(c),O=ao(c);draw(c,A,O);chart(c);
+  if(now-uiT>120){uiT=now;ui(c,A,O);}
+  requestAnimationFrame(frame);}
+function ui(c,A,O){
+  $('pvV').textContent=c.pv.toFixed(2)+' bar';$('coV').textContent=c.co.toFixed(1)+' %';$('scanV').textContent=c.scan+' ms';
+  $('roAI').textContent=A.I.toFixed(2)+' mA → '+A.raw;
+  $('roEU').textContent=A.q.startsWith('BAD')?A.q.split(' ')[0]:A.eu.toFixed(2)+' bar';
+  $('roAO').textContent=O.raw+' → '+O.I.toFixed(2)+' mA → '+O.valve.toFixed(0)+' %';
+  $('roD').textContent=(diImage?'ON':'OFF')+' · '+(c.docmd&&!c.fuse?'energized':'off');
+  const st=$('status'),n=[];let cls='ok';
+  n.push(`AI: ${A.I.toFixed(2)} mA = ${A.raw} counts; EU = 0 + (${A.raw} − ${A.r4}) / (${A.r20} − ${A.r4}) × ${A.EUmax} = ${A.eu.toFixed(2)} bar, quality ${A.q}.`);
+  if(c.aiF==='rng'){cls='warn';n.push(`Scaling mismatch: the PLC uses 0–16 bar but PT-130 is ranged 0–10, so the display reads ${A.eu.toFixed(2)} instead of ${c.pv.toFixed(2)} bar: 60 % high everywhere, yet it looks plausible.`);}
+  if(c.aiF==='brk'){cls='warn';n.push('Wire break: 0 mA is under range, the channel goes BAD and the red channel LED lights. Control logic using it should hold or go to manual.');}
+  if(c.aoF){cls='warn';n.push('AO open loop: the card cannot drive current, flags the channel BAD, and FV-130 goes to its fail position (closed) regardless of the 0–100 % output.');}
+  if(!compat(c)){cls='warn';n.push(`${c.sen.toUpperCase()} sensor on a ${c.card==='sink'?'sinking':'sourcing'} input: no current path through the input, so the sensor LED ${c.tgt?'lights':'may light'} but the card never turns on. Use a ${c.sen==='pnp'?'sinking':'sourcing'} input or the other sensor type.`);}
+  const lastP=pulseLog.filter(p=>p.checked).slice(-1)[0];
+  if(lastP){if(lastP.caught)n.push(`Last 20 ms pulse was caught${c.latch?' (pulse-catch input latched it until the next scan)':' because a scan read the input while it was on'}.`);else{cls='warn';n.push(`Last 20 ms pulse was MISSED: no input read happened during it (scan ${c.scan} ms). Use a pulse-catch input or a faster task.`);}}
+  if(c.fuse&&c.docmd){cls='warn';n.push('DO fuse blown: the output LED shows the command ON, but XV-130 is not energized. The LED shows the logic, not the field.');}
+  st.className='status '+cls;st.textContent=n.join(' ');reSel();
+}
+$('pulse').addEventListener('click',firePulse);
+requestAnimationFrame(frame);
+select(3,false);
+})();
+</script>
+</body>
+</html>

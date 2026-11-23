@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whole-Plant Troubleshooting: The Compressed Air Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Plant scenarios · Page 63</div>
+    <h1>Whole-Plant Troubleshooting: The Compressed Air Room</h1>
+    <p class="lede">Two rotary screw compressors on a sequencer, a wet receiver, a refrigerated dryer, filters, a dry receiver and a plant full of air users. Each shift brings a call from the floor. Use the HMI trends, the panels and gauges, a drain test and an ultrasonic leak detector to find the real cause before you spend money on the wrong fix.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How to approach it</a><a href="#map">Symptom map</a><a href="#numbers">Normal numbers</a><a href="#trouble">Common traps</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Compressed air room">
+      <div class="figure">
+        <svg id="rig" viewBox="-80 -62 160 106" role="img" aria-label="Isometric view of a compressed air room: two rotary screw compressors C-1 and C-2, the sequencer panel, a wet receiver with its auto drain, a refrigerated dryer, coalescing and particulate filters with differential pressure gauges, a dry receiver, the header pressure transmitter and flowmeter, and the plant header with drops."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New shift (new fault)</button>
+          <span class="note" id="call"></span>
+        </div>
+        <div class="cfg" id="checks"></div>
+        <div class="cfg">
+          <label for="dg">Repair</label>
+          <select id="dg"></select>
+          <button class="btn" type="button" id="bFix">Do it</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Header</span><b id="roP">—</b></div>
+          <div class="ro"><span>Dew point</span><b id="roD">—</b></div>
+          <div class="ro"><span>Checks</span><b id="roC">—</b></div>
+          <div class="ro"><span>Off-spec time</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 400" width="100%" role="img" aria-label="Air system HMI: trends of header pressure, compressor loads, pressure dew point and demand, active alarms, and your field log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How to approach it</h2>
+      <ol class="steps">
+        <li><p><b>Pressure or quality?</b> Low pressure and wet air have different causes. Check the header and the dew point first.</p></li>
+        <li><p><b>Supply or demand?</b> Compare compressor loads with the header flow. Both loaded with the flow way up is a demand (leak) problem; spare capacity with low pressure is a supply-side restriction or control problem.</p></li>
+        <li><p><b>Walk the pressure down the line</b>: compressor discharge, after the dryer, after the filters, the header. The big drop is the restriction.</p></li>
+        <li><p><b>Water</b>: test every drain, then look at the dryer. A dryer can't dry air that arrives full of liquid.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="map">
+      <h2>Symptom map</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Look at</th></tr></thead>
+        <tbody>
+          <tr><td>Low header, compressors unloading</td><td>Filter dP, dryer dP: a restriction</td></tr>
+          <tr><td>Low header, both compressors at 100 %</td><td>Demand: leaks, a new user, open blowoffs</td></tr>
+          <tr><td>Low header at peaks, one compressor idle</td><td>Sequencer, local/remote, setpoints</td></tr>
+          <tr><td>Water at points of use</td><td>Drains, dryer dew point and condenser</td></tr>
+          <tr><td>One compressor working harder than usual</td><td>Inlet filter, separator, the other compressor</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="numbers">
+      <h2>Normal numbers in this room</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Point</th><th>Normal</th></tr></thead>
+        <tbody>
+          <tr><td>Header pressure</td><td>98–102 psig</td></tr>
+          <tr><td>Compressors</td><td>C-1 base load 100 %, C-2 trimming 20–40 %</td></tr>
+          <tr><td>Demand</td><td>About 900 scfm on shift, 300 off shift</td></tr>
+          <tr><td>Filter dP</td><td>1–3 psi each (change at 8–10)</td></tr>
+          <tr><td>Pressure dew point</td><td>35–40 °F (refrigerated)</td></tr>
+          <tr><td>Inlet filter restriction</td><td>Under 10 inH₂O</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Every 2 psi of extra pressure costs about 1 % more energy. More on each machine: pages 10, 11 and 12.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common traps</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Trap</th><th>Why it fails</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Raising the pressure setpoint</td><td>Hides the problem, adds energy cost, makes leaks worse</td></tr>
+          <tr><td class="sym">Buying or renting another compressor</td><td>Feeds a leak or pushes harder against a restriction</td></tr>
+          <tr><td class="sym">Blaming the transmitter</td><td>Check a gauge next to it first</td></tr>
+          <tr><td class="sym">Replacing the dryer</td><td>A flooded inlet or a dirty condenser makes any dryer look bad</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Compressed air is stored energy. Isolate and bleed down before opening filter housings, drains or piping, and never use air to blow dirt off clothing or skin.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#2F6E9E"></i>Compressors</li>
+        <li><i style="background:#A3ADB7"></i>Receivers and piping</li>
+        <li><i style="background:#3E86C9"></i>Water / condensate</li>
+        <li><i style="background:#C8362A"></i>Fault indication</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model with simplified behavior. One fault per shift.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=2.6;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+// ---------- whole-plant scenario engine (shared by scenario pages) ----------
+// page defines: VARS [{k,name,unit,lo,hi,sp,norm,col,noise,tau}], FAULTS {k:{name,call,tgt:{var:val|fn(t)},alarms:[...]}},
+// CHECKS {k:{label,txt:()=>string}}, REPAIRS [[value,label,whyIfWrong]], OFFSPEC(v)=>bool, onFix(k)
+const SN={f:null,fixed:false,t:0,job:0,checks:new Set(),wrong:0,log:[],off:0,v:{},H:{},ph:0,score:0};
+const scF=k=>!SN.fixed&&SN.f===k;
+function scInit(){VARS.forEach(o=>{SN.v[o.k]=o.norm;SN.H[o.k]=[];});
+  $('checks').innerHTML=Object.entries(CHECKS).map(([k,c])=>`<button class="btn" type="button" data-c="${k}">${c.label}</button>`).join('');
+  $('dg').innerHTML='<option value="">— choose —</option>'+REPAIRS.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join('');
+  $('checks').querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{const c=b.dataset.c;SN.checks.add(c);scLog('▸ '+CHECKS[c].txt());}));
+  $('bNew').addEventListener('click',()=>scNew());
+  $('bFix').addEventListener('click',()=>{const d=$('dg').value;if(!d||SN.fixed)return;const r=REPAIRS.find(x=>x[0]===d);
+    if(d===SN.f){SN.fixed=true;SN.score++;{const B=document.body.dataset;B.fix=(+(B.fix||0))+1;B.fixc=(+(B.fixc||0))+(SN.wrong===0?1:0);}scLog(`✔ Fixed: ${FAULTS[d].name}. ${SN.checks.size} checks, ${SN.wrong} wrong repair${SN.wrong===1?'':'s'}. Watch the trends settle.`);if(typeof onFix==='function')onFix(d);}
+    else{SN.wrong++;scLog('✘ '+(r[2]||`Did "${r[1]}": no change. That wasn't it.`));}});
+  scNew();}
+function scNew(force){const ks=Object.keys(FAULTS);let f=force;if(!f)do{f=ks[Math.floor(Math.random()*ks.length)];}while(f===SN.f&&SN.job>0);
+  Object.assign(SN,{f,fixed:false,t:0,checks:new Set(),wrong:0,off:0});VARS.forEach(o=>{SN.H[o.k]=[];SN.v[o.k]=o.norm;});SN.job++;
+  SN.log=['Call: '+FAULTS[f].call];$('dg').value='';$('call').textContent=FAULTS[f].call;if(typeof onNew==='function')onNew(f);coDue=true;}
+window.__sc=f=>scNew(f);
+const scLog=m=>{SN.log.push(m);if(SN.log.length>10)SN.log.shift();};
+function scTarget(o){const fl=!SN.fixed&&FAULTS[SN.f].tgt[o.k];const v=fl!=null&&fl!==false?fl:o.norm;return typeof v==='function'?v(SN.t):v;}
+let scHt=0;
+function scStep(dt){SN.t+=dt;SN.ph+=dt;VARS.forEach(o=>{const tg=scTarget(o);SN.v[o.k]+=(tg-SN.v[o.k])*Math.min(1,dt/(o.tau||4));});
+  if(OFFSPEC(SN.v))SN.off+=dt;scHt+=dt;if(scHt>0.5){scHt=0;const qt=(!SN.fixed&&FAULTS[SN.f].quiet)||[];VARS.forEach(o=>{const a=SN.H[o.k];a.push(SN.v[o.k]+(qt.includes(o.k)?0:(Math.random()-0.5)*(o.noise||0)));if(a.length>120)a.shift();});}}
+const scAlarms=()=>SN.fixed?[]:(FAULTS[SN.f].alarms||[]).filter(a=>typeof a==='string'?SN.t>4:a[1]());
+const scWrap=(s,n)=>{const out=[];let line='';s.split(' ').forEach(w=>{if((line+' '+w).length>n){out.push(line);line=w;}else line=line?line+' '+w:w;});if(line)out.push(line);return out;};
+const scEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function scChart(title){const nar=$('chart').clientWidth<520,W=nar?320:560;const nT=VARS.length;
+  const tw=nar?W-20:250,th=nar?40:Math.min(52,Math.floor((200-nT*20)/nT)+8),gap=th+20;const hmiH=nar?nT*gap+150:Math.max(nT*gap+12,210);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor"><rect x="0" y="0" width="${W}" height="${hmiH}" rx="6" fill="#D5D8DC" opacity=".55"/>`;
+  VARS.forEach((o,i)=>{const x=10,y=18+i*gap;g+=`<text x="${x}" y="${y-4}" font-weight="700" fill="#2A3036">${o.name} (${o.unit}) <tspan font-weight="400">${SN.v[o.k].toFixed(o.dp??0)}</tspan></text><rect x="${x}" y="${y}" width="${tw}" height="${th}" fill="#ECEEF0" stroke="#A3ADB7"/>`;
+    if(o.sp!=null){const yy=y+th-(o.sp-o.lo)/(o.hi-o.lo)*th;g+=`<line x1="${x}" y1="${yy.toFixed(1)}" x2="${x+tw}" y2="${yy.toFixed(1)}" stroke="#5B6670" stroke-dasharray="4 3"/>`;}
+    g=trend(g,SN.H[o.k],x,x+tw,y,y+th,o.lo,o.hi,o.col,1.8);g+=`<text x="${x+tw-2}" y="${y+9}" text-anchor="end" fill="#5B6670" font-size="8">${o.hi}</text><text x="${x+tw-2}" y="${y+th-3}" text-anchor="end" fill="#5B6670" font-size="8">${o.lo}</text>`;});
+  const ax=nar?10:278,ay=nar?18+nT*gap+6:18;const al=scAlarms();
+  g+=`<text x="${ax}" y="${ay}" font-weight="700" fill="#2A3036">${title} · Alarms (${al.length})</text>`;
+  al.slice(0,6).forEach((a,i)=>{const m=typeof a==='string'?a:a[0];const hi=/TRIP|LOW LOW|HIGH HIGH|FAIL/.test(m);g+=`<rect x="${ax}" y="${ay+6+i*14}" width="10" height="10" fill="${hi?'#C8362A':'#E2C25A'}"/><text x="${ax+16}" y="${ay+15+i*14}" fill="#2A3036">${scEsc(m)}</text>`;});
+  if(!al.length)g+=`<text x="${ax}" y="${ay+16}" fill="#5B6670">None</text>`;
+  if(typeof hmiExtra==='function')g+=hmiExtra(ax,ay+100,nar);
+  g+=`<text x="10" y="${hmiH+18}" font-weight="700">Field log</text>`;let yy=hmiH+32;const lines=[];SN.log.forEach((m,i)=>scWrap(m,nar?52:100).forEach((l,j)=>lines.push([l,j===0&&i>0])));
+  lines.slice(-16).forEach(([l,gp],i)=>{if(gp&&i)yy+=3;g+=`<text x="10" y="${yy}" font-size="8.6">${scEsc(l)}</text>`;yy+=11;});
+  $('chart').setAttribute('viewBox',`0 0 ${W} ${Math.max(hmiH+60,yy+6)}`);$('chart').innerHTML=g+'</g>';}
+function scUi(){const n=[];let cls='ok';if(SN.fixed)n.push('Fixed. Press New shift for another fault.');else n.push('Investigate with the checks, then choose a repair. Wrong repairs cost time and money.');if(SN.wrong){cls='warn';n.push(`${SN.wrong} wrong repair${SN.wrong>1?'s':''}.`);}setStatus(n,cls);}
+
+initSvg(null);
+CO={L:-70,R:72,top:-54,bot:34,gap:10.5};
+const wave=(a,b,p)=>t=>a+(b-a)*Math.pow(Math.max(0,Math.sin(t/p*Math.PI)),2);
+const VARS=[
+{k:'P',name:'Header pressure',unit:'psig',lo:70,hi:120,sp:100,norm:100,col:'#2A5F8F',noise:0.8,dp:0},
+{k:'L1',name:'C-1 load',unit:'%',lo:0,hi:110,norm:100,col:'#B4235A',noise:1,tau:2},
+{k:'L2',name:'C-2 load',unit:'%',lo:0,hi:110,norm:30,col:'#C9A227',noise:3,tau:2},
+{k:'DP',name:'Pressure dew point',unit:'°F',lo:20,hi:80,sp:38,norm:38,col:'#3E86C9',noise:0.6,tau:8},
+{k:'Q',name:'Header flow',unit:'scfm',lo:0,hi:1600,norm:900,col:'#2F9E5B',noise:15}];
+const FAULTS={
+A:{name:'Plugged dryer outlet filters',call:'"Air pressure at the presses is way down, but the compressor room sounds quiet."',tgt:{P:83,L1:100,L2:8,Q:860},alarms:['PDI-21/22 FILTER DP HIGH','PI-30 HEADER PRESSURE LOW']},
+B:{name:'Wet receiver auto drain failed closed',call:'"There\'s water spitting out of the air hoses at the paint booth."',tgt:{DP:63},alarms:['AT-20 DEW POINT HIGH']},
+C:{name:'C-2 left in LOCAL: not available to the sequencer',call:'"Every afternoon the pressure sags and the packaging line faults on low air."',tgt:{P:wave(98,86,40),L1:100,L2:0,Q:wave(880,1000,40)},alarms:[['PI-30 HEADER PRESSURE LOW',()=>SN.v.P<92],'SEQ: C-2 NOT AVAILABLE']},
+D:{name:'Large leak: cut hose on drop 14',call:'"Pressure is low everywhere and both compressors are running flat out. Do we need a third one?"',tgt:{P:91,L1:100,L2:100,Q:1360},alarms:['PI-30 HEADER PRESSURE LOW','SEQ: ALL COMPRESSORS LOADED']},
+E:{name:'C-1 inlet filter clogged',call:'"The power bill jumped this month, and C-2 never seems to unload any more."',tgt:{L1:100,L2:72,P:98},alarms:['C-1 INLET FILTER RESTRICTION']},
+F:{name:'Refrigerated dryer condenser fouled',call:'"We\'re getting water in the instrument air lines again."',tgt:{DP:61},alarms:['AT-20 DEW POINT HIGH','DRYER HIGH HEAD PRESSURE']}};
+const V=k=>SN.v[k];
+const CHECKS={
+seq:{label:'Sequencer screen',txt:()=>`Sequencer: target 100 psig. C-1 ${scF('C')?'LOADED':'LOADED'} (lead), C-2 ${scF('C')?'NOT AVAILABLE (LOCAL)':V('L2')>90?'LOADED':V('L2')<10?'UNLOADED, available':'trimming, available'}. Header flow ${V('Q').toFixed(0)} scfm.`},
+c1:{label:'C-1 panel',txt:()=>`C-1: discharge ${scF('A')?'106':'101'} psig, ${V('L1').toFixed(0)} % load, 192 °F discharge temp${scF('E')?', inlet restriction gauge in the RED (26 inH₂O), output down about 15 %':', inlet restriction 6 inH₂O'}.`},
+c2:{label:'C-2 panel',txt:()=>scF('C')?'C-2: running unloaded, selector in LOCAL. "Remote" lamp off. No faults.':`C-2: ${V('L2').toFixed(0)} % load, REMOTE, discharge ${scF('A')?'106':'101'} psig, no faults.`},
+fdp:{label:'Filter dP gauges',txt:()=>scF('A')?'PDI-21 coalescing filter: 12 psi. PDI-22 particulate: 9 psi. Both elements well past the change point.':'PDI-21: 2.1 psi. PDI-22: 1.6 psi. Normal.'},
+dry:{label:'Dryer panel',txt:()=>scF('F')?`Dryer: dew point ${V('DP').toFixed(0)} °F, refrigerant head pressure HIGH, condenser fins packed with lint and dust, air out of the condenser fan hot. Inlet separator draining normally.`:scF('B')?`Dryer: dew point ${V('DP').toFixed(0)} °F, head pressure normal, condenser clean. Inlet separator drain running almost continuously: liquid water arriving at the dryer.`:`Dryer: dew point ${V('DP').toFixed(0)} °F, head pressure normal, condenser clean.`},
+drn:{label:'Test the drains',txt:()=>scF('B')?'Wet receiver drain: press TEST, nothing comes out. Crack the manual drain: a long gush of water and oil. Filter drains test OK.':'All drains discharge a short burst on TEST.'},
+uls:{label:'Ultrasonic leak walk',txt:()=>scF('D')?'Loud, steady hiss on drop 14 at the packaging line: a cut 1/2 in hose, roughly 400 scfm. A few small fitting leaks elsewhere.':'A few small fitting leaks (tag them), nothing big.'},
+pou:{label:'Check a point-of-use drop',txt:()=>(scF('B')||scF('F'))?'Drop at the paint booth: open the drip leg, water runs out. Filter bowl full.':`Drop gauge ${V('P').toFixed(0)} psig, dry.`},
+flow:{label:'Off-shift demand',txt:()=>scF('D')?'Last night, with the plant down: 750 scfm (normal off-shift ~300). Something is blowing all the time.':'Last night with the plant down: about 300 scfm (normal leaks and dryers).'}};
+const REPAIRS=[['A','Change the dryer outlet filter elements'],['B','Repair the wet receiver auto drain'],['C','Put C-2 back in REMOTE on the sequencer'],['D','Repair the leaking hose on drop 14'],['E','Change C-1\'s inlet filter'],['F','Clean the dryer condenser'],
+['X1','Raise the pressure setpoint to 115 psig','Header came up a few psi for a while; energy up about 7 % and the problem is still there.'],['X2','Rent a third compressor','The rental arrives in 2 days at $4,000 a week. The cause is still there.'],['X3','Replace the header pressure transmitter','The new transmitter reads the same as the gauge next to it. It wasn\'t the transmitter.']];
+const OFFSPEC=v=>v.P<92||v.DP>45;
+PARTS=[
+{n:1,name:'C-1 rotary screw compressor',c:'#2F6E9E',a:()=>[-14,-6,7],does:'Base-load compressor, 700 scfm.',fails:()=>scF('E')?'Inlet filter clogged: output down.':'Inlet filter, separator, oil and cooling problems.',tip:'Watch the inlet restriction gauge.',spec:'125 hp.'},
+{n:2,name:'C-2 rotary screw compressor',c:'#2F6E9E',a:()=>[-14,0.5,7],does:'Trim compressor, loads and unloads to hold pressure.',fails:()=>scF('C')?'Left in LOCAL after maintenance: the sequencer can\'t use it.':'—',tip:'After any maintenance, check it\'s back in REMOTE.',spec:'125 hp.'},
+{n:3,name:'Sequencer panel',c:'#3A4048',a:()=>[-16,-9,6],does:'Starts, loads and unloads the compressors to hold header pressure.',fails:'Shows a machine as unavailable if it\'s in LOCAL or faulted.',tip:'First screen to look at.',spec:'—'},
+{n:4,name:'Wet receiver and auto drain',c:'#A3ADB7',a:()=>[-5,-1,9],does:'Stores air and drops out liquid water before the dryer.',fails:()=>scF('B')?'Drain stuck closed: the receiver fills with water.':'—',tip:'Press TEST on every drain on the route.',spec:'1,060 gal.'},
+{n:5,name:'Refrigerated dryer',c:'#5A86B8',a:()=>[1.5,-1.5,5.6],does:'Cools the air to about 38 °F so water condenses out.',fails:()=>scF('F')?'Condenser fouled: can\'t reject heat, dew point rises.':'Fouled condenser; overloaded by liquid water.',tip:'Blow out the condenser every few months.',spec:'1,400 scfm.'},
+{n:6,name:'Coalescing and particulate filters',c:'#C9A227',a:()=>[6,0,6],does:'Remove oil aerosol and particles after the dryer.',fails:()=>scF('A')?'Elements plugged: 21 psi lost across them.':'Elements load over time.',tip:'Change on dP, not just on the calendar.',spec:'Change at 8–10 psi dP.'},
+{n:7,name:'Dry receiver',c:'#A3ADB7',a:()=>[10,0,9],does:'Stores dry air close to the plant to cover peaks.',fails:'—',tip:'—',spec:'1,060 gal.'},
+{n:8,name:'Header PT, gauge and flowmeter',c:'#2F9E5B',a:()=>[13,0,5],does:'Header pressure for the sequencer, a local gauge, and flow to the plant.',fails:'—',tip:'Off-shift flow is your leak rate.',spec:'—'},
+{n:9,name:'Plant header and drops',c:'#7E8893',a:()=>[17,3,4],does:'Distributes air to the users through drops with drip legs.',fails:()=>scF('D')?'A cut hose on drop 14 is blowing about 400 scfm.':'Leaks at fittings, hoses and quick-connects.',tip:'An ultrasonic leak survey pays back fast.',spec:'—'}
+];
+wireUI();legend();
+function onNew(){}
+// ---------- drawing ----------
+const PK=['#3D7CB0','#1F4E78','#2F6E9E'];
+function tank(x,y,r,z0,z1){return polyS(zCyl(x,y,r,z0,z1),`fill="#A3ADB7" ${ES}`)+polyS(zEnd(x,y,z1,r),`fill="#C8D0D7" ${ES}`);}
+function draw(){let g='';const fl=SN.ph*6;
+  g+=polyS([[-18,-11,0],[20,-11,0],[20,8,0],[-18,8,0]],`fill="currentColor" opacity=".05"`);
+  g+=part(3,boxS(-17,-15,-10.5,-8,0,8,['#4A5058','#2A3036','#3A4048'])+polyS([[-15,-9.8,4.6],[-15,-8.4,4.6],[-15,-8.4,6.6],[-15,-9.8,6.6]],`fill="#0F1A14" ${ES}`)+tXp(-14.98,-9.1,5.5,'SEQ',0.7,'#7CF0A0'));
+  const comp=(n,y,load,bad)=>part(n,boxS(-17,-11,y,y+4.5,0,6,PK)+polyS([[-11,y+0.6,1],[-11,y+2.4,1],[-11,y+2.4,3],[-11,y+0.6,3]],`fill="#1A2A36" ${ES}`)+tXp(-10.98,y+1.5,1.8,Math.round(load)+'%',0.6,'#7CF0A0')+polyS([[-16,y+4.52,2],[-12,y+4.52,2],[-12,y+4.52,5],[-16,y+4.52,5]],`fill="#2A3036" opacity=".5"`)+polyS(zCyl(-12.5,y+2.2,0.6,6,6.8),`fill="${bad?'#C8362A':'#8E99A4'}" ${ES}`)+tYp(-14,y+4.52,5.4,n===1?'C-1':'C-2',0.9,'#FFFFFF'));
+  g+=comp(1,-7,V('L1'),scF('E'))+comp(2,-1.5,V('L2'),false);
+  if(scF('C'))g+=tYp(-14,3.02,0.6,'LOCAL',0.7,'#F2C230');
+  g+=pipe([[-11,-4.8,5],[-8,-4.8,5],[-8,-1,5],[-6.3,-1,5]],'#A3ADB7',3)+pipe([[-11,0.7,5],[-8,0.7,5],[-8,-1,5]],'#A3ADB7',3);
+  g+=part(4,tank(-5,-1,1.8,0,9)+polyS(zCyl(-5,0.6,0.4,0,0.8),`fill="${scF('B')?'#C8362A':'#5B6670'}" ${ES}`)+(scF('B')?polyS([[-6.6,0.8,0.2],[-3.4,0.8,0.2],[-3.4,0.8,3.6],[-6.6,0.8,3.6]],`fill="#3E86C9" opacity=".35"`):''));
+  g+=pipe([[-5,-1,7],[-1,-1,7],[-1,-1,4.4]],'#A3ADB7',3);
+  g+=part(5,boxS(-1,4,-3,0,0,4.4,['#7FA6D0','#2A4D73','#5A86B8'])+polyS([[4,-2.6,1],[4,-0.4,1],[4,-0.4,3.6],[4,-2.6,3.6]],`fill="${scF('F')?'#8C7D6A':'#3A4048'}" ${ES}`)+tXp(4.02,-1.5,4,Math.round(V('DP'))+'°F',0.6,'#FFFFFF'));
+  g+=pipe([[2,-1.5,4.4],[2,-1.5,6.4],[5,-1.5,6.4],[5,0,6.4]],'#A3ADB7',3);
+  const filt=(x,dp)=>polyS(zCyl(x,0,0.6,3,6.4),`fill="#C9A227" ${ES}`)+polyS(zEnd(x,0,6.4,0.6),`fill="#E2C25A" ${ES}`)+polyS(circ(x,7.4,0.45,12).map(p=>[p[0],0.62,p[2]]),`fill="${dp>6?'#C8362A':'#F6F3E8'}" ${ES}`);
+  g+=part(6,pipe([[5,0,6.4],[7.6,0,6.4]],'#A3ADB7',3)+filt(5.6,scF('A')?12:2)+filt(7,scF('A')?9:1.6));
+  g+=pipe([[7.6,0,6.4],[10,0,6.4]],'#A3ADB7',3)+part(7,tank(10,0,1.8,0,9));
+  g+=part(8,pipe([[10,0,7.5],[13.5,0,7.5]],'#A3ADB7',3.4)+polyS(zCyl(12.6,0,0.25,7.5,8.6),`fill="#5B6670" ${ES}`)+polyS(circ(12.6,9.2,0.6,14).map(p=>[p[0],0.01,p[2]]),`fill="#F6F3E8" ${ES}`)+boxS(13.2,13.8,-0.6,0.6,7,8,['#5FBF85','#24804A','#2F9E5B']));
+  let h=pipe([[13.5,0,7.5],[19,0,7.5]],'#7E8893',3.4)+flow([[10,0,7.5],[19,0,7.5]],'#3E86C9',1,fl);
+  [15.5,18].forEach(x=>h+=pipe([[x,0,7.5],[x,0,8.6],[x,1.4,8.6],[x,1.4,2]],'#7E8893',2));
+  if(scF('D'))for(let k=0;k<4;k++){const a=k*0.5+SN.ph*4%1;h+=`<path d="${path3([[18,1.4,2],[18+0.6+a,1.4+0.4*k,1.6-0.2*k]])}" stroke="#8FB7DA" stroke-width=".8" opacity=".8"/>`;}
+  g+=part(9,h+tYp(19.2,0.2,8.4,'to plant',0.7,'currentColor','end'));
+  $('dyn').innerHTML=g;}
+function step(dt){scStep(dt);}
+function chart(){scChart('Air system');}
+function ui(){$('roP').textContent=V('P').toFixed(0)+' psig';$('roD').textContent=V('DP').toFixed(0)+' °F';$('roC').textContent=SN.checks.size;$('roS').textContent=Math.round(SN.off)+' s';scUi();}
+scInit();
+startLoop(step,draw,chart,ui,1);
+select(4,false);
+})();
+
+</script>
+</body>
+</html>

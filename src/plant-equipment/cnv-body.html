@@ -1,0 +1,168 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Power transmission · Page 22</div>
+    <h1>Belt Conveyor</h1>
+    <p class="lede">A troughed belt conveyor carries bulk material on a rubber belt riding on idlers, pulled by a drive pulley and kept tight by a take-up. Most conveyor problems are about tracking (where the belt runs side to side), traction at the drive pulley, spillage and carryback. Load it, change the take-up weight, wet the belt, load it off centre, seize an idler and pull the safety cord.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#drive">Drive and take-up</a><a href="#track">Tracking</a><a href="#clean">Loading, cleaning and spillage</a><a href="#safety">Safety devices</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Belt conveyor drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -60 192 120" role="img" aria-label="Isometric view of a troughed belt conveyor: belt carrying material on troughing idlers, return idlers, head drive pulley with gearmotor and belt cleaner, tail pulley with zero-speed switch, gravity take-up with counterweight, loading chute and skirtboards, training idler, misalignment switches, pull-cord safety switch and discharge chute"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Start conveyor</button>
+          <button class="btn" type="button" id="bCord">Pull the safety cord</button>
+          <button class="btn" type="button" id="bRst">Reset trips</button>
+        </div>
+        <label for="tph">Material feed</label>
+        <div class="ctl-row"><input id="tph" type="range" min="0" max="700" step="10" value="350"><b class="result" id="tphV">—</b></div>
+        <label for="tw">Take-up counterweight</label>
+        <div class="ctl-row"><input id="tw" type="range" min="200" max="3000" step="50" value="1500"><b class="result" id="twV">—</b></div>
+        <div class="cfg">
+          <label for="oc"><input id="oc" type="checkbox"> Loading off centre</label>
+          <label for="im"><input id="im" type="checkbox"> Idler knocked out of square</label>
+          <label for="nc"><input id="nc" type="checkbox"> No belt cleaner (carryback)</label>
+          <label for="wt"><input id="wt" type="checkbox"> Wet / icy belt</label>
+          <label for="si"><input id="si" type="checkbox"> Seized idler</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Belt speed · carrying</span><b id="roS">—</b></div>
+          <div class="ro"><span>Pull needed · drive grip</span><b id="roT">—</b></div>
+          <div class="ro"><span>Motor load</span><b id="roM">—</b></div>
+          <div class="ro"><span>Tracking · sag</span><b id="roK">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Belt tracking trace with the misalignment switch limits, and a bar comparing the pull the belt needs with what the drive pulley can grip"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ul class="tight">
+        <li>The <b>head pulley</b> is driven and pulls the loaded (carrying) strand; the belt returns underneath on <b>return idlers</b>.</li>
+        <li><b>Troughing idlers</b> (three rolls, wings at 20–45°) shape the belt into a trough so it carries more and spills less.</li>
+        <li>The pull needed (effective tension) comes from idler friction, belt flexing, lifting the material and skirt friction.</li>
+        <li><b>Capacity</b> (tph) = belt load (lb/ft) × speed (fpm) × 60 / 2,000.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="drive">
+      <h2>Drive and take-up</h2>
+      <ul class="tight">
+        <li>The drive pulley can only pull if the slack side has enough tension: T1/T2 ≤ e^(μθ) (Euler). Wrap angle θ is increased with a snub pulley; friction μ with rubber or ceramic lagging.</li>
+        <li>The <b>take-up</b> supplies that slack-side tension and absorbs belt stretch. A gravity take-up does it automatically; a screw take-up must be adjusted.</li>
+        <li>Wet, icy or muddy belts lose grip: the drive slips and the belt can burn.</li>
+        <li>Too much take-up weight overloads the belt splice, pulleys and bearings.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="track">
+      <h2>Tracking</h2>
+      <ul class="tight">
+        <li>A belt moves towards the end of a roll it touches first: "the belt runs to the side it hits first".</li>
+        <li>Square every idler and pulley to the belt line before anything else; then make small adjustments to idlers just before the problem area.</li>
+        <li>Off-centre loading pushes the belt away from the heavy side.</li>
+        <li>Carryback stuck on return idlers and pulleys changes their effective diameter and steers the belt.</li>
+        <li>Self-aligning (training) idlers help, but they hide the cause rather than fixing it.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="clean">
+      <h2>Loading, cleaning and spillage</h2>
+      <ul class="tight">
+        <li>Load in the direction of travel, at belt speed, in the centre; use impact idlers under the load zone.</li>
+        <li>Skirtboards with rubber seals contain the load in the transfer area.</li>
+        <li>Primary and secondary belt cleaners scrape carryback off at the head pulley.</li>
+        <li>Belt sag between idlers over about 2% lets material spill at the edges.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="safety">
+      <h2>Safety devices</h2>
+      <ul class="tight">
+        <li><b>Pull-cord switches</b> along the conveyor stop it from anywhere; they latch until reset at the switch.</li>
+        <li><b>Zero-speed (motion) switch</b> on a non-driven pulley trips the drive if the belt slips or breaks.</li>
+        <li><b>Belt misalignment switches</b> stop it before the belt runs off and is torn.</li>
+        <li>Guards on all pinch points: head, tail, take-up, snub and bend pulleys and return idlers within reach.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>CEMA "Belt Conveyors for Bulk Materials"</td><td>Design, tension calculation, idlers</td></tr>
+          <tr><td>ASME B20.1</td><td>Safety standard for conveyors</td></tr>
+          <tr><td>ISO 5048 / DIN 22101</td><td>Belt conveyor calculations</td></tr>
+          <tr><td>MSHA 30 CFR 56.14107</td><td>Guarding moving machine parts (mining)</td></tr>
+          <tr><td>OSHA 1910.212</td><td>General machine guarding</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Belt runs to one side all along</td><td>Idlers not square; off-centre loading; crooked splice</td><td>Square the idlers and pulleys</td></tr>
+          <tr><td class="sym">Belt runs off at the tail or head</td><td>Pulley not square or built up with material</td><td>Clean and square the pulley</td></tr>
+          <tr><td class="sym">Drive pulley slipping, zero-speed trips</td><td>Low take-up tension; wet belt; worn lagging; overload</td><td>Take-up travel and weight</td></tr>
+          <tr><td class="sym">Spillage along the run</td><td>Mistracking; sag; overload; poor loading</td><td>Load centring; idler spacing</td></tr>
+          <tr><td class="sym">Squeal, hot idler, burning smell</td><td>Seized idler bearing</td><td>Walk the belt with an IR gun</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Conveyors kill people who reach in to clean, unblock or adjust them while running. Lock out the drive and secure the take-up before working; belts store tension and can move when a jam clears. Never stand or step on a belt. Use the pull cord in an emergency, not as a routine stop.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#2A2D30"></i>Belt</li>
+        <li><i style="background:#8B6B3E"></i>Material</li>
+        <li><i style="background:#A3ADB7"></i>Idlers and pulleys</li>
+        <li><i style="background:#E0533A"></i>Hot idler / tripped switch</li>
+        <li><i style="background:#F2C230"></i>Pull cord</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="70" viewBox="0 0 220 70" aria-label="Belt conveyor symbol">
+          <circle cx="30" cy="40" r="12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="190" cy="25" r="12" fill="none" stroke="currentColor" stroke-width="2"/><line x1="30" y1="28" x2="190" y2="13" stroke="currentColor" stroke-width="2"/><line x1="30" y1="52" x2="190" y2="37" stroke="currentColor" stroke-width="2"/><text x="110" y="64" font-size="10" text-anchor="middle" fill="currentColor">CV-101</text>
+        </svg>
+        <p>Two pulleys joined by belt lines, tagged CV-xxx, with ZSS (zero speed), PCS (pull cord) and BMS (belt misalignment) switches shown as instruments.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 36 in belt at 400 fpm, about 150 ft long, 40 hp drive with a lagged, snubbed head pulley (210° wrap). Tracking drift is sped up. Figures are illustrative.</p>
+</div>

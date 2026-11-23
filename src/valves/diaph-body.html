@@ -1,0 +1,194 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Isolation and control valves · Page 08</div>
+    <h1>Diaphragm Valve</h1>
+    <p class="lede">A 2 in diaphragm valve cut in half: a flexible diaphragm is pushed down by a compressor onto a weir (or onto the bottom of a straight-through body) to close. The diaphragm is the only part the fluid touches apart from the body, so nothing in the bonnet is wetted. Switch body and diaphragm types, work the handwheel, and see what cracked or ruptured diaphragms, loose bonnet bolts and a missing closing stop do.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#types">Weir vs straight-through</a><a href="#diaph">Diaphragms</a><a href="#lining">Linings and hygienic service</a><a href="#bolts">Closing stop and bolting</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Diaphragm valve drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-92 -94 196 142" role="img" aria-label="Isometric half-section of a diaphragm valve with body, weir, diaphragm, stud, compressor, bonnet, bolts, stem, handwheel, travel stop, leak detection port and flanges, 13 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="turns">Handwheel (turns from closed)</label>
+        <div class="ctl-row"><input id="turns" type="range" min="0" max="5" step="0.05" value="5"><b class="result" id="turnsV">—</b></div>
+        <div class="cfg">
+          <button class="btn" type="button" id="close">Close</button>
+          <button class="btn" type="button" id="open">Open</button>
+          <div class="seg" role="group" aria-label="Body">
+            <button type="button" data-bd="weir" aria-pressed="true">Weir</button>
+            <button type="button" data-bd="st" aria-pressed="false">Straight-through</button>
+          </div>
+          <div class="seg" role="group" aria-label="Diaphragm">
+            <button type="button" data-dm="epdm" aria-pressed="true">EPDM</button>
+            <button type="button" data-dm="ptfe" aria-pressed="false">PTFE-faced</button>
+          </div>
+        </div>
+        <label for="p1">Line pressure (water)</label>
+        <div class="ctl-row"><input id="p1" type="range" min="10" max="150" step="5" value="60"><b class="result" id="p1V">—</b></div>
+        <div class="cfg">
+          <label for="crack"><input id="crack" type="checkbox"> Diaphragm cracked at the weir</label>
+          <label for="rupt"><input id="rupt" type="checkbox"> Diaphragm ruptured</label>
+          <label for="bolts"><input id="bolts" type="checkbox"> Bonnet bolts not re-torqued</label>
+          <label for="stop"><input id="stop" type="checkbox"> Closing stop missing</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Stroke · opening</span><b id="roL">—</b></div>
+          <div class="ro"><span>Flow · valve ΔP</span><b id="roF">—</b></div>
+          <div class="ro"><span>Closing force · rim force</span><b id="roR">—</b></div>
+          <div class="ro"><span>Diaphragm</span><b id="roD">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1 of 13</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A flexible wall.</b> The diaphragm <button class="ref" data-p="3" type="button">3</button> is clamped round its edge between the body <button class="ref" data-p="1" type="button">1</button> and bonnet <button class="ref" data-p="6" type="button">6</button>. It forms the top of the flow passage and seals the bonnet off from the fluid.</p></li>
+        <li><p><b>Pushed down to close.</b> The handwheel <button class="ref" data-p="9" type="button">9</button> drives the stem <button class="ref" data-p="8" type="button">8</button> and compressor <button class="ref" data-p="5" type="button">5</button> down, pressing the diaphragm onto the weir <button class="ref" data-p="2" type="button">2</button>.</p></li>
+        <li><p><b>Pulled up to open.</b> A stud <button class="ref" data-p="4" type="button">4</button> moulded into the diaphragm is screwed to the compressor, so the diaphragm is lifted positively, not just left to float.</p></li>
+        <li><p><b>No wetted moving parts.</b> No stem seal touches the fluid, so diaphragm valves suit corrosive, abrasive, sterile and toxic fluids.</p></li>
+        <li><p><b>A stop limits the squeeze.</b> The closing stop <button class="ref" data-p="10" type="button">10</button> stops the compressor at the right compression. More only crushes the diaphragm.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Weir vs straight-through</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Weir</th><th>Straight-through</th></tr></thead>
+        <tbody>
+          <tr><td>Passage</td><td>Over a raised weir</td><td>Full bore, no obstruction</td></tr>
+          <tr><td>Diaphragm stroke</td><td>Short: long diaphragm life, PTFE possible</td><td>Long: more flexing, rubber diaphragms</td></tr>
+          <tr><td>Throttling</td><td>Fair</td><td>Poor</td></tr>
+          <tr><td>Pressure drop open</td><td>Higher (K about 2–3)</td><td>Low (K under 1)</td></tr>
+          <tr><td>Good for</td><td>Chemicals, clean and sterile service</td><td>Slurries, sludge, fibrous fluids</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="diaph">
+      <h2>Diaphragms</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Material</th><th>Typical limit</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>EPDM</td><td class="m">about 250–300 °F</td><td>Water, steam (grades), dilute acids and alkalis; not oils</td></tr>
+          <tr><td>NBR (nitrile)</td><td class="m">about 180 °F</td><td>Oils and fuels</td></tr>
+          <tr><td>FKM (Viton)</td><td class="m">about 300 °F</td><td>Strong acids, solvents</td></tr>
+          <tr><td>PTFE-faced (on EPDM backing)</td><td class="m">about 300–350 °F</td><td>Nearly universal chemical resistance; stiffer, needs more force and re-torquing</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Diaphragms are consumables: they fail by cracking where they bend over the weir. Replace them on a schedule, not just when they leak.</p>
+    </section>
+
+    <section class="card stack" id="lining">
+      <h2>Linings and hygienic service</h2>
+      <ul class="tight">
+        <li>Bodies come unlined (stainless, cast iron) or lined with rubber, PTFE/PFA, PP or glass for corrosive service.</li>
+        <li>Sanitary weir valves are used in pharma, biotech and food. They are polished, have no crevices, and are clean- and steam-in-place capable.</li>
+        <li>Install weir valves on horizontal lines rotated to the maker's <b>drain angle</b> (often 15–35° off vertical), so the body drains completely over the weir.</li>
+        <li>Plastic bodies (PVC, PP, PVDF) are common for water treatment chemicals.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="bolts">
+      <h2>Closing stop and bolting</h2>
+      <ul class="tight">
+        <li>The closing stop is set so the diaphragm seals with just enough compression. Over-closing crushes it and shortens its life.</li>
+        <li>Re-torque bonnet bolts after the first heat cycle or a day in service, especially with PTFE: it cold-flows and the clamp relaxes.</li>
+        <li>Tighten bonnet bolts in a cross pattern with the valve <b>partly open</b>, so the diaphragm isn't stretched while clamping.</li>
+        <li>Many bonnets have a sealed bonnet option and a leak detection port <button class="ref" data-p="11" type="button">11</button>: fluid there means the diaphragm has failed.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>MSS SP-88</td><td>Diaphragm valves</td></tr>
+          <tr><td>EN 13397</td><td>Industrial diaphragm valves of metallic materials</td></tr>
+          <tr><td>ISO 16138</td><td>Thermoplastic diaphragm valves</td></tr>
+          <tr><td>ASME BPE</td><td>Bioprocessing equipment: surface finish, drainability, hygienic design</td></tr>
+          <tr><td>ASME B16.34 / API 598</td><td>Ratings / pressure testing for metal bodies</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Replace diaphragms on a set cycle count or time for the service; record the date on a tag.</li>
+        <li>On replacement: open the valve slightly, screw the new stud fully into the compressor, align the diaphragm holes, then tighten the bonnet bolts in a cross pattern to the maker's torque.</li>
+        <li>Check the closing stop after fitting a new diaphragm.</li>
+        <li>Check the leak detection port on rounds.</li>
+        <li>Grease the stem threads and bearing in the bonnet if they're not sealed for life.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Passes when closed</td><td>Diaphragm cracked or worn at the weir; debris on the weir; stop set too high</td><td>Replace the diaphragm; check the weir lining</td></tr>
+          <tr><td class="sym">Fluid at the leak detection port or bonnet</td><td>Diaphragm ruptured</td><td>Isolate and replace now: the bonnet isn't built for process fluid</td></tr>
+          <tr><td class="sym">Leak at the body–bonnet joint</td><td>Bolts relaxed (PTFE cold flow); diaphragm not seated evenly</td><td>Re-torque in a cross pattern; replace if it persists</td></tr>
+          <tr><td class="sym">Valve won't open fully</td><td>Stud pulled out of the compressor; diaphragm swollen</td><td>Remove the bonnet and check the stud</td></tr>
+          <tr><td class="sym">Short diaphragm life</td><td>Over-closing; wrong material or temperature; throttling near closed</td><td>Closing stop; material chart</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">A ruptured diaphragm puts process fluid in the bonnet. If the fluid is hazardous, treat the bonnet as wetted: isolate, drain and decontaminate before taking it apart.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, bonnet, flanges</li>
+        <li><i style="background:#2A2D30"></i>Rubber diaphragm</li>
+        <li><i style="background:#EDE9DC"></i>PTFE face</li>
+        <li><i style="background:#C9A227"></i>Compressor, stem, stud</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="90" viewBox="0 0 220 90" aria-label="Diaphragm valve symbol">
+          <line x1="10" y1="60" x2="70" y2="60" stroke="currentColor" stroke-width="2"/><line x1="150" y1="60" x2="210" y2="60" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,44 L70,76 L150,44 L150,76 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M92,40 Q110,26 128,40" fill="none" stroke="currentColor" stroke-width="2"/>
+          <line x1="110" y1="33" x2="110" y2="18" stroke="currentColor" stroke-width="1.4"/><line x1="98" y1="18" x2="122" y2="18" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <p>Diaphragm valves are often drawn as a bow tie with a curved line (the diaphragm) over the middle. Legends vary, so check the drawing's legend sheet.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The line is a 2 in water system sized for about 10 ft/s with the valve fully open. Diaphragm stroke and thickness are exaggerated in the drawing. Forces, leak rates and temperature limits are illustrative; check the maker's data for real limits.</p>
+</div>

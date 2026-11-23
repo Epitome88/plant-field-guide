@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using a Multimeter Safely</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Electrical fundamentals · Page 44</div>
+    <h1>Using a Multimeter Safely: Volts, Ohms, Amps and Live-Dead-Live</h1>
+    <p class="lede">The meter is the most-used electrical tool in a plant and the easiest to misuse. This page opens one up: rotary switch, input jacks, fuses and protection. Then it gives you five real jobs on a motor bucket and a control panel. Set the function, plug the red lead into the right jack, pick where the probes go and measure. Mistakes have consequences: blown fuses, an opened 4–20 mA loop, a ghost voltage, or declaring a live circuit dead.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#functions">Functions and jacks</a><a href="#ldl">Live-dead-live</a><a href="#ghost">Ghost voltage</a><a href="#current">Measuring current</a><a href="#cat">CAT ratings</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Multimeter drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-51 -57 132 106" role="img" aria-label="Isometric view of a digital multimeter with its back cut away to show the fuses and protection, a rotary function switch, four input jacks and test leads, beside a motor starter bucket with a disconnect and load terminals, a 24 V DC supply and a 4–20 mA loop terminal."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New shift</button>
+          <button class="btn" type="button" id="bDisc" aria-pressed="true">Disconnect ON</button>
+        </div>
+        <div class="cfg">
+          <span class="note">Function</span>
+          <div class="seg" role="group" aria-label="Meter function">
+            <button type="button" data-fn="VAC" aria-pressed="true">V~</button><button type="button" data-fn="VDC" aria-pressed="false">V⎓</button><button type="button" data-fn="LOZ" aria-pressed="false">LoZ</button><button type="button" data-fn="OHM" aria-pressed="false">Ω</button><button type="button" data-fn="MA" aria-pressed="false">mA</button><button type="button" data-fn="A" aria-pressed="false">A</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <span class="note">Red lead jack</span>
+          <div class="seg" role="group" aria-label="Red lead jack">
+            <button type="button" data-jk="V" aria-pressed="true">VΩ</button><button type="button" data-jk="MA" aria-pressed="false">mA</button><button type="button" data-jk="A" aria-pressed="false">10 A</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <label for="pt">Probes on</label>
+          <select id="pt"></select>
+          <button class="btn" type="button" id="bMeas">Measure</button>
+          <button class="btn" type="button" id="bDead">Declare bucket dead</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Display</span><b id="roD">—</b></div>
+          <div class="ro"><span>Fuses</span><b id="roF">—</b></div>
+          <div class="ro"><span>Jobs done</span><b id="roJ">—</b></div>
+          <div class="ro"><span>Mistakes</span><b id="roM">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 320" width="100%" role="img" aria-label="Job list with completion marks, the live-dead-live checklist for the motor bucket, and your measurement log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="functions">
+      <h2>Functions and jacks</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Job</th><th>Function</th><th>Red lead</th><th>Connected</th></tr></thead>
+        <tbody>
+          <tr><td>AC or DC voltage</td><td>V~ / V⎓</td><td>VΩ</td><td>Across (parallel)</td></tr>
+          <tr><td>Is a circuit really dead?</td><td>LoZ (or V~)</td><td>VΩ</td><td>Across</td></tr>
+          <tr><td>Resistance, continuity</td><td>Ω</td><td>VΩ</td><td>Across, <b>power off</b></td></tr>
+          <tr><td>4–20 mA loop</td><td>mA</td><td>mA</td><td>In series (or a clamp)</td></tr>
+          <tr><td>Motor current</td><td>Clamp</td><td>—</td><td>Around one conductor</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Black lead always in COM. Many meters beep or show "LEAD" when the red lead is in a current jack with a voltage function selected.</p>
+    </section>
+
+    <section class="card stack" id="ldl">
+      <h2>Live-dead-live</h2>
+      <ol class="steps">
+        <li><p><b>Live:</b> prove the meter on a known live source of similar voltage.</p></li>
+        <li><p><b>Dead:</b> test every combination: phase to phase (L1-L2, L2-L3, L1-L3) and phase to ground (L1-G, L2-G, L3-G).</p></li>
+        <li><p><b>Live:</b> prove the meter again, so you know it didn't fail during the test.</p></li>
+      </ol>
+      <p class="note">Only then is the conductor verified de-energised. A backfeed (control transformer, generator, a second supply) can leave one phase live with the disconnect off.</p>
+    </section>
+
+    <section class="card stack" id="ghost">
+      <h2>Ghost voltage</h2>
+      <ul class="tight">
+        <li>A digital meter's input is about 10 MΩ. A disconnected wire running beside live ones picks up voltage by capacitive coupling, and the meter reads it, often 20–90 V.</li>
+        <li>The <b>LoZ</b> function loads the circuit (a few kΩ), so the coupled voltage collapses to near 0 while a real source stays put.</li>
+        <li>Use LoZ to decide "live or not"; use high-impedance V for electronics and signals, where LoZ would load the circuit.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="current">
+      <h2>Measuring current</h2>
+      <ul class="tight">
+        <li>An ammeter has almost no resistance. Connected across a voltage source, it's a dead short through the meter fuse.</li>
+        <li>For a 4–20 mA loop, break the loop at a test terminal or use the transmitter's test diode connections, and put the meter in series.</li>
+        <li>For motor current, use a clamp around one conductor. Never break a power circuit to insert a meter.</li>
+        <li>Opening a loop to insert a meter drives the PLC input to 0 mA: tell operations first.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="cat">
+      <h2>CAT ratings (IEC 61010)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Category</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>CAT IV</td><td>Utility service, meters, the service entrance</td></tr>
+          <tr><td>CAT III</td><td>Distribution: MCCs, panels, motors, disconnects</td></tr>
+          <tr><td>CAT II</td><td>Plug-in loads, outlets</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Use a meter and leads rated at least CAT III 600 V for plant panels. The rating is about surviving transients without an internal arc, not just the steady voltage.</p>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>IEC 61010-1, -2-033</td><td>Meter safety and measurement categories</td></tr>
+          <tr><td>NFPA 70E 120.6</td><td>Verifying absence of voltage</td></tr>
+          <tr><td>OSHA 1910.333</td><td>Test before touch after lockout</td></tr>
+          <tr><td>UL 1436</td><td>Outlet circuit testers and similar</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes and what happens</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Do this instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Red lead in mA or 10 A, probes across voltage</td><td>Short through the meter: fuse blows. On 480 V with a cheap fuse, an arc flash in your hand.</td><td>Move the lead to VΩ before measuring voltage, every time.</td></tr>
+          <tr><td class="sym">Ohms on a live circuit</td><td>Meaningless reading, possible meter damage</td><td>Lock out and prove dead first</td></tr>
+          <tr><td class="sym">V~ on a DC supply</td><td>Reads near 0: "no voltage" when there is</td><td>Pick DC, or use an auto AC/DC function</td></tr>
+          <tr><td class="sym">High-Z volts on an open spare wire</td><td>Ghost voltage: you chase a non-existent fault</td><td>Use LoZ to confirm</td></tr>
+          <tr><td class="sym">Volts function across an opened mA loop</td><td>Reads loop supply, but the PLC sees 0 mA and alarms</td><td>mA in series, briefly, with operations aware</td></tr>
+          <tr><td class="sym">Skipping a phase-to-ground test</td><td>Miss a backfed phase</td><td>All six combinations, live-dead-live</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Testing for absence of voltage is energised work until it's proved dead: use the PPE and approach boundaries on the arc flash label (page 48), a CAT-rated meter with guarded probes, and your site's lockout procedure. This page is a training model, not a substitute for qualified-person training.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#C8362A"></i>Red lead / live</li>
+        <li><i style="background:#2A3036"></i>Black lead (COM)</li>
+        <li><i style="background:#E2C25A"></i>Meter body</li>
+        <li><i style="background:#E0533A"></i>Blown fuse</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="60" viewBox="0 0 200 60" aria-label="Voltmeter and ammeter symbols">
+          <g stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="50" cy="30" r="16"/><circle cx="150" cy="30" r="16"/><line x1="0" y1="30" x2="34" y2="30"/><line x1="66" y1="30" x2="90" y2="30"/><line x1="110" y1="30" x2="134" y2="30"/><line x1="166" y1="30" x2="200" y2="30"/></g>
+          <g font-size="14" text-anchor="middle" fill="currentColor" font-weight="700"><text x="50" y="35">V</text><text x="150" y="35">A</text></g>
+        </svg>
+        <p>On schematics a voltmeter (V) is drawn across a component, an ammeter (A) in series with it.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model. Meter behaviour is typical of a modern true-RMS CAT III/IV meter; check the manual for yours.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=3.0;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+initSvg(null);
+CO={L:-44,R:72,top:-50,bot:42,gap:11};
+const PT={ref:'Line side L1–L2 (known live: proving)',l12:'Load side L1–L2',l23:'Load side L2–L3',l13:'Load side L1–L3',l1g:'Load side L1–ground',l2g:'Load side L2–ground',l3g:'Load side L3–ground',dc:'24 VDC supply: + to 0 V',loop:'TB5 loop test terminals (link out)',fuse:'Fuse FU3, out of its holder',spare:'Spare wire W17 to ground'};
+const LOADS=['l12','l23','l13','l1g','l2g','l3g'];
+const S={fn:'VAC',jk:'V',pt:'ref',disc:true,fMA:true,fA:true,disp:'—',done:{},mist:0,log:[],seq:[],back:false,fuseBad:false,job:0,t:0,flash:0};
+PARTS=[
+{n:1,name:'Display',c:'#9FD3B0',a:()=>[0,1,9.8],does:'Shows the reading, units, AC/DC and warnings such as LEAD or OL.',fails:'Misread units (mV vs V) or a frozen HOLD reading.',tip:'Check the units and the AC/DC symbol every time.',spec:'6,000 count, true RMS.'},
+{n:2,name:'Rotary function switch',c:'#3A4048',a:()=>[0,1,5.6],does:'Selects V~, V⎓, LoZ, Ω, mA and A.',fails:'Left on the wrong function from the last job.',tip:'Set the function before the probes touch anything.',spec:'—'},
+{n:3,name:'COM jack',c:'#2A3036',a:()=>[0.8,1,1.3],does:'Common: the black lead always goes here.',fails:'—',tip:'—',spec:'—'},
+{n:4,name:'VΩ jack',c:'#C8362A',a:()=>[2.6,1,1.3],does:'Red lead for voltage, resistance, continuity and diode.',fails:'—',tip:'Make VΩ the default "home" position for the red lead.',spec:'1,000 V max.'},
+{n:5,name:'mA jack',c:'#C8362A',a:()=>[-1,1,1.3],does:'Red lead for small currents such as 4–20 mA loops. Goes through a low-value shunt and fuse.',fails:'Fuse blows if connected across a voltage.',tip:'After any current job, move the red lead straight back to VΩ.',spec:'400 mA, fused 440 mA / 1,000 V.'},
+{n:6,name:'10 A jack',c:'#C8362A',a:()=>[-2.8,1,1.3],does:'Red lead for currents up to 10 A, through a heavier shunt and fuse.',fails:'Across 480 V, the fuse must clear thousands of amps.',tip:'Use a clamp instead whenever you can.',spec:'10 A, fused 11 A / 1,000 V, 20 kA interrupting.'},
+{n:7,name:'Internal fuses',c:'#E0533A',a:()=>[4.02,-0.2,3],does:'High-rupture-capacity fuses that clear a short through the current jacks before the meter explodes.',fails:'Replaced with cheap glass fuses, which can arc over on 480 V.',tip:'Only use the fuse type in the manual.',spec:'440 mA and 11 A, 1,000 V.'},
+{n:8,name:'Test leads and probes',c:'#C8362A',a:()=>[6,4,2],does:'Carry the measurement to the meter; finger guards and short tips limit flash risk.',fails:'Cracked insulation, long exposed tips, the wrong CAT rating.',tip:'Inspect leads before use and use short tip caps in CAT III/IV.',spec:'CAT III 1,000 V / CAT IV 600 V.'},
+{n:9,name:'CAT rating label',c:'#F4F4F2',a:()=>[0,1,11.6],does:'States the measurement categories the meter survives.',fails:'—',tip:'CAT III 600 V minimum for MCCs and motor circuits.',spec:'CAT III 1,000 V / CAT IV 600 V.'},
+{n:10,name:'Motor bucket disconnect',c:'#8E99A4',a:()=>[12,0.1,8.4],does:'Disconnects the motor circuit; the handle locks out in OFF.',fails:'A backfeed can still energise the load side.',tip:'Off is not dead until you prove it.',spec:'480 V, 30 A.'},
+{n:11,name:'Line and load terminals',c:'#C8D0D7',a:()=>[12,0.1,4],does:'Line side (always live) at the top, load side below the disconnect.',fails:'—',tip:'The line side is your known live source for proving the meter.',spec:'—'},
+{n:12,name:'24 V supply and TB5 loop terminals',c:'#5B6670',a:()=>[19,0.1,8],does:'24 VDC for sensors; TB5 is a test link in a 4–20 mA loop.',fails:'—',tip:'Pull the link and put the meter in series to read loop current.',spec:'—'},
+{n:13,name:'Spare wire W17',c:'#E2C25A',a:()=>[19,0.1,3.4],does:'An unused conductor in a cable with live 120 V control wires.',fails:'Reads a "ghost" voltage on a high-impedance meter.',tip:'LoZ tells you if it can actually deliver current.',spec:'—'},
+{n:14,name:'Fuse FU3',c:'#E8E8E8',a:()=>[16,3,0.6],does:'A control fuse pulled for testing.',fails:'Blown fuses can look fine.',tip:'Test fuses out of the circuit, with ohms or continuity.',spec:'2 A, time delay.'}
+];
+wireUI();legend();
+$('pt').innerHTML=Object.entries(PT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('pt').addEventListener('change',()=>{S.pt=$('pt').value;});
+seg('data-fn',v=>{S.fn=v;});seg('data-jk',v=>{S.jk=v;});
+$('bDisc').addEventListener('click',()=>{S.disc=!S.disc;$('bDisc').setAttribute('aria-pressed',S.disc);$('bDisc').textContent='Disconnect '+(S.disc?'ON':'OFF (locked)');S.seq=[];addLog(S.disc?'Disconnect switched ON.':'Disconnect OFF and locked. Now prove it dead: live-dead-live.');});
+const JOBS={J1:'Prove motor bucket MCC-3 dead (live-dead-live)',J2:'Check the 24 VDC sensor supply',J3:'Read the 4–20 mA loop at TB5',J4:'Is fuse FU3 good?',J5:'Is spare wire W17 live?'};
+function newJob(){Object.assign(S,{fMA:true,fA:true,done:{},mist:0,seq:[],back:Math.random()<0.4,fuseBad:Math.random()<0.5,disp:'—',flash:0});S.job++;S.log=['Five jobs today. The meter came back from the last tech with the red lead in the 10 A jack.'];
+  S.jk='A';document.querySelectorAll('[data-jk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.jk==='A'));
+  S.disc=true;$('bDisc').setAttribute('aria-pressed','true');$('bDisc').textContent='Disconnect ON';}
+window.__dj=(b,fb)=>{newJob();S.back=b;S.fuseBad=fb;};
+$('bNew').addEventListener('click',newJob);
+const addLog=m=>{S.log.push(m);if(S.log.length>9)S.log.shift();};
+const mistake=m=>{S.mist++;addLog('✘ '+m);};
+// source model: returns {ac,dc,z} ac/dc volts (high-Z), z = 'hard'|'ghost'|'none'
+function src(p){if(p==='ref')return {ac:480,z:'hard'};
+  if(LOADS.includes(p)){if(S.disc){return {ac:p.endsWith('g')?277:480,z:'hard'};}
+    if(S.back){const v={l12:480,l1g:277,l2g:277,l13:277,l23:277,l3g:0}[p];return {ac:v,z:v?'hard':'none'};}return {ac:0,z:'none'};}
+  if(p==='dc')return {dc:24.1,z:'hard'};if(p==='loop')return {dc:23.6,z:'loop'};if(p==='spare')return {ac:41.3,z:'ghost'};return {z:'none'};}
+function measure(){const p=S.pt,s=src(p),fn=S.fn,jk=S.jk;let d='—';const live=(s.ac||0)>5||(s.dc||0)>5;
+  // red lead in a current jack across a hard voltage: short through the meter
+  if(jk!=='V'&&live&&s.z!=='ghost'&&s.z!=='loop'){
+    if(jk==='MA'){if(S.fMA){S.fMA=false;mistake(`Red lead in mA across ${PT[p]}: dead short through the 440 mA fuse. Fuse blown.`);}}
+    else{if(S.fA){S.fA=false;S.flash=(s.ac||0)>200?1.5:0.4;mistake((s.ac||0)>200?`Red lead in 10 A across 480 V: thousands of amps through the meter. The HRC fuse cleared, with a bang and a flash at the probe tips. With a cheap fuse this is an arc flash in your hand.`:`Red lead in 10 A across ${PT[p]}: short through the 11 A fuse. Fuse blown.`);}}
+    d='FUSE';S.disp=d;return;}
+  if(jk!=='V'&&(fn==='VAC'||fn==='VDC'||fn==='LOZ'||fn==='OHM')){d='LEAD';addLog(`Display "LEAD": red lead is in the ${jk==='MA'?'mA':'10 A'} jack with a ${fn} function.`);S.disp=d;return;}
+  if(jk==='V'&&(fn==='MA'||fn==='A')){d='LEAD';addLog('Display "LEAD": current function selected but the red lead is in VΩ.');S.disp=d;return;}
+  if(fn==='OHM'){if(live){mistake(`Ohms on a live circuit (${PT[p]}): reading is garbage and you're relying on the meter's protection.`);d='Ω ---';}
+    else if(p==='fuse'){d=S.fuseBad?'OL Ω':'0.1 Ω';S.done.J4=1;addLog(`FU3 reads ${d}: ${S.fuseBad?'open, fuse is blown':'good'}.`);}
+    else d=s.z==='none'&&LOADS.includes(p)?'OL Ω':'OL Ω';
+    if(!live&&p!=='fuse')addLog(`Ω on ${PT[p]}: ${d}`);S.disp=d;return;}
+  if(fn==='MA'||fn==='A'){const ok=jk==='MA'?S.fMA:S.fA;if(!ok){d='0.00';addLog(`Reads 0: the ${jk==='MA'?'mA':'10 A'} fuse is blown. Replace it with the correct HRC fuse.`);S.disp=d;return;}
+    if(p==='loop'){d=fn==='MA'?'12.42 mA':'0.01 A';if(fn==='MA'&&jk==='MA'){S.done.J3=1;addLog('In series at TB5: 12.42 mA (≈ 52 % of range). Put the link back afterwards.');}else addLog('0.01 A on the 10 A range: too coarse for a 4–20 mA loop. Use mA.');}
+    else{d='0.00';addLog(`Current function on ${PT[p]}: nothing flowing through the meter.`);}S.disp=d;return;}
+  // voltage functions, red lead in VΩ
+  let v=0,unit=fn==='VDC'?'V⎓':'V~';
+  if(fn==='VAC')v=s.ac||0;else if(fn==='VDC')v=s.dc||0;else{v=(s.ac||s.dc||0);if(s.z==='ghost')v=0.4;unit=s.dc?'V⎓':'V~';}
+  d=v.toFixed(v<10?2:1)+' '+unit;S.disp=d;
+  if(p==='loop'){addLog(`${d} across the open TB5 link. You've opened the loop: the PLC now sees 0 mA and alarms. Read loop current in series with mA.`);S.mist++;return;}
+  if(p==='dc'){if(fn==='VAC'){addLog(`${d} on a 24 V DC supply: the AC function can't see DC. Wrong function, not a dead supply.`);S.mist++;}else{S.done.J2=1;addLog(`24 VDC supply reads ${d}. Good.`);}return;}
+  if(p==='spare'){if(fn==='LOZ'){S.done.J5=1;addLog(`LoZ on W17: ${d}. The 41 V on high-Z was ghost voltage: the wire is not live.`);}else addLog(`W17 reads ${d}. Real, or ghost? Confirm with LoZ.`);return;}
+  if(p==='fuse'){addLog(`Voltage across a fuse in your hand: ${d}. Use ohms for this.`);return;}
+  // MCC bucket
+  if(!S.disc)S.seq.push([p,v]);
+  addLog(`${PT[p]}: ${d}`);}
+$('bMeas').addEventListener('click',measure);
+function ldl(){const s=S.seq;const fi=s.findIndex(x=>LOADS.includes(x[0]));const before=fi>0&&s.slice(0,fi).some(x=>x[0]==='ref'&&x[1]>400);
+  const lastL=s.map(x=>LOADS.includes(x[0])).lastIndexOf(true);const after=lastL>=0&&s.slice(lastL+1).some(x=>x[0]==='ref'&&x[1]>400);
+  const seen=LOADS.filter(l=>s.some(x=>x[0]===l));const live=s.some(x=>LOADS.includes(x[0])&&x[1]>30);return {before,after,seen,live};}
+$('bDead').addEventListener('click',()=>{if(S.disc){mistake('The disconnect is still ON.');return;}const L=ldl();
+  if(S.back){if(L.live){addLog('You saw voltage on the load side but declared it dead anyway.');}mistake('Declared dead, but L1 and L2 are backfed at 480 V from a control transformer on another circuit. Someone would have been working on a live bucket.');return;}
+  if(!L.before||!L.after||L.seen.length<6){mistake(`Declared dead without a full live-dead-live: ${!L.before?'no proving before, ':''}${L.seen.length<6?(6-L.seen.length)+' combinations untested, ':''}${!L.after?'no proving after':''}. It happened to be dead this time.`);S.done.J1=1;return;}
+  S.done.J1=1;addLog('✔ Verified dead: proved on a known source, all six combinations at 0, proved again. Safe to work, under your lock.');});
+$('chart').addEventListener('click',e=>{const t=e.target.closest('[data-rep]');if(t&&!S.disc&&S.back){const L=ldl();if(L.live){S.done.J1=1;addLog('✔ Reported: load side still live with the disconnect off (backfeed on L1–L2). Locked out the other source after finding it on the drawings. Good catch.');}else addLog('You haven\'t measured anything live on the load side yet.');}});
+newJob();
+// ---------- chart ----------
+function chart(){let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  g+=`<text x="8" y="14" font-weight="700">Today's jobs</text>`;Object.entries(JOBS).forEach(([k,v],i)=>{const d=S.done[k];g+=`<text x="8" y="${30+i*14}" fill="${d?'#2F9E5B':'currentColor'}">${d?'✔':'☐'} ${v}</text>`;});
+  // LDL checklist
+  const L=ldl();const x0=330;g+=`<text x="${x0}" y="14" font-weight="700">Live-dead-live: MCC-3</text>`;
+  g+=`<text x="${x0}" y="30" fill="${!S.disc?'#2F9E5B':'#8E99A4'}">${!S.disc?'✔':'☐'} Disconnect OFF, locked</text><text x="${x0}" y="44" fill="${L.before?'#2F9E5B':'#8E99A4'}">${L.before?'✔':'☐'} Proved on known live source</text>`;
+  LOADS.forEach((l,i)=>{const r=S.seq.filter(x=>x[0]===l).pop();const cx=x0+(i%3)*72,cy=60+Math.floor(i/3)*14;g+=`<text x="${cx}" y="${cy}" fill="${r?(r[1]>30?'#C8362A':'#2F9E5B'):'#8E99A4'}">${l.slice(1).toUpperCase().replace('G','-G').replace(/^(\d)(\d)$/,'L$1-L$2').replace(/^(\d)-G$/,'L$1-G')} ${r?r[1].toFixed(0)+'V':'?'}</text>`;});
+  g+=`<text x="${x0}" y="96" fill="${L.after?'#2F9E5B':'#8E99A4'}">${L.after?'✔':'☐'} Proved again after</text>`;
+  if(L.live&&!S.disc)g+=`<g data-rep="1" style="cursor:pointer"><rect x="${x0}" y="104" width="200" height="18" rx="4" fill="#C8362A"/><text x="${x0+100}" y="116" text-anchor="middle" fill="#fff" font-weight="700">Report: still live, don't work</text></g>`;
+  // display big
+  g+=`<rect x="8" y="112" width="150" height="40" rx="6" fill="#9FD3B0" stroke="#2a2f35"/><text x="150" y="140" text-anchor="end" font-size="20" font-weight="700" fill="#1E2A22">${S.disp}</text><text x="14" y="124" font-size="8" fill="#1E2A22">${S.fn==='MA'?'mA':S.fn==='A'?'A':S.fn==='OHM'?'Ω':S.fn==='LOZ'?'LoZ':S.fn==='VDC'?'V DC':'V AC'}</text>`;
+  g+=`<text x="170" y="126" font-size="8.5">Red lead: ${S.jk==='V'?'VΩ':S.jk==='MA'?'mA':'10 A'}</text><text x="170" y="140" font-size="8.5">Fuses: mA ${S.fMA?'OK':'BLOWN'} · 10 A ${S.fA?'OK':'BLOWN'}</text>`;
+  g+=`<text x="8" y="174" font-weight="700">Log</text>`;let yy=188;
+  const wrap=(s,n)=>{const out=[];let line='';s.split(' ').forEach(w=>{if((line+' '+w).length>n){out.push(line);line=w;}else line=line?line+' '+w:w;});if(line)out.push(line);return out;};
+  const lines=[];S.log.forEach(m=>wrap(m,100).forEach(l=>lines.push(l)));lines.slice(-12).forEach(l=>{g+=`<text x="8" y="${yy}" font-size="8.5">${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`;yy+=11;});
+  $('chart').innerHTML=g+'</g>';}
+// ---------- drawing ----------
+const PP={ref:[[11,0.1,10.6],[12.4,0.1,10.6]],l12:[[11,0.1,4],[12.4,0.1,4]],l23:[[12.4,0.1,4],[13.8,0.1,4]],l13:[[11,0.1,4],[13.8,0.1,4]],l1g:[[11,0.1,4],[15.4,0.1,1.4]],l2g:[[12.4,0.1,4],[15.4,0.1,1.4]],l3g:[[13.8,0.1,4],[15.4,0.1,1.4]],dc:[[18,0.1,9],[19.4,0.1,9]],loop:[[18,0.1,6.4],[19.4,0.1,6.4]],fuse:[[15,3,0.7],[17,3,0.7]],spare:[[18.7,0.1,3.4],[15.4,0.1,1.4]]};
+function draw(){let g='';S.t+=0.016;
+  g+=polyS([[-6,-3,0],[22,-3,0],[22,6,0],[-6,6,0]],`fill="currentColor" opacity=".05"`);
+  // panel
+  g+=boxS(9,17,-2,0,0,12,['#C8CDD2','#8E99A4','#DCE0E4']);
+  g+=part(10,boxS(10.4,14.4,0,0.6,6.6,8.8,['#6E7F90','#3A4048','#5B6670'])+boxS(15,16,0,1.2,7.2,8.2,[S.disc?'#C8362A':'#2F9E5B','#8E2020','#A82828'])+tYp(15.5,1.22,6.6,S.disc?'ON':'OFF',0.8,'#2A3036')+(!S.disc?boxS(15.2,15.8,1.2,1.6,6.4,7.2,['#E2C25A','#9C7C17','#C9A227']):''));
+  g+=part(11,[11,12.4,13.8].map((x,i)=>boxS(x-0.4,x+0.4,-0.2,0.1,10.2,11,['#C8D0D7','#8E99A4','#B9C1C9'])+boxS(x-0.4,x+0.4,-0.2,0.1,3.6,4.4,[(S.disc||(S.back&&i<2))?'#E87A62':'#C8D0D7','#8E99A4','#B9C1C9'])+tYp(x,0.12,11.3,'L'+(i+1),0.6,'#2A3036')).join('')+tYp(12.4,0.12,2.9,'LOAD',0.6,'#2A3036')+boxS(15,15.8,-0.2,0.1,1,1.8,['#5FBF85','#24804A','#2F9E5B'])+tYp(15.4,0.12,0.5,'GND',0.5,'#2A3036'));
+  // 24V + TB5 + spare
+  g+=part(12,boxS(17.4,20,-2,0,7.6,10,['#6E7F90','#3A4048','#5B6670'])+tYp(18.7,0.02,9.6,'24 VDC',0.6,'#C8D0D7')+boxS(17.6,18.4,-0.2,0.1,6,6.8,['#C8D0D7','#8E99A4','#B9C1C9'])+boxS(19,19.8,-0.2,0.1,6,6.8,['#C8D0D7','#8E99A4','#B9C1C9'])+tYp(18.7,0.12,5.4,'TB5',0.6,'#2A3036'));
+  g+=part(13,`<path d="${path3([[18.7,-1,0],[18.7,-0.2,3.4]])}" stroke="#E2C25A" stroke-width="1.4" fill="none"/>`+boxS(18.4,19,-0.2,0.1,3.1,3.7,['#E2C25A','#9C7C17','#C9A227'])+tYp(18.7,0.12,2.4,'W17',0.6,'#2A3036'));
+  g+=part(14,polyS(xCyl(15,17,3,0.7,0.35),`fill="#E8E8E8" ${ES}`)+polyS(xEnd(17,3,0.7,0.35),`fill="#B9C1C9" ${ES}`)+polyS(xCyl(15.4,16.6,3,0.7,0.36),`fill="${S.fuseBad?'#D0C8C0':'#F4F4F2'}" opacity=".6"`));
+  // meter body
+  const fnA={VAC:-60,VDC:-30,LOZ:0,OHM:30,MA:60,A:90}[S.fn]*Math.PI/180;
+  g+=boxS(-4,4,-1,1,0,12.4,['#C9A227','#9C7C17','#E2C25A']);
+  // translucent side showing fuses
+  g+=part(7,boxS(4.02,4.4,-0.6,-0.1,1.6,3.8,[S.fMA?'#E8E8E8':'#E0533A','#A3ADB7',S.fMA?'#E8E8E8':'#E0533A'])+boxS(4.02,4.4,0.1,0.7,1.6,4.4,[S.fA?'#E8E8E8':'#E0533A','#A3ADB7',S.fA?'#E8E8E8':'#E0533A']));
+  g+=part(1,polyS([[-3.2,1.02,8.4],[3.2,1.02,8.4],[3.2,1.02,11],[-3.2,1.02,11]],`fill="#9FD3B0" stroke="#2a2f35" stroke-width=".5"`)+tYp(2.8,1.03,9.1,S.disp,1.5,'#1E2A22','end'));
+  g+=part(9,tYp(0,1.03,11.6,'CAT III 1000V  CAT IV 600V',0.55,'#2A3036'));
+  g+=part(2,polyS(circ(0,5.6,2.2,24).map(p=>[p[0],1.02,p[2]]),`fill="#3A4048"`)+polyS(circ(0,5.6,1.4,20).map(p=>[p[0],1.03,p[2]]),`fill="#5B6670"`)+`<path d="${path3([[0,1.04,5.6],[1.3*Math.sin(fnA),1.04,5.6+1.3*Math.cos(fnA)]])}" stroke="#F4F4F2" stroke-width="1.4"/>`+['V~','V⎓','LoZ','Ω','mA','A'].map((t,i)=>{const a=(-60+i*30)*Math.PI/180;return tYp(2.75*Math.sin(a),1.03,5.5+2.75*Math.cos(a),t,0.55,'#2A3036');}).join(''));
+  const J={A:[-2.8,1.3],MA:[-1,1.3],COM:[0.8,1.3],V:[2.6,1.3]};
+  g+=part(6,polyS(circ(-2.8,1.3,0.45,12).map(p=>[p[0],1.02,p[2]]),`fill="#2A3036" stroke="#C8362A" stroke-width=".5"`)+tYp(-2.8,1.03,2.1,'10A',0.5,'#2A3036'));
+  g+=part(5,polyS(circ(-1,1.3,0.45,12).map(p=>[p[0],1.02,p[2]]),`fill="#2A3036" stroke="#C8362A" stroke-width=".5"`)+tYp(-1,1.03,2.1,'mA',0.5,'#2A3036'));
+  g+=part(3,polyS(circ(0.8,1.3,0.45,12).map(p=>[p[0],1.02,p[2]]),`fill="#2A3036"`)+tYp(0.8,1.03,2.1,'COM',0.5,'#2A3036'));
+  g+=part(4,polyS(circ(2.6,1.3,0.45,12).map(p=>[p[0],1.02,p[2]]),`fill="#2A3036" stroke="#C8362A" stroke-width=".5"`)+tYp(2.6,1.03,2.1,'VΩ',0.5,'#2A3036'));
+  // leads
+  const pp=PP[S.pt],rj=J[S.jk];
+  const lead=(from,to,col)=>`<path d="${path3([[from[0],1.1,from[1]],[from[0],3.5,0.2],[(from[0]+to[0])/2,4.5,0.2],[to[0],to[1]+1.6,to[2]+0.4],[to[0],to[1]+0.3,to[2]]])}" fill="none" stroke="${col}" stroke-width="1.3" stroke-linejoin="round"/>`;
+  g+=part(8,lead(rj,pp[0],'#C8362A')+lead(J.COM,pp[1],'#2A3036')+polyS(circ(0,0,0.18,8).map(p=>[pp[0][0]+p[0],pp[0][1]+0.3,pp[0][2]+p[2]]),`fill="#C8362A"`)+polyS(circ(0,0,0.18,8).map(p=>[pp[1][0]+p[0],pp[1][1]+0.3,pp[1][2]+p[2]]),`fill="#2A3036"`));
+  if(S.flash>0){S.flash-=0.016;g+=polyS(circ(0,0,1.4*S.flash,14).map(p=>[pp[0][0]+p[0],pp[0][1]+0.6,pp[0][2]+p[2]]),`fill="#FFF3B0" opacity="${Math.min(1,S.flash)}"`)+tYp(pp[0][0],pp[0][1]+0.7,pp[0][2]+1.8,'FLASH!',1.4,'#C8362A');}
+  $('dyn').innerHTML=g;}
+// ---------- ui ----------
+function ui(){$('roD').textContent=S.disp;$('roF').textContent=(S.fMA&&S.fA)?'OK':((S.fMA?'':'mA ')+(S.fA?'':'10A ')+'blown');const n=Object.keys(S.done).length;$('roJ').textContent=n+' of 5';$('roM').textContent=S.mist;
+  const m=[];let cls=S.mist?'warn':'ok';
+  if(n===5)m.push(S.mist?`All five jobs done, with ${S.mist} mistake${S.mist>1?'s':''}. Press New shift to try for a clean run.`:'All five jobs done with no mistakes. Clean work.');
+  else m.push(S.jk!=='V'&&!['MA','A'].includes(S.fn)?'Check the red lead: it is in a current jack.':'Pick a job, set the function and jack, choose where the probes go, then Measure.');
+  setStatus(m,cls);}
+startLoop(()=>{},draw,chart,ui,1);
+select(4,false);
+})();
+
+</script>
+</body>
+</html>

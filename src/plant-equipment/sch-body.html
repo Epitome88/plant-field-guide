@@ -1,0 +1,190 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Electrical fundamentals · Page 43</div>
+    <h1>Reading Control Schematics and Wiring Diagrams</h1>
+    <p class="lede">A 120 V motor control circuit drawn two ways: the panel as built, and the ladder schematic that explains it. Learn line numbers, wire numbers, device tags and cross-references, then use them to troubleshoot. Tap any wire number on the schematic to put the meter on it. Each new job hides one of six faults; follow the voltage to find it.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#ladder">How a ladder reads</a><a href="#symbols">Symbols</a><a href="#numbers">Numbers and tags</a><a href="#wiring">Schematic vs wiring diagram</a><a href="#follow">Following the voltage</a><a href="#trouble">Fault table</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Control panel drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-61 -66 134 106" role="img" aria-label="Isometric view of a motor control panel: backplate with control power transformer and fuse, control relay CR1, motor contactor M with overload relay, terminal strip with numbered wires, an operator station with stop and start buttons and run and stopped lights, a guard limit switch, the motor, and a multimeter with its probes on the selected wire."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New job</button>
+          <button class="btn" type="button" id="bStart" aria-pressed="false">Hold START</button>
+          <button class="btn" type="button" id="bStop" aria-pressed="false">Hold STOP</button>
+          <button class="btn" type="button" id="bGuard" aria-pressed="true">Guard closed</button>
+        </div>
+        <div class="cfg">
+          <span class="note">Meter (black lead on X2):</span>
+          <div class="seg" role="group" aria-label="Meter point" id="mp"></div>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="bOhm">Power off: ohm the M coil</button>
+          <button class="btn" type="button" id="bOL">Look at the overload</button>
+        </div>
+        <div class="cfg">
+          <label for="dg">Diagnosis</label>
+          <select id="dg">
+            <option value="">— choose —</option>
+            <option value="F1">Control fuse FU1 blown</option>
+            <option value="F2">STOP contact block loose (open)</option>
+            <option value="F3">Guard switch LS1 out of adjustment</option>
+            <option value="F4">M coil burned open</option>
+            <option value="F5">Overload tripped</option>
+            <option value="F6">M seal-in auxiliary contact not closing</option>
+            <option value="X">Replace the START button</option>
+          </select>
+          <button class="btn" type="button" id="bFix">Make the repair</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Meter</span><b id="roV">—</b></div>
+          <div class="ro"><span>Motor</span><b id="roM">—</b></div>
+          <div class="ro"><span>Readings taken</span><b id="roR">—</b></div>
+          <div class="ro"><span>Job</span><b id="roJ">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 340" width="100%" role="img" aria-label="Ladder schematic of the control circuit with line numbers, wire numbers you can tap to measure, device tags and cross-reference numbers, plus your measurement log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="ladder">
+      <h2>How a ladder reads</h2>
+      <ul class="tight">
+        <li>The left rail is hot (X1, from the control transformer through a fuse). The right rail is the common (X2, usually grounded).</li>
+        <li>Each rung is one path from hot to common: contacts (conditions) on the left, one load (coil, light, solenoid) on the right.</li>
+        <li>Devices are drawn in their <b>shelf state</b>: not pressed, not energised, no process condition.</li>
+        <li>Rungs are read top to bottom and left to right, just like the PLC rungs on page 36.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="symbols">
+      <h2>Symbols (NEMA / ANSI)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symbol</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td>—| |—</td><td>Normally open (NO) contact</td></tr>
+          <tr><td>—|/|—</td><td>Normally closed (NC) contact</td></tr>
+          <tr><td>Pushbutton with bar above / below</td><td>NO / NC pushbutton</td></tr>
+          <tr><td>Circle with tag (M, CR1)</td><td>Coil of a contactor or relay</td></tr>
+          <tr><td>Circle with R / G</td><td>Pilot light, red or green lens</td></tr>
+          <tr><td>Hooked or zig-zag contact</td><td>Overload contact (opens on trip)</td></tr>
+          <tr><td>Contact on a lever</td><td>Limit switch (shown with a held-closed mark if held by the guard)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">IEC drawings use different symbols (a contact is a slanted line, coils are rectangles), but they read the same way.</p>
+    </section>
+
+    <section class="card stack" id="numbers">
+      <h2>Numbers and tags</h2>
+      <ul class="tight">
+        <li><b>Line numbers</b> down the left edge (1, 2, 3…) give every rung an address.</li>
+        <li><b>Wire numbers</b> label each electrical node. Every wire with the same number is the same point, and should read the same voltage.</li>
+        <li><b>Device tags:</b> M (motor contactor), CR (control relay), OL (overload), PB (pushbutton), LS (limit switch), FU (fuse), LT (light).</li>
+        <li><b>Cross-reference</b> numbers to the right of a coil list the lines where its contacts are. An underlined number means a normally closed contact.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="wiring">
+      <h2>Schematic vs wiring diagram</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Schematic (ladder)</th><th>Wiring diagram</th></tr></thead>
+        <tbody>
+          <tr><td>Shows</td><td>How it works</td><td>Where the wires physically go</td></tr>
+          <tr><td>Layout</td><td>By function, rung by rung</td><td>By location: panel, terminal strip, field</td></tr>
+          <tr><td>Use it to</td><td>Understand and troubleshoot logic</td><td>Find the terminal to put your probe on</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Most real jobs use both: the schematic tells you which wire number to check, the wiring diagram or terminal strip tells you where it lands.</p>
+    </section>
+
+    <section class="card stack" id="follow">
+      <h2>Following the voltage</h2>
+      <ol class="steps">
+        <li><p>Black lead on the common (X2). Prove the meter on X1 first.</p></li>
+        <li><p>Work along the dead rung: each wire number should read 120 V until you pass the open device.</p></li>
+        <li><p>Where it changes from 120 V to 0 V, the open is between those two wire numbers.</p></li>
+        <li><p>Halve the rung to save time: check the middle wire first.</p></li>
+        <li><p><b>Watch for the trap:</b> a high-impedance meter reads 120 V <i>through</i> an intact coil or lamp when the common side is open. An open overload looks exactly like that.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards and practice</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>NFPA 79</td><td>Electrical standard for industrial machinery: wire colours, numbering, control voltage</td></tr>
+          <tr><td>IEEE 315 / ANSI Y32.2</td><td>Graphic symbols</td></tr>
+          <tr><td>IEC 60617 / 81346</td><td>IEC symbols and reference designations</td></tr>
+          <tr><td>NFPA 70E</td><td>Measuring in energised panels (page 48)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>The six faults in this exercise</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Fault</th><th>What you see</th><th>Voltage clue (to X2)</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">FU1 blown</td><td>Both lights out</td><td>X1 120 V, wire 1 0 V</td></tr>
+          <tr><td class="sym">STOP contact open</td><td>Red light on, won't start</td><td>Wire 1 120 V, wire 2 0 V</td></tr>
+          <tr><td class="sym">LS1 out of adjustment</td><td>Red light on, CR1 off</td><td>Wire 1 120 V, wire 7 0 V; wire 8 0 V</td></tr>
+          <tr><td class="sym">M coil open</td><td>Won't start</td><td>Wire 3 120 V with START held, wire 4 0 V; coil reads open</td></tr>
+          <tr><td class="sym">Overload tripped</td><td>Won't start, trip flag out</td><td>Wire 4 reads 120 V with START held (through the coil)</td></tr>
+          <tr><td class="sym">Seal-in contact not closing</td><td>Runs only while START is held</td><td>Wire 3 drops to 0 V when START is released</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Measuring live control voltage is energised work. Use a CAT III-rated meter with proper leads, wear the PPE your site requires, and keep fingers behind the probe guards. Lock out before changing a fuse, adjusting a limit switch or replacing a coil, and find out why an overload tripped before resetting it.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#C8362A"></i>Control hot (120 V)</li>
+        <li><i style="background:#E8E8E8"></i>Control common (X2)</li>
+        <li><i style="background:#2A3036"></i>Power (motor leads)</li>
+        <li><i style="background:#E2C25A"></i>Your measured point</li>
+      </ul>
+      <div class="pid">
+        <svg width="240" height="64" viewBox="0 0 240 64" aria-label="Start-stop rung symbol">
+          <g stroke="currentColor" stroke-width="1.6" fill="none"><line x1="6" y1="6" x2="6" y2="58"/><line x1="234" y1="6" x2="234" y2="58"/><line x1="6" y1="30" x2="40" y2="30"/><line x1="40" y1="34" x2="64" y2="34"/><line x1="52" y1="34" x2="52" y2="24"/><line x1="64" y1="30" x2="96" y2="30"/><line x1="96" y1="22" x2="120" y2="22"/><line x1="108" y1="22" x2="108" y2="14"/><line x1="120" y1="30" x2="160" y2="30"/><circle cx="172" cy="30" r="11"/><line x1="183" y1="30" x2="234" y2="30"/></g>
+          <g font-size="9" text-anchor="middle" fill="currentColor"><text x="52" y="50">STOP</text><text x="108" y="50">START</text><text x="172" y="33">M</text></g>
+        </svg>
+        <p>The NC stop button (bar under the contacts, held closed) in series with the NO start button and the motor contactor coil M.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A simplified training circuit. Real panels add E-stops, safety relays and more interlocks; always use the drawings for the machine in front of you.</p>
+</div>

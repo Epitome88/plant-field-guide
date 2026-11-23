@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dissolved Oxygen Measurement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Analytical · Page 34</div>
+    <h1>Dissolved Oxygen Measurement</h1>
+    <p class="lede">Two dissolved oxygen (DO) sensors hang in an aeration basin, both cut in half: a membrane-covered amperometric (Clark) sensor on the left and an optical (luminescent) sensor on the right. Run the basin: change the air flow, the oxygen demand, the temperature, the elevation and the salinity. Then air-calibrate and see what fouling, low flow, worn caps and wrong transmitter settings do to the reading.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#sat">Saturation</a><a href="#select">Clark vs optical</a><a href="#cal">Calibration</a><a href="#ctrl">DO control</a><a href="#install">Installation</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Dissolved oxygen sensors drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-80 -80 196 152" role="img" aria-label="Isometric cutaway of an aeration basin with an amperometric and an optical dissolved oxygen sensor, transmitter and diffusers, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="air">Air flow to the diffusers</label>
+        <div class="ctl-row"><input id="air" type="range" min="0" max="100" step="1" value="50"><b class="result" id="airV">—</b></div>
+        <label for="our">Oxygen uptake rate (biological load)</label>
+        <div class="ctl-row"><input id="our" type="range" min="0" max="60" step="1" value="30"><b class="result" id="ourV">—</b></div>
+        <label for="tc">Water temperature</label>
+        <div class="ctl-row"><input id="tc" type="range" min="5" max="35" step="1" value="20"><b class="result" id="tcV">—</b></div>
+        <label for="elev">Site elevation</label>
+        <div class="ctl-row"><input id="elev" type="range" min="0" max="2500" step="50" value="0"><b class="result" id="elevV">—</b></div>
+        <label for="sal">Salinity of the water</label>
+        <div class="ctl-row"><input id="sal" type="range" min="0" max="35" step="1" value="0"><b class="result" id="salV">—</b></div>
+        <div class="cfg">
+          <label for="sens">Transmitter reads <select id="sens">
+            <option value="o" selected>Optical sensor (right)</option>
+            <option value="c">Clark sensor (left)</option>
+          </select></label>
+          <label for="pent">Pressure entered <select id="pent">
+            <option value="act" selected>Actual (from elevation)</option>
+            <option value="sea">Sea level, 760 mmHg</option>
+          </select></label>
+          <label for="sent">Salinity entered <select id="sent">
+            <option value="act" selected>Actual</option>
+            <option value="zero">0 ‰ (fresh water)</option>
+          </select></label>
+        </div>
+        <div class="cfg">
+          <label for="foul"><input id="foul" type="checkbox"> Fouled membrane / cap</label>
+          <label for="noflow"><input id="noflow" type="checkbox"> No water movement past the sensor</label>
+          <label for="elec"><input id="elec" type="checkbox"> Clark electrolyte exhausted</label>
+          <label for="age"><input id="age" type="checkbox"> Optical cap past its life</label>
+          <label for="fast"><input id="fast" type="checkbox" checked> Run 10× speed</label>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="cal">Air calibration (100 % saturation)</button>
+          <button class="btn" type="button" id="zero">Zero check (sulfite solution)</button>
+          <button class="btn" type="button" id="rst">Reset basin</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Sensor raw signal</span><b id="roR">—</b></div>
+          <div class="ro"><span>Saturation (read · true)</span><b id="roS">—</b></div>
+          <div class="ro"><span>DO reading · true</span><b id="roM">—</b></div>
+          <div class="ro"><span>Saturation limit C<sub>s</sub></span><b id="roC">—</b></div>
+        </div>
+        <svg id="trend" viewBox="0 0 560 200" width="100%" role="img" aria-label="Trend of true dissolved oxygen, the transmitter reading and the air flow over the last 10 minutes"></svg>
+        <svg id="satChart" viewBox="0 0 560 190" width="100%" role="img" aria-label="Oxygen saturation concentration against temperature for the current elevation and salinity, with the operating point"></svg>
+        <div class="status ok" id="calres" role="status">No calibration run yet: both sensors use their factory calibration.</div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1 of 12</div>
+          <h2 id="dName">Membrane</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Sensors see partial pressure.</b> Both sensors respond to the oxygen partial pressure (pO₂) in the water, not directly to mg/L. The transmitter converts with the saturation curve.</p></li>
+        <li><p><b>Clark (amperometric).</b> Oxygen diffuses through the membrane <button class="ref" data-p="1" type="button">1</button> and is reduced at the gold cathode <button class="ref" data-p="2" type="button">2</button> (O₂ + 2H₂O + 4e⁻ → 4OH⁻). The silver anode <button class="ref" data-p="3" type="button">3</button> in the electrolyte <button class="ref" data-p="4" type="button">4</button> completes the cell. The current (nA) is proportional to pO₂.</p></li>
+        <li><p><b>Optical (luminescent).</b> A blue LED <button class="ref" data-p="7" type="button">7</button> excites a dye in the sensing cap <button class="ref" data-p="6" type="button">6</button>. The dye glows red; oxygen quenches it, shortening the glow. The photodiode <button class="ref" data-p="8" type="button">8</button> measures the phase delay of the red light, which falls as pO₂ rises.</p></li>
+        <li><p><b>Compensate.</b> The temperature sensor <button class="ref" data-p="5" type="button">5</button> corrects the membrane or dye response (about 2–4 %/°C) and the saturation curve.</p></li>
+        <li><p><b>Convert.</b> mg/L = (% saturation / 100) × C<sub>s</sub>(temperature, pressure, salinity). The transmitter <button class="ref" data-p="12" type="button">12</button> outputs mg/L or % saturation on 4–20 mA, often to an aeration control loop.</p></li>
+      </ol>
+      <p class="note">Amperometric sensors consume oxygen, so they need water moving past the membrane. Optical sensors don't consume oxygen and don't need flow.</p>
+    </section>
+
+    <section class="card stack" id="sat">
+      <h2>Saturation: how much oxygen water can hold</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Temperature</th><th>Fresh water, sea level</th><th>Seawater (35 ‰)</th><th>Fresh water, 1 500 m</th></tr></thead>
+        <tbody>
+          <tr><td>0 °C</td><td class="m">14.62 mg/L</td><td class="m">11.45</td><td class="m">12.19</td></tr>
+          <tr><td>10 °C</td><td class="m">11.29</td><td class="m">9.02</td><td class="m">9.40</td></tr>
+          <tr><td>20 °C</td><td class="m">9.09</td><td class="m">7.40</td><td class="m">7.55</td></tr>
+          <tr><td>25 °C</td><td class="m">8.26</td><td class="m">6.77</td><td class="m">6.85</td></tr>
+          <tr><td>30 °C</td><td class="m">7.56</td><td class="m">6.24</td><td class="m">6.25</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li>Henry's law: dissolved O₂ is proportional to pO₂. Air is 20.95 % O₂, so pO₂ falls with altitude and barometric pressure.</li>
+        <li>Warmer water and saltier water hold less oxygen.</li>
+        <li>Values from the Benson–Krause equations used in Standard Methods 4500-O (the page calculates them live).</li>
+        <li>Supersaturation (over 100 %) happens with algae in sunlight, pure-oxygen systems or rapid warming.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="select">
+      <h2>Clark vs optical</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Amperometric (Clark)</th><th>Optical (luminescent)</th></tr></thead>
+        <tbody>
+          <tr><td>Signal</td><td>Current, nA</td><td>Phase shift or lifetime of luminescence</td></tr>
+          <tr><td>Flow needed</td><td>Yes, about 0.3 m/s past the membrane</td><td>No</td></tr>
+          <tr><td>Warm-up</td><td>Polarographic: polarise 15 min–hours; galvanic: none</td><td>Seconds</td></tr>
+          <tr><td>Maintenance</td><td>Membrane and electrolyte every 1–6 months</td><td>Sensing cap every 1–2 years</td></tr>
+          <tr><td>Drift</td><td>Moderate; recalibrate monthly</td><td>Low</td></tr>
+          <tr><td>Interferences</td><td>H₂S poisons the electrodes; Cl₂ reads as O₂</td><td>Some solvents, strong light on old caps</td></tr>
+          <tr><td>Typical use</td><td>Boiler feedwater (ppb trace sensors), legacy plants</td><td>Wastewater aeration, rivers, aquaculture</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Calibration</h2>
+      <ul class="tight">
+        <li><b>Air calibration:</b> hold the clean sensor in water-saturated air (just above water, or in a calibration sleeve with a wet sponge), out of direct sun and wind, at a stable temperature. The transmitter sets 100 % saturation for the barometric pressure entered.</li>
+        <li><b>Enter the barometric pressure first.</b> Use the actual station pressure (not sea-level corrected weather pressure). If the pressure is wrong, every reading after the calibration has the same percentage error.</li>
+        <li><b>Zero:</b> a fresh sodium sulfite solution removes all oxygen. Mostly needed for low-DO and trace measurements; many optical sensors don't need a zero.</li>
+        <li><b>Verification:</b> compare with a calibrated portable meter at the same spot and depth, or a Winkler titration in the lab.</li>
+        <li>Calibrate after membrane or cap replacement, and after cleaning if the reading changed.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ctrl">
+      <h2>DO control in aeration</h2>
+      <ul class="tight">
+        <li>Aeration blowers are often half or more of a treatment plant's electricity. Holding DO at about 1.5–2 mg/L instead of 4 mg/L saves a lot of energy.</li>
+        <li>Oxygen transfer is driven by the deficit (C<sub>s</sub> − C): near saturation, extra air adds very little oxygen.</li>
+        <li>Typical scheme: a DO controller sets an air flow setpoint for each zone (cascade to flow control on the air valve), and the blower follows the header pressure.</li>
+        <li>The loop is slow (minutes) and the load (oxygen uptake) changes through the day. Try raising the load here and watch the DO fall at fixed air flow.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Place the sensor where the basin is well mixed, about 0.5–1 m deep, away from diffuser bubble plumes hitting the tip and away from dead corners.</li>
+        <li>Angle the tip about 45° from vertical so bubbles don't sit on the membrane or cap.</li>
+        <li>Mount on a pole or chain from the handrail so the sensor can be lifted out for cleaning without entering the basin.</li>
+        <li>Clark sensors need water flow across the membrane; in still water use a sensor with a stirrer or choose optical.</li>
+        <li>Keep cables strain-relieved and the transmitter out of direct sun and spray.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Clean weekly to monthly in wastewater: rinse, soft brush or sponge. Automatic air-blast or water-jet cleaning cuts this down.</li>
+        <li><b>Clark:</b> replace membrane and electrolyte together; no wrinkles or bubbles under the membrane; clean the anode if it's dark. Polarise before calibrating.</li>
+        <li><b>Optical:</b> replace the sensing cap at the end of its rated life (the transmitter often counts it down); enter the new cap's calibration code if required. Don't scratch or wipe the dye with solvent.</li>
+        <li>Store Clark sensors with the cap moist; store optical caps out of the light.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Slow response, reading low</td><td>Fouled membrane or cap (biofilm, grease)</td><td>Clean, then compare with a portable meter</td></tr>
+          <tr><td class="sym">Clark reads low in still water</td><td>Sensor consumes oxygen faster than it is replaced</td><td>Water movement; stirrer; switch to optical</td></tr>
+          <tr><td class="sym">Clark reading drifts down over weeks</td><td>Electrolyte exhausted, anode coated</td><td>Replace electrolyte and membrane; recalibrate</td></tr>
+          <tr><td class="sym">Readings high by a constant %</td><td>Wrong barometric pressure at air calibration; sensor not equilibrated</td><td>Enter station pressure; recalibrate</td></tr>
+          <tr><td class="sym">mg/L wrong but % saturation right</td><td>Wrong salinity or temperature in conversion</td><td>Salinity setting; temperature against a reference</td></tr>
+          <tr><td class="sym">Optical reading drifts up slowly</td><td>Sensing cap at end of life (photobleaching)</td><td>Cap age diagnostic; replace cap</td></tr>
+          <tr><td class="sym">Noisy, spiking</td><td>Bubbles on the sensor; torn membrane; cable damage</td><td>Mounting angle; membrane; cable</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Aeration basins are a drowning hazard: the bubbles reduce buoyancy and you can't swim in aerated water. Work from the handrail, use fall protection where required, and never enter a basin. Wastewater is a biological hazard: gloves and eye protection, and wash hands.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Housings, pole, rail</li>
+        <li><i style="background:#F4F1E1"></i>Membrane</li>
+        <li><i style="background:#D4AF37"></i>Gold cathode</li>
+        <li><i style="background:#D9DDE1"></i>Silver anode</li>
+        <li><i style="background:#E9B949"></i>Electrolyte</li>
+        <li><i style="background:#D0457A"></i>Luminescent dye</li>
+        <li><i style="background:#F07C1B"></i>Temperature element</li>
+        <li><i style="background:#3E86C9"></i>Process water</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#BCC3CA"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="250" height="100" viewBox="0 0 250 100" aria-label="DO analyzer AIT 160 controlling air flow FIC 161">
+          <rect x="10" y="60" width="100" height="34" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="60" cy="28" r="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="60" y="26" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">AIT</text>
+          <text x="60" y="37" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">160</text>
+          <line x1="60" y1="44" x2="60" y2="70" stroke="currentColor"/>
+          <text x="80" y="12" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">DO</text>
+          <rect x="146" y="12" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="162" cy="28" r="15" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="146" y1="28" x2="178" y2="28" stroke="currentColor"/>
+          <text x="162" y="24" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" font-weight="600" fill="currentColor">AIC</text><text x="162" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="currentColor">160</text>
+          <line x1="76" y1="28" x2="146" y2="28" stroke="currentColor" stroke-dasharray="5 2"/>
+          <line x1="178" y1="28" x2="230" y2="28" stroke="currentColor" stroke-dasharray="5 2"/><text x="200" y="20" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">SP → FIC-161</text>
+        </svg>
+        <p>AIT (analyzer transmitter) with "DO" beside it, feeding a DCS controller AIC whose output becomes the air-flow setpoint of FIC-161 (cascade).</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Saturation values use the Benson–Krause equations with salinity and pressure corrections (Standard Methods 4500-O). The basin is a single well-mixed tank: dC/dt = k<sub>L</sub>a·(C<sub>s</sub> − C) − OUR. Sensor signal levels, response times and fault magnitudes are illustrative.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(...M([x,y,z]));return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="600" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+let XF=null;const M=p=>XF?XF(p):p;const SK=1.35,SB=8.6,sxf=cx=>p=>[cx+(p[0]-cx)*SK,p[1]*SK,p[2]*SK+SB];const inS=(cx,f)=>{XF=sxf(cx);const r=f();XF=null;return r;};
+const path3=pts=>pts.map((p,i)=>{const q=P(...M(p));return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const rY=(x0,x1,z0,z1,at)=>poly([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]].map(M),at);
+const cutY=(x0,x1,z0,z1)=>cut([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]].map(M));
+const vH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,28).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,28)).map(M));
+const tube=(pts,w,col)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${w+0.8}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const BX=50,WT=4,FZ=-50,TOP=4,BY=-30,CX=-24,OX=24,R=8,Z0=-36,Z1=14;
+const CONC='#C4BFB3',GOLD='#D4AF37',SILV='#D9DDE1',ELEC='#E9B949',MEM='#F4F1E1',DYE='#D0457A';
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+// basin interior
+s+=part(10,poly([[-BX,BY,FZ],[BX,BY,FZ],[BX,BY,TOP],[-BX,BY,TOP]],`fill="#B9B4A8" ${ES}`)+poly([[-BX,BY,FZ],[BX,BY,FZ],[BX,0,FZ],[-BX,0,FZ]],`fill="#A39E92" ${ES}`)+poly([[-BX,BY,FZ],[-BX,0,FZ],[-BX,0,TOP],[-BX,BY,TOP]],`fill="${CONC}" ${ES}`));
+// diffuser header and discs
+{const xp=xFull(-44,44,-15,FZ+3,1.6);s+=part(10,poly(xp.sil,`fill="${C.steelD}" ${ES}`)+[-36,-24,-12,0,12,24,36].map(x=>poly(arc(a=>[x+3*Math.cos(a),-15+3*Math.sin(a),FZ+4.8],0,360,16),`fill="#2A2F35" ${ES}`)).join(''));}
+s+=`<g id="bubbles"></g>`;
+// water surface + front face
+s+=part(10,poly([[-BX,BY,0],[BX,BY,0],[BX,0,0],[-BX,0,0]],`fill="#6FA7DA" opacity=".45"`)+rY(-BX,BX,FZ,0,`fill="#3E86C9" opacity=".28"`));
+// back wall top, rail posts, rail
+s+=part(10,box(-BX-WT,BX+WT,BY-WT,BY,TOP-0.01,TOP,[ '#D6D1C5','#A39E92','#B9B4A8']));
+s+=part(11,[-46,0,46].map(x=>tube([[x,-32,TOP],[x,-32,34]],1.4,C.steelL)).join('')+tube([[-50,-32,34],[50,-32,34]],1.4,C.steelL)+tube([[-50,-32,22],[50,-32,22]],1.2,C.steelL));
+// transmitter on rail
+s+=part(12,box(30,46,-36,-32,38,56,['#5DB57A','#2E7A47','#3E9B5C'])+poly([[32,-31.9,45],[44,-31.9,45],[44,-31.9,54],[32,-31.9,54]],`fill="#0E1A24"`)+`<g id="lcd"></g>`+tYp(38,-31.9,40.5,'AIT-160',1.9,'#F4F1E1'));
+// poles + arms
+const Z1S=Z1*SK+SB;for(const x of [CX,OX])s+=part(11,tube([[x,-32,36],[x,0,36],[x,0,Z1S]],2.6,C.steel));
+// cables
+s+=part(12,`<path d="${path3([[CX,-1,Z1S+1],[CX,-30,38],[30,-33,40]])}" fill="none" stroke="#2A2F35" stroke-width="1"/><path d="${path3([[OX,-1,Z1S+1],[OX,-30,38],[32,-33,41]])}" fill="none" stroke="#2A2F35" stroke-width="1"/>`);
+// ---- Clark sensor ----
+s+=inS(CX,()=>{let s='';
+s+=part(9,poly(vH(CX,R,-22,Z1),`fill="${C.steel}" ${ES}`)+poly(arc(a=>[CX+R*Math.cos(a),R*Math.sin(a),Z1],0,360,24).map(M),`fill="${C.steelL}" ${ES}`));
+s+=part(1,poly(vH(CX,R+0.5,Z0,-22),`fill="#3A4148" ${ES}`));
+s+=part(4,rY(CX-7,CX+7,Z0+0.7,-22,`fill="${ELEC}" opacity=".9"`));
+s+=part(9,rY(CX-7,CX+7,-22,0,`fill="${C.cut}"`)+rY(CX-7,CX+7,-22,0,`fill="url(#hatch)"`)+rY(CX-7,CX+7,0,Z1-1,`fill="#20262C"`)+rY(CX-6,CX+6,2,11,`fill="#3E9B5C" ${ES}`)+tYp(CX,0.1,6,'PCB',2,'#E8F5EC')+cutY(CX-R,CX-7,-22,Z1)+cutY(CX+7,CX+R,-22,Z1)+cutY(CX-R,CX+R,Z1-1,Z1));
+s+=part(2,rY(CX-2.2,CX+2.2,Z0+0.7,0,`fill="#BFE0F2" ${ES}`)+`<path d="${path3([[CX,0,Z0+1.5],[CX,0,2]])}" stroke="${GOLD}" stroke-width=".6" fill="none"/>`+rY(CX-1.4,CX+1.4,Z0+0.7,Z0+1.6,`fill="${GOLD}" ${ES}`));
+s+=`<g id="anode"></g>`;
+s+=part(1,rY(CX-R-0.5,CX-7,Z0-0.6,-22,`fill="#2A2F35" ${ES}`)+rY(CX+7,CX+R+0.5,Z0-0.6,-22,`fill="#2A2F35" ${ES}`)+rY(CX-7,CX+7,Z0,Z0+0.7,`fill="${MEM}" stroke="#6b6a5e" stroke-width=".3"`));
+s+=part(5,rY(CX+4.4,CX+5.8,-19,-16.5,`fill="${C.sense}" ${ES}`)+`<path d="${path3([[CX+5.1,0,-16.5],[CX+5.1,0,2]])}" stroke="#F4F4F2" stroke-width=".4" fill="none"/>`);
+return s;});
+// ---- Optical sensor ----
+s+=inS(OX,()=>{let s='';
+s+=part(9,poly(vH(OX,R,-24,Z1),`fill="${C.steel}" ${ES}`)+poly(arc(a=>[OX+R*Math.cos(a),R*Math.sin(a),Z1],0,360,24).map(M),`fill="${C.steelL}" ${ES}`));
+s+=part(6,poly(vH(OX,R+0.5,Z0,-24),`fill="#3A4148" ${ES}`));
+s+=part(9,rY(OX-7,OX+7,-24,Z1-1,`fill="#20262C"`)+rY(OX-6,OX+6,2,11,`fill="#3E9B5C" ${ES}`)+tYp(OX,0.1,6,'PCB',2,'#E8F5EC')+cutY(OX-R,OX-7,-24,Z1)+cutY(OX+7,OX+R,-24,Z1)+cutY(OX-R,OX+R,Z1-1,Z1));
+s+=part(6,rY(OX-R-0.5,OX+R+0.5,Z0,-24,`fill="#2A2F35" ${ES}`)+rY(OX-6,OX+6,Z0+1.4,-25,`fill="#BFE0F2" ${ES}`)+rY(OX-6,OX+6,Z0+0.6,Z0+1.4,`fill="${DYE}" ${ES}`)+rY(OX-6,OX+6,Z0,Z0+0.6,`fill="#111"`)+`<g id="glow"></g>`);
+s+=part(7,rY(OX-5,OX-2,-24,-21.5,`fill="#3B6FE0" ${ES}`)+rY(OX-4.3,OX-2.7,-21.5,-14,`fill="#C9A227"`));
+s+=part(8,rY(OX-1.2,OX+2.2,-22.5,-20,`fill="#111" ${ES}`)+rY(OX-1.2,OX+2.2,-24,-22.5,`fill="#C8102E" opacity=".85"`)+rY(OX+3.4,OX+5.6,-24,-21.5,`fill="#E5484D" ${ES}`)+rY(OX-0.2,OX+1.2,-20,-14,`fill="#C9A227"`));
+s+=`<g id="rays"></g>`;
+s+=part(5,rY(OX+5.6,OX+6.8,-21,-18.5,`fill="${C.sense}" ${ES}`));
+return s;});
+s+=`<g id="foulG"></g>`;
+// tint over submerged parts
+s+=rY(-BX,BX,FZ,0,`fill="#3E86C9" opacity=".12" pointer-events="none"`);
+// walls cut
+s+=part(10,box(BX,BX+WT,BY-WT,0,FZ-WT,TOP,['#D6D1C5','#A39E92','#B9B4A8'])+cutY(-BX-WT,-BX,FZ-WT,TOP)+cutY(BX,BX+WT,FZ-WT,TOP)+cutY(-BX-WT,BX+WT,FZ-WT,FZ));
+const PARTS=[
+{sx:CX,n:1,name:'Membrane and cap (Clark)',c:'#F4F1E1',side:'L',a:[CX-6,0,Z0+0.3],does:'Thin gas-permeable film (PTFE, FEP or silicone) that lets O₂ through but keeps water and ions out; the cap holds it tight over the cathode.',fails:'Fouling (slow, low), wrinkles or air bubbles under it, tears (noisy, erratic).',tip:'Replace membrane and electrolyte together; don\'t touch the membrane with fingers.',spec:'12–50 µm thick; changed every 1–6 months.'},
+{sx:CX,n:2,name:'Gold cathode',c:'#D4AF37',side:'L',a:[CX+1.4,0,Z0+1.2],does:'Polarised at about −0.7 V (polarographic) or by the cell itself (galvanic); reduces every O₂ molecule that reaches it. The current is the signal.',fails:'Plated or tarnished surface lowers sensitivity.',tip:'Polarographic sensors need warm-up (polarisation) before calibration.',spec:'Gold or platinum, sealed in glass.'},
+{sx:CX,n:3,name:'Silver anode',c:'#D9DDE1',side:'L',a:[CX-3.6,0,-28],does:'Completes the cell; silver is oxidised to silver chloride as the sensor works.',fails:'Coated dark with AgCl or sulfide: sensitivity falls and drifts.',tip:'Some sensors allow anode cleaning; check the manual.',spec:'Silver wire coil or ring.'},
+{sx:CX,n:4,name:'Electrolyte',c:'#E9B949',side:'L',a:[CX-6.5,0,-25],does:'KCl-based fill that conducts between cathode and anode.',fails:'Used up or contaminated: signal falls steadily.',tip:'Use the manufacturer\'s electrolyte and no air bubbles.',spec:'KCl solution or gel.'},
+{sx:CX,n:5,name:'Temperature elements',c:'#F07C1B',side:'L',a:[CX+5.8,0,-18],does:'NTC or Pt1000 in each sensor: compensates membrane or dye response and the saturation curve.',fails:'Error of 1 °C gives about 2–3 % DO error.',tip:'Let the sensor reach water temperature before calibrating.',spec:'—'},
+{sx:OX,n:6,name:'Optical sensing cap',c:'#D0457A',side:'R',a:[OX+R+0.5,0,-30],does:'Replaceable cap with a luminescent dye layer behind a black optical isolation layer, on a clear window.',fails:'Dye bleaches with age and light (drifts up); fouling slows it; scratches.',tip:'Replace at the rated life (often 1–2 years) and enter the new cap code.',spec:'Range 0–20 mg/L; ±0.1 mg/L typical.'},
+{sx:OX,n:7,name:'Blue excitation LED',c:'#3B6FE0',side:'R',a:[OX-2,0,-23],does:'Pulses or modulates blue light onto the dye.',fails:'LED aging is cancelled by the reference measurement.',tip:'—',spec:'About 470 nm.'},
+{sx:OX,n:8,name:'Photodiode, red filter, reference LED',c:'#E5484D',side:'R',a:[OX+5.6,0,-23],does:'Photodiode behind a red filter sees only the dye\'s glow; it measures phase delay. The red LED gives a reference to cancel drift.',fails:'Ambient light leaks on a damaged cap.',tip:'Phase (lifetime) doesn\'t depend on how bright the glow is, so it is stable.',spec:'Phase shift typically 20–60°.'},
+{sx:OX,n:9,name:'Sensor housings and electronics',c:'#A3ADB7',side:'R',a:[OX+R,0,4],does:'Sealed bodies with the measuring electronics; many output a digital signal to the transmitter.',fails:'Water ingress at the cable gland.',tip:'Check O-rings when changing caps.',spec:'IP68; stainless or plastic.'},
+{n:10,name:'Aeration basin and diffusers',c:'#3E86C9',side:'R',a:[36,-15,FZ+5],does:'Fine-bubble diffusers on the floor transfer oxygen into the water; bacteria use it to treat the wastewater.',fails:'Fouled diffusers transfer less oxygen for the same air.',tip:'Bubble plume rate here follows the air flow slider.',spec:'—'},
+{n:11,name:'Mounting poles and handrail',c:'#A3ADB7',side:'L',a:[-46,-32,20],does:'Hold the sensors at depth and angle, and let them be lifted out from the walkway.',fails:'Sensors in bubble plumes or dead corners give unrepresentative readings.',tip:'Mount so the tip is about 45° and can be reached without entering the basin.',spec:'—'},
+{n:12,name:'Transmitter AIT-160',c:'#3E9B5C',side:'R',a:[46,-34,52],does:'Converts the sensor signal to % saturation and mg/L using temperature, barometric pressure and salinity; outputs 4–20 mA / fieldbus.',fails:'Wrong pressure entered at calibration, wrong salinity.',tip:'Use local station pressure from a barometer, not the weather report.',spec:'Two sensor channels typical.'}
+];
+const colX={L:-66,R:102};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...(p.sx!==undefined?sxf(p.sx)(p.a):p.a))})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+20,-72);prev=o.y;});
+  const over=list.length?list[list.length-1].y-62:0;if(over>0)list.forEach(o=>o.y-=over);
+  if(list.length&&list[0].y<-72){const n=list.length;list.forEach((o,i)=>o.y=-72+i*(134/(n-1)));}
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.4"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.4"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.2px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=1;
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// ---------- model ----------
+const pwv=t=>{const T=t+273.15;return Math.exp(11.8571-3840.70/T-216961/(T*T));};
+function Cs(t,S,Pa){const T=t+273.15;let l=-139.34411+1.575701e5/T-6.642308e7/T**2+1.243800e10/T**3-8.621949e11/T**4;l-=S*(1.7674e-2-10.754/T+2140.7/T**2);
+  const c=Math.exp(l),pw=pwv(t),th=0.000975-1.426e-5*t+6.436e-8*t*t;return c*Pa*(1-pw/Pa)*(1-th*Pa)/((1-pw)*(1-th));}
+const Patm=h=>Math.pow(1-2.25577e-5*h,5.25588);
+const pAir=(t,Pa)=>0.2095*(Pa-pwv(t));
+const GC=280,PH0=60,KSV=12;
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+function cfg(){const h=+$('elev').value,S=+$('sal').value;return {air:+$('air').value,our:+$('our').value,T:+$('tc').value,h,P:Patm(h),S,sens:$('sens').value,Pent:$('pent').value==='act'?Patm(h):1,Sent:$('sent').value==='act'?S:0,foul:$('foul').checked,noflow:$('noflow').checked,elec:$('elec').checked,age:$('age').checked,fast:$('fast').checked};}
+let St,CALc,CALo;
+function reset(){const c=cfg();St={t:0,C:Cs(c.T,c.S,c.P)*0.6,ic:null,ph:null,hist:[],elecT:0,nzc:0,nzo:0};}
+CALc={k:GC,i0:0};CALo={ph0:PH0,ksv:KSV};reset();
+// sensor physics (targets)
+function clarkI(pO2,c,inAir){const f=(c.foul?0.75:1)*((c.noflow&&!inAir)?0.6:1)*(c.elec?Math.max(0.35,1-0.05*St.elecT/60):1);return 0.8+GC*pO2*f;}
+function optPh(pO2,c){const ph0=c.age?57:PH0;const pe=pO2*(c.foul?0.8:1);return Math.atan(Math.tan(ph0*D)/(1+KSV*pe*(c.age?1.04:1)))/D;}
+const readC=(i,c)=>Math.max(0,(i-CALc.i0)/CALc.k);
+const readO=(ph,c)=>Math.max(0,(Math.tan(CALo.ph0*D)/Math.tan(ph*D)-1)/CALo.ksv);
+function toMg(pO2m,c){const sat=pO2m/pAir(c.T,c.Pent)*100;return {sat,mg:sat/100*Cs(c.T,c.Sent,c.Pent)};}
+function step(dt,c){
+  const cs=Cs(c.T,c.S,c.P),kla=c.air/100*0.25/60;
+  St.C=Math.max(0,St.C+(kla*(cs-St.C)-c.our/3600)*dt);
+  if(c.elec)St.elecT+=dt;else St.elecT=0;
+  const pO2=St.C/cs*pAir(c.T,c.P);
+  const ti=clarkI(pO2,c,false),tp=optPh(pO2,c);
+  if(St.ic===null){St.ic=ti;St.ph=tp;}
+  const tc=c.foul?90:20,to=c.foul?100:25;
+  St.ic+=(ti-St.ic)*Math.min(1,dt/tc);St.ph+=(tp-St.ph)*Math.min(1,dt/to);
+  St.nzc+=((c.noflow?1.2:0.25)*gauss()-St.nzc)*Math.min(1,dt/2);St.nzo+=((c.age?0.12:0.04)*gauss()-St.nzo)*Math.min(1,dt/2);
+  St.t+=dt;
+}
+function reading(c){const pO2m=c.sens==='c'?readC(St.ic+St.nzc,c):readO(St.ph+St.nzo,c);return toMg(pO2m,c);}
+let last=performance.now(),acc=0,histT=0,uiT=-1,ph=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ts){const c=cfg();const dtw=Math.max(0,Math.min(0.1,(ts-last)/1000));last=ts;acc+=dtw*(c.fast?10:1);
+  while(acc>0.1){step(0.1,c);acc-=0.1;if(St.t-histT>=2){histT=St.t;const r=reading(c);St.hist.push([St.t,St.C,r.mg,c.air]);while(St.hist.length&&St.hist[0][0]<St.t-600)St.hist.shift();}}
+  draw(c,dtw);if(St.t-uiT>2||uiT<0||performance.now()-lastU>400){uiT=St.t;lastU=performance.now();ui(c);}requestAnimationFrame(frame);}
+let lastU=0;
+function draw(c,dt){
+  if(!RM)ph=(ph+dt*(0.15+c.air/100*0.5))%1;
+  let b='';const n=Math.round(c.air/100*4);
+  [-36,-24,-12,0,12,24,36].forEach((x,i)=>{for(let k=0;k<n;k++){const u=(ph+k/Math.max(n,1)+i*0.13)%1;const z=FZ+6+u*(0-FZ-6),q=P(x+Math.sin(u*9+i)*1.5,-15,z);b+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${(0.6+u*0.5).toFixed(2)}" fill="#fff" opacity=".75"/>`;}});
+  $('bubbles').innerHTML=part(10,b);
+  const ex=c.elec?Math.min(1,St.elecT/1800):0;
+  const ac=ex>0.3?'#6B5B4E':SILV;let an='';XF=sxf(CX);for(let k=0;k<6;k++){const z=-32+k*1.4;an+=rY(CX-3.6,CX-2.4,z,z+0.9,`fill="${ac}" ${ES}`)+rY(CX+2.4,CX+3.6,z+0.7,z+1.6,`fill="${ac}" ${ES}`);}
+  XF=null;$('anode').innerHTML=part(3,an);
+  // optical rays: glow intensity falls with O2
+  const I=Math.tan((St.ph||30)*D)/Math.tan(PH0*D);const pulse=RM?1:0.6+0.4*Math.sin(ph*Math.PI*8);
+  XF=sxf(OX);let r='';for(const dx of [-1.5,1]){r+=`<path d="${path3([[OX-3.5,0,-24],[OX+dx,0,Z0+1.4]])}" stroke="#3B6FE0" stroke-width=".5" opacity="${(0.8*pulse).toFixed(2)}"/>`;r+=`<path d="${path3([[OX+dx-1,0,Z0+1.4],[OX+0.5,0,-24]])}" stroke="#E5484D" stroke-width=".6" opacity="${(0.25+0.75*I).toFixed(2)}"/>`;}
+  $('rays').innerHTML=part(7,r);
+  $('glow').innerHTML=rY(OX-6,OX+6,Z0+0.6,Z0+1.4,`fill="#FF6B9A" opacity="${(0.15+0.7*I).toFixed(2)}"`);XF=null;
+  $('foulG').innerHTML=c.foul?inS(CX,()=>rY(CX-R-0.5,CX+R+0.5,Z0-1.2,Z0,`fill="#6B4E2E" opacity=".85"`))+inS(OX,()=>rY(OX-R-0.5,OX+R+0.5,Z0-1.2,Z0,`fill="#6B4E2E" opacity=".85"`)):'';
+  const rd=reading(c);$('lcd').innerHTML=tYp(38,-31.85,49.5,rd.mg.toFixed(2),3.6,'#7CFC9A')+tYp(38,-31.85,46,'mg/L '+(c.sens==='c'?'CLARK':'OPT'),1.6,'#C8D0D7');
+}
+function trend(){
+  const x0=40,x1=520,y0=10,y1=160,X=t=>x0+(t-(St.t-600))/600*(x1-x0),Y=v=>y1-Math.min(15,v)/15*(y1-y0),YA=a=>y1-a/100*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let v=0;v<=15;v+=5)g+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="currentColor" opacity=".08"/><text x="${x0-4}" y="${Y(v)+3}" text-anchor="end">${v}</text>`;
+  for(let a=0;a<=100;a+=50)g+=`<text x="${x1+4}" y="${YA(a)+3}" opacity=".6">${a}%</text>`;
+  for(let k=0;k<=5;k++){const t=St.t-600+k*120;g+=`<text x="${X(t)}" y="${y1+12}" text-anchor="middle" opacity=".7">${k===5?'now':'−'+(10-k*2)+' min'}</text>`;}
+  const pth=(i,col,w,da,Yf)=>{let d='';St.hist.forEach((h,j)=>{d+=(j?'L':'M')+X(h[0]).toFixed(1)+','+(Yf||Y)(h[i]).toFixed(1);});return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" ${da||''}/>`;};
+  g+=pth(3,'#9AA4AE',1.2,'stroke-dasharray="3 3"',YA)+pth(1,'#3E86C9',2.2)+pth(2,'#B4235A',1.6);
+  g+=`<g transform="translate(${x0+6},${y1+26})"><line x1="0" y1="0" x2="14" y2="0" stroke="#3E86C9" stroke-width="2"/><text x="18" y="3">true DO (mg/L)</text><line x1="120" y1="0" x2="134" y2="0" stroke="#B4235A" stroke-width="2"/><text x="138" y="3">transmitter reading</text><line x1="270" y1="0" x2="284" y2="0" stroke="#9AA4AE" stroke-width="1.5" stroke-dasharray="3 3"/><text x="288" y="3">air flow (right scale)</text></g>`;
+  $('trend').innerHTML=g+'</g>';
+}
+function satChart(c){
+  const x0=40,x1=520,y0=10,y1=150,X=t=>x0+t/40*(x1-x0),Y=v=>y1-v/16*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let v=0;v<=16;v+=4)g+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="currentColor" opacity=".08"/><text x="${x0-4}" y="${Y(v)+3}" text-anchor="end">${v}</text>`;
+  for(let t=0;t<=40;t+=10)g+=`<text x="${X(t)}" y="${y1+12}" text-anchor="middle">${t} °C</text>`;
+  const ln=(f,col,w,da)=>{let d='';for(let t=0;t<=40;t+=1)d+=(t?'L':'M')+X(t).toFixed(1)+','+Y(f(t)).toFixed(1);return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" ${da||''}/>`;};
+  g+=ln(t=>Cs(t,0,1),'#9AA4AE',1.2,'stroke-dasharray="4 3"')+ln(t=>Cs(t,c.S,c.P),'#3E86C9',2.2);
+  const cs=Cs(c.T,c.S,c.P);
+  g+=`<line x1="${X(c.T)}" y1="${Y(cs)}" x2="${X(c.T)}" y2="${Y(St.C)}" stroke="#E0A100" stroke-width="1.4"/><circle cx="${X(c.T)}" cy="${Y(cs)}" r="4" fill="#3E86C9" stroke="#fff"/><circle cx="${X(c.T)}" cy="${Y(St.C)}" r="4" fill="#E0A100" stroke="#fff"/>`;
+  g+=`<text x="${X(c.T)+8}" y="${(Y(cs)+Y(St.C))/2+3}" fill="#E0A100">deficit ${(cs-St.C).toFixed(2)} mg/L</text>`;
+  g+=`<g transform="translate(${x0+200},${y0+8})"><line x1="0" y1="0" x2="14" y2="0" stroke="#3E86C9" stroke-width="2"/><text x="18" y="3">C<tspan font-size="7" dy="2">s</tspan><tspan dy="-2"> at ${c.h} m, ${c.S} ‰</tspan></text><line x1="0" y1="13" x2="14" y2="13" stroke="#9AA4AE" stroke-width="1.5" stroke-dasharray="4 3"/><text x="18" y="16">fresh water, sea level</text><circle cx="7" cy="26" r="4" fill="#E0A100"/><text x="18" y="29">basin DO now</text></g>`;
+  $('satChart').innerHTML=g+'</g>';
+}
+function ui(c){
+  $('airV').textContent=c.air+' %';$('ourV').textContent=c.our+' mg/L/h';$('tcV').textContent=c.T+' °C';$('elevV').textContent=c.h+' m ('+(c.P*760).toFixed(0)+' mmHg)';$('salV').textContent=c.S+' ‰';
+  const cs=Cs(c.T,c.S,c.P),satT=St.C/cs*100,r=reading(c),err=r.mg-St.C;
+  $('roR').textContent=c.sens==='c'?(St.ic+St.nzc).toFixed(1)+' nA':'phase '+(St.ph+St.nzo).toFixed(2)+'°';
+  $('roS').textContent=r.sat.toFixed(1)+' % · '+satT.toFixed(1)+' %';
+  $('roM').textContent=r.mg.toFixed(2)+' · '+St.C.toFixed(2)+' mg/L';
+  $('roC').textContent=cs.toFixed(2)+' mg/L';
+  trend();satChart(c);
+  const n=[];let cls='ok';
+  n.push(`Basin DO ${St.C.toFixed(2)} mg/L (${satT.toFixed(0)} % of ${cs.toFixed(2)}); reading ${r.mg.toFixed(2)} mg/L (${err>=0?'+':''}${err.toFixed(2)}).`);
+  const kla=c.air/100*0.25/60,eq=kla>0?cs-c.our/3600/kla:0;
+  if(c.air<5)n.push('Almost no air: the bacteria use up the oxygen and the basin goes anoxic.');
+  else if(Math.abs(eq-St.C)>0.3)n.push(`Heading for about ${Math.max(0,eq).toFixed(1)} mg/L at this air flow and load.`);
+  if(Math.abs(err)>0.2){cls='warn';
+    if(c.foul)n.push(`Fouled ${c.sens==='c'?'membrane':'cap'}: the biofilm consumes oxygen and slows diffusion, so the reading is low and slow. Clean, then check against a portable meter.`);
+    if(c.noflow&&c.sens==='c')n.push('Clark sensor in still water: it consumes the oxygen next to the membrane faster than it is replaced, so it reads low and noisy. Optical sensors don\'t have this problem.');
+    if(c.elec&&c.sens==='c')n.push('Electrolyte exhausted / anode coated: the current falls steadily. An air calibration hides it only for a while.');
+    if(c.age&&c.sens==='o')n.push('Sensing cap past its life: the dye has bleached, the zero phase has shifted and the reading drifts high, worst at low DO. Replace the cap.');
+    if(c.Sent!==c.S)n.push(`Salinity entered as 0 ‰ but the water is ${c.S} ‰: the sensor measures pO₂ correctly, but the mg/L conversion uses the fresh-water saturation, so mg/L is high. % saturation is still right.`);
+    if(calP!==null&&Math.abs(calP-c.P)>0.01)n.push(`The last air calibration assumed ${(calP*760).toFixed(0)} mmHg but the actual pressure is ${(c.P*760).toFixed(0)} mmHg: % saturation is still right, but mg/L is converted with the sea-level saturation, so it reads about ${((Cs(c.T,c.Sent,calP)/Cs(c.T,c.Sent,c.P))*100-100).toFixed(0)} % high. Enter the station pressure and recalibrate.`);
+  }else n.push('Measurement agrees with the basin.');
+  if(Math.abs(r.mg-St.C)>0.05&&Math.abs(err)<=0.2&&(c.foul))n.push('Fouled sensor: the reading lags changes; watch the trend after changing air flow.');
+  if(c.Pent!==c.P&&calP===null)n.push('Pressure entered as sea level, but no air calibration has used it yet: mg/L is still about right because the sensor measures partial pressure directly.');
+  $('status').className='status '+cls;$('status').textContent=n.join(' ');reSel();
+}
+let calP=null;
+$('cal').addEventListener('click',()=>{const c=cfg();const pa=pAir(c.T,c.P),pe=pAir(c.T,c.Pent);let txt;
+  if(c.sens==='c'){const i=clarkI(pa,c,true);CALc.k=(i-CALc.i0)/pe;txt=`Clark sensor in water-saturated air: ${i.toFixed(1)} nA. Slope set to ${CALc.k.toFixed(0)} nA/atm (new sensor ${GC}). Sensitivity ${(CALc.k/GC*100).toFixed(0)} % of new`+((CALc.k/GC)<0.7?': low, service the sensor (membrane, electrolyte, anode).':'.');}
+  else{const p=optPh(pa,c);CALo.ksv=(Math.tan(CALo.ph0*D)/Math.tan(p*D)-1)/pe;txt=`Optical sensor in water-saturated air: phase ${p.toFixed(2)}°. Quenching constant set to ${CALo.ksv.toFixed(2)} /atm.`;}
+  calP=c.Pent;txt+=` 100 % saturation taken as ${(c.Pent*760).toFixed(0)} mmHg at ${c.T} °C`+(Math.abs(c.Pent-c.P)>0.01?` but the real pressure is ${(c.P*760).toFixed(0)} mmHg, so mg/L will read about ${((Cs(c.T,c.Sent,c.Pent)/Cs(c.T,c.Sent,c.P))*100-100).toFixed(0)} % high.`:'.');
+  const r=$('calres');r.className='status '+(Math.abs(c.Pent-c.P)>0.01||(c.sens==='c'&&CALc.k/GC<0.7)?'warn':'ok');r.textContent=txt;uiT=-1;});
+$('zero').addEventListener('click',()=>{const c=cfg();let txt;
+  if(c.sens==='c'){const i=clarkI(0,c,true);const before=toMg(readC(i,c),c).mg;CALc.i0=i;txt=`Clark in sulfite (0 mg/L): ${i.toFixed(2)} nA residual current, read ${before.toFixed(2)} mg/L before zeroing. Zero set; this matters at low DO.`;}
+  else{const p=optPh(0,c);const before=toMg(readO(p,c),c).mg;CALo.ph0=p;txt=`Optical in sulfite (0 mg/L): phase ${p.toFixed(2)}°, read ${before.toFixed(2)} mg/L before zeroing. Zero phase set to ${p.toFixed(2)}°.`+(c.age?' The zero has moved 3°: the cap is near or past its life.':'');}
+  const r=$('calres');r.className='status ok';r.textContent=txt+' Run an air calibration after the zero.';uiT=-1;});
+$('rst').addEventListener('click',()=>{reset();histT=0;uiT=-1;});
+requestAnimationFrame(frame);
+select(1,false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,762 @@
+[
+ {
+  "key": "01",
+  "id": "E1uxfd83yNqU9q8rmhxjVP",
+  "num": "01",
+  "title": "Centrifugal Pump",
+  "desc": "Impeller, volute, wear rings, pump curve, NPSH and cavitation.",
+  "sim": "Simulation: speed, valve, suction level, temperature",
+  "sec": "Pumps",
+  "src": "cp"
+ },
+ {
+  "key": "02",
+  "id": "SpZ1u7PDFetG8HUviHfZYd",
+  "num": "02",
+  "title": "Pump and System Curves",
+  "desc": "Operating point, throttling vs VFD energy, parallel and series pumps.",
+  "sim": "Simulation: flow wanted, static head, arrangement, control",
+  "sec": "Pumps",
+  "src": "curves"
+ },
+ {
+  "key": "03",
+  "id": "U6rPQ5zcbLCXxq7QKEgwHE",
+  "num": "03",
+  "title": "Gear Pump",
+  "desc": "External and internal gear pumps: slip, viscosity, relief valves.",
+  "sim": "Simulation: speed, liquid, discharge valve, relief setting",
+  "sec": "Pumps",
+  "src": "gear"
+ },
+ {
+  "key": "04",
+  "id": "4ea3b1fmTyxVBaAteDRr17",
+  "num": "04",
+  "title": "Diaphragm Pumps: AODD and Metering",
+  "desc": "Air-operated double-diaphragm and chemical metering pumps: check balls, pulsation, siphoning.",
+  "sim": "Simulation: air pressure, stroke length, backpressure",
+  "sec": "Pumps",
+  "src": "diaph"
+ },
+ {
+  "key": "05",
+  "id": "RdzrGhSoidhnGGiQ5y6PmA",
+  "num": "05",
+  "title": "Progressive Cavity Pump",
+  "desc": "Rotor and elastomer stator moving thick, abrasive or shear-sensitive sludge at steady flow.",
+  "sim": "Simulation: speed, liquid, valve, worn or swollen stator, dry running, reverse",
+  "sec": "Pumps",
+  "src": "pc"
+ },
+ {
+  "key": "06",
+  "id": "3q7RW97fakhot9KFhaB1gW",
+  "num": "06",
+  "title": "Shaft Seals: Packing, Mechanical Seals and Flush Plans",
+  "desc": "Compression packing, mechanical seal faces and API 682 flush plans 11, 23, 32 and 53A.",
+  "sim": "Simulation: gland tightness, service, flush plan, plugged flush, clogged springs, misalignment, dry start, lost barrier",
+  "sec": "Seals, bearings and couplings",
+  "src": "seal"
+ },
+ {
+  "key": "07",
+  "id": "XM45knA66TYPqozkNXwQcH",
+  "num": "07",
+  "title": "Rolling Bearings and Lubrication",
+  "desc": "Pillow block with a ball bearing: grease and oil bath lubrication, L10 life and vibration spectra.",
+  "sim": "Simulation: speed, load, greasing, oil level, contamination, misalignment, VFD currents, loose fit",
+  "sec": "Seals, bearings and couplings",
+  "src": "brg"
+ },
+ {
+  "key": "08",
+  "id": "UsRVo8m2AP21w7usoCaErC",
+  "num": "08",
+  "title": "Flexible Couplings",
+  "desc": "Jaw, gear and disc couplings: how they take up misalignment and what it costs the bearings.",
+  "sim": "Simulation: coupling type, speed, offset, angularity, load, thermal growth, worn element, dry gear coupling, loose key",
+  "sec": "Seals, bearings and couplings",
+  "src": "cpl"
+ },
+ {
+  "key": "09",
+  "id": "6VFFsq2jV1VKF2hn2CkR7p",
+  "num": "09",
+  "title": "Shaft Alignment: Dial Indicators and Laser",
+  "desc": "Do a real alignment job: soft foot, reverse-rim readings or laser, shims and jack bolts, graphical plot.",
+  "sim": "Simulation: new job each time, dial readings at 12/3/6/9, bracket sag, soft foot, bolt bound, laser live values",
+  "sec": "Seals, bearings and couplings",
+  "src": "aln"
+ },
+ {
+  "key": "10",
+  "id": "UeqiNVwodYWvcAE1PtknWx",
+  "num": "10",
+  "title": "Rotary Screw Compressor",
+  "desc": "Oil-flooded screw compressor package: rotors, oil circuit, separator, coolers and capacity control.",
+  "sim": "Simulation: demand, load/unload vs modulation vs VFD, receiver size, clogged filter, fouled cooler, stuck thermostat, clogged separator, low oil, stuck drain",
+  "sec": "Compressed air",
+  "src": "scr"
+ },
+ {
+  "key": "11",
+  "id": "JKDMZju5iSpTkbWeqS4nUd",
+  "num": "11",
+  "title": "Reciprocating Air Compressor",
+  "desc": "Two-stage tank-mounted piston compressor with live P-V diagrams, intercooling and start/stop control.",
+  "sim": "Simulation: air use, leaking LP/HP valves, worn rings, clogged intercooler, stuck unloader, welded pressure switch, undrained tank",
+  "sec": "Compressed air",
+  "src": "rec"
+ },
+ {
+  "key": "12",
+  "id": "QezHPPc9jAizbmH1BLSpLm",
+  "num": "12",
+  "title": "Dryers, Filters, Drains and Leaks",
+  "desc": "Compressed air treatment and distribution: dew point, dryer types, filters, drains, piping and the cost of leaks.",
+  "sim": "Simulation: dryer type, drain type, tool demand, leaks, outdoor pipe temperature, filter loading, dirty condenser, towers not switching, stuck drains",
+  "sec": "Compressed air",
+  "src": "dry"
+ },
+ {
+  "key": "13",
+  "id": "JsivdD31jZJZHBjbtavG5m",
+  "num": "13",
+  "title": "Steam Traps",
+  "desc": "Drip trap station on a steam main: four trap types, how to test them, and what failed-open and failed-closed traps cost.",
+  "sim": "Simulation: trap type, steam pressure, load, back pressure, cold start-up air, failed open, failed closed, clogged strainer, outlet valve shut",
+  "sec": "Steam and heat transfer",
+  "src": "trap"
+ },
+ {
+  "key": "14",
+  "id": "SKFCKzQ6zDLzH1k4UWgKFB",
+  "num": "14",
+  "title": "Shell-and-Tube Heat Exchanger",
+  "desc": "Two-pass shell-and-tube oil cooler: baffles, tube passes, U and LMTD, fouling and tube leaks.",
+  "sim": "Simulation: oil and water flows, water temperature, tube scaling and cleaning, damaged baffles, air pocket, tube leak",
+  "sec": "Steam and heat transfer",
+  "src": "stx"
+ },
+ {
+  "key": "15",
+  "id": "NHcJrGKYQMpjMgojJV7kbV",
+  "num": "15",
+  "title": "Plate Heat Exchanger",
+  "desc": "Gasketed plate-and-frame exchanger: alternating channels, counterflow, tightening dimension, gaskets and pinholes.",
+  "sim": "Simulation: hot and cold flows, number of plates, tightening dimension, fouling, old gaskets, pinhole cross-leak",
+  "sec": "Steam and heat transfer",
+  "src": "phe"
+ },
+ {
+  "key": "16",
+  "id": "1bj6Qzj3t3GDgKmfneXCr7",
+  "num": "16",
+  "title": "Firetube Boiler Basics",
+  "desc": "Three-pass Scotch marine boiler: passes, water level and low-water cutoff, combustion air, blowdown and dry fire.",
+  "sim": "Simulation: steam demand, excess air, surface blowdown, bottom blowdown, LWCO blowdown and reset, failed feed pump, stuck LWCO float, scale",
+  "sec": "Steam and heat transfer",
+  "src": "blr"
+ },
+ {
+  "key": "17",
+  "id": "VU5DBJFqpEWPzh7J2PviET",
+  "num": "17",
+  "title": "Hydraulic Power Unit",
+  "desc": "Reservoir, pump, relief, filters and cooler: where the power goes and why hydraulic oil gets hot.",
+  "sim": "Simulation: fixed gear vs pressure-compensated pump, actuator flow and load pressure, relief setting, cold start, clogged strainer, low level, cooler off, dirty oil, water",
+  "sec": "Hydraulics",
+  "src": "hpu"
+ },
+ {
+  "key": "18",
+  "id": "Hw7AMvAPCqjmtaG5SiLG2B",
+  "num": "18",
+  "title": "Directional Valves and Cylinders",
+  "desc": "4/3 solenoid valve, spool centres, meter-out control and load-holding valves on a vertical cylinder.",
+  "sim": "Simulation: raise/centre/lower, spool centre, holding valve, load, meter-out setting, seal bypass, worn spool, sticky spool, dead coil",
+  "sec": "Hydraulics",
+  "src": "dcv"
+ },
+ {
+  "key": "19",
+  "id": "M3X2ErJ6Epo3x1Kp4chVuX",
+  "num": "19",
+  "title": "Hydraulic Accumulators",
+  "desc": "Bladder and piston accumulators: precharge, Boyle's law, safety blocks and stored-energy hazards.",
+  "sim": "Simulation: bladder or piston, precharge, cylinder burst demand, ruptured bladder, dump valve stuck, isolation valve closed, precharge check",
+  "sec": "Hydraulics",
+  "src": "acc"
+ },
+ {
+  "key": "20",
+  "id": "FpG6xrTTAsQdfGYdjaL5ed",
+  "num": "20",
+  "title": "Gear Reducer",
+  "desc": "Two-stage helical vs worm reducer: ratio, torque, efficiency, heat, lubrication and gear-mesh vibration.",
+  "sim": "Simulation: helical or worm, output load, shock loads, low or high oil, wrong oil, plugged breather, pitted teeth",
+  "sec": "Power transmission",
+  "src": "gbx"
+ },
+ {
+  "key": "21",
+  "id": "DzWaXoFQvRYqgBo2foRvBv",
+  "num": "21",
+  "title": "Belt and Chain Drives",
+  "desc": "V-belt and roller chain drives: tension, slip, start-up surge, bearing loads, alignment and chain stretch.",
+  "sim": "Simulation: V-belts or chain, installed tension, load, start-up surge, misalignment, worn grooves, unlubricated or stretched chain",
+  "sec": "Power transmission",
+  "src": "blt"
+ },
+ {
+  "key": "22",
+  "id": "4YJEMfETKhQVe5JCM78paJ",
+  "num": "22",
+  "title": "Belt Conveyor",
+  "desc": "Troughed belt conveyor: drive grip and take-up, tracking, carryback, spillage and conveyor safety switches.",
+  "sim": "Simulation: feed rate, take-up weight, off-centre loading, idler out of square, no cleaner, wet belt, seized idler, pull cord, resets",
+  "sec": "Power transmission",
+  "src": "cnv"
+ },
+ {
+  "key": "23",
+  "id": "CepoVvT2dL31VvC1aR4jin",
+  "num": "23",
+  "title": "Three-Phase Induction Motor",
+  "desc": "TEFC squirrel-cage motor in half section: how slip makes torque, starting current, heating, and the faults that burn windings.",
+  "sim": "Simulation: across-the-line start, load (constant or variable torque), supply voltage, voltage unbalance, single phasing, clogged fan cover, broken rotor bars, overload relay",
+  "sec": "Motors and drives",
+  "src": "mot"
+ },
+ {
+  "key": "24",
+  "id": "GtRF4ViG7GtvBjD1oXn58o",
+  "num": "24",
+  "title": "Motor Starters: Across-the-Line and Soft Start",
+  "desc": "Combination starter with soft starter: disconnect, contactor, overload relay and three-wire control, plus the faults that fill a maintenance shift.",
+  "sim": "Simulation: start, stop, reset, disconnect, across-the-line or soft start, pump or conveyor load, ramp settings, overload dial, control voltage, blown control fuse, pitted contact, welded contacts, live ladder rung",
+  "sec": "Motors and drives",
+  "src": "sta"
+ },
+ {
+  "key": "25",
+  "id": "BXTZKvLLbM7f9HCLZz1AfL",
+  "num": "25",
+  "title": "Variable Frequency Drive",
+  "desc": "Wall-mount VFD cut away: rectifier, DC bus, IGBT inverter and PWM, with ramps, regeneration, harmonics, reflected wave and the common fault codes.",
+  "sim": "Simulation: run/stop, fan or conveyor load, speed reference, accel and decel time, carrier frequency, cable length, brake resistor, dV/dt filter, input phase loss, failed heat sink fan, live PWM waveform",
+  "sec": "Motors and drives",
+  "src": "vfd"
+ },
+ {
+  "key": "26",
+  "id": "6CDvGse9fJMHQVie4Cf7dx",
+  "num": "26",
+  "title": "Flanges, Gaskets and Bolt Torque",
+  "desc": "Bolted weld-neck flange joint in half section: preload, gasket seating, elastic interaction, tightening patterns and why joints leak.",
+  "sim": "Simulation: tightening passes in star or circular order, lubricant (moly, dry, rusty), spiral-wound or sheet gasket, wrench torque, line pressure, 24 h relaxation, hot service, reused gasket, scratched face, misaligned pipe",
+  "sec": "Piping components",
+  "src": "flg"
+ },
+ {
+  "key": "27",
+  "id": "SERrGgWKUqFRJhJqe2tR5j",
+  "num": "27",
+  "title": "Strainers and Expansion Joints",
+  "desc": "Pump suction line with a basket strainer and a metal bellows: clogging and NPSH, thermal growth, pressure thrust, anchors, guides and squirm.",
+  "sim": "Simulation: pump on/off, clean basket, anchoring (both sides, none at pump, tie rods), debris load, flow, temperature, pressure, fine mesh liner, guide, shipping bars left on",
+  "sec": "Piping components",
+  "src": "sej"
+ },
+ {
+  "key": "28",
+  "id": "WyMMXhRE3McwBq8py2D5nM",
+  "num": "28",
+  "title": "Pipe Supports and Hangers",
+  "desc": "Hot insulated line from a vessel to a pipe rack: rigid, variable-spring and constant-spring hangers, shoes, slide plates, guides and anchors, and where the weight goes when the line grows.",
+  "sim": "Simulation: hanger type, line temperature, hanger cold-load setting, shoe cold offset, travel stops left in, hydrotest, PTFE slide plate, short shoe",
+  "sec": "Piping components",
+  "src": "sup"
+ },
+ {
+  "key": "29",
+  "id": "Mz3nHYLPEiLnqFJzhsrFqo",
+  "num": "29",
+  "title": "Rupture Discs",
+  "desc": "Rupture disc in its holder on a vessel nozzle, alone or under a relief valve: burst pressure, operating ratio, fatigue, orientation and the telltale space.",
+  "sim": "Simulation: forward- or reverse-acting disc, alone or under a PSV, operating pressure, disc temperature, upset, pressure cycling, upside-down install, pinhole with telltale vent, vacuum, replace disc",
+  "sec": "Safety devices",
+  "src": "rd"
+ },
+ {
+  "key": "30",
+  "id": "HaCNYfERXVJ1yUbakBi5em",
+  "num": "30",
+  "title": "Flame Arrester and Tank Breather Valve",
+  "desc": "Fixed-roof tank with a pressure/vacuum breather valve over an end-of-line flame arrester: breathing, tank implosion, plugged elements, stabilized burning and nitrogen blanketing.",
+  "sim": "Simulation: pump in/off/out, pump rate, rainstorm, lightning at the vent, stuck pressure pallet, frozen vacuum pallet, plugged or damaged element, non-endurance arrester, nitrogen blanket, repair",
+  "sec": "Safety devices",
+  "src": "fa"
+ },
+ {
+  "key": "31",
+  "id": "4tU3aZykLB4pzknUJ5gN9o",
+  "num": "31",
+  "title": "Lockout/Tagout on Real Equipment",
+  "desc": "Isolate a hot-water pump for a seal change: every energy source, lock and tag, release stored energy, verify, and the hidden faults that catch people out.",
+  "sim": "Simulation: ten numbered LOTO steps (stop, breakers, heater, suction and discharge valves, locks, vent, drain, try-start, test for absence of voltage), safety check before opening the casing, swapped breaker labels, passing suction valve, leaking check valve",
+  "sec": "Safety devices",
+  "src": "loto"
+ },
+ {
+  "key": "32",
+  "id": "KZA8K38qfSUJLz3E5oBQHP",
+  "num": "32",
+  "title": "Centrifugal Fan and Dampers",
+  "desc": "Belt-driven backward-inclined fan cut through its scroll: fan and system curves, outlet damper vs inlet vanes vs VFD, system effect, build-up and wrong rotation.",
+  "sim": "Simulation: control method (outlet damper, inlet vanes, VFD), airflow wanted, system resistance, wheel build-up, reverse rotation, inlet elbow, belt slip, broken damper linkage",
+  "sec": "Fans and HVAC",
+  "src": "fan"
+ },
+ {
+  "key": "33",
+  "id": "BzT6eMaMkZrztU5sNdveN3",
+  "num": "33",
+  "title": "Refrigeration Cycle",
+  "desc": "Vapour-compression air conditioning on R-134a: compressor, condenser, receiver, drier, sight glass, TXV and evaporator, read by pressures, superheat and subcooling on a live P-h diagram.",
+  "sim": "Simulation: outdoor air, return air, charge, TXV superheat setting, dirty condenser, failed condenser fan, low evaporator airflow, dead or loose TXV bulb, restricted drier, non-condensables, leaking compressor valves",
+  "sec": "Fans and HVAC",
+  "src": "ref"
+ },
+ {
+  "key": "34",
+  "id": "VHmNTKCdRf1yp4AREZKurT",
+  "num": "34",
+  "title": "Cooling Tower",
+  "desc": "Counterflow induced-draft cooling tower cut open: range, approach and wet bulb, fan control, water balance and cycles, and the faults that cost performance or water.",
+  "sim": "Simulation: fan off/half/full/VFD on 85 \u00b0F, wet bulb, heat load, cycles of concentration, scaled fill, plugged nozzles, missing drift eliminators, low gearbox oil (vibration trip), stuck makeup valve, water treatment off",
+  "sec": "Fans and HVAC",
+  "src": "ct"
+ },
+ {
+  "key": "35",
+  "id": "UBvatDpLwRMKfonvetv7sY",
+  "num": "35",
+  "title": "PLC Hardware and the Scan Cycle",
+  "desc": "PLC rack with CPU and I/O counting boxes on a conveyor: the input-solve-output scan, response time, missed pulses, sinking/sourcing, watchdog faults and lost programs.",
+  "sim": "Simulation: keyswitch RUN/REM/PROG, power cycle, clear fault, scan time, pulse width, input filter, slow motion, field supply off, sinking/sourcing mismatch, blown output fuse, dead battery, relay outputs; live timing diagram",
+  "sec": "PLC programming and operations",
+  "src": "plc"
+ },
+ {
+  "key": "36",
+  "id": "AD9RuuoLVwkc9CAWcCL8T4",
+  "num": "36",
+  "title": "Ladder Logic Basics: Contacts, Coils, Seal-In and Interlocks",
+  "desc": "Reversing conveyor with a live ladder program: XIC, XIO and OTE, seal-in, direction interlocks, NC stop wiring and the classic program mistakes.",
+  "sim": "Simulation: start forward/reverse, stop, E-stop, overload trip, hold buttons; deleted seal-in, deleted interlocks, duplicate coil, stop wired NO, broken stop wire, mechanical interlock",
+  "sec": "PLC programming and operations",
+  "src": "lad"
+ },
+ {
+  "key": "37",
+  "id": "Sicc4rQwPxuQYsN9A1NTc2",
+  "num": "37",
+  "title": "Timers, Counters and Sequences",
+  "desc": "Batch mix tank run by a step sequence: TON, TOF and RTO timers, CTU counters, step fault timers, hold and abort, and the mistakes that stall or overfill a batch.",
+  "sim": "Simulation: start lot, hold/restart, abort, mix timer TON or RTO, mix time preset, batches per lot; inlet valve stuck, failed high-level switch, ADD without one-shot, independent high-high on/off",
+  "sec": "PLC programming and operations",
+  "src": "seq"
+ },
+ {
+  "key": "38",
+  "id": "EtHkvuiLt1erTCimDq4EZD",
+  "num": "38",
+  "title": "Analog Scaling and Alarms",
+  "desc": "Level transmitter to analog card to scaled value to alarms: 4\u201320 mA, raw counts, scaling math, NAMUR bad quality, deadband, delay and filtering.",
+  "sim": "Simulation: fill/hold/drain, acknowledge, EU at 20 mA, signal noise, input filter, alarm deadband and on-delay; card set 0\u201320 mA, integer math, broken loop wire, transmitter failed high",
+  "sec": "PLC programming and operations",
+  "src": "ana"
+ },
+ {
+  "key": "39",
+  "id": "1HysGMquSQ7UnmQyov3i1G",
+  "num": "39",
+  "title": "HMI Screens and Alarm Management (ISA-101, ISA-18.2)",
+  "desc": "Control room console and a reactor cooling upset: conventional vs high-performance screens, unrationalised vs rationalised alarms, floods, priorities and state-based suppression.",
+  "sim": "Simulation: display style, alarm system, trip cooling-water pump, start standby pump, acknowledge, silence horn, reset; standing alarms and a chattering alarm",
+  "sec": "PLC programming and operations",
+  "src": "hmi"
+ },
+ {
+  "key": "40",
+  "id": "ENjXDNmDu64xFfk8GMKJnx",
+  "num": "40",
+  "title": "Industrial Networks: EtherNet/IP, PROFINET and Modbus",
+  "desc": "PLC, switch, remote I/O, drive, HMI and a Modbus RTU meter chain: RPI and connection timeouts, star vs ring, multicast, duplicate IPs, termination, word order and segmentation.",
+  "sim": "Simulation: star or ring, unmanaged or managed switch, RPI, number of Modbus meters, baud rate; cable cut, duplicate IP, missing terminator, swapped word order, infected laptop, firewall",
+  "sec": "PLC programming and operations",
+  "src": "net"
+ },
+ {
+  "key": "41",
+  "id": "UAcPgZsz6uhXs24ptP9UxS",
+  "num": "41",
+  "title": "Troubleshooting with a PLC",
+  "desc": "Online monitoring, forces, cross-reference and I/O status: a fault-finding exercise with six hidden faults.",
+  "sim": "Find the fault: go online, read LEDs, meter the terminals, then pick the repair",
+  "sec": "PLC programming and operations",
+  "src": "tbl"
+ },
+ {
+  "key": "42",
+  "id": "JUMxUKCbARidq2iPP4xiTF",
+  "num": "42",
+  "title": "Whole-Plant Troubleshooting: Heater Unit 100",
+  "desc": "Capstone scenario: tank, pump, flow loop, steam exchanger and temperature loop. The operator's guess is often wrong; find the real cause.",
+  "sim": "Six cascading faults, ten field checks, HMI trends and alarms, scored repairs",
+  "sec": "Plant scenarios",
+  "src": "unit"
+ },
+ {
+  "key": "43",
+  "id": "5Q45FCMEDBGNH6Xdpnq8my",
+  "num": "43",
+  "title": "Reading Control Schematics and Wiring Diagrams",
+  "desc": "Line numbers, wire numbers, device tags and cross-references, then follow the voltage to find six hidden faults.",
+  "sim": "Tap wire numbers to measure to X2; hold start/stop; six faults",
+  "sec": "Electrical fundamentals",
+  "src": "sch"
+ },
+ {
+  "key": "44",
+  "id": "2mToKC6mjPKYF2sKTKKgoB",
+  "num": "44",
+  "title": "Using a Multimeter Safely: Volts, Ohms, Amps and Live-Dead-Live",
+  "desc": "Functions, jacks, fuses and CAT ratings, then five real jobs where meter mistakes have consequences.",
+  "sim": "Set function and jack, pick probe points; blown fuses, ghost voltage, opened loops, backfeed",
+  "sec": "Electrical fundamentals",
+  "src": "dmm"
+ },
+ {
+  "key": "45",
+  "id": "Q3of5RW1ntyBnaJdFNaRUk",
+  "num": "45",
+  "title": "Insulation Resistance Testing (Megger): IR, PI and What the Numbers Mean",
+  "desc": "Test a motor winding: prepare it, pick the voltage, read IR and polarization index, correct for temperature and decide.",
+  "sim": "10-minute test sped up; moisture, contamination, ground fault; dry, clean or rewind",
+  "sec": "Electrical fundamentals",
+  "src": "ir"
+ },
+ {
+  "key": "46",
+  "id": "1duqXxzuH4LoowUis9Bigm",
+  "num": "46",
+  "title": "Three-Phase Power and Transformers",
+  "desc": "Phasors, wye and delta, taps and the neutral, inside a dry-type transformer; diagnose five panel faults from readings.",
+  "sim": "Live phasors; taps, load, unbalance; lost phase, open neutral, wrong tap, loose lug, low utility",
+  "sec": "Electrical fundamentals",
+  "src": "tph"
+ },
+ {
+  "key": "47",
+  "id": "DcmKeicUKwRjgYzkATX1xK",
+  "num": "47",
+  "title": "Grounding and Bonding: The Fault Path That Trips the Breaker",
+  "desc": "Why the green wire, not the ground rod, clears a fault; one neutral-ground bond; find four grounding problems.",
+  "sim": "What-if frame fault: fault current, touch voltage, trip curve; clamp, loop tester, N-G volts, inspections",
+  "sec": "Electrical fundamentals",
+  "src": "gnd"
+ },
+ {
+  "key": "48",
+  "id": "8TBtJDqnMXmvjWVhugPY5v",
+  "num": "48",
+  "title": "Arc Flash and NFPA 70E: Reading the Label, Choosing PPE, Reducing the Energy",
+  "desc": "Incident energy, boundaries and PPE categories on an MCC bucket; why clearing time matters most; decide energised or not.",
+  "sim": "Fault current, device and working distance set the label; five tasks to call",
+  "sec": "Electrical fundamentals",
+  "src": "arc"
+ },
+ {
+  "key": "49",
+  "id": "Ug4y3kpsZ3faGt5vbMW584",
+  "num": "49",
+  "title": "Reading Drawings: P&ID, Piping Isometric and Loop Sheet",
+  "desc": "The same pump discharge and flow loop in 3D and on three drawings; tap to find, then take the find-it challenge.",
+  "sim": "P&ID, isometric with welds and BOM, loop sheet with terminals; 12 find-it questions",
+  "sec": "Reading drawings",
+  "src": "dwg"
+ },
+ {
+  "key": "50",
+  "id": "TGRSnMKz2mr7upUHwbCQhe",
+  "num": "50",
+  "title": "Rigging and Lifting: Sling Angles, Center of Gravity and Capacity",
+  "desc": "Rig five loads with a bridle or spreader bar; see each leg's tension, the tilt from an off-centre CG, and every component's capacity.",
+  "sim": "Sling length and leg adjust, hitch, sling and shackle size, spreader bar; statics with tilt",
+  "sec": "Millwright skills",
+  "src": "rig"
+ },
+ {
+  "key": "51",
+  "id": "9E81ERL52b7vX1NTqsr711",
+  "num": "51",
+  "title": "Precision Measurement: Reading a Micrometer and Checking a Bearing Seat",
+  "desc": "Learn to read sleeve, thimble and vernier; then zero-check a micrometer and measure a bearing seat for size, taper and roundness.",
+  "sim": "Reading drill with vernier; bearing seat check with zero error, hot shaft, taper and ovality",
+  "sec": "Millwright skills",
+  "src": "mic"
+ },
+ {
+  "key": "52",
+  "id": "CgGokGFdCiTy5j5sv7Ejt8",
+  "num": "52",
+  "title": "Pneumatic Circuits: FRL, Valves, Cylinders and Speed Control",
+  "desc": "A 5/2 valve driving a cutaway cylinder with meter-out flow controls and reed switches; find six common pneumatic faults.",
+  "sim": "Pressure, load, speed knobs, single vs double solenoid on power loss; six faults and six checks",
+  "sec": "Millwright skills",
+  "src": "pnu"
+ },
+ {
+  "key": "53",
+  "id": "MGZGwxHGjVUbgy9m3tGWpi",
+  "num": "53",
+  "title": "Dust Collection: Pulse-Jet Baghouse, Fan and Hoods",
+  "desc": "Bags, pulse cleaning, hopper and fan in one cutaway; dP, airflow and capture; find six baghouse faults.",
+  "sim": "Dust load, damper, cleaning mode; fan and system curves; six faults and seven checks",
+  "sec": "Millwright skills",
+  "src": "dc"
+ },
+ {
+  "key": "54",
+  "id": "QLBNRiKdWppvMFxWPYNcxs",
+  "num": "54",
+  "title": "Confined Space Entry: Isolate, Test, Ventilate, Monitor",
+  "desc": "Prepare a tank entry step by step: blind the lines, bump test, test top/middle/bottom, ventilate, set up rescue, and monitor.",
+  "sim": "Hidden hazards (H\u2082S, low O\u2082, solvent, CO from the blower intake, passing N\u2082 valve); permit checks and entry events",
+  "sec": "Millwright skills",
+  "src": "cse"
+ },
+ {
+  "key": "55",
+  "id": "Eba76NTxsW5sDoB6eeUKVP",
+  "num": "55",
+  "title": "Procedure: Replacing a Pump Bearing with an Induction Heater",
+  "desc": "Work through a real bearing change one decision at a time: isolate, pull, inspect, measure the seat, check the part number, heat, mount, lock and grease.",
+  "sim": "13-step decision sim with consequences for wrong choices; random seat condition (good, undersize, tapered); heater setpoint and bore growth; work record",
+  "sec": "Hands-on procedures",
+  "src": "bri"
+ },
+ {
+  "key": "56",
+  "id": "QP6G3WdM8v9SBQeVj1kpVN",
+  "num": "56",
+  "title": "Procedure: Installing a Cartridge Mechanical Seal",
+  "desc": "Fit a cartridge seal to a back pull-out: check runout and endplay, lubricate the O-rings, slide it on, square the gland, set the impeller before locking the collar, pull the clips, pipe the flush and fill before start.",
+  "sim": "12-step decision sim; random bent shaft read on a dial indicator; impeller clearance entry; seal state panel (clips, set screws, gland, flush, fill); work record",
+  "sec": "Hands-on procedures",
+  "src": "csi"
+ },
+ {
+  "key": "57",
+  "id": "C8QvBjC5u63y9zQVkL5ixG",
+  "num": "57",
+  "title": "Procedure: Calibrating a DP Transmitter, As-Found and As-Left",
+  "desc": "Take a flow transmitter out with its three-valve manifold, run a five-point as-found, judge it, sensor-trim only if needed, run the as-left and put it back without upsetting the process.",
+  "sim": "10-step decision sim; random as-found (passes, zero shift, span error); live manifold, calibrator and mA meter; as-found/as-left table and error plot against \u00b10.25 %",
+  "sec": "Hands-on procedures",
+  "src": "cal"
+ },
+ {
+  "key": "58",
+  "id": "8i4UEsY2BTwpz7dAtRiH2J",
+  "num": "58",
+  "title": "Procedure: Control Valve Trim Change and Repack",
+  "desc": "Take a globe control valve out on its bypass, lock off the actuator, break the bonnet safely, read the trim damage, fit a matched plug and seat, repack the stem, set the actuator and stroke-test it.",
+  "sim": "12-step decision sim on a half-section globe valve; random trim damage (wire drawing or cavitation) changes the right call; bonnet lift, packing set, stroke test plot and status panel",
+  "sec": "Hands-on procedures",
+  "src": "vtr"
+ },
+ {
+  "key": "59",
+  "id": "BmTgKVB2HB4jdVuHgdj8Sa",
+  "num": "59",
+  "title": "Vibration Analysis: Reading the Spectrum",
+  "desc": "Walk a vibration route on a motor-driven pump: measure each bearing in H, V and A, read the spectrum and waveform against 1x, 2x, BPFO and vane pass, and name the fault.",
+  "sim": "Hidden fault each machine (none, unbalance, misalignment, looseness, outer-race bearing defect, cavitation); 4 points \u00d7 3 directions; spectrum to 600 Hz with markers, waveform, ISO 10816 zones, diagnosis scoring",
+  "sec": "Maintenance strategy",
+  "src": "vib"
+ },
+ {
+  "key": "60",
+  "id": "9Avck9iUg69nXPYKdLayFL",
+  "num": "60",
+  "title": "Oil Analysis and the Lubrication Program",
+  "desc": "Sample a gear reducer the right way, read the lab report against limits and trend, spot the clues on the machine, and diagnose water, dirt, wear, wrong oil or oxidation.",
+  "sim": "Hidden condition each reducer (healthy, water, dirt, wear, wrong oil, oxidation) with visible clues; three sampling methods (valve, drain, cold top) bias the results; report with 3-sample trend and flags; diagnosis scoring",
+  "sec": "Maintenance strategy",
+  "src": "oil"
+ },
+ {
+  "key": "61",
+  "id": "CXmjL7QHYwB4HqWmgH4eqV",
+  "num": "61",
+  "title": "Root Cause Analysis: Stopping Repeat Failures",
+  "desc": "Follow the evidence on a pump that keeps failing: preserve the parts, state the problem, read the failure, find the mechanism in the data, ask why down to the system gap, fix it and prove it worked.",
+  "sim": "8-step evidence-led sim with three random cases (seal overheating from dead-heading, bearing water ingress from washdown, misalignment from pipe strain); causal chain diagram fills as you go; RCA record",
+  "sec": "Maintenance strategy",
+  "src": "rca"
+ },
+ {
+  "key": "62",
+  "id": "Xmso7hjcb5gmYb3MJ8E3yy",
+  "num": "62",
+  "title": "Maintenance Strategy: P-F Curve, PM vs Condition Monitoring, and the Work Order",
+  "desc": "Choose run-to-failure, time-based PM or condition monitoring for three machines, simulate a year 500 times, and compare the cost with the best plan. Plus the P-F curve and the work order cycle.",
+  "sim": "Strategy and interval per machine (random-failure pump bearings, cheap shop fan, wear-out intake filter); Monte Carlo year with detection based on P-F interval minus planning lead time; cost vs best plan, sample-year timeline, P-F curve with inspection ticks",
+  "sec": "Maintenance strategy",
+  "src": "pf"
+ },
+ {
+  "key": "63",
+  "id": "3jQsR3MGenEfT86hoP6DYp",
+  "num": "63",
+  "title": "Whole-Plant Troubleshooting: The Compressed Air Room",
+  "desc": "Two compressors on a sequencer, receivers, a dryer and filters. Take the call, read the HMI, check panels, drains and leaks, and find the real cause of low pressure or wet air.",
+  "sim": "Random fault each shift (plugged filters, failed drain, C-2 in local, big leak, clogged inlet filter, fouled dryer condenser); 9 field checks; repairs including tempting wrong fixes; HMI trends, alarms, field log, off-spec time",
+  "sec": "Plant scenarios",
+  "src": "car"
+ },
+ {
+  "key": "64",
+  "id": "77P9bQVZRCThZzXRUH1uCQ",
+  "num": "64",
+  "title": "Whole-Plant Troubleshooting: The Boiler House",
+  "desc": "Firetube boiler, deaerator, feed pumps, blowdown, water column and burner. Take the call, separate water-side from fire-side, and find the cause; one fault is a safety problem.",
+  "sim": "Random fault each shift (blowdown stuck/high TDS, worn feed pump, sooted tubes, slipped burner linkage, cold deaerator, fouled water column); 10 field checks; repairs with tempting wrong fixes; HMI trends of pressure, level, stack temp, O\u2082, conductivity and firing rate",
+  "sec": "Plant scenarios",
+  "src": "blh"
+ },
+ {
+  "key": "65",
+  "id": "LYLeMq9kZNCy6jyvj4oFop",
+  "num": "65",
+  "title": "Whole-Plant Troubleshooting: The Packaging Line",
+  "desc": "A bottling line with filler, capper, labeler, check-weigher, accumulation table and case packer. Use OEE, the stop log, reject data, a torque tester and test weights to find what's really costing output.",
+  "sim": "Random fault each shift (low capper air, dirty labeler photo-eye, slow downstream VFD, worn chain/loose rail, check-weigher drift, clogged filling valve); 10 checks; repairs with tempting wrong fixes; HMI trends of output, rejects, stops, accumulation and OEE; moving bottles",
+  "sec": "Plant scenarios",
+  "src": "pkg"
+ },
+ {
+  "key": "66",
+  "id": "Nmn6CJhWenZDPKA98QED9d",
+  "num": "66",
+  "title": "Arc Welding: Processes, Settings and the Weld Pool",
+  "desc": "Set up stick, MIG short-circuit, MIG spray, flux-core or TIG for a horizontal fillet on 3/8 in plate, run the bead, and cut it open to see the size, penetration and any defects.",
+  "sim": "Process and settings sliders (amps or wire feed, volts or arc length, travel speed, work and travel angles, stickout, gas); random jobs with wind or wet rods; heat input, leg size and penetration model; defects (undercut, overlap, lack of fusion, porosity, under/oversize); macro-etch cross-section",
+  "sec": "Welding and fabrication",
+  "src": "wld"
+ },
+ {
+  "key": "67",
+  "id": "XWnw9FmC5QGm4JYuvmhtHy",
+  "num": "67",
+  "title": "Weld Symbols: Reading What the Drawing Asks For",
+  "desc": "Build AWS A2.4 weld symbols and watch the weld appear on a T-joint or butt joint, then read random symbols in the quiz: side, type, size, intermittent, contour and field welds.",
+  "sim": "Symbol builder (fillet, square, V and bevel groove; arrow/other/both sides; size; intermittent 2-6; contour; field flag) driving a 3D joint with arrow-side welds in orange and other-side in blue; quiz with four interpretations per symbol",
+  "sec": "Welding and fabrication",
+  "src": "sym"
+ },
+ {
+  "key": "68",
+  "id": "WXpX2bUjy5L4GcRgmMYVjG",
+  "num": "68",
+  "title": "Weld Inspection, Preheat and Distortion",
+  "desc": "Inspect fillet welds with your eyes, a fillet gauge, an undercut gauge and dye penetrant and accept or reject them against code-style limits; then set minimum preheat by thickness and process; plus distortion control.",
+  "sim": "Visual inspection: 11 weld cases (good, undercut in and out of limits, undersize, short underrun, crack, crater, porosity in and out of limits, overlap) with gauges and PT; preheat: random steel, thickness, process category and cold steel against a simplified D1.1 table",
+  "sec": "Welding and fabrication",
+  "src": "wvt"
+ },
+ {
+  "key": "69",
+  "id": "BHp4GY5MovUahwnF9Ft7yU",
+  "num": "69",
+  "title": "Oxy-Fuel and Plasma Cutting",
+  "desc": "Pick oxy-fuel or plasma for each job, set tip, oxygen and acetylene or amps and travel speed from the chart, cut, and read the edge: drag lines, slag, dross and bevel.",
+  "sim": "Random job (carbon steel 1/8\u20134 in, stainless or aluminum to 1/2 in): oxy-fuel tip, cutting O\u2082, acetylene (stopped above 15 psig) and speed, or plasma amps and speed; edge result shown on a side view of the cut face",
+  "sec": "Welding and fabrication",
+  "src": "cut"
+ },
+ {
+  "key": "70",
+  "id": "2gxokAt7fndgeEZQbMZtAm",
+  "num": "70",
+  "title": "Fall Protection and Ladders",
+  "desc": "Set up an extension ladder at 4 to 1 with 3 ft above the landing and the right duty rating, then rig fall arrest on an open platform and check the fall clearance before you'd hit the floor.",
+  "sim": "Ladder: random roof height and worker plus tool weight; set the feet, ladder length and duty rating. Fall arrest: random deck height 8\u201320 ft; overhead, D-ring or foot-level anchor with a 6 ft shock-absorbing lanyard or Class A SRL; clearance stack worked out",
+  "sec": "Working safely",
+  "src": "fall"
+ },
+ {
+  "key": "71",
+  "id": "NHG584CW4g8CUJNJM534Tv",
+  "num": "71",
+  "title": "Overhead Cranes and Forklifts",
+  "desc": "Do the pre-shift check on a 5 ton bridge crane and decide whether to use it or tag it out, then work out a forklift's real capacity when the load center is past 24 in.",
+  "sim": "Crane: seven checks with one random fault or none (upper limit, latch, throat opened 10%, 13 broken wires, sticking pendant, brake drift, overweight load) against in-limit readings. Forklift: random crate weight and length; pick a 3,000/5,000/8,000 lb truck; capacity = rated \u00d7 40 \u00f7 (LC + 16)",
+  "sec": "Working safely",
+  "src": "crn"
+ },
+ {
+  "key": "72",
+  "id": "Mnk5mZS9zviktpWBvTHuFF",
+  "num": "72",
+  "title": "Work Permits: Hot Work, Line Breaks, Excavation and More",
+  "desc": "Sit at the permit desk: for each job request pick every permit and control it needs (hot work, gas test, line break, LOTO, confined space, energized work, excavation, height, critical lift) or none, then issue.",
+  "sim": "Eleven job requests drawn in random order; issue checks missing and unneeded permits; scene lights the relevant equipment and posts permits on the board",
+  "sec": "Working safely",
+  "src": "prm"
+ },
+ {
+  "key": "73",
+  "id": "3G7WuDodXuo8HfDkPY9tT6",
+  "num": "73",
+  "title": "Fasteners, Hoses and Fittings",
+  "desc": "Read a bolt's head markings, pick its grade and torque it for dry or oiled threads; then identify a hydraulic fitting, its dash size and whether it gets sealant.",
+  "sim": "Bolt: random inch or metric size, grade and lube; torque = K \u00d7 D \u00d7 0.75 \u00d7 proof \u00d7 As (K 0.20 dry, 0.15 oiled), \u00b110%. Fitting: random JIC, ORFS, NPT or ORB with a clue and hose ID; dash size and sealant checked",
+  "sec": "Shop skills",
+  "src": "fst"
+ },
+ {
+  "key": "74",
+  "id": "Sx2G7KR7B28Ls2Lu5LWexq",
+  "num": "74",
+  "title": "Machining Basics: Speeds, Feeds, Drilling and Tapping",
+  "desc": "Work out drill press spindle speed from cutting speed and diameter, set the belt step and drill, reading the chips; then pick the tap drill for a thread.",
+  "sim": "Random material (aluminum to stainless) and HSS drill 1/8\u20131 in; nine belt steps; accepted 0.65\u20131.15\u00d7 calculated or the best step at or below; chips blue when too fast, dust when too slow. Tap drills for 14 inch and metric threads",
+  "sec": "Shop skills",
+  "src": "mch"
+ },
+ {
+  "key": "75",
+  "id": "BjV6uPPWSoiJWFhyYFVpZ3",
+  "num": "75",
+  "title": "Reading Mechanical Prints and GD&T",
+  "desc": "Inspect a machined block against its print: a plus-minus length, a limit-size hole, flatness, and true position at MMC where a bigger hole earns bonus tolerance.",
+  "sim": "Random measured values per feature (some pass only with bonus tolerance); mark each good or reject; position = 2\u221a(\u0394x\u00b2+\u0394y\u00b2) against \u00d8.010 + (hole \u2212 .500)",
+  "sec": "Shop skills",
+  "src": "gdt"
+ },
+ {
+  "key": "76",
+  "id": "MPPgZYFGgxn2eev8qdNeZe",
+  "num": "76",
+  "title": "Shop Math: The Numbers You Use on the Job",
+  "desc": "Work real problems: tank gallons, pulley speed, pipe offset travel, cylinder force, bolt circle spacing and unit conversions, with three tries and a worked solution.",
+  "sim": "Random generators for six problem types with tolerance checks and hints for 4\u00d7 (radius/diameter) and 12\u00d7 (inch/foot) errors and inverted pulley ratios",
+  "sec": "Shop skills",
+  "src": "mth"
+ }
+]

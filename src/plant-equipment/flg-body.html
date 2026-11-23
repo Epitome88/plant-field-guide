@@ -1,0 +1,204 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Piping components · Page 26</div>
+    <h1>Flanges, Gaskets and Bolt Torque</h1>
+    <p class="lede">A flanged joint seals only when the bolts squeeze the gasket hard enough, and evenly enough, to fill the flange face finish and stay tight once pressure tries to push the flanges apart. This is a 4 in class 300 weld-neck joint, cut in half. Make up the joint pass by pass in a star or circular pattern, change the lubricant and the gasket, then pressurise it and see which bolt and which part of the gasket lets go.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#rate">Ratings</a><a href="#gk">Gaskets</a><a href="#tq">Torque and preload</a><a href="#proc">Assembly</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Flanged joint drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -60 192 120" role="img" aria-label="Isometric half-section of a bolted weld-neck flanged joint: pipe and butt welds, two weld-neck flanges with raised faces, a spiral-wound or sheet gasket between them, stud bolts with heavy hex nuts and hardened washers, and a torque wrench on the nut being tightened. Bolt colour shows preload and leaks show at the gasket."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bP1">Pass 1 (30%)</button>
+          <button class="btn" type="button" id="bP2">Pass 2 (70%)</button>
+          <button class="btn" type="button" id="bP3">Pass 3 (100%)</button>
+          <button class="btn" type="button" id="bChk">Check pass (around)</button>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="bRelax">Leave it 24 hours</button>
+          <button class="btn" type="button" id="bNew">Break joint, new gasket</button>
+        </div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Tightening pattern">
+            <button type="button" data-pt="star" aria-pressed="true">Star pattern</button>
+            <button type="button" data-pt="circ" aria-pressed="false">Around the circle</button>
+          </div>
+          <div class="seg" role="group" aria-label="Thread lubricant">
+            <button type="button" data-lb="moly" aria-pressed="true">Moly paste</button>
+            <button type="button" data-lb="dry" aria-pressed="false">Dry, clean</button>
+            <button type="button" data-lb="rust" aria-pressed="false">Rusty, reused</button>
+          </div>
+          <div class="seg" role="group" aria-label="Gasket">
+            <button type="button" data-gk="sw" aria-pressed="true">Spiral-wound</button>
+            <button type="button" data-gk="sh" aria-pressed="false">Fibre sheet</button>
+          </div>
+        </div>
+        <label for="tq">Wrench torque (final pass)</label>
+        <div class="ctl-row"><input id="tq" type="range" min="40" max="320" step="5" value="125"><b class="result" id="tqV">—</b></div>
+        <label for="pr">Line pressure</label>
+        <div class="ctl-row"><input id="pr" type="range" min="0" max="1200" step="10" value="0"><b class="result" id="prV">—</b></div>
+        <div class="cfg">
+          <label for="hot"><input id="hot" type="checkbox"> Hot service (500 °F)</label>
+          <label for="old"><input id="old" type="checkbox"> Reused old gasket</label>
+          <label for="scr"><input id="scr" type="checkbox"> Radial scratch across the face</label>
+          <label for="mis"><input id="mis" type="checkbox"> Pipe misaligned (pulled together)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Bolt load min–max</span><b id="roB">—</b></div>
+          <div class="ro"><span>Gasket stress min / needed</span><b id="roG">—</b></div>
+          <div class="ro"><span>Flange gap top / bottom</span><b id="roP">—</b></div>
+          <div class="ro"><span>Joint</span><b id="roL">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Bolt map showing each bolt's preload against target in the tightening order, and a bar chart of gasket stress around the joint against the seating stress, the stress needed at the current pressure and the crush limit"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Preload.</b> Tightening a <button class="ref" data-p="7" type="button">nut</button> stretches the <button class="ref" data-p="6" type="button">stud</button> like a stiff spring. A 3/4 in B7 stud at 50 ksi stress carries about 17,000 lbf.</p></li>
+        <li><p><b>Seat.</b> That load crushes the <button class="ref" data-p="5" type="button">gasket</button> into the <button class="ref" data-p="4" type="button">face finish</button>. It must reach the gasket's seating stress (y) at least once, everywhere around the joint.</p></li>
+        <li><p><b>Hold.</b> Pressure pushes the flanges apart (hydrostatic end force = P × gasket area) and unloads the gasket. What's left must stay above m × P, or it leaks.</p></li>
+        <li><p><b>Uniformity.</b> Each bolt you tighten partly unloads its neighbours (elastic interaction). Multiple passes in a star pattern, finishing with circular passes, even it out.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="rate">
+      <h2>Flange ratings (ASME B16.5)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Class</th><th>Max psig at 100 °F (A105)</th><th>At 500 °F</th></tr></thead>
+        <tbody>
+          <tr><td>150</td><td>285</td><td>170</td></tr>
+          <tr><td>300</td><td>740</td><td>600</td></tr>
+          <tr><td>600</td><td>1,480</td><td>1,200</td></tr>
+          <tr><td>900</td><td>2,220</td><td>1,795</td></tr>
+          <tr><td>1500</td><td>3,705</td><td>2,995</td></tr>
+        </tbody>
+      </table></div>
+      <p>The class is not the pressure: ratings fall with temperature and depend on the material group. Hydrotest is at 1.5 × the 100 °F rating.</p>
+    </section>
+
+    <section class="card stack full" id="gk">
+      <h2>Gasket types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Seating stress y</th><th>m</th><th>Use it for</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Spiral-wound (316/graphite) with inner and outer rings</td><td>10,000 psi</td><td>3.0</td><td>Most process service, class 150–2500</td><td>The outer ring centres it and limits crush; the inner ring stops buckling into the bore</td></tr>
+          <tr><td>Compressed fibre sheet</td><td>About 4,000 psi</td><td>2.0</td><td>Water, air, low-pressure utilities</td><td>Creeps and relaxes; won't take high temperature</td></tr>
+          <tr><td>PTFE (filled or expanded)</td><td>2,000–4,000 psi</td><td>2.0</td><td>Corrosive chemicals</td><td>Cold flows; retorque after 24 h if the manufacturer allows</td></tr>
+          <tr><td>Kammprofile (grooved metal + graphite)</td><td>Low</td><td>2.0</td><td>Heat exchangers, cyclic service</td><td>Tolerant of uneven loads</td></tr>
+          <tr><td>Ring joint (RTJ)</td><td>Very high (metal)</td><td>5.5–6.5</td><td>High pressure, class 900+</td><td>Ring grooves must be clean and undamaged</td></tr>
+        </tbody>
+      </table></div>
+      <p>y and m are the ASME Section VIII Appendix 2 design factors; modern methods (EN 1591, ASME PCC-1 Appendix O) use tested gasket properties.</p>
+    </section>
+
+    <section class="card stack" id="tq">
+      <h2>Torque and preload</h2>
+      <ul class="tight">
+        <li><b>T = K × F × D</b>: torque = nut factor × preload × nominal diameter.</li>
+        <li>K is about 0.12 with moly paste, 0.20 clean and dry, and 0.25–0.35 rusty. The <b>same torque gives very different preload</b>.</li>
+        <li>Even with good lube, torque only controls preload to about ±25%. That's why torque values come from a procedure for a specific lubricant.</li>
+        <li>For critical joints, use <b>hydraulic tensioners</b> or measure stud elongation (ultrasonic).</li>
+        <li>Target 40–70% of stud yield. B7 yield is 105 ksi.</li>
+        <li>Use through-hardened washers so the nut turns smoothly.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="proc">
+      <h2>Assembly (ASME PCC-1)</h2>
+      <ol class="tight">
+        <li>Inspect faces: no radial scratches; finish 125–250 µin for spiral-wound gaskets.</li>
+        <li>Align the flanges without force. Bolts should drop in freely.</li>
+        <li>Install a new gasket, centred. Don't use grease or tape on it.</li>
+        <li>Lubricate the threads and the nut faces.</li>
+        <li>Snug up, then do passes at 20–30%, 50–70% and 100% in a star pattern.</li>
+        <li>Do circular check passes at 100% until no nut turns.</li>
+        <li>Measure gaps at four places around the joint to confirm it's even.</li>
+        <li>Record the joint, the gasket, the torque and the assembler.</li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ASME B16.5</td><td>Pipe flanges NPS ½–24: dimensions, ratings</td></tr>
+          <tr><td>ASME B16.47</td><td>Large-diameter flanges (NPS 26–60)</td></tr>
+          <tr><td>ASME B16.20 / B16.21</td><td>Metallic and non-metallic gaskets</td></tr>
+          <tr><td>ASME PCC-1</td><td>Bolted flange joint assembly, qualified assemblers</td></tr>
+          <tr><td>ASME PCC-2</td><td>Repair of pressure equipment and piping</td></tr>
+          <tr><td>EN 1591-1</td><td>Flange joint calculation</td></tr>
+          <tr><td>ASTM A193 / A194</td><td>Stud bolts (B7) and nuts (2H)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Leaks on hydrotest</td><td>Uneven make-up; not enough load; damaged face; gasket off centre</td><td>Gap at four points; face condition</td></tr>
+          <tr><td class="sym">Leaks after heat-up or a day</td><td>Gasket creep relaxation; bolt relaxation at temperature</td><td>Gasket type; procedure retorque</td></tr>
+          <tr><td class="sym">Leaks at one spot</td><td>Radial scratch; misalignment; one low bolt</td><td>Face inspection; alignment before bolting</td></tr>
+          <tr><td class="sym">Studs stretched or broken</td><td>Torque for dry used with moly; cheater bars</td><td>Torque table vs lubricant</td></tr>
+          <tr><td class="sym">Gasket blown out or crushed</td><td>Over-torque; no inner ring; wrong gasket for class</td><td>Gasket spec; compressed thickness</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Never tighten or loosen a flange that's under pressure or hot unless a written hot-bolting procedure allows it. Depressurise, drain, lock out and confirm zero energy before breaking a joint. Loosen the bolts furthest from you first, so any trapped pressure or liquid sprays away from you. Use a flange spreader, never a screwdriver. Hydrotest the joint where the procedure calls for it.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#8E99A4"></i>Bolt not tightened</li>
+        <li><i style="background:#E2C25A"></i>Bolt below target</li>
+        <li><i style="background:#2F9E5B"></i>Bolt at target (±10%)</li>
+        <li><i style="background:#B4235A"></i>Bolt yielded or over target</li>
+        <li><i style="background:#3E86C9"></i>Gasket</li>
+      </ul>
+      <div class="pid">
+        <svg width="120" height="80" viewBox="0 0 120 80" aria-label="Flanged joint symbol: two short parallel lines across the pipe">
+          <g stroke="currentColor" stroke-width="2"><line x1="10" y1="40" x2="54" y2="40"/><line x1="66" y1="40" x2="110" y2="40"/><line x1="56" y1="26" x2="56" y2="54"/><line x1="64" y1="26" x2="64" y2="54"/></g>
+        </svg>
+        <p>On P&amp;IDs and isometrics, a flanged joint is two short lines across the pipe. Isometrics often add a gasket and bolt-set tag, and joint lists give each joint a number for the PCC-1 record.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 4 in class 300 weld-neck joint: eight 3/4 in B7 studs, target preload about 17 kips each (50 ksi). Gasket thickness and gaps are exaggerated in the drawing. Figures are illustrative; follow your site's bolting procedure.</p>
+</div>

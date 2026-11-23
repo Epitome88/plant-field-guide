@@ -1,0 +1,152 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Welding and fabrication · Page 68</div>
+    <h1>Weld Inspection, Preheat and Distortion</h1>
+    <p class="lede">A weld isn't done until it's been looked at and measured. Inspect fillet welds with your eyes, a fillet gauge, an undercut gauge and dye penetrant, and decide accept or reject against code-style limits. Then work out the minimum preheat for different thicknesses and processes. Each weld and each preheat job is different, and a few of them are acceptable even though they look wrong at first.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#vt">Visual inspection</a><a href="#ndt">Other methods</a><a href="#pre">Preheat</a><a href="#dist">Distortion</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Fillet weld being inspected">
+      <div class="figure">
+        <svg id="rig" viewBox="-70 -54 140 92" role="img" aria-label="Isometric view of a fillet-welded T-joint with any defects marked, a fillet weld gauge and undercut gauge at the weld, and in preheat mode a rosebud torch, the heated band and a temperature-indicating crayon mark."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Mode</span>
+          <div class="seg" role="group" aria-label="Mode"><button type="button" data-md="vt" aria-pressed="true">Visual inspection</button><button type="button" data-md="pre" aria-pressed="false">Preheat</button></div>
+          <button class="btn" type="button" id="bNew">Next</button>
+        </div>
+        <div class="stack" id="cVT">
+          <div class="cfg"><button class="btn" type="button" data-ck="look">Look it over</button><button class="btn" type="button" data-ck="leg">Fillet gauge (next spot)</button><button class="btn" type="button" data-ck="uc">Undercut gauge</button><button class="btn" type="button" data-ck="pt">Dye penetrant</button></div>
+          <ol class="note" id="vtlog" style="margin:0;padding-left:1.3em"></ol>
+          <div class="cfg"><button class="btn pri" type="button" id="bAcc">Accept</button><button class="btn" type="button" id="bRej">Reject</button></div>
+        </div>
+        <div class="cfg" id="cPre" hidden><label for="pIn">Minimum preheat</label><input id="pIn" type="text" inputmode="numeric" style="width:6em;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit"><span class="note">°F</span><button class="btn pri" type="button" id="bPre">Set</button></div>
+        <div class="readouts four">
+          <div class="ro"><span>Mode</span><b id="roM">—</b></div>
+          <div class="ro"><span>Checks / plate</span><b id="roC">—</b></div>
+          <div class="ro"><span>Last call</span><b id="roR">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 200" width="100%" role="img" aria-label="Acceptance limits for visual inspection, or the minimum preheat table by thickness and process category with this job highlighted"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="vt">
+      <h2>Visual inspection</h2>
+      <ul class="tight">
+        <li><b>Before welding</b>: material, fit-up, root opening, bevels, cleanliness, preheat.</li>
+        <li><b>During</b>: interpass cleaning and temperature, the WPS settings.</li>
+        <li><b>After</b>: size, profile, cracks, undercut, porosity, craters, overlap, spatter and arc strikes.</li>
+        <li>Good light, a mirror, a magnifier and gauges. Most weld defects that matter can be found visually.</li>
+        <li>Some codes require a wait (for example 48 hours on some high-strength steels) before final inspection, because hydrogen cracks can be delayed.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ndt">
+      <h2>Other methods</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Method</th><th>Finds</th></tr></thead>
+        <tbody>
+          <tr><td>PT (dye penetrant)</td><td>Surface-breaking cracks and porosity, any metal</td></tr>
+          <tr><td>MT (magnetic particle)</td><td>Surface and just-below-surface cracks in steel</td></tr>
+          <tr><td>UT (ultrasonic)</td><td>Internal lack of fusion, cracks, inclusions in groove welds</td></tr>
+          <tr><td>RT (radiography)</td><td>Internal porosity, slag, incomplete penetration</td></tr>
+          <tr><td>Macro-etch / bend tests</td><td>Fusion and soundness on test coupons (page 66)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="pre">
+      <h2>Preheat</h2>
+      <ul class="tight">
+        <li>Preheat slows cooling, lets hydrogen escape and keeps the heat-affected zone from going hard and brittle.</li>
+        <li>More preheat is needed for thicker steel, higher carbon equivalent, more restraint and higher-hydrogen processes.</li>
+        <li>Heat a band at least the thickness (and not less than 3 in) each side of the joint; check it on the far side from the torch.</li>
+        <li>Hold interpass temperature at or above the preheat, and under any maximum in the WPS.</li>
+        <li>The table on this page is simplified from AWS D1.1 prequalified minimums for A36 and A572 Gr 50. Your WPS governs.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="dist">
+      <h2>Distortion</h2>
+      <ul class="tight">
+        <li>The weld shrinks as it cools and pulls the parts with it: angular (the flange pulls up), longitudinal (bowing) and transverse (shortening).</li>
+        <li><b>Weld no more than needed</b>: an oversize fillet doubles the shrinkage for a modest size increase.</li>
+        <li><b>Balance</b>: weld alternately on both sides of the neutral axis; backstep and skip sequences.</li>
+        <li><b>Preset</b> parts so the shrinkage pulls them straight, or clamp them to a strongback.</li>
+        <li><b>Tack well</b> and in a balanced order; fewer, larger passes distort less than many small ones.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>AWS D1.1</td><td>Structural steel: visual acceptance, preheat, inspection</td></tr>
+          <tr><td>ASME B31.3 / Section VIII</td><td>Piping and vessel weld acceptance</td></tr>
+          <tr><td>AWS B1.10 / B1.11</td><td>Guides to weld discontinuities and visual examination</td></tr>
+          <tr><td>AWS QC1</td><td>Certified welding inspectors</td></tr>
+          <tr><td>ASNT SNT-TC-1A</td><td>NDT personnel qualification</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Grinding out a crack and welding over it without finding its end</td><td>The crack keeps running under the repair</td><td>PT or MT to find the ends, grind past them, re-inspect</td></tr>
+          <tr><td class="sym">Checking size in one place</td><td>Undersize at the ends missed</td><td>Gauge along the length</td></tr>
+          <tr><td class="sym">Rejecting everything that looks imperfect</td><td>Needless repairs add heat and risk</td><td>Use the code limits</td></tr>
+          <tr><td class="sym">No preheat on thick plate in winter</td><td>Hydrogen cracks hours later</td><td>Preheat to the WPS and check it with a crayon</td></tr>
+          <tr><td class="sym">Oversizing "to be safe"</td><td>More distortion and residual stress</td><td>Weld to the drawing size</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Limits on this page are simplified from AWS D1.1 for statically loaded structures. Cyclically loaded structures, tubular joints, piping and pressure vessels have different and often stricter criteria: inspect to the code and edition the job specifies.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#C9CED4"></i>Weld metal</li>
+        <li><i style="background:#C8362A"></i>Undercut</li>
+        <li><i style="background:#E2C25A"></i>Fillet gauge</li>
+        <li><i style="background:#E08A2A"></i>Preheated band</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model. Inspect to the job's code and edition.</p>
+</div>

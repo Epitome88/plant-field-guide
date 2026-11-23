@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plug Valve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Isolation valves · Page 05</div>
+    <h1>Plug Valve</h1>
+    <p class="lede">A 4 in plug valve cut in half: a tapered plug with a rectangular port turns a quarter turn in a matching tapered bore. Switch between a lubricated plug (sealed by injected sealant) and a sleeved plug (sealed by a PTFE sleeve). Set the plug adjustment, inject sealant, and see what neglect, over-greasing or a wrongly set plug do to torque and shutoff.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#types">Lubricated vs sleeved</a><a href="#sealant">Sealant injection</a><a href="#adjust">Plug adjustment</a><a href="#other">Other plug valves</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Plug valve drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-92 -72 196 138" role="img" aria-label="Isometric half-section of a plug valve with tapered plug, port, sleeve or sealant grooves, top cover, stem seal, adjuster, sealant fitting, stop collar and wrench, 11 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="ang">Wrench position (0° = closed, 90° = open)</label>
+        <div class="ctl-row"><input id="ang" type="range" min="0" max="90" step="1" value="90"><b class="result" id="angV">—</b></div>
+        <div class="cfg">
+          <button class="btn" type="button" id="close">Close</button>
+          <button class="btn" type="button" id="open">Open</button>
+          <div class="seg" role="group" aria-label="Design">
+            <button type="button" data-ds="lub" aria-pressed="true">Lubricated</button>
+            <button type="button" data-ds="slv" aria-pressed="false">Sleeved</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <span>Plug adjustment</span>
+          <div class="seg" role="group" aria-label="Plug adjustment">
+            <button type="button" data-ad="loose" aria-pressed="false">Too loose</button>
+            <button type="button" data-ad="set" aria-pressed="true">Set right</button>
+            <button type="button" data-ad="tight" aria-pressed="false">Too tight</button>
+          </div>
+          <button class="btn" type="button" id="inject">Inject sealant</button>
+        </div>
+        <label for="p1">Line pressure (CL150 valve)</label>
+        <div class="ctl-row"><input id="p1" type="range" min="10" max="285" step="5" value="150"><b class="result" id="p1V">—</b></div>
+        <div class="cfg">
+          <label for="neg"><input id="neg" type="checkbox"> Neglected (sealant dried out / sleeve worn)</label>
+          <label for="pack"><input id="pack" type="checkbox"> Worn stem seal</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Plug opening · port area</span><b id="roA">—</b></div>
+          <div class="ro"><span>Flow · valve ΔP</span><b id="roF">—</b></div>
+          <div class="ro"><span>Torque · force on 18 in wrench</span><b id="roT">—</b></div>
+          <div class="ro"><span>Seal</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Flow and operating torque against plug opening angle"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1 of 11</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A tapered plug.</b> The plug <button class="ref" data-p="3" type="button">3</button> is a cone with a port <button class="ref" data-p="11" type="button">11</button> cut through it. Lined up with the pipe it's open; turned 90° the solid side blocks the body ports.</p></li>
+        <li><p><b>The taper does the sealing.</b> Pushing the plug down into its tapered bore squeezes it against the seal surface: sealant in a lubricated valve, a PTFE sleeve <button class="ref" data-p="4" type="button">4</button> in a sleeved one.</p></li>
+        <li><p><b>Big contact area.</b> The plug touches the body all the way round, so it seals well against dirty and sticky fluids. The price is friction: plug valves take more torque than ball valves.</p></li>
+        <li><p><b>Adjustable.</b> The adjuster <button class="ref" data-p="7" type="button">7</button> under the top cover <button class="ref" data-p="5" type="button">5</button> sets how hard the plug is pushed into the taper.</p></li>
+        <li><p><b>Quarter turn with stops.</b> A stop collar <button class="ref" data-p="9" type="button">9</button> limits the wrench <button class="ref" data-p="10" type="button">10</button> to 90°. The wrench lies along the port, so along the pipe means open.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Lubricated vs sleeved</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Lubricated</th><th>Sleeved (non-lubricated)</th></tr></thead>
+        <tbody>
+          <tr><td>Seal</td><td>Sealant injected into grooves on the plug</td><td>PTFE sleeve locked in the body</td></tr>
+          <tr><td>Maintenance</td><td>Regular sealant injection</td><td>None routine; adjust or replace the sleeve</td></tr>
+          <tr><td>Temperature</td><td>Set by the sealant; can be high</td><td>Limited by PTFE, about 400 °F</td></tr>
+          <tr><td>Good for</td><td>Gas, oil, abrasive and sticky services; emergency re-sealing in service</td><td>Corrosive chemicals; where sealant would contaminate the product</td></tr>
+          <tr><td>Weak spot</td><td>Seizes if the sealant is neglected</td><td>Sleeve cold-flows and wears; not for abrasives</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="sealant">
+      <h2>Sealant injection</h2>
+      <ul class="tight">
+        <li>Sealant goes in through the fitting <button class="ref" data-p="8" type="button">8</button> on the stem top. A check valve in the fitting stops line pressure from blowing it back out.</li>
+        <li>Inject with the valve fully open or fully closed, as the maker says, so the grooves line up with the sealing lands.</li>
+        <li>Use the sealant the maker specifies for the fluid and temperature. The wrong one washes out or hardens.</li>
+        <li>Pump slowly and stop when the torque drops and the gun pressure rises. Then cycle the valve to spread it.</li>
+        <li>Too much sealant can force its way into the port and the line, and its pressure can push the plug up and loosen it. A loose plug leaks.</li>
+      </ul>
+      <p class="warnbox">The fitting is a pressure boundary. Never remove it, or the button head, with pressure in the valve.</p>
+    </section>
+
+    <section class="card stack" id="adjust">
+      <h2>Plug adjustment</h2>
+      <ul class="tight">
+        <li><b>Too loose:</b> the plug isn't held in the taper. It leaks when closed and the sealant washes out.</li>
+        <li><b>Too tight:</b> the plug wedges in the taper. Torque climbs and the sleeve or plug galls.</li>
+        <li>Adjust in small steps with the valve closed, turning the wrench between steps, until it seals and still turns smoothly.</li>
+        <li>Temperature changes the fit: a valve set cold can bind when hot.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="other">
+      <h2>Other plug valves</h2>
+      <ul class="tight">
+        <li><b>Eccentric plug:</b> a half-plug that swings off a single seat. It's common in wastewater and slurry, with low torque and a rubber-faced plug.</li>
+        <li><b>Multiport:</b> two to four ports, for diverting flow with one valve.</li>
+        <li><b>Pressure-balanced lubricated:</b> holes through the plug let line pressure act on both ends so it can't be forced up the taper and lock.</li>
+        <li><b>Lined:</b> PFA or PTFE lined body and plug for aggressive chemicals.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 599</td><td>Metal plug valves: flanged, threaded and welding ends</td></tr>
+          <tr><td>API 6D / ISO 14313</td><td>Pipeline plug valves</td></tr>
+          <tr><td>MSS SP-78</td><td>Cast iron plug valves</td></tr>
+          <tr><td>MSS SP-108</td><td>Resilient-seated eccentric plug valves</td></tr>
+          <tr><td>ASME B16.34 / API 598</td><td>Pressure–temperature ratings / pressure testing</td></tr>
+          <tr><td>ISO 5211</td><td>Gear operator and actuator mounting</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Lubricated: inject sealant on a schedule (often every 3–12 months, more often in harsh service) and before an important closure.</li>
+        <li>Cycle valves that sit in one position, so the plug doesn't freeze in the taper.</li>
+        <li>Sleeved: if it leaks, adjust the plug down slightly before replacing the sleeve.</li>
+        <li>Use the right size wrench or gear operator. A cheater bar on a stuck lubricated plug usually breaks the stem; inject sealant first.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Very hard to turn</td><td>Sealant dried or wrong; plug too tight; plug locked by pressure; sleeve swollen</td><td>Inject sealant; back off the adjuster slightly</td></tr>
+          <tr><td class="sym">Passes when closed</td><td>Sealant washed out; plug too loose; sleeve worn or cut; not fully closed</td><td>Stop collar position; inject sealant; adjust plug</td></tr>
+          <tr><td class="sym">Sealant in the line or product</td><td>Over-injection; wrong sealant for the fluid</td><td>Injection procedure; sealant compatibility</td></tr>
+          <tr><td class="sym">Won't take sealant</td><td>Hardened sealant in the channels; blocked fitting</td><td>Use a valve cleaner or solvent sealant</td></tr>
+          <tr><td class="sym">Stem or cover leak</td><td>Worn stem seal; cover gasket</td><td>Tighten the gland or cover bolts evenly; replace the seal</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Plug valves trap pressure in the port when closed. Lock out, depressurise both sides and turn the plug half open to relieve the port before working on the cover or adjuster.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, cover, flanges</li>
+        <li><i style="background:#C9A227"></i>Plug and stem</li>
+        <li><i style="background:#EDE9DC"></i>PTFE sleeve</li>
+        <li><i style="background:#B07A1A"></i>Sealant</li>
+        <li><i style="background:#1B1D1F"></i>Seals and gaskets</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="90" viewBox="0 0 220 90" aria-label="Plug valve symbol">
+          <line x1="10" y1="60" x2="70" y2="60" stroke="currentColor" stroke-width="2"/><line x1="150" y1="60" x2="210" y2="60" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,44 L70,76 L150,44 L150,76 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="102" y="52" width="16" height="16" fill="currentColor"/>
+          <line x1="110" y1="52" x2="110" y2="24" stroke="currentColor" stroke-width="1.4"/><line x1="110" y1="24" x2="136" y2="24" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <p>Bow tie with a filled block in the middle is a common plug valve symbol. Legends vary, so check the drawing's legend sheet. Here the line on top is a wrench.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The line is a 4 in water system sized for about 10 ft/s with the valve fully open. Clearances, grooves and sleeve thickness are exaggerated in the drawing. Torques, sealant behaviour and leak rates are illustrative, not data for a particular valve.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x,y,z);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="600" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>pts.map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>poly([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const cutY=(x0,x1,z0,z1)=>cut([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,24).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,24)));
+const vHc=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],180,360,24).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],180,360,24)));
+const vCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,14).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,14)));
+const MX=pts=>pts.map(p=>[-p[0],p[1]]),MZ=pts=>pts.map(p=>[p[0],-p[1]]);
+const BR=C.brass,BRD='#8F7518',PTFE='#EDE9DC',BLK='#1B1D1F',SEAL='#B07A1A',LV=40;
+const rz=z=>13.5+0.1*z;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const pc=(p,p1)=>lerpC('#BBD5EE','#245E9E',p1>0?p/p1:0);
+const svg=$('rig');
+let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<pattern id="hatchB" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(80,60,10,.35)" stroke-width=".8"/></pattern>
+<marker id="ahw" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#fff"/></marker></defs>`;
+st+=poly([[-56,-32,-30],[56,-32,-30],[56,12,-30],[-56,12,-30]],`fill="currentColor" opacity=".035"`);
+st+=part(2,poly(xH(-42,-38,15),`fill="${C.steel}" ${ES}`));
+st+=part(1,poly(xH(-38,-19,12),`fill="${C.steel}" ${ES}`)+poly(vHc(0,0,20,-24,22),`fill="${C.steel}" ${ES}`)+poly(xH(19,38,12),`fill="${C.steel}" ${ES}`));
+st+=part(2,poly(xH(38,42,15),`fill="${C.steel}" ${ES}`));
+st+=part(5,poly(vHc(0,0,20,22,26),`fill="${C.steelD}" ${ES}`)+poly(vHc(0,0,7,26,33),`fill="${C.steel}" ${ES}`));
+for(const a of [215,270,325]){const r=a*D;st+=part(7,poly(vCyl(15*Math.cos(r),15*Math.sin(r),1.8,26,28.4),`fill="#5B6670" ${ES}`)+poly(arc(t=>[15*Math.cos(r)+1.8*Math.cos(t),15*Math.sin(r)+1.8*Math.sin(t),28.4],0,360,12),`fill="${C.steelL}" ${ES}`));}
+for(const a of [160,290]){const r=a*D;st+=part(9,box(6.2*Math.cos(r)-1,6.2*Math.cos(r)+1,6.2*Math.sin(r)-1,6.2*Math.sin(r)+1,33,35.6,[C.steelL,C.steel,'#B9C1C9']));}
+const OUT=[[-42,-15],[-38,-15],[-38,-12],[-20,-12],[-19.5,-20],[-16,-24],[16,-24],[19.5,-20],[20,-12],[38,-12],[38,-15],[42,-15],[42,15],[38,15],[38,12],[20,12],[19.5,22],[-19.5,22],[-20,12],[-38,12],[-38,15],[-42,15]];
+st+=part(1,cut(Y0(OUT)));
+st+=part(2,cutY(-42,-38,9,15)+cutY(-42,-38,-15,-9)+cutY(38,42,9,15)+cutY(38,42,-15,-9));
+st+=part(5,cut(Y0([[-19.5,22.6],[19.5,22.6],[19.5,26],[7,26],[7,33],[-7,33],[-7,26],[-19.5,26]]))+rY(-19.5,-15.5,22,22.6,`fill="${BLK}"`)+rY(15.5,19.5,22,22.6,`fill="${BLK}"`));
+st+=`<g id="dyn"></g><g id="co"></g>`;
+svg.innerHTML=st;
+
+const S={ang:90,ph:0,ds:'lub',ad:'set',L:0.9,dirty:true,inLine:0,jack:false,dz:0};
+const SL={lub:['Sealant in grooves on the plug fills the gap between plug and body and makes the seal.','Dries out, washes out or hardens: the valve seizes and leaks.','Inject on a schedule, with the valve fully open or fully closed.','Sealant matched to the fluid and temperature.'],
+ slv:['PTFE sleeve locked into the body. The plug is pressed into it to seal.','Cold-flows, wears, or is cut by solids; swells in some chemicals.','Try a small plug adjustment before replacing the sleeve.','PTFE; about 400 °F maximum.']};
+const PARTS=[
+{n:1,name:'Body',c:'#A3ADB7',a:()=>[16,0,-22],does:'Holds the plug in a tapered bore with a port on each side.',fails:'Bore galled or corroded, so no plug will seal in it again.',tip:'A scored bore usually means a new valve, not just a new plug.',spec:'Carbon steel, ductile iron, stainless; Class 150.'},
+{n:2,name:'Flanged ends',c:'#A3ADB7',a:()=>[-42,0,13],does:'Connect to the pipe.',fails:'Gasket leaks from uneven bolting.',tip:'Plug valves are heavy and short: support the piping, not the valve.',spec:'ASME B16.5 RF; face-to-face to ASME B16.10.'},
+{n:3,name:'Plug and stem',c:'#C9A227',a:()=>[rz(-12)-3,0,-12+S.dz],does:'Tapered plug with a rectangular port. A quarter turn opens or closes it.',fails:'Galls or seizes in the bore; scored by debris.',tip:'Never hammer the plug down. Use the adjuster.',spec:'Steel or stainless, often hard-faced or coated.'},
+{n:4,name:'Sealant grooves / sleeve',c:'#B07A1A',a:()=>[-(rz(13)+(S.ds==='slv'?0.7:0.2)),0,13],does:()=>SL[S.ds][0],fails:()=>SL[S.ds][1],tip:()=>SL[S.ds][2],spec:()=>SL[S.ds][3]},
+{n:5,name:'Top cover and gasket',c:'#7E8893',a:()=>[-17,0,24.4],does:'Bolted cover that closes the top of the body and carries the stem seal and adjuster.',fails:'Gasket leaks; bolts disturbed while adjusting.',tip:'Relieve the pressure trapped in the port before loosening anything on the cover.',spec:'—'},
+{n:6,name:'Stem seal',c:'#1B1D1F',a:()=>[-5,0,29],does:'Packing or O-rings around the stem.',fails:'Weeps as it wears.',tip:'Snug the gland evenly; replace if it keeps weeping.',spec:'PTFE, graphite or elastomer O-rings.'},
+{n:7,name:'Plug adjuster',c:'#5B6670',a:()=>[15,0,27.6],does:'Screws in the cover push a thrust ring down on the plug and set how tightly it sits in the taper.',fails:'Set too loose it leaks; too tight, torque climbs and the plug galls.',tip:'Adjust in small steps, turning the valve between steps.',spec:'Jack screws, gland bolts or a single adjusting screw, depending on the maker.'},
+{n:8,name:'Sealant fitting (lubricated)',c:'#7E8893',show:()=>S.ds==='lub',a:()=>[0,0,41.5],does:'Button-head fitting on the stem top with a built-in check valve. Sealant runs down the stem to the plug grooves.',fails:'The check valve leaks, or the channel blocks with hardened sealant.',tip:'Never remove it under pressure; use the maker\'s gun adapter.',spec:'Button-head or giant button-head fitting.'},
+{n:9,name:'Stop collar',c:'#A3ADB7',a:()=>[-5.5,0,34.6],does:'Collar on the stem with a lug that hits fixed stops at open and closed.',fails:'A worn or shifted collar lets the plug stop short and leak.',tip:'The collar is fitted to the port: if it\'s off, the wrench position lies.',spec:'—'},
+{n:10,name:'Wrench',c:'#5B6670',a:()=>{const r=(90-S.ang)*D;return [32*Math.cos(r),32*Math.sin(r),37];},does:'Removable wrench on the square stem top. It lies along the port.',fails:'Refitted the wrong way after work.',tip:'A cheater bar on a seized plug usually snaps the stem. Inject sealant first.',spec:'About 18 in on a 4 in valve.'},
+{n:11,name:'Port (flow path)',c:'#3E86C9',a:()=>[30,0,-4],does:'Rectangular port through the plug, smaller than the pipe bore on regular-pattern valves.',fails:'Port edges erode if it\'s used to throttle.',tip:'Plug valves are on/off valves. Throttle only if the maker allows it.',spec:'Regular pattern about 60% of the pipe area; full-bore versions exist.'}
+];
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=1;const tx=v=>typeof v==='function'?v():v;
+function callouts(){const colX={L:-80,R:92};let co='';const top=-66,bot=58;
+  const all=PARTS.filter(p=>!p.show||p.show()).map(p=>({p,A:P(...p.a())})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){
+    const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+17,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*7.5)}" y1="${r1(by+dy/L*7.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="10" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="7.4"/><text x="${bx}" y="${r1(by+2.6)}" text-anchor="middle" style="font-size:7.4px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function setDs(v){if(v==='slv'){S.inLine=0;S.jack=false;}document.querySelectorAll('[data-ds]').forEach(o=>o.setAttribute('aria-pressed',o.dataset.ds===v?'true':'false'));S.ds=v;S.dirty=true;showDetail();}
+function select(n,dim=true){sel=n;if(n===8&&dim&&S.ds!=='lub')setDs('lub');svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));showDetail();}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+document.querySelectorAll('[data-ds]').forEach(b=>b.addEventListener('click',()=>setDs(b.dataset.ds)));
+document.querySelectorAll('[data-ad]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-ad]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));S.ad=b.dataset.ad;S.jack=false;if(S.L>1.25)S.L=1;S.msg='';}));
+$('close').addEventListener('click',()=>{$('ang').value=0;});
+$('open').addEventListener('click',()=>{$('ang').value=90;});
+$('neg').addEventListener('change',()=>{if($('neg').checked)S.L=Math.min(S.L,0.1);else{S.L=Math.max(S.L,0.9);S.jack=false;S.inLine=0;}S.msg='';});
+$('inject').addEventListener('click',()=>{S.msgT=performance.now();if(S.ds!=='lub'){S.msg='Sleeved plugs have no sealant fitting: nothing to inject.';return;}
+  const a=+$('ang').value;if(a>2&&a<88){S.inLine=Math.min(1,S.inLine+0.5);S.L=Math.min(1.5,S.L+0.05);S.msg='The valve is part open, so the grooves don\'t line up with the lands: most of that sealant went into the port and the line.';return;}
+  S.L=Math.min(1.6,S.L+0.3);if(S.L>1.25){S.jack=true;S.inLine=Math.min(1,S.inLine+0.6);S.msg='Over-injected: excess sealant has been forced into the port and line, and its pressure has pushed the plug up the taper. The plug is now loose.';}
+  else S.msg=S.L>=0.6?'Sealant injected: grooves full, torque down, seal restored.':'Sealant injected; the grooves still need more.';
+  if(S.L>=0.6)$('neg').checked=false;});
+
+// ---------- model ----------
+const G2=2*32.174,AP=0.0884,WR=18,BETA=Math.asin(5/13.5)/D;
+const cfg=()=>({ang:+$('ang').value,p1:+$('p1').value,ds:S.ds,ad:S.ad,neg:$('neg').checked,pack:$('pack').checked});
+function hyd(ang,c){const phi=90-ang,a=Math.max(0,Math.min(1,1-phi/(2*BETA)));const KL=(c.p1/0.433)*G2/100-0.61;
+  if(a<=1e-3)return {a:0,Q:0,v:0,dPv:c.p1,K:Infinity};
+  const Cc=0.62+0.38*a*a*a,K=Math.pow(1/(Cc*a*0.63)-1,2)*0.9+0.3,v=Math.sqrt(c.p1/0.433*G2/(KL+K)),Q=v*AP*448.8,dPv=K*v*v/G2*0.433;return {a,Q,v,dPv,K};}
+function seal(c){const lub=c.ds==='lub',adj=S.jack?'jack':c.ad;
+  let mu=lub?0.05+0.3*Math.max(0,0.6-S.L)/0.6:(c.ad==='tight'?0.13:0.09);
+  const pre={loose:600,set:2000,tight:4500,jack:300}[adj];
+  let lk=0;if(lub){if(S.L<0.4)lk+=2*(0.4-S.L)/0.4;}else if(c.neg)lk+=1.5;
+  if(adj==='loose')lk+=1.0;if(adj==='jack')lk+=1.4;
+  return {mu,pre,lk};}
+function torque(ang,c,h){const s=seal(c),load=h.a>0?h.dPv:c.p1;return s.mu*(s.pre+8*load)*3+(c.pack?20:40);}
+function chart(c){
+  const x0=48,x1=520,y0=14,y1=180,X=t=>x0+t/90*(x1-x0);const Qm=hyd(90,c).Q*1.08,Y=q=>y1-q/Qm*(y1-y0);
+  let Tm=200;for(let t=0;t<=90;t+=3)Tm=Math.max(Tm,torque(t,c,hyd(t,c)));Tm*=1.15;const YT=q=>y1-q/Tm*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let k=0;k<=4;k++){const q=Qm/1.08*k/4;g+=`<line x1="${x0}" y1="${Y(q)}" x2="${x1}" y2="${Y(q)}" stroke="currentColor" opacity=".08"/><text x="${x0-4}" y="${Y(q)+3}" text-anchor="end">${q.toFixed(0)}</text><text x="${x1+4}" y="${Y(q)+3}" fill="#C26A1E">${(Tm/1.15*k/4).toFixed(0)}</text>`;}
+  for(let t=0;t<=90;t+=10)g+=`<text x="${X(t)}" y="${y1+12}" text-anchor="middle">${t}°</text>`;
+  g+=`<text x="${x1}" y="${y1+24}" text-anchor="end" opacity=".7">wrench angle from closed</text><text x="${x0}" y="${y0-3}" opacity=".7">gpm</text><text x="${x1+4}" y="${y0-3}" fill="#C26A1E">in-lb</text>`;
+  let d='',dt='';for(let t=0;t<=90;t+=1){const h=hyd(t,c);d+=(t?'L':'M')+X(t).toFixed(1)+','+Y(h.Q).toFixed(1);dt+=(t?'L':'M')+X(t).toFixed(1)+','+YT(torque(t,c,h)).toFixed(1);}
+  g+=`<path d="${dt}" fill="none" stroke="#C26A1E" stroke-width="1.8" stroke-dasharray="5 3"/><path d="${d}" fill="none" stroke="#3E86C9" stroke-width="2.4"/>`;
+  const h=hyd(S.ang,c);g+=`<circle cx="${X(S.ang)}" cy="${Y(h.Q)}" r="4.5" fill="#B4235A" stroke="#fff"/>`;
+  g+=`<g transform="translate(${x0+12},${y0+12})"><line x1="0" y1="0" x2="16" y2="0" stroke="#3E86C9" stroke-width="2.4"/><text x="20" y="3">flow</text><line x1="0" y1="14" x2="16" y2="14" stroke="#C26A1E" stroke-width="1.8" stroke-dasharray="5 3"/><text x="20" y="17">torque to turn</text></g>`;
+  $('chart').innerHTML=g+'</g>';
+}
+let last=performance.now(),uiT=0,coT=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ts){const c=cfg();const dt=Math.max(0,Math.min(0.1,(ts-last)/1000));last=ts;
+  const prev=S.ang;const rate=RM?1000:150;S.ang+=Math.max(-rate*dt,Math.min(rate*dt,c.ang-S.ang));
+  const dzT=(S.jack||c.ad==='loose')?0.9:c.ad==='tight'?-0.3:0;S.dz+=(dzT-S.dz)*Math.min(1,dt*5);
+  S.h=hyd(S.ang,c);if(S.h.a>0.3&&S.inLine>0)S.inLine=Math.max(0,S.inLine-dt*0.04);if(S.msg&&ts-S.msgT>7000)S.msg='';draw(c,dt);
+  if(ts-coT>120&&(Math.abs(S.ang-prev)>1e-3||S.dirty)){coT=ts;S.dirty=false;callouts();}
+  if(ts-uiT>250){uiT=ts;ui(c);}
+  requestAnimationFrame(frame);}
+function draw(c,dt){
+  const h=S.h,p1=c.p1,p2=h.a>0?Math.max(0,p1-h.dPv):0,dz=S.dz,lub=c.ds==='lub',g0=lub?0.45:1.5;
+  let g='';
+  const BORE=[[-rz(-18.6)-g0,-18.6],[rz(-18.6)+g0,-18.6],[rz(17)+g0,17],[15.8,17],[15.8,22.6],[-15.8,22.6],[-rz(17)-g0,17]];
+  g+=part(1,poly(Y0(BORE),`fill="${pc(p1*0.75,p1)}"`));
+  const UP=[[-42,-9],[-21,-9],[-19,-8],[-12,-8],[-12,8],[-19,8],[-21,9],[-42,9]];
+  g+=part(11,poly(Y0(UP),`fill="${pc(p1,p1)}"`)+poly(Y0(MX(UP)),`fill="${pc(p2,p1)}"`));
+  // seal layer
+  const band=(z0,z1,s)=>{const pts=[];for(let k=0;k<=6;k++){const z=z0+(z1-z0)*k/6;pts.push([s*(rz(z)+g0),z]);}for(let k=6;k>=0;k--){const z=z0+(z1-z0)*k/6;pts.push([s*rz(z),z]);}return pts;};
+  const scol=lub?(S.L<0.3?'#D9D2C0':SEAL):PTFE;
+  let sv='';for(const s of [-1,1])for(const zz of [[8,17.5],[-17.5,-8]])sv+=poly(Y0(band(zz[0],zz[1],s)),`fill="${scol}" ${ES}`);
+  if(!lub&&c.neg){for(const s of [-1,1])sv+=`<path d="${path3([[s*(rz(10)+0.2),0,10],[s*(rz(12)+1.2),0,12],[s*(rz(14)+0.3),0,14]])}" fill="none" stroke="#B4235A" stroke-width=".7"/>`;}
+  // plug
+  const PL=[[-rz(-17),-17+dz],[rz(-17),-17+dz],[rz(17),17+dz],[-rz(17),17+dz]];
+  let pv=poly(Y0(PL),`fill="${BR}" ${ES}`)+poly(Y0(PL),`fill="url(#hatchB)"`)+rY(-3,3,17+dz,37.4+dz,`fill="${BR}" ${ES}`)+rY(-3,3,17+dz,37.4+dz,`fill="url(#hatchB)"`);
+  g+=part(4,sv)+part(3,pv);
+  // port section
+  const phi=Math.max(0.2,90-S.ang)*D,sp=Math.sin(phi),w=z=>Math.min(5/Math.max(sp,1e-4),rz(z));
+  const PT=[[-w(-8),-8+dz],[w(-8),-8+dz],[w(8),8+dz],[-w(8),8+dz]];
+  g+=part(11,poly(Y0(PT),`fill="${h.a>0?pc((p1+p2)/2,p1):pc(p1*0.6,p1)}" ${ES}`));
+  if(S.inLine>0.05){let sb='';for(let k=0;k<5;k++){const x=16+k*4.5+((k*7)%3),z=-8.5+((k*5)%3)*0.6;sb+=rY(x,x+2.4*S.inLine+0.6,z,z+1.1,`fill="${SEAL}"`);}g+=part(11,sb);}
+  // sealant grooves & channel
+  if(lub){const gc=S.L<0.3?'#D9D2C0':SEAL;let gv='';for(const s of [-1,1])for(const z of [13.5,-13.5])gv+=rY(s>0?rz(z)-1.2:-rz(z),s>0?rz(z):-rz(z)+1.2,z-0.6+dz,z+0.6+dz,`fill="${gc}" ${ES}`);
+    gv+=`<path d="${path3([[0,0,40+dz],[0,0,15+dz],[-rz(13.5)+1.2,0,13.5+dz]])}" fill="none" stroke="${gc}" stroke-width="1"/><path d="${path3([[0,0,15+dz],[rz(13.5)-1.2,0,13.5+dz]])}" fill="none" stroke="${gc}" stroke-width="1"/>`;
+    g+=part(4,gv);}
+  // thrust ring + adjusting screws (cut)
+  g+=part(7,rY(-15,-3.2,17.3+dz,18.5+dz,`fill="${C.steelL}" ${ES}`)+rY(3.2,15,17.3+dz,18.5+dz,`fill="${C.steelL}" ${ES}`)+rY(-15.6,-14.4,18.5+dz,26,`fill="#5B6670" ${ES}`)+rY(14.4,15.6,18.5+dz,26,`fill="#5B6670" ${ES}`)+rY(-16.8,-13.2,26,28.4,`fill="#5B6670" ${ES}`)+rY(13.2,16.8,26,28.4,`fill="#5B6670" ${ES}`));
+  g+=part(6,rY(-7,-3,27,31.2,`fill="${BLK}"`)+rY(3,7,27,31.2,`fill="${BLK}"`)+rY(-7,-3,31.2,33,`fill="${C.steelL}" ${ES}`)+rY(3,7,31.2,33,`fill="${C.steelL}" ${ES}`));
+  // flow particles
+  if(!RM)S.ph=(S.ph+dt*Math.min(3,h.v*0.12))%1;
+  let f='';if(h.Q>0.5){const n=30,sc=Math.max(0.25,h.a);for(let k=0;k<n;k++){const u=(S.ph+k/n+((k*37)%11)/110)%1,x=-42+84*u,zb=(((k*53)%15)-7)/7*7.4,z=Math.abs(x)<16?zb*sc:zb;const q=P(x,0,z);f+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r=".85" fill="#fff" opacity=".85"/>`;}}
+  const sl=seal(c);if(h.a===0&&sl.lk>0.05&&!RM){for(let k=0;k<6;k++){const u=((performance.now()/900)+k/6)%1,x=13+u*16,z=6-u*2;const q=P(x,0,z);f+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r=".7" fill="#fff" opacity=".9"/>`;}}
+  g+=part(11,f);
+  // stop collar
+  const ps=(90-S.ang)*D;
+  g+=part(9,poly(vCyl(0,0,5,33.4,35.4),`fill="${C.steel}" ${ES}`)+poly(arc(t=>[5*Math.cos(t),5*Math.sin(t),35.4],0,360,20),`fill="${C.steelL}" ${ES}`)+poly(hull([[5,-1.2],[7.6,-1.2],[7.6,1.2],[5,1.2]].map(p=>[p[0]*Math.cos(ps+Math.PI)-p[1]*Math.sin(ps+Math.PI),p[0]*Math.sin(ps+Math.PI)+p[1]*Math.cos(ps+Math.PI),33.4]).concat([[5,-1.2],[7.6,-1.2],[7.6,1.2],[5,1.2]].map(p=>[p[0]*Math.cos(ps+Math.PI)-p[1]*Math.sin(ps+Math.PI),p[0]*Math.sin(ps+Math.PI)+p[1]*Math.cos(ps+Math.PI),35.4]))),`fill="${C.steelD}" ${ES}`));
+  // wrench
+  const cs=Math.cos(ps),sn=Math.sin(ps),M=(a,b,z)=>[a*cs-b*sn,a*sn+b*cs,z];
+  const outl=[[-4.5,-4.5],[4.5,-4.5],[4.5,-2],[LV,-2.4],[LV,2.4],[4.5,2],[4.5,4.5],[-4.5,4.5]];
+  const top=outl.map(p=>M(p[0],p[1],37.6)),bot=outl.map(p=>M(p[0],p[1],36.2));
+  g+=part(10,poly(hull(top.concat(bot)),`fill="#3A4148" ${ES}`)+poly(top,`fill="#5B6670" ${ES}`)+poly(arc(t=>[(LV-3)*cs+1.2*Math.cos(t),(LV-3)*sn+1.2*Math.sin(t),37.65],0,360,10),`fill="#3A4148"`));
+  const sq=[[-2.4,-2.4],[2.4,-2.4],[2.4,2.4],[-2.4,2.4]];
+  g+=part(3,poly(hull(sq.map(p=>M(p[0],p[1],37.6)).concat(sq.map(p=>M(p[0],p[1],39.2)))),`fill="${BRD}" ${ES}`)+poly(sq.map(p=>M(p[0],p[1],39.2)),`fill="${BR}" ${ES}`));
+  if(lub){const hex=z=>arc(t=>[1.9*Math.cos(t),1.9*Math.sin(t),z],0,360,6);g+=part(8,poly(hull(hex(39.2).concat(hex(41))),`fill="${C.steelD}" ${ES}`)+poly(hull(arc(t=>[1.3*Math.cos(t),1.3*Math.sin(t),41],0,360,12).concat(arc(t=>[1.3*Math.cos(t),1.3*Math.sin(t),42.4],0,360,12))),`fill="${C.steelL}" ${ES}`)+poly(arc(t=>[1.3*Math.cos(t),1.3*Math.sin(t),42.4],0,360,12),`fill="#D8DDE2" ${ES}`));}
+  if(c.pack&&!RM){for(let k=0;k<3;k++){const u=((performance.now()/1200)+k/3)%1;const q=P(7,0,33-u*7);g+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${(0.9*(1-u*0.5)).toFixed(2)}" fill="#6FA7DA"/>`;}}
+  g+=`<path d="${path3([[-36,0,-5.5],[-26,0,-5.5]])}" stroke="#fff" stroke-width="1.6" marker-end="url(#ahw)"/>`+tYp(-31,0.1,-3,'FLOW',2.4,'#fff');
+  g+=tYp(30,0.1,-14,'4"  CL150  '+(lub?'LUB':'SLV'),2.4,'#2a2f35');
+  $('dyn').innerHTML=g;
+}
+function ui(c){
+  const h=hyd(S.ang,c),T=torque(S.ang,c,h),F=T/WR,s=seal(c);
+  $('angV').textContent=c.ang+'° '+(c.ang===0?'(closed)':c.ang===90?'(open)':'');$('p1V').textContent=c.p1+' psig';
+  $('roA').textContent=Math.round(S.ang)+'° · '+(h.a*63).toFixed(0)+' %';
+  const leak=h.a===0?s.lk*Math.sqrt(c.p1/100):0;
+  $('roF').textContent=(h.a>0?h.Q.toFixed(0):leak.toFixed(1))+' gpm · '+(h.a>0?h.dPv.toFixed(h.dPv<10?1:0):c.p1)+' psi';
+  $('roT').textContent=T.toFixed(0)+' in-lb · '+F.toFixed(0)+' lbf';
+  $('roS').textContent=c.ds==='lub'?(S.L>1.25?'sealant overfilled':'sealant '+Math.round(Math.min(S.L,1)*100)+' %')+(S.jack?' · plug lifted':''):(c.neg?'sleeve worn':'sleeve good')+(c.ad==='loose'?' · loose':c.ad==='tight'?' · tight':'');
+  chart(c);
+  const n=[];let cls='ok';
+  if(S.msg)n.push(S.msg);
+  if(h.a===0){n.push(`Closed: ${c.p1} psi across the plug.`);if(leak>0.05){cls='warn';n.push(`Passing about ${leak.toFixed(1)} gpm`+(S.jack?' because the plug has been lifted loose.':c.ad==='loose'?' because the plug is set too loose.':c.ds==='lub'?' because the sealant has dried out or washed away.':' past the worn sleeve.'));}
+    if(S.ang<46.5&&c.ang>0)n.push(`The port doesn't start to open until about ${(90-2*BETA).toFixed(0)}° of wrench travel: the first half of the turn just moves the plug's sealing land.`);}
+  else n.push(`${Math.round(S.ang)}° open: ${h.Q.toFixed(0)} gpm, ${h.dPv.toFixed(h.dPv<10?2:0)} psi across the valve.`);
+  if(c.ds==='lub'&&S.L<0.4){cls='warn';n.push('Dry sealant: the plug is close to seizing. Inject sealant with the valve fully open or closed.');}
+  if(c.ad==='tight'){cls='warn';n.push('Plug adjusted too tight: it is wedged in the taper and torque is high. Back the adjuster off in small steps.');}
+  if(S.inLine>0.05&&!S.msg)n.push('Sealant has got into the port and line.');
+  if(F>100){cls='warn';n.push(`About ${F.toFixed(0)} lbf on the wrench: too much by hand. Don't use a cheater bar.`);}
+  if(c.pack){cls='warn';n.push('Stem seal weeping.');}
+  if(S.msg&&/Over-injected|part open/.test(S.msg))cls='warn';
+  $('status').className='status '+cls;$('status').textContent=n.join(' ');
+}
+requestAnimationFrame(frame);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

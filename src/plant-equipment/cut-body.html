@@ -1,0 +1,161 @@
+<body>
+<style>select{font:inherit;font-family:var(--mono);font-size:15px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Welding and fabrication · Page 69</div>
+    <h1>Oxy-Fuel and Plasma Cutting</h1>
+    <p class="lede">Oxy-fuel burns steel away: the flame heats it to about 1600 °F and then a jet of pure oxygen oxidizes it and blows it out of the cut. Plasma melts any metal that conducts electricity with an arc squeezed through a small nozzle. Pick the right process for each job, set the torch from the chart, then cut it and read the edge. The drag lines and the slag tell you whether you were too fast, too slow, or just right.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How each one cuts</a><a href="#set">Setting up oxy-fuel</a><a href="#edge">Reading the edge</a><a href="#safe">Safety</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutting station">
+      <div class="figure">
+        <svg id="rig" viewBox="-72 -78 144 116" role="img" aria-label="Isometric view of a cutting station: oxygen and acetylene cylinders chained to a cart with regulators and flashback arrestors, twin hose to a cutting torch over a steel plate on a slat table, or in plasma mode a plasma power unit with its torch lead and work clamp. The kerf grows along the plate as you cut, with drag lines and slag shown on the cut edge."></svg>
+      </div>
+      <div class="controls">
+        <div class="note" id="job" style="font-size:15px"></div>
+        <div class="cfg">
+          <span class="note">Process</span>
+          <div class="seg" role="group" aria-label="Process"><button type="button" data-pr="oxy" aria-pressed="true">Oxy-fuel</button><button type="button" data-pr="pla" aria-pressed="false">Plasma</button></div>
+        </div>
+        <div class="stack" id="cOxy">
+          <div class="cfg"><label for="tip">Tip</label><select id="tip"></select>
+            <label for="o2">Cutting O₂</label><input id="o2" type="range" min="15" max="70" step="5" value="30"><b id="o2v" style="min-width:4.5em">30 psig</b></div>
+          <div class="cfg"><label for="ac">Acetylene</label><input id="ac" type="range" min="3" max="20" step="1" value="7"><b id="acv" style="min-width:4.5em">7 psig</b></div>
+        </div>
+        <div class="stack" id="cPla" hidden>
+          <div class="cfg"><label for="amp">Amps</label><input id="amp" type="range" min="25" max="105" step="5" value="45"><b id="ampv" style="min-width:4em">45 A</b></div>
+        </div>
+        <div class="cfg"><label for="spd">Travel speed</label><input id="spd" type="range" min="4" max="160" step="2" value="20"><b id="spdv" style="min-width:5em">20 in/min</b></div>
+        <div class="cfg"><button class="btn pri" type="button" id="bCut">Cut</button><button class="btn" type="button" id="bNew">Next job</button></div>
+        <div class="readouts four">
+          <div class="ro"><span>Job</span><b id="roJ">—</b></div>
+          <div class="ro"><span>Cut</span><b id="roP">—</b></div>
+          <div class="ro"><span>Edge</span><b id="roE">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">0 / 0</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 200" width="100%" role="img" aria-label="Cut chart for the chosen process with this job's row highlighted, and a side view of the cut edge showing drag lines and slag"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How each one cuts</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Oxy-fuel</th><th>Plasma</th></tr></thead>
+        <tbody>
+          <tr><td>Cuts</td><td>Carbon and low-alloy steel only</td><td>Any conductive metal: steel, stainless, aluminum, copper</td></tr>
+          <tr><td>Thickness</td><td>Thin is poor (warps); best from 1/2 in up to a foot or more</td><td>Best up to about 1 in with shop units; fastest on thin</td></tr>
+          <tr><td>Needs</td><td>Oxygen and fuel cylinders; no power</td><td>Power and clean, dry compressed air</td></tr>
+          <tr><td>Edge</td><td>Square, some slag; bigger heat-affected zone</td><td>Slight bevel, little dross; narrow kerf</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Why not stainless or aluminum with oxy-fuel? Their oxides melt hotter than the metal underneath, so the oxygen jet can't burn through them.</p>
+    </section>
+
+    <section class="card stack" id="set">
+      <h2>Setting up oxy-fuel</h2>
+      <ol class="steps">
+        <li><p><b>Cylinders</b> upright and chained; caps off only when regulators go on. Crack each valve briefly to blow out dirt (never near a flame).</p></li>
+        <li><p><b>Regulators</b> backed off (adjusting screw loose) before opening the cylinders. Stand to the side of the gauge face.</p></li>
+        <li><p><b>Open the oxygen cylinder</b> slowly, all the way (it back-seats). <b>Acetylene</b>: no more than 1½ turns, so it can be shut fast.</p></li>
+        <li><p><b>Set the pressures</b> from the tip chart. Acetylene never above 15 psig: it can decompose explosively above that.</p></li>
+        <li><p><b>Purge</b> each hose separately, then light the fuel with a striker, add oxygen to a neutral flame, press the cutting lever and re-trim to neutral.</p></li>
+        <li><p><b>Flashback arrestors</b> at the regulators (and check valves at the torch). Leak-test fittings with soapy water.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="edge">
+      <h2>Reading the edge</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>You see</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td>Near-vertical drag lines, little slag that knocks off</td><td>Right speed and settings</td></tr>
+          <tr><td>Drag lines sweeping back, bottom not cut through</td><td>Too fast</td></tr>
+          <tr><td>Gouges, heavy slag stuck on, top edge melted</td><td>Too slow (or preheat too hot)</td></tr>
+          <tr><td>Rounded, beaded top edge</td><td>Tip too big or too much preheat</td></tr>
+          <tr><td>Plasma: hard small bead on the bottom, bevel</td><td>Too fast (high-speed dross)</td></tr>
+          <tr><td>Plasma: heavy bubbly dross, wide kerf</td><td>Too slow or amps too high (low-speed dross)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="safe">
+      <h2>Safety</h2>
+      <ul class="tight">
+        <li>Hot work permit and a fire watch where combustibles are near (page 76). Sparks travel 35 ft and through cracks.</li>
+        <li>Shade 4–6 lenses for oxy-fuel cutting; shade 5–9 or higher for plasma depending on amps.</li>
+        <li>Never use oxygen to blow off clothes or as compressed air. Oil or grease on oxygen fittings can ignite.</li>
+        <li>Galvanized, painted or coated steel gives off toxic fumes: ventilate or use extraction.</li>
+        <li>Plasma: power off before changing consumables; keep the work clamp close to the cut, on clean metal.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>OSHA 29 CFR 1910.252–253</td><td>Welding and cutting fire prevention; oxygen-fuel gas systems</td></tr>
+          <tr><td>ANSI Z49.1</td><td>Safety in welding, cutting and allied processes</td></tr>
+          <tr><td>NFPA 51B</td><td>Fire prevention during hot work</td></tr>
+          <tr><td>CGA guidelines</td><td>Cylinder handling and storage</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Acetylene set above 15 psig to "get more heat"</td><td>Risk of decomposition and explosion in the hose</td><td>Use a bigger tip at normal pressure</td></tr>
+          <tr><td class="sym">Trying to oxy-cut stainless or aluminum</td><td>Melted mess, no cut</td><td>Plasma, or a saw or abrasive</td></tr>
+          <tr><td class="sym">Rushing a thick cut</td><td>Drag lines sweep back and the bottom doesn't separate</td><td>Slow down until the sparks go straight down out of the bottom</td></tr>
+          <tr><td class="sym">Plasma with wet air</td><td>Short consumable life and poor cuts</td><td>Drain the filter; use a dryer</td></tr>
+          <tr><td class="sym">Cutting on a concrete floor</td><td>Spalling: concrete pops and throws chips</td><td>Use a slat table or steel plate</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Settings on this page are typical for one torch and one plasma class. Your torch and tip maker's chart, or the plasma machine's cut chart, governs.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#2F9E5B"></i>Oxygen (green in the US)</li>
+        <li><i style="background:#C8362A"></i>Fuel gas (red)</li>
+        <li><i style="background:#3D6A99"></i>Plasma unit and lead</li>
+        <li><i style="background:#E08A2A"></i>Hot metal and slag</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model. Follow your shop's hot work rules and the equipment maker's instructions.</p>
+</div>

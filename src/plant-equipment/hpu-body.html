@@ -1,0 +1,188 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Hydraulics · Page 17</div>
+    <h1>Hydraulic Power Unit</h1>
+    <p class="lede">The hydraulic power unit (HPU) is the heart of a hydraulic system: a reservoir, a motor-driven pump, a relief valve, filters and a cooler, feeding pressurised oil to valves and cylinders. Every horsepower the pump puts in that doesn't move a load turns into heat in the oil. Compare a fixed gear pump dumping over the relief with a pressure-compensated piston pump, and see clogged strainers, cold starts, aeration, dirty filters and a dead cooler.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#heat">Where the heat comes from</a><a href="#pumps">Pump types</a><a href="#oil">Oil and contamination</a><a href="#inst">Installation</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Hydraulic power unit drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-86 -64 192 128" role="img" aria-label="Isometric view of a hydraulic power unit with the reservoir and pump cut open: reservoir with baffle, suction strainer, motor, bell housing and coupling, gear or axial piston pump, compensator, relief valve, pressure filter, manifold with gauge, return filter, air-oil cooler, breather and level-temperature gauge"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Start pump</button>
+          <button class="btn" type="button" id="bCold">Cold start (35 °F oil)</button>
+          <div class="seg" role="group" aria-label="Pump">
+            <button type="button" data-pt="gear" aria-pressed="true">Fixed gear pump</button>
+            <button type="button" data-pt="pc" aria-pressed="false">Pressure-compensated piston</button>
+          </div>
+        </div>
+        <label for="qd">Flow the actuators are using</label>
+        <div class="ctl-row"><input id="qd" type="range" min="0" max="25" step="0.5" value="6"><b class="result" id="qdV">—</b></div>
+        <label for="pl">Pressure the load needs</label>
+        <div class="ctl-row"><input id="pl" type="range" min="300" max="3000" step="50" value="1500"><b class="result" id="plV">—</b></div>
+        <label for="pr">Relief (or compensator) setting</label>
+        <div class="ctl-row"><input id="pr" type="range" min="500" max="3200" step="50" value="2500"><b class="result" id="prV">—</b></div>
+        <div class="cfg">
+          <label for="sc"><input id="sc" type="checkbox"> Suction strainer clogged</label>
+          <label for="lo"><input id="lo" type="checkbox"> Oil level low</label>
+          <label for="cf"><input id="cf" type="checkbox"> Cooler fan off / core fouled</label>
+          <label for="dr"><input id="dr" type="checkbox"> Dirty oil (no filter changes)</label>
+          <label for="wa"><input id="wa" type="checkbox"> Water in the oil</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>System pressure</span><b id="roP">—</b></div>
+          <div class="ro"><span>Pump → system · relief</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Oil temperature</span><b id="roT">—</b></div>
+          <div class="ro"><span>Power in · heat</span><b id="roH">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Where the motor power goes: useful work, throttling, relief and pump losses; and an oil temperature trend"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>The pump makes flow, not pressure.</b> Pressure only rises when the flow meets resistance: a load on a cylinder, a closed valve or the relief valve.</p></li>
+        <li><p><b>The relief valve</b> <button class="ref" data-p="8" type="button">8</button> sets the maximum pressure by sending flow back to tank.</p></li>
+        <li><p><b>Filters</b> clean the oil on the pressure side <button class="ref" data-p="9" type="button">9</button> and return side <button class="ref" data-p="11" type="button">11</button>; the suction strainer <button class="ref" data-p="3" type="button">3</button> only stops large debris.</p></li>
+        <li><p><b>The reservoir</b> <button class="ref" data-p="1" type="button">1</button> stores oil, lets air and dirt settle (the baffle slows the oil down) and sheds some heat.</p></li>
+        <li><p><b>The cooler</b> <button class="ref" data-p="12" type="button">12</button> removes the rest of the heat.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="heat">
+      <h2>Where the heat comes from</h2>
+      <p class="eq">hp = psi × gpm / 1,714</p>
+      <ul class="tight">
+        <li>Flow over the relief valve at relief pressure: all of it becomes heat.</li>
+        <li>Flow throttled in valves from supply pressure down to load pressure: heat.</li>
+        <li>Pump and motor inefficiency: more heat.</li>
+        <li>Aim to keep oil at 110–140 °F; above about 160 °F oil life halves for each 18 °F, seals harden and viscosity drops.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="pumps">
+      <h2>Pump types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Pump</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Gear (fixed)</td><td>Cheap, tolerant of dirt; full flow all the time; excess over relief = heat</td></tr>
+          <tr><td>Vane</td><td>Quiet; fixed or variable</td></tr>
+          <tr><td>Axial piston, pressure-compensated</td><td>Swashplate de-strokes to give only the flow needed at the set pressure</td></tr>
+          <tr><td>Load-sensing piston</td><td>Supplies just a margin (e.g. 200 psi) above the highest load pressure: lowest losses</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="oil">
+      <h2>Oil and contamination</h2>
+      <ul class="tight">
+        <li>About 75–80% of hydraulic failures are caused by contaminated oil.</li>
+        <li>Cleanliness is given as an ISO 4406 code (e.g. 18/16/13); servo valves need cleaner oil than gear pumps.</li>
+        <li>Water: makes oil milky, causes rust and kills bearings. Air: foam, spongy actuators, noise and dieseling.</li>
+        <li>Use the viscosity grade (ISO VG 32/46/68) the pump maker specifies for your temperature range.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="inst">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Reservoir 2–3× pump flow per minute (less for mobile units with good coolers).</li>
+        <li>Suction lines short, large and flooded; no more than 5 in Hg vacuum at the pump inlet.</li>
+        <li>Return lines below the oil level, away from the suction, through a diffuser.</li>
+        <li>Flush new systems through filters before connecting servo or proportional valves.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ISO 4413</td><td>Safety requirements for hydraulic systems</td></tr>
+          <tr><td>ISO 1219</td><td>Fluid power graphic symbols</td></tr>
+          <tr><td>ISO 4406</td><td>Oil cleanliness code</td></tr>
+          <tr><td>ISO 16889</td><td>Filter performance (beta ratio)</td></tr>
+          <tr><td>NFPA T2.24.1</td><td>Hydraulic fluid power systems</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Change filters on the indicator, not just the calendar; never run with a bypassing filter.</li>
+        <li>Sample the oil for particle count, water and acid; top up only with filtered oil.</li>
+        <li>Keep the cooler clean and check the fan.</li>
+        <li>Check case drain flow on piston pumps: rising drain flow means internal wear.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Pump whines or screams</td><td>Cavitation: clogged strainer, cold oil, restricted suction; or aeration</td><td>Inlet vacuum; oil level and foam</td></tr>
+          <tr><td class="sym">Oil runs hot</td><td>Flow over relief, wrong settings, cooler problem, internal leakage</td><td>Feel the relief tank line; cooler</td></tr>
+          <tr><td class="sym">Slow or weak actuators</td><td>Relief set low or leaking; worn pump; low compensator</td><td>Pressure and flow test</td></tr>
+          <tr><td class="sym">Foamy, milky oil</td><td>Air leak on suction; low level; water ingress</td><td>Suction fittings; breather</td></tr>
+          <tr><td class="sym">Filter indicator red</td><td>Dirty oil; cold oil (temporary)</td><td>Change element; find the source</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Hydraulic oil at 3,000 psi can inject through skin from a pinhole leak: that's a surgical emergency even if it looks minor. Never feel for leaks with your hand. Lock out the motor, bleed accumulators and lower or block loads before opening lines.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#E0533A"></i>Pressure line</li>
+        <li><i style="background:#E8B04A"></i>Oil (darker = hotter)</li>
+        <li><i style="background:#3E86C9"></i>Return / tank line</li>
+        <li><i style="background:#4E7DB0"></i>Motor</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="100" viewBox="0 0 220 100" aria-label="ISO 1219 symbols for a pump, relief valve and tank">
+          <circle cx="50" cy="45" r="20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M50,25 l-7,12 h14 Z" fill="currentColor"/><line x1="50" y1="65" x2="50" y2="85" stroke="currentColor" stroke-width="2"/><path d="M35,85 h30 v8 h-30 Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <line x1="50" y1="25" x2="50" y2="10" stroke="currentColor" stroke-width="2"/><line x1="50" y1="10" x2="140" y2="10" stroke="currentColor" stroke-width="2"/>
+          <rect x="120" y="30" width="22" height="40" fill="none" stroke="currentColor" stroke-width="2"/><line x1="131" y1="10" x2="131" y2="30" stroke="currentColor" stroke-width="2"/><path d="M125,62 L137,40 M137,40 l-6,1 M137,40 l1,6" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M142,50 l10,-5 l-10,-5 M152,45 h6" stroke="currentColor" stroke-width="1.2" fill="none"/>
+        </svg>
+        <p>ISO 1219 symbols: a circle with a filled triangle is a hydraulic pump; the relief valve is a box with an arrow held off by a spring; the tank is an open rectangle.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 20 gpm, 40 hp unit with 60 gal of ISO VG 46 oil. Oil heating is sped up. Figures are illustrative.</p>
+</div>

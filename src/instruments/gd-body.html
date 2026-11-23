@@ -1,0 +1,233 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Analytical · Page 35</div>
+    <h1>Fixed Gas Detectors</h1>
+    <p class="lede">A flange leak on a process skid and two fixed detectors on a column, both drawn enlarged and cut open: a combustible gas detector (catalytic bead or point infrared) and an electrochemical H₂S detector. Choose the gas, the leak, the wind and the mounting height. Watch the plume, the readings and the alarms, then bump-test and calibrate, and see what poisoning, low oxygen, a blocked guard, an expired cell or the wrong calibration gas do.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#lel">LEL and gas density</a><a href="#select">Choosing a sensor</a><a href="#rf">Response factors</a><a href="#place">Placement</a><a href="#alarm">Alarms</a><a href="#test">Bump test and calibration</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Gas detector drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-86 -102 210 140" role="img" aria-label="Isometric scene of a leaking flange with a gas plume, and two fixed gas detectors on a column shown enlarged and cut away, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <label for="gas">Leaking gas <select id="gas">
+            <option value="ch4" selected>Methane (lighter than air)</option>
+            <option value="c3h8">Propane (heavier than air)</option>
+            <option value="h2">Hydrogen (much lighter)</option>
+          </select></label>
+          <label for="lt">Combustible sensor <select id="lt">
+            <option value="cat" selected>Catalytic bead</option>
+            <option value="ir">Point infrared</option>
+          </select></label>
+          <label for="ht">Mounting height <select id="ht">
+            <option value="high" selected>High (about 2.5 m)</option>
+            <option value="low">Low (about 0.5 m)</option>
+          </select></label>
+        </div>
+        <label for="leak">Leak rate</label>
+        <div class="ctl-row"><input id="leak" type="range" min="0" max="100" step="1" value="25"><b class="result" id="leakV">—</b></div>
+        <label for="h2s">H₂S in the leaking gas</label>
+        <div class="ctl-row"><input id="h2s" type="range" min="0" max="5000" step="50" value="1000"><b class="result" id="h2sV">—</b></div>
+        <label for="wind">Wind speed</label>
+        <div class="ctl-row"><input id="wind" type="range" min="0" max="10" step="0.5" value="1.5"><b class="result" id="windV">—</b></div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Wind direction">
+            <button type="button" data-wd="to" aria-pressed="true">Wind toward detectors</button>
+            <button type="button" data-wd="away" aria-pressed="false">Wind away</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <label for="pois"><input id="pois" type="checkbox"> Catalytic bead poisoned (silicone)</label>
+          <label for="o2"><input id="o2" type="checkbox"> Oxygen-deficient area (8 % O₂)</label>
+          <label for="guard"><input id="guard" type="checkbox"> Weather guard blocked (mud, paint, ice)</label>
+          <label for="exp"><input id="exp" type="checkbox"> H₂S cell expired</label>
+          <label for="rfc"><input id="rfc" type="checkbox"> Response factor set for the leaking gas</label>
+          <label for="latch"><input id="latch" type="checkbox" checked> Over-range latch on</label>
+          <label for="fast"><input id="fast" type="checkbox"> Run 4× speed</label>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="bump">Bump test (50 % LEL CH₄, 25 ppm H₂S)</button>
+          <button class="btn" type="button" id="cal">Calibrate (zero + span)</button>
+          <button class="btn" type="button" id="ack">Reset latched alarms</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Combustible: true · reading</span><b id="roL">—</b></div>
+          <div class="ro"><span>H₂S: true · reading</span><b id="roH">—</b></div>
+          <div class="ro"><span>Outputs (LEL · H₂S)</span><b id="roMA">—</b></div>
+          <div class="ro"><span>Alarms</span><b id="roA">—</b></div>
+        </div>
+        <svg id="trend" viewBox="0 0 560 210" width="100%" role="img" aria-label="Trend of true and measured combustible gas and H2S at the detectors over the last 3 minutes, with alarm levels"></svg>
+        <div class="status ok" id="testres" role="status">No bump test or calibration yet this shift.</div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1 of 12</div>
+          <h2 id="dName">Flame arrestor</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Gas reaches the sensor.</b> Leaking gas drifts with the wind and rises or sinks with its density. It diffuses through the weather guard <button class="ref" data-p="10" type="button">10</button> and the sintered flame arrestor <button class="ref" data-p="1" type="button">1</button>.</p></li>
+        <li><p><b>Catalytic bead.</b> The heated active bead <button class="ref" data-p="2" type="button">2</button> (about 450–550 °C) burns combustible gas on its catalyst and gets hotter; its resistance rises. The inactive compensator <button class="ref" data-p="3" type="button">3</button> sees the same ambient conditions but doesn't burn gas. In a Wheatstone bridge their difference is the signal, in % LEL.</p></li>
+        <li><p><b>Point infrared.</b> Hydrocarbons absorb infrared light near 3.3 µm. A lamp shines through the gas onto a measuring detector and a reference detector; the ratio gives the concentration. No oxygen needed, no poisoning, but it can't see hydrogen.</p></li>
+        <li><p><b>Electrochemical H₂S.</b> H₂S diffuses through the capillary and membrane <button class="ref" data-p="6" type="button">6</button> and is oxidised at the sensing electrode <button class="ref" data-p="7" type="button">7</button>; the counter electrode <button class="ref" data-p="8" type="button">8</button> completes the reaction through the electrolyte <button class="ref" data-p="9" type="button">9</button>. The current is proportional to ppm.</p></li>
+        <li><p><b>Transmit and alarm.</b> The explosion-proof transmitter <button class="ref" data-p="5" type="button">5</button> sends 4–20 mA (0–100 % LEL, 0–50 ppm here) to the safety system, which drives beacons and horns <button class="ref" data-p="12" type="button">12</button>, ventilation and shutdowns.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="lel">
+      <h2>LEL, UEL and gas density</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Gas</th><th>LEL / UEL (% vol)</th><th>Density vs air</th><th>Behaviour</th></tr></thead>
+        <tbody>
+          <tr><td>Methane</td><td class="m">5.0 / 15 (IEC: 4.4)</td><td class="m">0.55</td><td>Rises</td></tr>
+          <tr><td>Propane</td><td class="m">2.1 / 9.5 (IEC: 1.7)</td><td class="m">1.55</td><td>Sinks, pools in pits and drains</td></tr>
+          <tr><td>Hydrogen</td><td class="m">4.0 / 75</td><td class="m">0.07</td><td>Rises fast, collects under roofs</td></tr>
+          <tr><td>Hydrogen sulfide</td><td class="m">4.0 / 44</td><td class="m">1.19</td><td>Toxic far below LEL; sinks slowly</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li>100 % LEL is the leanest mixture that can burn. 20 % LEL of methane is 1 % by volume.</li>
+        <li>LEL values differ between standards (NFPA/US vs IEC 60079-20-1); the detector and the site must use the same basis.</li>
+        <li>H₂S is dangerous long before it is flammable: 100 ppm is immediately dangerous to life, and it deadens the sense of smell.</li>
+        <li>Cold gas from a release behaves heavier than its molecular weight suggests until it warms up.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="select">
+      <h2>Choosing a sensor</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Detects</th><th>Strengths</th><th>Limits</th></tr></thead>
+        <tbody>
+          <tr><td>Catalytic bead</td><td>Most combustibles incl. H₂</td><td>Simple, broad response, low cost</td><td>Needs O₂ (&gt;10 %); poisoned by silicones, lead, sulfur; reads low in rich gas</td></tr>
+          <tr><td>Point IR</td><td>Hydrocarbons</td><td>Fail-safe (self-checking beam), no poisoning, works without O₂</td><td>Blind to H₂; response varies a lot by gas</td></tr>
+          <tr><td>Open-path IR</td><td>Hydrocarbons over 5–200 m</td><td>Covers a fence line or area</td><td>Reads LEL·m, not concentration; alignment</td></tr>
+          <tr><td>Electrochemical</td><td>Toxics (H₂S, CO, Cl₂, NH₃) and O₂</td><td>ppm sensitivity, specific</td><td>Limited life (2–3 years), cross-sensitivities, dries in heat</td></tr>
+          <tr><td>Metal oxide (MOS)</td><td>H₂S, hydrocarbons</td><td>Robust in hot, dry climates</td><td>Needs warm-up, can sleep after long clean air</td></tr>
+          <tr><td>Ultrasonic leak</td><td>Sound of high-pressure leaks</td><td>Doesn't need gas to reach the sensor</td><td>Only pressurised leaks; background noise</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="rf">
+      <h2>Response factors</h2>
+      <ul class="tight">
+        <li>Detectors are usually calibrated on one gas (often methane). Other gases give a different signal for the same % LEL.</li>
+        <li>Catalytic calibrated on methane typically reads propane at about 0.5–0.7 of its true % LEL: it under-reads. Set alarms or the response factor for the gas you expect, or calibrate on it.</li>
+        <li>IR detectors are very gas-specific: propane can read much higher than methane on a methane calibration, and hydrogen not at all.</li>
+        <li>Use the manufacturer's response-factor table for the exact sensor; the values on this page are illustrative.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="place">
+      <h2>Placement</h2>
+      <ul class="tight">
+        <li><b>Lighter gases</b> (methane, hydrogen): high, near the source and above it, in roof apexes and under canopies where gas can collect.</li>
+        <li><b>Heavier gases</b> (propane, butane, H₂S): low, about 0.3–0.5 m above grade, and in pits, trenches and low points.</li>
+        <li><b>Toxic gases for personnel protection:</b> often in the breathing zone (about 1.2–1.8 m), close to where people work.</li>
+        <li>Consider wind and ventilation: detectors downwind of likely leak points (flanges, seals, valves, compressors), not in dead-air corners or right in a fan blast.</li>
+        <li>Mount sensors pointing down so water and dust don't collect; keep cal ports reachable. Follow a gas mapping study or IEC 60079-29-2 / ISA-RP12.13 guidance.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="alarm">
+      <h2>Alarms and outputs</h2>
+      <ul class="tight">
+        <li>Typical combustible alarms: low 10 % LEL, high 20 % LEL (sometimes 20/40, or up to 60 % for shutdown). H₂S: typically 10 ppm and 15 ppm, set by site policy and local exposure limits.</li>
+        <li><b>Latching:</b> high alarms latch until a person resets them after checking the area.</li>
+        <li><b>Over-range:</b> catalytic beads read falsely low in very rich gas because there isn't enough oxygen to burn on the bead. Transmitters latch over-range so a rich cloud can't look safe.</li>
+        <li>Common output conventions: 4–20 mA = 0–100 % LEL, under 4 mA for fault or maintenance (often 2 mA for inhibit / calibration, 0 mA for fault), above 20 mA for over-range. Check the manual.</li>
+        <li>Safety systems often use voting (2 of N detectors) to trip, to avoid spurious shutdowns from one sensor.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="test">
+      <h2>Bump test and calibration</h2>
+      <ul class="tight">
+        <li><b>Bump test:</b> apply known gas through the cal port and check the reading responds and the alarms activate. It proves the sensor sees gas; a dead toxic cell often shows a perfect zero.</li>
+        <li><b>Calibration:</b> zero in clean air (or zero gas), then span with certified gas (e.g. 50 % LEL methane, 25 ppm H₂S) and adjust. Record as-found and as-left.</li>
+        <li>If the span can't be reached (sensitivity too low, often under about 50 % of new), replace the sensor.</li>
+        <li>Inhibit the outputs to the safety system during testing, and tell the control room. Use the correct flow rate and adapter; H₂S cal gas is reactive, so use short tubing.</li>
+        <li>Frequency follows the manufacturer and site risk assessment, often every 3–6 months for calibration with more frequent bump tests.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Catalytic reads low or won't span</td><td>Poisoning (silicones, lead, phosphates) or inhibition (H₂S, halogens)</td><td>Bump test; replace sensor; look for silicone sprays and sealants nearby</td></tr>
+          <tr><td class="sym">Low reading in an inerted space</td><td>Catalytic bead needs oxygen</td><td>Measure O₂; use IR for inert atmospheres</td></tr>
+          <tr><td class="sym">Slow response</td><td>Weather guard blocked, sinter clogged, wrong guard fitted</td><td>Inspect and clean the guard; response time on bump test</td></tr>
+          <tr><td class="sym">Toxic detector shows a perfect zero but never alarms</td><td>Expired or dried-out cell</td><td>Bump test; sensor age</td></tr>
+          <tr><td class="sym">Reads differently from a portable</td><td>Different calibration gas or response factor; different location</td><td>Compare calibration gases and units</td></tr>
+          <tr><td class="sym">Spurious alarms</td><td>Water ingress, RF interference, cross-sensitive gas (e.g. H₂ on a CO cell), drift</td><td>Seals, cable shields, zero</td></tr>
+          <tr><td class="sym">IR in fault</td><td>Dirty optics, blocked beam, condensation</td><td>Clean windows; heated optics; guard</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Gas detectors are part of a safety system. Don't open explosion-proof enclosures in a hazardous area without a hot work or gas-free permit and power isolation. Inhibit and notify before testing, restore after, and never leave a detector inhibited. Treat every alarm as real until the area is checked with a calibrated portable.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Housings, column, pipe</li>
+        <li><i style="background:#8A8F95"></i>Sintered flame arrestor</li>
+        <li><i style="background:#F07C1B"></i>Sensing elements (beads, electrodes, IR lamp)</li>
+        <li><i style="background:#E9B949"></i>Electrolyte</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#2A2F35"></i>Weather guard</li>
+        <li><i style="background:#C8E6A0"></i>Gas plume</li>
+        <li><i style="background:#BCC3CA"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="250" height="96" viewBox="0 0 250 96" aria-label="Gas detectors AIT 170 LEL and AIT 171 H2S with alarm">
+          <circle cx="50" cy="40" r="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="50" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">AIT</text>
+          <text x="50" y="49" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">170</text>
+          <text x="70" y="22" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">LEL</text>
+          <circle cx="130" cy="40" r="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="130" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">AIT</text>
+          <text x="130" y="49" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">171</text>
+          <text x="150" y="22" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">H₂S</text>
+          <line x1="66" y1="40" x2="114" y2="40" stroke="currentColor" stroke-dasharray="5 2"/>
+          <line x1="146" y1="40" x2="196" y2="40" stroke="currentColor" stroke-dasharray="5 2"/>
+          <path d="M196,24 h36 v32 h-36 z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <text x="214" y="44" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">SIS</text>
+        </svg>
+        <p>Gas detectors are analysis loops: AT/AIT with the gas written beside the bubble (some sites use GD or GT). Alarms are tagged AAH / AAHH and usually go to the safety instrumented system (SIS) or fire and gas system.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Gas dispersion here is a simple illustrative model (plume follows wind, rises or sinks with density); real gas mapping uses dispersion modelling. Response factors, response times and fault magnitudes are illustrative; always use the manufacturer's data and site alarm philosophy.</p>
+</div>

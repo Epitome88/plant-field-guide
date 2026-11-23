@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lift and Piston Check Valves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Check valves · Page 11</div>
+    <h1>Lift and Piston Check Valves</h1>
+    <p class="lede">A 4 in globe-pattern check valve cut in half on a pump discharge: instead of swinging, the disc lifts straight up off the seat in a guide and drops straight back down. Switch between a plain lift disc, a piston with a dashpot, and a spring-loaded disc, then start and trip the pump and compare slam, flutter and pressure drop with the swing check on page 10.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#types">Lift, piston, spring</a><a href="#compare">Compared with swing checks</a><a href="#install">Installation</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Lift check valve drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-92 -66 196 116" role="img" aria-label="Isometric half-section of a lift check valve with body, flanges, bridge, seat ring, disc or piston, guide, cover, gasket and studs, spring or dashpot, drain plug and flow path"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="start">Start pump</button>
+          <button class="btn" type="button" id="trip">Trip pump</button>
+        </div>
+        <label for="flow">Pump flow (velocity when running)</label>
+        <div class="ctl-row"><input id="flow" type="range" min="15" max="100" step="5" value="80"><b class="result" id="flowV">—</b></div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Disc type">
+            <button type="button" data-dk="lift" aria-pressed="true">Lift disc</button>
+            <button type="button" data-dk="piston" aria-pressed="false">Piston with dashpot</button>
+            <button type="button" data-dk="spring" aria-pressed="false">Spring-loaded</button>
+          </div>
+          <div class="seg" role="group" aria-label="System">
+            <button type="button" data-sy="low" aria-pressed="false">Slow flow reversal</button>
+            <button type="button" data-sy="high" aria-pressed="true">Fast flow reversal</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <label for="foul"><input id="foul" type="checkbox"> Guide fouled (disc sticks)</label>
+          <label for="brk"><input id="brk" type="checkbox"> Spring broken</label>
+          <label for="vert"><input id="vert" type="checkbox"> Horizontal valve fitted in a vertical line</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Velocity · flow</span><b id="roV">—</b></div>
+          <div class="ro"><span>Disc lift</span><b id="roD">—</b></div>
+          <div class="ro"><span>Valve ΔP running</span><b id="roK">—</b></div>
+          <div class="ro"><span>Surge at last closure</span><b id="roP">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Live trace of velocity, disc lift and pressure surge over the last 12 seconds"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Globe body.</b> The body <button class="ref" data-p="1" type="button">1</button> is the same as a globe valve's: the bridge <button class="ref" data-p="3" type="button">3</button> turns the flow up through a horizontal seat <button class="ref" data-p="4" type="button">4</button>.</p></li>
+        <li><p><b>Lifts straight up.</b> Flow under the seat lifts the disc <button class="ref" data-p="5" type="button">5</button>. Its stem slides in a guide <button class="ref" data-p="6" type="button">6</button> in the cover <button class="ref" data-p="7" type="button">7</button>, so it rises and falls square to the seat.</p></li>
+        <li><p><b>Short stroke.</b> The disc only has to travel about a quarter of the bore to open fully, so it closes much faster than a swinging disc.</p></li>
+        <li><p><b>Gravity, a spring or a dashpot.</b> A plain disc falls under its own weight. A spring <button class="ref" data-p="9" type="button">9</button> closes it faster. A piston in a dashpot <button class="ref" data-p="10" type="button">10</button> slows it down to stop chatter.</p></li>
+        <li><p><b>The price is pressure drop.</b> The flow turns twice through the globe body, so a lift check costs far more pressure than a swing check.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Lift, piston, spring</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Lift disc</th><th>Piston with dashpot</th><th>Spring-loaded</th></tr></thead>
+        <tbody>
+          <tr><td>Closes by</td><td>Gravity</td><td>Gravity, slowed by the dashpot</td><td>Spring and gravity</td></tr>
+          <tr><td>Closing</td><td>Fast</td><td>Damped</td><td>Fastest</td></tr>
+          <tr><td>Chatter</td><td>Possible at low flow</td><td>Damped out</td><td>Likely at low flow</td></tr>
+          <tr><td>Mounting</td><td>Horizontal only</td><td>Horizontal only</td><td>Any position (spring types)</td></tr>
+          <tr><td>Good for</td><td>Small bore, steam, gas, high pressure</td><td>Pulsating flow, reciprocating compressors and pumps</td><td>Pump discharges where slam matters</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Ball checks (a ball on a seat) and nozzle (axial) checks are close relatives: the nozzle check's short spring-loaded stroke makes it the usual "non-slam" choice on big pump discharges.</p>
+    </section>
+
+    <section class="card stack" id="compare">
+      <h2>Compared with swing checks</h2>
+      <ul class="tight">
+        <li><b>Faster closure, less slam:</b> short travel means the disc is down before much backflow builds.</li>
+        <li><b>Higher pressure drop:</b> K about 6–10 instead of about 1–2, so they cost pumping energy.</li>
+        <li><b>Better seal at high pressure:</b> the disc lands square on a small seat.</li>
+        <li><b>Dirt sensitive:</b> solids jam the guide. Not for slurries.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Follow the arrow, with flow up through the seat. Standard lift and piston checks go in <b>horizontal</b> lines with the cover on top. Vertical-lift and spring patterns are made for vertical up-flow.</li>
+        <li>Fitted in a vertical line, a horizontal-pattern disc hangs against its guide and doesn't seat.</li>
+        <li>Provide a strainer upstream in dirty service, and straight pipe after pumps and elbows.</li>
+        <li>Size for the flow: below the minimum velocity the disc floats and chatters.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 602</td><td>Compact forged steel valves, including lift and piston checks, 4 in and smaller</td></tr>
+          <tr><td>API 6D</td><td>Pipeline check valves, including piston and axial (nozzle) checks</td></tr>
+          <tr><td>MSS SP-80</td><td>Bronze gate, globe, angle and check valves</td></tr>
+          <tr><td>ASME B16.34 / API 598</td><td>Ratings / pressure and seat testing</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Clean the guide and stem when the cover is off; scale on them is the usual cause of sticking.</li>
+        <li>Check the spring free length against the maker's figure, and the dashpot bleed hole on piston checks.</li>
+        <li>Lap the disc and seat lightly if they're marked; check the disc lands square.</li>
+        <li>Listen for chatter when running and for banging on pump stops.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Backflow after the pump stops</td><td>Disc stuck in a fouled guide; valve fitted in the wrong orientation; seat damaged</td><td>Guide and stem; orientation; seat</td></tr>
+          <tr><td class="sym">Chatter while running</td><td>Flow below minimum velocity; spring too strong for the flow</td><td>Flow vs valve size; spring rating</td></tr>
+          <tr><td class="sym">Bang on pump stop</td><td>Broken spring; dashpot holding the piston open too long</td><td>Spring; dashpot bleed</td></tr>
+          <tr><td class="sym">High pressure drop</td><td>Normal for a globe body; disc not fully lifting</td><td>Velocity vs minimum</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">The cover holds back the downstream system when the pump is stopped. Close isolation valves and depressurise before removing it; the spring is also under load.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, cover, flanges</li>
+        <li><i style="background:#C9A227"></i>Disc, piston, stem</li>
+        <li><i style="background:#8F7518"></i>Seat ring</li>
+        <li><i style="background:#5B6670"></i>Spring</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="90" viewBox="0 0 220 90" aria-label="Check valve symbol">
+          <line x1="10" y1="60" x2="70" y2="60" stroke="currentColor" stroke-width="2"/><line x1="150" y1="60" x2="210" y2="60" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,44 L70,76 L150,44 L150,76 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M70,76 L150,44 L150,76 Z" fill="currentColor"/>
+        </svg>
+        <p>Drawn with the same check valve symbol as a swing check; the type goes in the valve specification, not the symbol.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 4 in water line on a pump discharge. Disc motion, flow reversal and surge come from a simple model (Joukowsky surge for a steel water line); the drawing exaggerates clearances and lift. Numbers are illustrative.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=1.3,sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="600" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const vHc=(r,z0,z1)=>hull(arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const vCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,12).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,12)));
+const MX=pts=>pts.map(p=>[-p[0],p[1]]);
+const BR=C.brass,BRD='#8F7518',BLK='#1B1D1F';
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const pc=t=>lerpC('#C8DCEF','#245E9E',t);
+const LMAX=6,ZD=1.8;
+const svg=$('rig');
+let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<pattern id="hatchB" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(80,60,10,.35)" stroke-width=".8"/></pattern>
+<marker id="ahw" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#fff"/></marker></defs>`;
+st+=polyS([[-46,-26,-22],[46,-26,-22],[46,8,-22],[-46,8,-22]],`fill="currentColor" opacity=".035"`);
+st+=part(2,poly(sc(xH(-42,-38,15)),`fill="${C.steel}" ${ES}`));
+st+=part(1,poly(sc(xH(-38,38,10)),`fill="${C.steel}" ${ES}`)+poly(sc(vHc(19,-20,20)),`fill="${C.steel}" ${ES}`)+poly(sc(vHc(21,20,24)),`fill="${C.steelD}" ${ES}`));
+st+=part(7,poly(sc(vHc(21,24.6,28)),`fill="${C.steel}" ${ES}`)+poly(sc(vHc(6,28,36)),`fill="${C.steel}" ${ES}`));
+for(const a of [200,270,340]){const r=a*D;st+=part(8,poly(sc(vCyl(18*Math.cos(r),18*Math.sin(r),1.1,24.6,30)),`fill="#5B6670" ${ES}`)+poly(sc(vCyl(18*Math.cos(r),18*Math.sin(r),1.8,28,29.4)),`fill="${C.steelD}" ${ES}`));}
+st+=part(2,poly(sc(xH(38,42,15)),`fill="${C.steel}" ${ES}`));
+st+=part(12,poly(sc(vCyl(6,-8,1.6,-23,-19.5)),`fill="${C.steelD}" ${ES}`));
+st+=`<g id="dyn"></g><g id="co"></g>`;
+svg.innerHTML=st;
+
+const S={V:0,f:0,w:0,run:false,dk:'lift',sy:'high',t:0,hist:[],lastVr:null,lastP:null,slamT:-9,dirty:true,flut:0,ph:0};
+const DK={lift:{vfull:5.1,tauO:0.08,acc:70,vmax:99,K:8,name:'lift disc'},piston:{vfull:5.5,tauO:0.6,acc:60,vmax:1.4,K:9,name:'piston'},spring:{vfull:7,tauO:0.06,acc:160,vmax:99,K:8,name:'spring-loaded disc'}};
+const dk=c=>{const d=Object.assign({},DK[S.dk]);if(S.dk==='spring'&&c.brk){d.vfull=5.1;d.acc=70;}return d;};
+const zd=()=>ZD+S.f*LMAX;
+const PARTS=[
+{n:1,name:'Body (globe pattern)',c:'#A3ADB7',a:()=>[14,0,-19],does:'Globe-pattern body that turns the flow up through a horizontal seat.',fails:'Erosion where the flow turns.',tip:'The arrow on the body must match the flow.',spec:'Forged or cast steel; Class 150–2500.'},
+{n:2,name:'Flanged ends',c:'#A3ADB7',a:()=>[-42,0,13],does:'Connect to the pipe.',fails:'Gasket leaks.',tip:'Small lift checks are often socket-weld or threaded.',spec:'ASME B16.5 RF.'},
+{n:3,name:'Bridge',c:'#BCC3CA',a:()=>[-12,0,7.5],does:'Cast wall that forces the flow under and up through the seat.',fails:'—',tip:'This wall is why a lift check has a higher pressure drop than a swing check.',spec:'—'},
+{n:4,name:'Seat ring',c:'#8F7518',a:()=>[7,0,1.4],does:'Hard-faced ring the disc drops onto.',fails:'Hammered by chatter; cut by debris.',tip:'Lap disc and seat together.',spec:'Stellite or 13 Cr.'},
+{n:5,name:'Disc / piston',c:'#C9A227',a:()=>[6.2,0,zd()+(S.dk==='piston'?5:1.2)],does:()=>S.dk==='piston'?'Piston-shaped disc that slides in a cylinder in the cover.':'Disc lifted straight up by forward flow and dropped back by gravity (and a spring, if fitted).',fails:'Sticks in a fouled guide; seat face hammered.',tip:'It should lift and drop freely by hand with the cover off.',spec:'Stainless or hard-faced steel.'},
+{n:6,name:'Guide',c:'#C9A227',show:()=>S.dk!=='piston',a:()=>[3.2,0,zd()+13],does:'The disc stem slides in a bore in the cover so the disc lands square.',fails:'Scale or debris makes the disc stick open or part open.',tip:'Clean the guide and stem whenever the cover is off.',spec:'—'},
+{n:7,name:'Cover',c:'#A3ADB7',a:()=>[-19,0,26.5],does:'Bolted cover carrying the guide (or the piston cylinder).',fails:'Gasket leaks.',tip:'It holds back the downstream line when the pump is off: depressurise first.',spec:'—'},
+{n:8,name:'Cover gasket and studs',c:'#5B6670',a:()=>[0,-18,30],does:'Seal and clamp the cover.',fails:'Relax with heat cycles.',tip:'Cross-pattern tightening.',spec:'—'},
+{n:9,name:'Spring',c:'#5B6670',show:()=>S.dk==='spring',a:()=>[-4.8,0,zd()+8],does:'Pushes the disc down so it closes before flow reverses, in any mounting position.',fails:'Breaks or weakens, so the valve slams or leaks.',tip:'A spring too strong for the flow makes the disc chatter.',spec:'Stainless or Inconel.'},
+{n:10,name:'Dashpot and bleed',c:'#7FA9D6',show:()=>S.dk==='piston',a:()=>[0,0,zd()+9.4],does:'Fluid trapped above the piston can only escape through a small hole, so the piston moves slowly and smoothly.',fails:'Bleed hole blocked or enlarged: the piston sticks or slams.',tip:'Good on pulsating flow from reciprocating machines.',spec:'—'},
+{n:11,name:'Flow path',c:'#3E86C9',a:()=>[30,0,-4],does:'Under the bridge, up through the seat, out over the bridge.',fails:'—',tip:'Velocity must exceed the minimum to hold the disc fully up.',spec:'K about 6–10 fully open.'},
+{n:12,name:'Drain plug',c:'#7E8893',a:()=>[6,-8,-23],does:'Drains the body.',fails:'Seized.',tip:'Drain before opening the cover.',spec:'—'}
+];
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=1;const tx=v=>typeof v==='function'?v():v;
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:-80,R:92};let co='';const top=-60,bot=44;
+  const all=PARTS.filter(p=>!p.show||p.show()).map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){
+    const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+17,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*7.5)}" y1="${r1(by+dy/L*7.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="10" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="7.4"/><text x="${bx}" y="${r1(by+2.6)}" text-anchor="middle" style="font-size:7.4px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function setDk(v){document.querySelectorAll('[data-dk]').forEach(o=>o.setAttribute('aria-pressed',o.dataset.dk===v?'true':'false'));S.dk=v;S.dirty=true;showDetail();}
+function select(n,dim=true){sel=n;if(dim&&n===9&&S.dk!=='spring')setDk('spring');if(dim&&n===10&&S.dk!=='piston')setDk('piston');svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));showDetail();}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+document.querySelectorAll('[data-dk]').forEach(b=>b.addEventListener('click',()=>setDk(b.dataset.dk)));
+document.querySelectorAll('[data-sy]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-sy]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));S.sy=b.dataset.sy;}));
+$('start').addEventListener('click',()=>{S.run=true;});
+$('trip').addEventListener('click',()=>{if(S.run){S.run=false;}});
+
+// ---------- physics ----------
+const GPMf=0.0884*448.8,JK=54;
+const cfg=()=>({flow:+$('flow').value,foul:$('foul').checked,brk:$('brk').checked,vert:$('vert').checked});
+const fMin=c=>c.vert?0.45:(c.foul&&S.stickArmed?S.stickAt:0);
+function step(dt,c){const d=dk(c),Vt=12*c.flow/100,D2=S.sy==='high'?9:2.5,fm=fMin(c);
+  if(c.foul&&S.f>0.3&&!S.stickArmed){S.stickArmed=true;S.stickAt=0.3;}if(!c.foul)S.stickArmed=false;
+  if(S.run){S.V+=(Vt-S.V)*Math.min(1,dt/0.8);}
+  else{if(S.f>0.002){S.V-=D2*dt;if(S.V<0)S.V=Math.max(fm>0?-5*fm/0.45:-12,S.V);}else S.V=0;}
+  const eq=S.V>0?Math.min(1,Math.pow(S.V/d.vfull,2)):0;
+  if(eq>=S.f){S.f+=(eq-S.f)*Math.min(1,dt/d.tauO);S.w=0;}
+  else{S.w=Math.min(d.vmax,S.w+(d.acc+(S.V<0?40*(-S.V):0))*dt);S.f-=S.w*dt;if(S.V>0&&S.f<eq){S.f=eq;S.w=0;}
+    if(S.f<=fm){if(fm>0){S.f=fm;S.w=0;}else{S.f=0;const vr=Math.max(0,-S.V);if(!S.run){S.lastVr=vr;S.lastP=JK*vr;if(vr>0.3)S.slamT=S.t;}S.w=0;S.V=0;}}}
+  S.flut=(S.run&&S.V>0.5&&S.V<d.vfull*0.97&&S.dk!=='piston')?(1-S.V/d.vfull):0;
+  S.t+=dt;
+  if(!S.hist.length||S.t-S.hist[S.hist.length-1].t>0.05){S.hist.push({t:S.t,V:S.V,f:S.f+(S.flut?Math.sin(S.t*26)*0.12*S.flut:0),sl:S.t-S.slamT<0.06?S.lastP:0});while(S.hist.length&&S.t-S.hist[0].t>12)S.hist.shift();}
+}
+function chart(){const x0=48,x1=520,y0=12,y1=180,ym=(y0+y1)/2;const tN=S.t,X=t=>x1-(tN-t)/12*(x1-x0),YV=v=>ym-v/12*(ym-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor"><line x1="${x0}" y1="${ym}" x2="${x1}" y2="${ym}" stroke="currentColor" opacity=".25"/>`;
+  for(const v of [-12,-6,6,12])g+=`<line x1="${x0}" y1="${YV(v)}" x2="${x1}" y2="${YV(v)}" stroke="currentColor" opacity=".07"/><text x="${x0-4}" y="${YV(v)+3}" text-anchor="end">${v}</text>`;
+  g+=`<text x="${x0-4}" y="${ym+3}" text-anchor="end">0</text><text x="${x0}" y="${y0-2}" opacity=".7">ft/s</text><text x="${x1}" y="${y1+14}" text-anchor="end" opacity=".7">last 12 s →  now</text>`;
+  let dv='',dt='';S.hist.forEach((h,i)=>{dv+=(i?'L':'M')+X(h.t).toFixed(1)+','+YV(h.V).toFixed(1);dt+=(i?'L':'M')+X(h.t).toFixed(1)+','+(y1-h.f*(y1-ym)).toFixed(1);});
+  g+=`<path d="${dt}" fill="none" stroke="#C9A227" stroke-width="2"/><path d="${dv}" fill="none" stroke="#3E86C9" stroke-width="2.4"/>`;
+  for(const h of S.hist)if(h.sl>0){const hgt=Math.min(160,h.sl*0.6);g+=`<line x1="${X(h.t)}" y1="${ym}" x2="${X(h.t)}" y2="${ym-hgt}" stroke="#B4235A" stroke-width="3"/><text x="${X(h.t)+4}" y="${ym-hgt+8}" fill="#B4235A">${h.sl.toFixed(0)} psi</text>`;}
+  g+=`<g transform="translate(${x0+10},${y1+4})"><line x1="0" y1="10" x2="14" y2="10" stroke="#3E86C9" stroke-width="2.4"/><text x="18" y="13">velocity (− = backflow)</text><line x1="170" y1="10" x2="184" y2="10" stroke="#C9A227" stroke-width="2"/><text x="188" y="13">disc lift (lower half)</text><line x1="340" y1="4" x2="340" y2="16" stroke="#B4235A" stroke-width="3"/><text x="346" y="13">surge</text></g>`;
+  $('chart').innerHTML=g+'</g>';}
+let last=performance.now(),uiT=0,coT=0,chT=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ts){const c=cfg();let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;
+  const prev=S.f;for(let k=0;k<4;k++)step(dt/4,c);
+  draw(c,dt);
+  if(ts-coT>150&&(Math.abs(S.f-prev)>0.002||S.dirty)){coT=ts;S.dirty=false;callouts();}
+  if(ts-chT>80){chT=ts;chart();}
+  if(ts-uiT>250){uiT=ts;ui(c);}
+  requestAnimationFrame(frame);}
+function draw(c,dt){
+  const f=Math.max(0,S.f+(S.flut&&!RM?Math.sin(S.t*26)*0.12*S.flut:0)),z0=ZD+f*LMAX,sl=S.t-S.slamT<0.35;
+  const up=S.run?1:(S.V>0?0.6:0.08),dn=sl?1:0.85;
+  let g='';
+  const WIN=[[-42,7],[-7.5,7],[-7.5,0],[7.5,0],[7.5,-7.5],[16,-7.5],[16,-17],[-16,-17],[-16,-7],[-42,-7]];
+  g+=part(11,rY(16,42,-7,7,`fill="${sl?'#C0506E':pc(dn)}"`)+rY(-16,16,-17,20,`fill="${sl?'#C0506E':pc(dn)}"`)+rY(-12,12,20,24.6,`fill="${sl?'#C0506E':pc(dn)}"`)+polyS(Y0(WIN),`fill="${pc(up)}"`));
+  // particles
+  if(!RM)S.ph=(S.ph+dt*Math.min(3,Math.abs(S.V)*0.12))%1;
+  let fp='';if(Math.abs(S.V)>0.3){const path=[[-42,0],[-20,-2],[-12,-10],[0,-8],[0,0.5],[0,z0+2],[10,8],[20,2],[42,0]],L=[];let tot=0;for(let i=1;i<path.length;i++){const l=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);L.push(l);tot+=l;}
+    for(let k=0;k<26;k++){let u=(S.ph+k/26)%1;if(S.V<0)u=1-u;let d=u*tot,i=0;while(i<L.length-1&&d>L[i]){d-=L[i];i++;}const p0=path[i],p1=path[i+1],t=d/L[i],jit=((k*29)%7-3)*0.8;let x=p0[0]+(p1[0]-p0[0])*t,z=p0[1]+(p1[1]-p0[1])*t;if(i===4)x+=jit*1.2;else z+=jit;if(i===4&&z>1.8&&z<z0)x=(x<0?-1:1)*(5.5+Math.abs(jit));const q=P(x*G,0,z*G);fp+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r=".9" fill="#fff" opacity=".85"/>`;}}
+  g+=part(11,fp);
+  // body cut
+  const OUT=[[-42,-15],[-38,-15],[-38,-10],[-17,-10],[-19,-16],[-14,-20],[14,-20],[19,-16],[17,-10],[38,-10],[38,-15],[42,-15],[42,-7],[16,-7],[16,7],[42,7],[42,15],[38,15],[38,10],[18,10],[19,18],[21,20],[21,24],[12,24],[12,20],[16,20],[16,-17],[-16,-17],[-16,20],[-12,20],[-12,24],[-21,24],[-21,20],[-19,18],[-18,10],[-38,10],[-38,15],[-42,15],[-42,7],[-16,7],[-16,-7],[-42,-7]];
+  g+=part(1,cutS(Y0([[-42,-15],[-38,-15],[-38,-10],[-17,-10],[-19,-16],[-14,-20],[14,-20],[19,-16],[17,-10],[38,-10],[38,-15],[42,-15],[42,-7],[16,-7],[16,-17],[-16,-17],[-16,-7],[-42,-7]]))+cutS(Y0([[-42,7],[-16,7],[-16,20],[-12,20],[-12,24],[-21,24],[-21,20],[-19,18],[-18,10],[-38,10],[-38,15],[-42,15]]))+cutS(Y0([[42,7],[16,7],[16,20],[12,20],[12,24],[21,24],[21,20],[19,18],[18,10],[38,10],[38,15],[42,15]])));
+  g+=part(2,cutY(-42,-38,7,15)+cutY(-42,-38,-15,-7)+cutY(38,42,7,15)+cutY(38,42,-15,-7));
+  const BL=[[-16,9],[-6,9],[-6,1],[-4.6,1],[-4.6,-1],[-9,-1],[-9,6],[-16,6]],BRp=[[16,-9],[6,-9],[6,-1],[4.6,-1],[4.6,1],[9,1],[9,-6],[16,-6]];
+  g+=part(3,cutS(Y0(BL))+cutS(Y0(BRp)));
+  g+=part(4,rY(-7,-4.6,1,1.8,`fill="${BRD}" ${ES}`)+rY(4.6,7,1,1.8,`fill="${BRD}" ${ES}`));
+  g+=part(12,rY(5,7,-23,-20,`fill="${C.steelD}" ${ES}`));
+  // cover cut (with guide / cylinder)
+  const pist=S.dk==='piston';
+  let cv=cutS(Y0([[-21,24.6],[21,24.6],[21,28],[6,28],[6,36],[3.2,36],[3.2,14],[4.6,14],[4.6,24.6],[-4.6,24.6],[-4.6,14],[-3.2,14],[-3.2,36],[-6,36],[-6,28],[-21,28]]));
+  if(pist)cv=cutS(Y0([[-21,24.6],[21,24.6],[21,28],[6,28],[6,36],[3.2,36],[3.2,28],[-3.2,28],[-3.2,36],[-6,36],[-6,28],[-21,28]]))+cutS(Y0([[6.5,8],[7.8,8],[7.8,24.6],[6.5,24.6]]))+cutS(Y0([[-7.8,8],[-6.5,8],[-6.5,24.6],[-7.8,24.6]]))+cutY(-6.5,6.5,24.6,26)+`<path d="${path3([[0,0,24.6],[0,0,26]])}" stroke="#7FA9D6" stroke-width="1"/>`;
+  g+=part(7,cv)+part(8,rY(-21,-14,24,24.6,`fill="${BLK}"`)+rY(14,21,24,24.6,`fill="${BLK}"`));
+  // disc / piston
+  if(pist){g+=part(10,rY(-6.5,6.5,z0+8,24.6,`fill="#7FA9D6"`));
+    const PS=[[-6.2,z0],[6.2,z0],[6.2,z0+8],[-6.2,z0+8]];g+=part(5,polyS(Y0(PS),`fill="${BR}" ${ES}`)+polyS(Y0(PS),`fill="url(#hatchB)"`)+rY(-4.4,4.4,z0+1.6,z0+7,`fill="${pc(dn)}"`));}
+  else{const DS=[[-6.2,z0],[6.2,z0],[6.2,z0+2.2],[4,z0+3.6],[-4,z0+3.6],[-6.2,z0+2.2]];g+=part(5,polyS(Y0(DS),`fill="${BR}" ${ES}`)+polyS(Y0(DS),`fill="url(#hatchB)"`));
+    g+=part(6,rY(-3,3,z0+3.6,z0+19,`fill="${BR}" ${ES}`)+rY(-3,3,z0+3.6,z0+19,`fill="url(#hatchB)"`));
+    if(S.dk==='spring'){const top=24.6,bot=z0+3.6;let sp='';for(const s of [-1,1]){const pts=[];const n=9;for(let k=0;k<=n;k++){pts.push([s*(k%2?5.6:4.4),0,bot+(top-bot)*k/n]);}sp+=`<path d="${path3(pts)}" fill="none" stroke="${c.brk?'#B4235A':'#3A4148'}" stroke-width="1.2"/>`;}if(c.brk)sp+=tYp(-9,0.1,bot+5,'✕',3,'#B4235A');g+=part(9,sp);}}
+  g+=`<path d="${path3([[-38,0,-4.5],[-28,0,-4.5]])}" stroke="#fff" stroke-width="1.4" marker-end="url(#ahw)"/>`+tYp(-33,0.1,-2.5,'FLOW',2.4,'#fff');
+  if(sl)g+=tYp(0,0.1,-12,'SLAM',4.5,'#fff');
+  $('dyn').innerHTML=g;
+}
+function ui(c){const d=dk(c);
+  $('flowV').textContent=(12*c.flow/100).toFixed(1)+' ft/s';
+  $('roV').textContent=S.V.toFixed(1)+' ft/s · '+(S.V*GPMf).toFixed(0)+' gpm';
+  $('roD').textContent=(S.f*100).toFixed(0)+' %'+(S.flut?' (chattering)':'');
+  const dP=S.run&&S.f>0.05?d.K/Math.max(0.2,S.f*S.f)*S.V*S.V/64.35*0.433:0;
+  $('roK').textContent=S.run?dP.toFixed(1)+' psi':'—';
+  $('roP').textContent=S.lastP===null?'—':S.lastP.toFixed(0)+' psi ('+S.lastVr.toFixed(1)+' ft/s back)';
+  const n=[];let cls='ok';
+  if(c.vert){cls='warn';n.push('A horizontal-pattern disc in a vertical line hangs against its guide and never seats.');}
+  if(S.run){n.push(`Pump running: ${S.V.toFixed(1)} ft/s, disc ${(S.f*100).toFixed(0)}% lifted, costing ${dP.toFixed(1)} psi (a swing check would cost about ${(1.5*S.V*S.V/64.35*0.433).toFixed(1)}).`);
+    if(S.flut){cls='warn';n.push(`Below the ${d.vfull} ft/s needed to hold the ${d.name} fully up: it chatters on the seat.`);}
+    if(S.dk==='piston'&&S.V<d.vfull*0.97&&S.V>0.5)n.push('The dashpot smooths the piston: no chatter even part lifted.');}
+  else{if(S.t<1)n.push('Pump stopped. Press Start pump, let it settle, then trip it.');
+    else if(S.f>0.01){if(S.V<0&&(c.foul||c.vert)){cls='warn';n.push(`The disc can't close: backflow ${(-S.V).toFixed(1)} ft/s (${(-S.V*GPMf).toFixed(0)} gpm) through the valve.${c.foul?' Scale in the guide is holding it up.':''}`);}
+      else n.push(`Pump tripped: disc dropping (${(S.f*100).toFixed(0)}%).`);}
+    else{n.push('Closed: the disc is holding back the system.');
+      if(S.lastVr!==null){if(S.lastVr>0.3){cls='warn';n.push(`It slammed: ${S.lastVr.toFixed(1)} ft/s of backflow, about ${S.lastP.toFixed(0)} psi surge.${c.brk&&S.dk==='spring'?' The broken spring lets the disc close as slowly as a plain one.':''}${S.dk==='piston'?' The dashpot that stops chatter also slows the closing stroke, so some backflow builds: fine on pulsating flow, less good on fast-reversal pump stops.':''}`);}
+        else n.push(`Closed with ${S.lastVr.toFixed(1)} ft/s of backflow: no slam. The short stroke gets the disc down before much backflow builds.`);}}}
+  $('status').className='status '+cls;$('status').textContent=n.join(' ');}
+requestAnimationFrame(frame);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

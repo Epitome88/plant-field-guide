@@ -1,0 +1,335 @@
+[
+{
+"key": "01",
+"id": "FaQZhaVbeYoT9SUu7z3Lb8",
+"num": "01",
+"title": "DP Pressure Transmitter",
+"desc": "Capacitance cell, 4–20 mA and HART, gauge vs absolute, loop power.",
+"sim": "Simulation: pressure, range, square root",
+"sec": "Pressure"
+},
+{
+"key": "02",
+"id": "FwLsQ9YgyMbYqw7gLCxCpp",
+"num": "02",
+"title": "Bourdon Tube Pressure Gauge",
+"desc": "C-tube, sector and pinion, liquid fill, accuracy grades.",
+"sim": "Simulation: pressure, pulsation, damping",
+"sec": "Pressure"
+},
+{
+"key": "03",
+"id": "99RmkKDAxtcgD3Meig9Tb2",
+"num": "03",
+"title": "Pressure Switch",
+"desc": "Setpoint and deadband, snap-action contacts, fail-safe wiring.",
+"sim": "Simulation: trip/reset, broken wire",
+"sec": "Pressure"
+},
+{
+"key": "04",
+"id": "C8jCaPYAXrmLWyKdvL7Fp7",
+"num": "04",
+"title": "Diaphragm Seal and Capillary",
+"desc": "Fill fluids, head effect, temperature error, seal types.",
+"sim": "Simulation: elevation, fill, vacuum",
+"sec": "Pressure"
+},
+{
+"key": "05",
+"id": "LzLWZbRh5WeA6yTWVtFM4B",
+"num": "05",
+"title": "Thermocouple Assembly",
+"desc": "Seebeck effect, cold junction compensation, types and color codes.",
+"sim": "Simulation: CJC, wrong extension wire",
+"sec": "Temperature"
+},
+{
+"key": "06",
+"id": "Pu72tyL8JV4PT9ynpi9aem",
+"num": "06",
+"title": "RTD Assembly",
+"desc": "Platinum curve, 2-, 3- and 4-wire, accuracy classes.",
+"sim": "Simulation: lead length, loose terminal",
+"sec": "Temperature"
+},
+{
+"key": "07",
+"id": "FSn9XeZdLDT1eepkrsJ4Nx",
+"num": "07",
+"title": "Thermowell",
+"desc": "Wake frequency, resonance, profiles, immersion and response.",
+"sim": "Simulation: velocity, well geometry",
+"sec": "Temperature"
+},
+{
+"key": "08",
+"id": "YVZBuR7u7WgDSPMKBpHe5v",
+"num": "08",
+"title": "Temperature Transmitter",
+"desc": "Head-mount electronics, isolation, total accuracy, configuration.",
+"sim": "Simulation: RTD/TC, sensor fault, ground loop",
+"sec": "Temperature"
+},
+{
+"key": "09",
+"id": "WaJMqcqiC6dKhD4JpjQuKQ",
+"num": "09",
+"title": "Bimetal Thermometer",
+"desc": "Bimetal helix, sensitive length, ice-point check.",
+"sim": "Simulation: temperature, step response",
+"sec": "Temperature"
+},
+{
+"key": "10",
+"id": "5cJodXA4ya44Ch2qXTef9x",
+"num": "10",
+"title": "Orifice Plate Flow Meter",
+"desc": "Differential pressure flow, beta ratio, square root, turndown.",
+"sim": "Simulation: flow, beta, installation faults",
+"sec": "Flow"
+},
+{
+"key": "11",
+"id": "MXQjqTW4VKzREGSyQBUaUG",
+"num": "11",
+"title": "Magnetic Flowmeter",
+"desc": "Faraday's law, pulsed DC coils, liners, grounding, sizing.",
+"sim": "Simulation: velocity, conductivity, installation faults",
+"sec": "Flow"
+},
+{
+"key": "12",
+"id": "EjSLy6SHHs68LggzeuVwFT",
+"num": "12",
+"title": "Vortex Flowmeter",
+"desc": "Vortex shedding, Strouhal number, K-factor, Reynolds limits.",
+"sim": "Simulation: fluid, velocity, vibration",
+"sec": "Flow"
+},
+{
+"key": "13",
+"id": "4EWuHzA4GaiQ6VFpDS5K6Q",
+"num": "13",
+"title": "Coriolis Mass Flowmeter",
+"desc": "Vibrating tubes, twist and Δt, density from frequency, zeroing.",
+"sim": "Simulation: mass flow, fluid, entrained gas, zero",
+"sec": "Flow"
+},
+{
+"key": "14",
+"id": "28jqepNRa2kWqZivy3ncCG",
+"num": "14",
+"title": "Ultrasonic Flowmeter",
+"desc": "Clamp-on transit time, Snell's law spacing, profile factor, Doppler.",
+"sim": "Simulation: velocity, fluid, setup faults",
+"sec": "Flow"
+},
+{
+"key": "15",
+"id": "BvLJrpGZnLJLLPmnt9ndhE",
+"num": "15",
+"title": "Turbine Flowmeter",
+"desc": "Rotor and pickup, K-factor linearity, viscosity, proving.",
+"sim": "Simulation: flow, viscosity, bearing wear, gas slug",
+"sec": "Flow"
+},
+{
+"key": "16",
+"id": "Q4qga3Fyv3Ag4FDTBbVXQz",
+"num": "16",
+"title": "Rotameter",
+"desc": "Variable area, float force balance, density and gas corrections.",
+"sim": "Simulation: flow, fluid density, reading faults",
+"sec": "Flow"
+},
+{
+"key": "17",
+"id": "XrENn2DBHZFpYFn4uWw6GM",
+"num": "17",
+"title": "Non-Contact Radar",
+"desc": "Time of flight, dielectric constant, beam angle, blocking distance and the echo curve.",
+"sim": "Simulation: level, dielectric, frequency, false echoes",
+"sec": "Level"
+},
+{
+"key": "18",
+"id": "41Cc3fo2QK5U3qhVSqpCdG",
+"num": "18",
+"title": "Guided Wave Radar",
+"desc": "TDR along a probe, oil/water interface, probe types, dead zones.",
+"sim": "Simulation: total level, interface, probe type, faults",
+"sec": "Level"
+},
+{
+"key": "19",
+"id": "7NVGp11NgikdiSQ54vvKwu",
+"num": "19",
+"title": "DP Level",
+"desc": "Hydrostatic head, open tank, dry and wet legs, zero elevation and suppression.",
+"sim": "Simulation: level, SG, tank pressure, transmitter height, leg faults",
+"sec": "Level"
+},
+{
+"key": "20",
+"id": "5PP492Uq38DELgyhGa4KVX",
+"num": "20",
+"title": "Displacer",
+"desc": "Buoyancy, torque tube, external cage, interface span, dry calibration weights.",
+"sim": "Simulation: level or interface, SG, buildup, leak, plugged cage",
+"sec": "Level"
+},
+{
+"key": "21",
+"id": "JUHtRktzigXVBQ4MhygQm3",
+"num": "21",
+"title": "Magnetic Float Level",
+"desc": "Float chamber with flag gauge, reed switch and magnetostrictive transmitter.",
+"sim": "Simulation: level, SG, float faults, flags, time of flight",
+"sec": "Level"
+},
+{
+"key": "22",
+"id": "J8ffX1Nt1pBjp8eqkMR8mw",
+"num": "22",
+"title": "Ultrasonic Level",
+"desc": "Speed of sound, temperature compensation, blind zone, foam, dust and false echoes.",
+"sim": "Simulation: level, air temperature, compensation, vapor, echo faults",
+"sec": "Level"
+},
+{
+"key": "23",
+"id": "NfrGM97JjrTT2HnMLwbPMf",
+"num": "23",
+"title": "Globe Control Valve",
+"desc": "Plug and seat, characteristics, Cv sizing, cavitation, flashing, shutoff, packing.",
+"sim": "Simulation: travel, trim, installed ΔP, temperature, seat and packing faults",
+"sec": "Final control elements"
+},
+{
+"key": "24",
+"id": "HeWNTWq2ZaReGDejvBeuEu",
+"num": "24",
+"title": "Butterfly and Ball Valves",
+"desc": "Rotary trim, Cv vs rotation, falling F<sub>L</sub>, cavitation, shaft torque, lost motion.",
+"sim": "Simulation: type, rotation, ΔP, temperature, seat and shaft faults",
+"sec": "Final control elements"
+},
+{
+"key": "25",
+"id": "TNSzRtoYpNrSTD4ETMCpo9",
+"num": "25",
+"title": "Pneumatic Actuator",
+"desc": "Spring and diaphragm, force balance, fail open / fail closed, bench set, seat load.",
+"sim": "Simulation: loading pressure, action, bench set, ΔP, packing, diaphragm and spring faults",
+"sec": "Final control elements"
+},
+{
+"key": "26",
+"id": "RNisCayzZyu2F5CCiGArWo",
+"num": "26",
+"title": "Digital Valve Positioner",
+"desc": "Travel feedback loop, I/P and relay, tuning, split range, valve signature diagnostics.",
+"sim": "Simulation: live step response, gain, bypass, split range, friction, linkage, supply and leak faults",
+"sec": "Final control elements"
+},
+{
+"key": "27",
+"id": "WE3vr4r72qvSYkaTgGhsqB",
+"num": "27",
+"title": "I/P Converter",
+"desc": "Nozzle-flapper, force balance, booster relay, zero and span calibration, air quality.",
+"sim": "Simulation: input mA, five-point calibration with zero/span, plugged restriction and nozzle, vibration, supply, leak",
+"sec": "Final control elements"
+},
+{
+"key": "28",
+"id": "JExeUx8HB5YmKgSQBULDQr",
+"num": "28",
+"title": "The 4–20 mA Loop",
+"desc": "Field to cabinet: supply, barrier, 250 Ω input, voltage budget, NAMUR NE43, meter checks, grounding.",
+"sim": "Simulation: process, supply, cable length, barrier, meter position, open/short/reversed/corroded/ground-loop faults",
+"sec": "Signals and loops"
+},
+{
+"key": "29",
+"id": "BRRQhDXxxNViHokgNeLMqN",
+"num": "29",
+"title": "HART Communication",
+"desc": "FSK tone on 4–20 mA, frames and commands, load resistance, cable limits, multidrop.",
+"sim": "Simulation: send commands, live FSK waveform and bytes, resistance, clip point, cable, noise, loop test, range mismatch",
+"sec": "Signals and loops"
+},
+{
+"key": "30",
+"id": "YTnPdeinEMHBF75PSsSuPU",
+"num": "30",
+"title": "PLC and DCS I/O",
+"desc": "AI, AO, DI, DO cards, raw counts and scaling, sourcing vs sinking, scan cycle, PLC vs DCS.",
+"sim": "Simulation: counts to EU, AO to valve, PNP/NPN matching, missed pulses vs scan time, I/O faults",
+"sec": "Signals and loops"
+},
+{
+"key": "31",
+"id": "M9qkW1n6gAQrQ743JtDfQM",
+"num": "31",
+"title": "The Full Control Loop (PID)",
+"desc": "Transmitter, controller and valve together: P, I and D, controller action, tuning, modes, process dynamics.",
+"sim": "Simulation: live level loop, SP steps, inflow upset, tuning sliders, stiction, oversized valve, slow or noisy transmitter, wrong action",
+"sec": "Signals and loops"
+},
+{
+"key": "32",
+"id": "4kWFnKVbZXBSi2Q1D9eAwN",
+"num": "32",
+"title": "pH Measurement",
+"desc": "Combination glass electrode: Nernst slope, reference and junction, temperature compensation, buffer calibration, diagnostics, pH control.",
+"sim": "Simulation: pH and temperature, two-point calibration, aged/coated/clogged/poisoned/cracked/dry electrode, sodium error, ATC off, stray voltage",
+"sec": "Analytical"
+},
+{
+"key": "33",
+"id": "5DXFRL4iVtqg76iEMzrAkE",
+"num": "33",
+"title": "Conductivity Measurement",
+"desc": "Contacting cell and toroidal sensor side by side: cell constant, sensor ranges, temperature compensation, standards, concentration curves.",
+"sim": "Simulation: conductivity and temperature, cell constant, compensation, standard check and adjustment, coating, bubbles, long cable, toroid wall effect",
+"sec": "Analytical"
+},
+{
+"key": "34",
+"id": "KFtS4m3ZQwwiAPtr2uZyGs",
+"num": "34",
+"title": "Dissolved Oxygen Measurement",
+"desc": "Clark (amperometric) and optical (luminescent) sensors in an aeration basin: saturation, pressure and salinity, air calibration, DO control.",
+"sim": "Simulation: live basin (air flow, load, temperature, elevation, salinity), air and zero calibration, fouling, no flow, exhausted electrolyte, old cap, wrong pressure or salinity",
+"sec": "Analytical"
+},
+{
+"key": "35",
+"id": "14xwuFejEhxarDQDJr7f6K",
+"num": "35",
+"title": "Fixed Gas Detectors",
+"desc": "Catalytic bead, point IR and electrochemical H₂S detectors: LEL, gas density and placement, response factors, alarms, bump tests.",
+"sim": "Simulation: leak, gas, wind and mounting height with live plume; alarms and latching; bump test and calibration; poisoning, low O₂, blocked guard, expired cell, over-range",
+"sec": "Analytical"
+},
+{
+"key": "36",
+"id": "GAXZwRy5k9A5se2R687V11",
+"num": "36",
+"title": "P&ID Symbol Crosswalk",
+"desc": "One unit drawn as a P&amp;ID and an isometric view with matching numbers; ISA letters, bubbles, lines, valve symbols and every guide page's usual tags.",
+"sim": "Interactive: tap any tag in either view, tag decoder, signal line colouring",
+"sec": "System view"
+},
+{
+"key": "glossary",
+"id": "NU35wy2Ah4arKk37x7XhV5",
+"num": "—",
+"title": "Glossary",
+"desc": "112 terms in plain words, from 4–20 mA to zero and span, each linked to the pages that explain it.",
+"sim": "Searchable, with an A–Z index",
+"sec": "Reference"
+}
+]

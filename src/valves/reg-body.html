@@ -1,0 +1,188 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Self-operated valves · Page 14</div>
+    <h1>Pressure Regulator (Self-Operated)</h1>
+    <p class="lede">A 1 in direct-operated, spring-loaded gas pressure regulator cut in half. It needs no power or controller: downstream pressure under the diaphragm balances a spring, and the diaphragm moves the valve disc to hold the outlet pressure steady. Set the spring, change the inlet pressure and the downstream demand, and see droop, lockup, an undersized inlet, a leaking seat, a blocked vent, a closed control line and a ruptured diaphragm.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#droop">Droop and lockup</a><a href="#types">Direct vs pilot-operated</a><a href="#reg">Registration</a><a href="#op">Overpressure protection</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Pressure regulator drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-92 -70 196 120" role="img" aria-label="Isometric half-section of a direct-operated pressure regulator with body, orifice, disc, stem, diaphragm, plate, spring, adjusting screw, spring case, lower casing, vent, registration, token relief and flow path"></svg>
+      </div>
+      <div class="controls">
+        <label for="ps">Spring setting (setpoint)</label>
+        <div class="ctl-row"><input id="ps" type="range" min="5" max="40" step="1" value="20"><b class="result" id="psV">—</b></div>
+        <label for="p1">Inlet pressure</label>
+        <div class="ctl-row"><input id="p1" type="range" min="10" max="150" step="5" value="60"><b class="result" id="p1V">—</b></div>
+        <label for="dem">Downstream demand (load valves open)</label>
+        <div class="ctl-row"><input id="dem" type="range" min="0" max="100" step="5" value="50"><b class="result" id="demV">—</b></div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Registration">
+            <button type="button" data-rg="int" aria-pressed="true">Internal registration</button>
+            <button type="button" data-rg="ext" aria-pressed="false">External control line</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <label for="leak"><input id="leak" type="checkbox"> Seat leaking</label>
+          <label for="vent"><input id="vent" type="checkbox"> Vent blocked</label>
+          <label for="cl"><input id="cl" type="checkbox"> Control line valve closed</label>
+          <label for="rup"><input id="rup" type="checkbox"> Diaphragm ruptured</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Outlet pressure</span><b id="roP">—</b></div>
+          <div class="ro"><span>Flow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Valve lift</span><b id="roL">—</b></div>
+          <div class="ro"><span>Droop from setpoint</span><b id="roD">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Regulator performance curve: outlet pressure against flow, with the live operating point"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Spring pushes open.</b> The spring <button class="ref" data-p="7" type="button">7</button> pushes the diaphragm <button class="ref" data-p="5" type="button">5</button>, stem <button class="ref" data-p="4" type="button">4</button> and disc <button class="ref" data-p="3" type="button">3</button> down, away from the orifice <button class="ref" data-p="2" type="button">2</button>.</p></li>
+        <li><p><b>Outlet pressure pushes closed.</b> Downstream pressure reaches the underside of the diaphragm through the registration passage <button class="ref" data-p="12" type="button">12</button> and pushes up against the spring.</p></li>
+        <li><p><b>It balances.</b> When demand rises, outlet pressure dips a little, the spring wins and the disc opens further. When demand falls, pressure rises and the disc closes.</p></li>
+        <li><p><b>Setpoint by spring.</b> Turning the adjusting screw <button class="ref" data-p="8" type="button">8</button> in compresses the spring and raises the outlet pressure.</p></li>
+        <li><p><b>The vent breathes.</b> Air above the diaphragm moves in and out through the vent <button class="ref" data-p="11" type="button">11</button> as the diaphragm moves.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="droop">
+      <h2>Droop and lockup</h2>
+      <ul class="tight">
+        <li><b>Droop (offset):</b> to open further, the spring must extend, so it pushes less, so outlet pressure falls as flow rises. The chart shows this as the sloping performance curve.</li>
+        <li><b>Lockup:</b> at zero flow the disc must be pushed onto the seat, so outlet pressure rises slightly above setpoint before it seals.</li>
+        <li>Capacity tables give flow at a stated droop (e.g. 10% or 20% of setpoint). Size for the droop the downstream equipment can accept.</li>
+        <li>A lower inlet pressure reduces capacity: near full open, outlet pressure falls away fast.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Direct-operated vs pilot-operated</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Direct-operated</th><th>Pilot-operated</th></tr></thead>
+        <tbody>
+          <tr><td>Loading</td><td>Spring on the main diaphragm</td><td>A small pilot regulator loads the main diaphragm with gas pressure</td></tr>
+          <tr><td>Accuracy</td><td>About 10–20% droop</td><td>About 1–2%</td></tr>
+          <tr><td>Speed</td><td>Very fast</td><td>Slightly slower</td></tr>
+          <tr><td>Capacity</td><td>Small to medium</td><td>Large</td></tr>
+          <tr><td>Good for</td><td>Appliances, instrument air, burners, small stations</td><td>Gas stations, district regulators, steam headers</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Back-pressure regulators work the other way round: they hold the <b>upstream</b> pressure by opening as it rises.</p>
+    </section>
+
+    <section class="card stack" id="reg">
+      <h2>Registration</h2>
+      <ul class="tight">
+        <li><b>Internal:</b> outlet pressure reaches the diaphragm through a passage in the body. Simple, but it senses pressure in the turbulent outlet.</li>
+        <li><b>External:</b> a control line from downstream piping, typically several pipe diameters downstream in straight pipe, away from elbows, tees and reducers. More accurate at high flow.</li>
+        <li>An external control line must never be valved off or left unconnected, or the regulator loses its sense of outlet pressure.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="op">
+      <h2>Overpressure protection</h2>
+      <ul class="tight">
+        <li>Most direct-operated regulators fail <b>open</b>: a ruptured diaphragm or broken stem lets the spring drive the disc wide open.</li>
+        <li>A <b>token relief</b> <button class="ref" data-p="13" type="button">13</button> in the diaphragm vents small amounts, enough for a weeping seat, but not a full failure.</li>
+        <li>Full protection comes from a separate device: a downstream relief valve, a monitor regulator in series, or a slam-shut valve.</li>
+        <li>Pipe vents from indoor regulators outdoors to a safe place, with the opening protected from rain, ice and insects.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ANSI Z21.80 / CSA 6.22</td><td>Line pressure regulators for gas piping in buildings (inlet up to about 5 psi)</td></tr>
+          <tr><td>EN 334</td><td>Gas pressure regulators for inlet pressures up to 100 bar</td></tr>
+          <tr><td>EN 14382</td><td>Gas safety shut-off (slam-shut) devices</td></tr>
+          <tr><td>49 CFR 192 (192.195, 192.197)</td><td>US gas pipeline overpressure protection</td></tr>
+          <tr><td>NFPA 54 / local codes</td><td>Regulator venting and installation in buildings</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Check lockup: close the downstream valves and watch outlet pressure. It should rise a little and stop. A slow climb means the seat is leaking.</li>
+        <li>Check the vent screen is clear and the vent isn't facing up into weather.</li>
+        <li>Replace diaphragms and disc inserts on a schedule; rubber hardens with age and temperature.</li>
+        <li>After adjusting the spring, tighten the locknut and refit the closing cap.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Outlet creeps up with no flow</td><td>Seat or disc insert leaking (no lockup)</td><td>Lockup test; replace disc and seat</td></tr>
+          <tr><td class="sym">Outlet low at high flow</td><td>Normal droop; inlet pressure too low; regulator undersized; strainer plugged</td><td>Inlet pressure at full flow; capacity table</td></tr>
+          <tr><td class="sym">Slow response, overshoot, hunting</td><td>Blocked vent; control line too small or restricted; oversized regulator</td><td>Vent screen; control line</td></tr>
+          <tr><td class="sym">Gas from the vent</td><td>Ruptured diaphragm; token relief venting a seat leak</td><td>Outlet pressure; diaphragm</td></tr>
+          <tr><td class="sym">Outlet goes to inlet pressure</td><td>Ruptured diaphragm; control line closed or broken; debris holding the disc open</td><td>Isolate and inspect; downstream protection should act</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Regulators often protect equipment rated far below the inlet pressure. Never block a control line, plug a vent, or remove downstream protection, even briefly. Isolate and depressurise both sides before working on one.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body and casings</li>
+        <li><i style="background:#C9A227"></i>Stem, disc, plate</li>
+        <li><i style="background:#2A2D30"></i>Diaphragm, disc insert</li>
+        <li><i style="background:#5B6670"></i>Spring</li>
+        <li><i style="background:#3E86C9"></i>Gas (dark = higher pressure)</li>
+      </ul>
+      <div class="pid">
+        <svg width="230" height="100" viewBox="0 0 230 100" aria-label="Self-actuated pressure regulator symbol">
+          <line x1="10" y1="70" x2="70" y2="70" stroke="currentColor" stroke-width="2"/><line x1="150" y1="70" x2="220" y2="70" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,54 L70,86 L150,54 L150,86 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="110" y1="70" x2="110" y2="36" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M92,36 Q110,18 128,36 Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M128,32 L190,32 L190,70" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <text x="196" y="26" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">PCV</text>
+        </svg>
+        <p>A valve with a diaphragm actuator and a dashed sensing line to the pressure it controls, tagged PCV. With no instrument bubble, it's self-actuated (no controller).</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 1 in natural gas regulator. Flows are in standard cubic feet per hour. Droop, capacity, lockup and failure behaviour come from a simple force-balance model; the drawing exaggerates stroke and clearances. Numbers are illustrative.</p>
+</div>

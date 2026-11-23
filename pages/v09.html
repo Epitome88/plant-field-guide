@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinch Valve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Isolation and control valves · Page 09</div>
+    <h1>Pinch Valve</h1>
+    <p class="lede">A 3 in pinch valve cut in half: a reinforced rubber sleeve is squeezed shut, either by pinch bars on a handwheel or by air pumped into a housing around it. Nothing but the sleeve touches the fluid, and when open the bore is straight and smooth, so pinch valves handle abrasive slurries, powders and sludge that wreck other valves. Switch operators, set the line and air pressures, and see what a worn sleeve, too little air or a suction line does.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#types">Mechanical vs air-operated</a><a href="#sleeve">Sleeves</a><a href="#ctrl">Throttling and control</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Pinch valve drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-92 -82 196 136" role="img" aria-label="Isometric half-section of a pinch valve with rubber sleeve, sleeve flanges, end flanges, frame or housing, pinch bars, stem, handwheel, air port, mating flanges and flow path"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Operator">
+            <button type="button" data-op="mech" aria-pressed="true">Mechanical</button>
+            <button type="button" data-op="air" aria-pressed="false">Air-operated</button>
+          </div>
+          <div class="seg" role="group" aria-label="Fluid">
+            <button type="button" data-fl="water" aria-pressed="false">Water</button>
+            <button type="button" data-fl="slurry" aria-pressed="true">Abrasive slurry</button>
+          </div>
+        </div>
+        <label for="turns">Handwheel (mechanical: turns from closed)</label>
+        <div class="ctl-row"><input id="turns" type="range" min="0" max="8" step="0.1" value="8"><b class="result" id="turnsV">—</b></div>
+        <label for="pa">Housing air pressure (air-operated)</label>
+        <div class="ctl-row"><input id="pa" type="range" min="0" max="140" step="5" value="0"><b class="result" id="paV">—</b></div>
+        <div class="cfg">
+          <button class="btn" type="button" id="close">Close</button>
+          <button class="btn" type="button" id="open">Open</button>
+        </div>
+        <label for="p1">Line pressure</label>
+        <div class="ctl-row"><input id="p1" type="range" min="5" max="100" step="5" value="45"><b class="result" id="p1V">—</b></div>
+        <div class="cfg">
+          <label for="worn"><input id="worn" type="checkbox"> Sleeve worn through</label>
+          <label for="over"><input id="over" type="checkbox"> Over-pinched (no travel stop)</label>
+          <label for="vac"><input id="vac" type="checkbox"> Line under vacuum (pump suction)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Closure · flow area</span><b id="roA">—</b></div>
+          <div class="ro"><span>Flow · valve ΔP</span><b id="roF">—</b></div>
+          <div class="ro"><span id="roXl">Thrust · rim force</span><b id="roX">—</b></div>
+          <div class="ro"><span>Sleeve</span><b id="roS">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Sleeve</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A rubber tube is the valve.</b> The sleeve <button class="ref" data-p="1" type="button">1</button> is the only wetted part. Its moulded flanges <button class="ref" data-p="2" type="button">2</button> seal against the pipe flanges.</p></li>
+        <li><p><b>Squeezed shut.</b> Closing flattens the sleeve until its walls meet. Rubber closes round trapped solids instead of jamming on them.</p></li>
+        <li><p><b>Full, smooth bore open.</b> Wide open, there's nothing in the flow path: no cavity for solids to settle in and a low pressure drop.</p></li>
+        <li><p><b>Mechanical:</b> a handwheel <button class="ref" data-p="7" type="button">7</button> drives pinch bars <button class="ref" data-p="5" type="button">5</button> on to the sleeve from both sides, so it closes on the centreline.</p></li>
+        <li><p><b>Air-operated:</b> air in the housing <button class="ref" data-p="9" type="button">9</button> collapses the sleeve. Vent the air and line pressure plus the sleeve's own stiffness reopens it.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Mechanical vs air-operated</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Mechanical</th><th>Air-operated</th></tr></thead>
+        <tbody>
+          <tr><td>Closing force</td><td>Screw thrust on pinch bars</td><td>Air pressure on the whole sleeve</td></tr>
+          <tr><td>Air needed</td><td>None</td><td>About line pressure + 15–30 psi to close</td></tr>
+          <tr><td>Speed</td><td>Slow</td><td>Fast; easy to automate with a solenoid</td></tr>
+          <tr><td>Position</td><td>Positive, any position</td><td>On/off, or throttling with a positioner and a pressure regulator</td></tr>
+          <tr><td>Weak spot</td><td>Bars wear the sleeve at the pinch</td><td>Can't close if air pressure is too low; worn sleeve lets air into the line</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="sleeve">
+      <h2>Sleeves</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Material</th><th>Good for</th></tr></thead>
+        <tbody>
+          <tr><td>Natural rubber</td><td>Abrasive slurries (best abrasion resistance)</td></tr>
+          <tr><td>EPDM</td><td>Water, dilute chemicals, hot water</td></tr>
+          <tr><td>Nitrile (NBR)</td><td>Oily slurries and fluids</td></tr>
+          <tr><td>Neoprene, Hypalon (CSM), Viton</td><td>Chemicals; check the chart for each fluid</td></tr>
+          <tr><td>Food-grade white rubber</td><td>Food, sugar, beverage</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li>Sleeves are fabric-reinforced so they hold line pressure. Pressure ratings are low: typically up to about 100–150 psi in common sizes, less for big ones.</li>
+        <li>Vacuum-rated sleeves (with extra reinforcement, or vacuum-assisted housings) are needed on pump suctions, or the sleeve collapses.</li>
+        <li>Sleeves are consumables: replace on a schedule based on cycles and wear.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ctrl">
+      <h2>Throttling and control</h2>
+      <ul class="tight">
+        <li>Pinch valves throttle slurries reasonably between about 10% and 85% open, and the rubber resists the wear better than metal.</li>
+        <li>Wear concentrates at the pinch point, so a sleeve that throttles all the time wears out sooner.</li>
+        <li>Air-operated valves can throttle with a positioner or a simple pressure regulator on the housing air.</li>
+        <li>Keep velocity down for abrasive slurries: oversized valves throttling near closed wear fastest.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <p>Pinch valves have no dedicated ASME or API standard. Common references:</p>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>ASME B16.5 / AWWA / ISO PN flanges</td><td>Flange drilling for the end connections</td></tr>
+          <tr><td>ISO 5208 / API 598</td><td>Seat and shell pressure testing, as specified</td></tr>
+          <tr><td>FDA 21 CFR 177.2600</td><td>Rubber materials in contact with food</td></tr>
+          <tr><td>Maker's ratings</td><td>Sleeve pressure, temperature, vacuum and closing-pressure limits</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Look for bulges, cracks and stretch marks at the pinch on every inspection.</li>
+        <li>Fit a travel stop so the sleeve is pinched just enough: over-pinching cuts it at the folds.</li>
+        <li>On air-operated valves, put a sight glass, drain or leak detector on the housing so a sleeve failure shows up early.</li>
+        <li>When changing a sleeve, use the right flange gaskets (usually none: the sleeve flange is the gasket) and tighten bolts evenly.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Air-operated valve won't close fully</td><td>Air supply too low for the line pressure; regulator set low; exhaust stuck open</td><td>Housing pressure vs line pressure + closing margin</td></tr>
+          <tr><td class="sym">Air bubbles or foaming downstream</td><td>Sleeve worn through: housing air is getting into the line</td><td>Replace the sleeve</td></tr>
+          <tr><td class="sym">Slurry from the housing exhaust or the frame</td><td>Sleeve ruptured</td><td>Isolate and replace</td></tr>
+          <tr><td class="sym">Low flow with the valve open on a pump suction</td><td>Sleeve collapsing under vacuum</td><td>Vacuum-rated sleeve or vacuum assist</td></tr>
+          <tr><td class="sym">Short sleeve life</td><td>Over-pinching; throttling near closed; wrong rubber for the fluid or temperature</td><td>Travel stop; operating position; material chart</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">The air housing is a pressure vessel. Shut off and vent the air before taking a housing apart, and depressurise the line too: a damaged sleeve can let line pressure into the housing.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#2A2D30"></i>Rubber sleeve</li>
+        <li><i style="background:#A3ADB7"></i>Body, frame, housing, flanges</li>
+        <li><i style="background:#C9A227"></i>Pinch bars and stem</li>
+        <li><i style="background:#B9AEDB"></i>Housing air</li>
+        <li><i style="background:#3E86C9"></i>Process fluid (brown for slurry)</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="90" viewBox="0 0 220 90" aria-label="Pinch valve symbol">
+          <line x1="10" y1="60" x2="70" y2="60" stroke="currentColor" stroke-width="2"/><line x1="150" y1="60" x2="210" y2="60" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,44 L70,76 L150,44 L150,76 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M98,46 L110,56 L122,46 M98,74 L110,64 L122,74" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <p>There's no single standard pinch valve symbol. It's often drawn as a bow tie with inward marks for the pinch, or as a generic valve tagged "pinch". Check the drawing legend.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The line is a 3 in system sized for about 10 ft/s with the valve fully open; slurry is treated as water for flow. Sleeve shape and wall thickness are exaggerated in the drawing. Closing pressures, forces and wear are illustrative; use the maker's data for real limits.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=1.25,sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="600" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const vCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,12).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,12)));
+const yCyl=(x,z,r,y0,y1)=>hull(arc(a=>[x+r*Math.cos(a),y0,z+r*Math.sin(a)],0,360,14).concat(arc(a=>[x+r*Math.cos(a),y1,z+r*Math.sin(a)],0,360,14)));
+const BR=C.brass,BRD='#8F7518',RUB='#2A2D30',AIR='#B9AEDB';
+const R0=10,T=2.4,LP=14;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const pc=(p,pm,sl)=>lerpC(sl?'#CFC7B6':'#C8DCEF',sl?'#6E5B3E':'#245E9E',pm>0?p/pm:0);
+const svg=$('rig');
+let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<pattern id="hatchB" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(80,60,10,.35)" stroke-width=".8"/></pattern>
+<marker id="ahw" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#fff"/></marker></defs>`;
+st+=`<g id="dyn"></g><g id="co"></g>`;
+svg.innerHTML=st;
+
+const S={tv:8,c:0,ph:0,op:'mech',fl:'slurry',dirty:true};
+const TURNS=8;
+const hOf=(x,g)=>{const u=Math.abs(x)<LP?Math.cos(Math.PI*x/(2*LP))**2:0;return R0-(R0-g)*u;};
+const wOf=h=>R0+(R0-h)*0.57;
+const mech=()=>S.op==='mech';
+const PARTS=[
+{n:1,name:'Sleeve',c:'#2A2D30',a:()=>[-16,0,R0+T*0.6],does:'Fabric-reinforced rubber tube: the only part the fluid touches. Squeezed flat to close.',fails:'Worn through at the pinch by abrasives; cracked by over-pinching or age; swollen by the wrong fluid.',tip:'Replace on a schedule based on cycles; inspect the pinch area for bulges and cracks.',spec:'Natural rubber, EPDM, NBR, CSM, food grade.'},
+{n:2,name:'Sleeve flanges',c:'#2A2D30',a:()=>[-26.7,0,17],does:'Rubber flanges moulded onto the sleeve that act as the flange gaskets.',fails:'Cut or extruded by uneven bolting.',tip:'Usually no extra gaskets: the sleeve flange is the seal.',spec:'—'},
+{n:3,name:'Valve end flanges',c:'#A3ADB7',a:()=>[-22,0,-19],does:'Steel flanges that clamp the sleeve flanges and carry the frame or housing.',fails:'Corrosion where slurry gets in after a sleeve failure.',tip:'Tighten mating bolts evenly in a cross pattern.',spec:'Drilled to ASME B16.5 or ISO.'},
+{n:4,name:'Frame / housing',c:'#A3ADB7',a:()=>mech()?[16,-22,-24]:[14,0,-21],does:()=>mech()?'Open frame that ties the end flanges together and carries the pinch mechanism.':'Sealed body round the sleeve that holds the closing air.',fails:()=>mech()?'Bent by forcing the handwheel.':'Corrodes or fills with slurry after a sleeve failure.',tip:()=>mech()?'An open frame lets you see sleeve leaks straight away.':'Fit a drain or sight glass to spot sleeve failures early.',spec:'Cast iron, steel or aluminium.'},
+{n:5,name:'Pinch bars',c:'#C9A227',show:mech,a:()=>[3,-4,hOf(0,S.g)+T+2.4],does:'Round bars that squeeze the sleeve from top and bottom so it closes on the centreline.',fails:'Rough or sharp bars cut the sleeve.',tip:'Double-acting bars keep wear even top and bottom.',spec:'Steel, rounded.'},
+{n:6,name:'Stem and yoke nut',c:'#C9A227',show:mech,a:()=>[2,0,hOf(0,S.g)+T+12],does:'Screw that drives the bars; the yoke nut in the top crossbar takes the thrust.',fails:'Dry or dirty threads.',tip:'Fit a travel stop so it can\'t over-pinch the sleeve.',spec:'Stainless stem, bronze nut.'},
+{n:7,name:'Handwheel',c:'#3A4148',show:mech,a:()=>[10,-6,40],does:'Turns the yoke nut.',fails:'Forced past closed, over-pinching the sleeve.',tip:'Close until the stop, no further.',spec:'Counter-clockwise opens.'},
+{n:8,name:'Air port and solenoid',c:'#7E8893',show:()=>!mech(),a:()=>[2,0,26],does:'Supplies air to the housing to close and vents it to open, usually through a 3-way solenoid valve.',fails:'Undersized line or regulator set low: the valve won\'t close against line pressure.',tip:'Housing air must be about line pressure + 15–30 psi to close.',spec:'1/4–1/2 in NPT; 3-way solenoid.'},
+{n:9,name:'Housing air space',c:'#B9AEDB',show:()=>!mech(),a:()=>[-8,0,17.5],does:'Air here presses all round the sleeve and collapses it.',fails:'Fills with process if the sleeve bursts.',tip:'If housing air turns up in the line, the sleeve is worn through.',spec:'—'},
+{n:10,name:'Mating flanges and bolts',c:'#7E8893',a:()=>[-31,0,19],does:'The pipe flanges each side.',fails:'Uneven bolting distorts the sleeve flange.',tip:'Check flange drilling (ASME, AWWA, ISO) before ordering.',spec:'—'},
+{n:11,name:'Flow path',c:'#3E86C9',a:()=>[36,0,-5],does:'Straight, smooth bore with nothing in the way when open.',fails:'Throttling near closed wears the sleeve at the pinch.',tip:'Keep slurry velocity moderate.',spec:'K about 0.3 fully open.'}
+];
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}${p.show?(p.n<=7?' (mech.)':' (air)'):''}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=1;const tx=v=>typeof v==='function'?v():v;
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:-80,R:92};let co='';const top=-76,bot=46;
+  const all=PARTS.filter(p=>!p.show||p.show()).map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){
+    const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+18,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*7.5)}" y1="${r1(by+dy/L*7.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="10" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="7.4"/><text x="${bx}" y="${r1(by+2.6)}" text-anchor="middle" style="font-size:7.4px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function setOp(v){document.querySelectorAll('[data-op]').forEach(o=>o.setAttribute('aria-pressed',o.dataset.op===v?'true':'false'));S.op=v;S.dirty=true;$('turns').disabled=v!=='mech';$('pa').disabled=v==='mech';$('roXl').textContent=v==='mech'?'Thrust · rim force':'Housing air · needed to close';showDetail();}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];if(dim&&p.show&&!p.show())setOp(n<=7?'mech':'air');svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));showDetail();}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+document.querySelectorAll('[data-op]').forEach(b=>b.addEventListener('click',()=>setOp(b.dataset.op)));
+document.querySelectorAll('[data-fl]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-fl]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));S.fl=b.dataset.fl;}));
+$('close').addEventListener('click',()=>{if(mech())$('turns').value=0;else $('pa').value=Math.min(140,+$('p1').value+30);});
+$('open').addEventListener('click',()=>{if(mech())$('turns').value=8;else $('pa').value=0;});
+setOp('mech');
+
+// ---------- model ----------
+const G2=2*32.174,AP=0.0513,PCL=25;
+const cfg=()=>({turns:+$('turns').value,pa:+$('pa').value,p1:+$('p1').value,worn:$('worn').checked,over:$('over').checked,vac:$('vac').checked});
+function closureTarget(c){let cl=mech()?1-c.turns/TURNS:Math.max(0,Math.min(1,(c.pa-c.p1)/PCL));
+  if(c.vac)cl=Math.max(cl,0.45);return cl;}
+function hyd(cl,c){const g=R0*(1-cl),a=(g/R0)*(1+0.57*(1-g/R0));const KL=(c.p1/0.433)*G2/100-0.3;
+  if(a<=0.004){return {a:0,Q:0,v:0,dPv:c.p1,g};}
+  const Cc=0.62+0.38*a*a*a,K=Math.pow(1/(Cc*a)-1,2)+0.3,v=Math.sqrt(c.p1/0.433*G2/(KL+K)),Q=v*AP*448.8,dPv=K*v*v/G2*0.433;return {a,Q,v,dPv,g,vj:v/(Cc*a)};}
+let last=performance.now(),uiT=0,coT=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ts){const c=cfg();const dt=Math.max(0,Math.min(0.1,(ts-last)/1000));last=ts;
+  const prev=S.c,tgt=closureTarget(c),rate=RM?100:(mech()?0.35:1.6);S.c+=Math.max(-rate*dt,Math.min(rate*dt,tgt-S.c));
+  S.g=R0*(1-S.c);S.h=hyd(S.c,c);draw(c,dt);
+  if(ts-coT>120&&(Math.abs(S.c-prev)>1e-4||S.dirty)){coT=ts;S.dirty=false;callouts();}
+  if(ts-uiT>250){uiT=ts;ui(c);}
+  requestAnimationFrame(frame);}
+function draw(c,dt){
+  const h=S.h,p1=c.p1,sl=S.fl==='slurry',p2=h.a>0?Math.max(0,p1-h.dPv):0,g=S.g,sq=(c.over&&S.c>0.995)?0.8:1,TT=T*sq;
+  let o=polyS([[-46,-28,-26],[46,-28,-26],[46,8,-26],[-46,8,-26]],`fill="currentColor" opacity=".035"`);
+  // pipe & flanges upstream (back)
+  o+=part(10,poly(sc(xH(-46,-31.4,13)),`fill="${C.steel}" ${ES}`)+poly(sc(xH(-31.4,-27.4,22)),`fill="${C.steel}" ${ES}`));
+  o+=part(2,poly(sc(xH(-27.4,-26,19)),`fill="${RUB}" ${ES}`));
+  o+=part(3,poly(sc(xH(-26,-22,22)),`fill="${C.steel}" ${ES}`));
+  if(mech()){o+=part(4,boxS(-22,22,-25,-22,-24,32,[C.steelL,C.steel,'#B9C1C9'])+boxS(-7,7,-25,0,32,36,[C.steelL,C.steel,'#B9C1C9'])+boxS(-7,7,-25,0,-28,-24,[C.steelL,C.steel,'#B9C1C9']));}
+  else{o+=part(4,poly(sc(xH(-22,22,22)),`fill="${C.steel}" ${ES}`));o+=part(9,poly(sc(xH(-22,22,19)),`fill="${lerpC('#DCD6EE','#7E6FB5',c.pa/140)}" ${ES}`));}
+  // sleeve outer & inner back surfaces by slices
+  const N=36,xs=[];for(let k=0;k<=N;k++)xs.push(-22+44*k/N);
+  const ring=(x,hh,ww)=>arc(a=>[x,-ww*Math.sin(a),hh*Math.cos(a)],0,180,16);
+  let so='',si='';for(let k=0;k<N;k++){const x0=xs[k],x1=xs[k+1],h0=hOf(x0,g),h1=hOf(x1,g),w0=wOf(h0),w1=wOf(h1);
+    so+=poly(sc(hull(ring(x0,h0+TT,w0+TT).concat(ring(x1,h1+TT,w1+TT)))),`fill="${RUB}"`);
+    const pp=x1<0?p1:p2;si+=poly(sc(hull(ring(x0,Math.max(0.15,h0),w0).concat(ring(x1,Math.max(0.15,h1),w1)))),`fill="${pc(pp,p1,sl)}"`);}
+  o+=part(1,so)+part(11,si);
+  // pipe/flange interior back
+  o+=part(11,poly(sc(xH(-46,-22,R0)),`fill="${pc(p1,p1,sl)}"`));
+  // bars (mech), back halves
+  if(mech()){const zb=hOf(0,g)+TT+2.4;const wy=wOf(hOf(0,g))+4;o+=part(5,poly(sc(yCyl(0,-zb,2.4,-wy,0)),`fill="${BRD}" ${ES}`)+poly(sc(yCyl(0,zb,2.4,-wy,0)),`fill="${BRD}" ${ES}`));}
+  // particles
+  if(!RM)S.ph=(S.ph+dt*Math.min(3,h.v*0.12))%1;
+  let f='';if(h.Q>1){for(let k=0;k<30;k++){const u=(S.ph+k/30+((k*37)%11)/110)%1,x=-46+92*u,fr=(((k*53)%15)-7)/7;const hh=Math.abs(x)<22?hOf(x,g):R0;const q=P(x*G,0,fr*hh*0.8*G);f+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${sl?1.1:0.9}" fill="${sl?'#E9DFC9':'#fff'}" opacity=".85"/>`;}}
+  o+=part(11,f);
+  // cut faces: pipes and flanges
+  let cf='';for(const s of [-1,1]){const xp=s<0?[-46,-31.4]:[31.4,46],xm=s<0?[-31.4,-27.4]:[27.4,31.4],xv=s<0?[-26,-22]:[22,26];
+    cf+=cutY(xp[0],xp[1],R0,13)+cutY(xp[0],xp[1],-13,-R0)+cutY(xm[0],xm[1],R0,22)+cutY(xm[0],xm[1],-22,-R0);}
+  o+=part(10,cf);
+  let vf='';for(const s of [-1,1]){const xv=s<0?[-26,-22]:[22,26];vf+=cutY(xv[0],xv[1],R0+T,22)+cutY(xv[0],xv[1],-22,-R0-T);}
+  o+=part(3,vf);
+  // sleeve cut walls + flanges
+  const top=xs.map(x=>[x,hOf(x,g)]),topO=xs.map(x=>[x,hOf(x,g)+TT]);
+  let sw=polyS(Y0(top.concat(topO.slice().reverse())),`fill="${RUB}" ${ES}`)+polyS(Y0(top.map(p=>[p[0],-p[1]]).concat(topO.slice().reverse().map(p=>[p[0],-p[1]]))),`fill="${RUB}" ${ES}`);
+  for(const s of [-1,1]){const xa=s<0?[-27.4,-22]:[22,27.4],xf=s<0?[-27.4,-26]:[26,27.4];sw+=rY(xa[0],xa[1],R0,R0+T,`fill="${RUB}" ${ES}`)+rY(xa[0],xa[1],-R0-T,-R0,`fill="${RUB}" ${ES}`)+rY(xf[0],xf[1],R0,19,`fill="${RUB}" ${ES}`)+rY(xf[0],xf[1],-19,-R0,`fill="${RUB}" ${ES}`);}
+  if(c.worn){const z=hOf(3,g)+TT*0.5;sw+=`<path d="${path3([[2,0,z-0.8],[3,0,z+0.8],[4,0,z-0.8]])}" fill="none" stroke="#E55" stroke-width="1.1"/>`;}
+  o+=part(1,sw);
+  // downstream pipe & flanges (front of x) back halves drawn after? they are further from viewer than nothing; draw now
+  o+=part(3,poly(sc(xH(22,26,22)),`fill="${C.steel}" ${ES}`)+cutY(22,26,R0+T,22)+cutY(22,26,-22,-R0-T));
+  o+=part(2,poly(sc(xH(26,27.4,19)),`fill="${RUB}" ${ES}`)+rY(26,27.4,R0,19,`fill="${RUB}" ${ES}`)+rY(26,27.4,-19,-R0,`fill="${RUB}" ${ES}`));
+  o+=part(10,poly(sc(xH(27.4,31.4,22)),`fill="${C.steel}" ${ES}`)+poly(sc(xH(31.4,46,13)),`fill="${C.steel}" ${ES}`)+poly(sc(xH(27.4,46,R0)),`fill="${pc(p2,p1,sl)}"`)+cutY(27.4,31.4,R0,22)+cutY(27.4,31.4,-22,-R0)+cutY(31.4,46,R0,13)+cutY(31.4,46,-13,-R0));
+  if(h.Q>1){let f2='';for(let k=0;k<10;k++){const u=(S.ph+k/10+0.03)%1,x=27.4+18.6*u,fr=(((k*53)%15)-7)/7;const q=P(x*G,0,fr*R0*0.8*G);f2+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${sl?1.1:0.9}" fill="${sl?'#E9DFC9':'#fff'}" opacity=".85"/>`;}o+=part(11,f2);}
+  // operator
+  if(mech()){const zb=hOf(0,g)+TT+2.4;
+    o+=part(5,polyS(Y0(arc(a=>[2.4*Math.cos(a),zb+2.4*Math.sin(a)],0,360,16)),`fill="${BR}" ${ES}`)+polyS(Y0(arc(a=>[2.4*Math.cos(a),-zb+2.4*Math.sin(a)],0,360,16)),`fill="${BR}" ${ES}`));
+    o+=part(4,cutY(-7,-1.8,32,36)+cutY(1.8,7,32,36)+cutY(-7,-1.8,-28,-24)+cutY(1.8,7,-28,-24));
+    o+=part(6,rY(-1.8,1.8,zb+2.4,zb+2.4+34,`fill="${BR}" ${ES}`)+rY(-1.8,1.8,-zb-2.4-12,-zb-2.4,`fill="${BR}" ${ES}`)+rY(-2.6,-1.8,32,36.6,`fill="${BRD}" ${ES}`)+rY(1.8,2.6,32,36.6,`fill="${BRD}" ${ES}`));
+    const zr=40,Rw=12,ang=(S.c)*TURNS*2*Math.PI;const ring2=sc(arc(a=>[Rw*Math.cos(a),Rw*Math.sin(a),zr],0,360,40));const pth=pts=>pts.map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+    let w=`<path d="${pth(ring2)}Z" fill="none" stroke="#2a2f35" stroke-width="3.4"/><path d="${pth(ring2)}Z" fill="none" stroke="#5B6670" stroke-width="2.1"/>`;
+    for(let k=0;k<3;k++){const a=-ang+k*2*Math.PI/3;w+=`<path d="${path3([[0,0,zr],[Rw*Math.cos(a),Rw*Math.sin(a),zr]])}" stroke="#2a2f35" stroke-width="2.2"/><path d="${path3([[0,0,zr],[Rw*Math.cos(a),Rw*Math.sin(a),zr]])}" stroke="#5B6670" stroke-width="1.2"/>`;}
+    w+=poly(sc(hull(arc(a=>[3.4*Math.cos(a),3.4*Math.sin(a),zr-1],0,360,14).concat(arc(a=>[3.4*Math.cos(a),3.4*Math.sin(a),zr+1],0,360,14)))),`fill="#5B6670" ${ES}`);
+    o+=part(7,w);
+    const stp=zb+2.4+34;if(stp>zr+1)o+=part(6,poly(sc(hull(arc(a=>[1.8*Math.cos(a),1.8*Math.sin(a),zr+1],0,360,12).concat(arc(a=>[1.8*Math.cos(a),1.8*Math.sin(a),stp],0,360,12)))),`fill="${BR}" ${ES}`));
+  }else{
+    const ac=lerpC('#DCD6EE','#7E6FB5',c.pa/140);
+    o+=part(9,polyS(Y0(xs.map(x=>[x,hOf(x,g)+TT]).concat([[22,19],[-22,19]])),`fill="${ac}"`)+polyS(Y0(xs.map(x=>[x,-hOf(x,g)-TT]).concat([[22,-19],[-22,-19]])),`fill="${ac}"`));
+    o+=part(4,cutY(-22,22,19,22)+cutY(-22,22,-22,-19));
+    o+=part(8,rY(-1.2,1.2,19,22,`fill="${ac}"`)+poly(sc(vCyl(0,0,1.6,22,26)),`fill="${C.steelD}" ${ES}`)+boxS(-4,4,-3,3,26,31,['#3A4148','#2A3036','#5B6670'])+poly(sc(vCyl(0,0,2.2,31,34)),`fill="#B23A3A" ${ES}`));
+    if(c.worn&&!RM){let b='';if(c.pa>c.p1){for(let k=0;k<6;k++){const u=((performance.now()/800)+k/6)%1,x=4+u*20,z=(((k*7)%5)-2)*1.5;const q=P(x*G,0,z*G);b+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="1.2" fill="none" stroke="#fff" stroke-width=".7"/>`;}}o+=part(9,b);}
+  }
+  if(c.worn&&!RM&&mech()&&S.c<0.99){let d='';for(let k=0;k<4;k++){const u=((performance.now()/900)+k/4)%1;const q=P(3*G,0,(-R0-T-u*12)*G);d+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${(1.1*(1-u*0.4)).toFixed(2)}" fill="${sl?'#8A7759':'#6FA7DA'}"/>`;}o+=part(1,d);}
+  o+=`<path d="${path3([[-44,0,-4],[-34,0,-4]])}" stroke="#fff" stroke-width="1.4" marker-end="url(#ahw)"/>`+tYp(-39,0.1,-2,'FLOW',2.4,'#fff');
+  $('dyn').innerHTML=o;
+}
+function ui(c){
+  const h=S.h,closed=h.a===0;
+  $('turnsV').textContent=c.turns.toFixed(1)+' turns';$('paV').textContent=c.pa+' psig';$('p1V').textContent=c.p1+' psig';
+  $('roA').textContent=(S.c*100).toFixed(0)+' % · '+(h.a*100).toFixed(0)+' %';
+  $('roF').textContent=h.Q.toFixed(h.Q<10?1:0)+' gpm · '+(h.a>0?h.dPv.toFixed(h.dPv<10?1:0):c.p1)+' psi';
+  const need=c.p1+PCL;
+  if(mech()){const F=(S.c>0.995?c.p1*9:c.p1*9*S.c)+1500*S.c+(c.over&&S.c>0.995?2500:0);$('roX').textContent=F.toFixed(0)+' lbf · '+Math.max(3,F*0.15/7).toFixed(0)+' lbf';}
+  else $('roX').textContent=c.pa+' · '+need+' psig';
+  $('roS').textContent=c.worn?'worn through':(c.over&&S.c>0.995)?'over-pinched':c.vac?'collapsing':'OK';
+  const n=[];let cls='ok';
+  if(closed)n.push(`Closed: the sleeve walls are pressed together, holding ${c.p1} psi.`);
+  else n.push(`${(h.a*100).toFixed(0)} % flow area: ${h.Q.toFixed(0)} gpm, ${h.dPv.toFixed(h.dPv<10?1:0)} psi across the valve.`);
+  if(!mech()){if(c.pa>0&&c.pa<need&&!closed){cls='warn';n.push(`Housing air ${c.pa} psig isn't enough: line pressure ${c.p1} psi plus about ${PCL} psi to collapse the sleeve means about ${need} psig is needed to close.`);}
+    if(c.pa===0&&!c.vac)n.push('Air vented: line pressure and the sleeve\'s own stiffness hold it open.');}
+  if(!closed&&h.a<0.15&&S.fl==='slurry'){cls='warn';n.push(`Throttling slurry near closed: about ${h.vj.toFixed(0)} ft/s through the pinch. That wears the sleeve fast.`);}
+  if(c.vac){cls='warn';n.push('On a pump suction the vacuum pulls the sleeve in even when it should be open: flow is choked and the pump can cavitate. Use a vacuum-rated sleeve or a vacuum-assisted housing.');}
+  if(c.over&&mech()&&S.c>0.995){cls='warn';n.push('Over-pinched: there\'s no travel stop, so the bars keep squeezing after the sleeve has sealed. It will crack at the folds. Set a stop.');}
+  if(c.worn){cls='warn';n.push(mech()?'Sleeve worn through: '+(S.fl==='slurry'?'slurry':'water')+' is leaking out of the frame.':(c.pa>c.p1?'Sleeve worn through: housing air is bubbling into the line.':'Sleeve worn through: process is getting into the housing and out of the air exhaust.'));}
+  $('status').className='status '+cls;$('status').textContent=n.join(' ');
+}
+requestAnimationFrame(frame);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

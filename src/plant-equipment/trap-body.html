@@ -1,0 +1,172 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Steam and heat transfer · Page 13</div>
+    <h1>Steam Traps</h1>
+    <p class="lede">A steam trap is an automatic valve that lets condensate and air out of a steam system but holds the steam in. When one fails open it blows live steam into the return line; when it fails shut, condensate backs up, equipment goes cold and water hammer can rupture pipe. Pick a trap type, set the pressure, load and back pressure, test it the way a technician would (temperature and ultrasound) and break it.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How traps work</a><a href="#types">Trap types</a><a href="#station">The trap station</a><a href="#test">Testing traps</a><a href="#hammer">Water hammer</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Steam trap station drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -84 196 128" role="img" aria-label="Isometric half-section of a steam main drip station: steam main, drip pocket and blowdown, inlet isolation valve, Y-strainer, the steam trap cut open showing its internals, test valve, check valve, outlet isolation valve, condensate return line and an ultrasonic tester"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Trap type">
+            <button type="button" data-ty="ib" aria-pressed="true">Inverted bucket</button>
+            <button type="button" data-ty="ft" aria-pressed="false">Float &amp; thermostatic</button>
+            <button type="button" data-ty="td" aria-pressed="false">Thermodynamic disc</button>
+            <button type="button" data-ty="ts" aria-pressed="false">Thermostatic</button>
+          </div>
+          <button class="btn" type="button" id="bStart">Cold start-up</button>
+        </div>
+        <label for="ps">Steam pressure</label>
+        <div class="ctl-row"><input id="ps" type="range" min="5" max="150" step="1" value="100"><b class="result" id="psV">—</b></div>
+        <label for="ld">Condensate load</label>
+        <div class="ctl-row"><input id="ld" type="range" min="50" max="1500" step="10" value="300"><b class="result" id="ldV">—</b></div>
+        <label for="bp">Back pressure in the return</label>
+        <div class="ctl-row"><input id="bp" type="range" min="0" max="120" step="1" value="5"><b class="result" id="bpV">—</b></div>
+        <div class="cfg">
+          <label for="fo"><input id="fo" type="checkbox"> Trap failed open (blowing steam)</label>
+          <label for="fc"><input id="fc" type="checkbox"> Trap failed closed (plugged)</label>
+          <label for="st"><input id="st" type="checkbox"> Strainer clogged</label>
+          <label for="vo"><input id="vo" type="checkbox"> Outlet isolation valve left shut</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Drip leg level</span><b id="roL">—</b></div>
+          <div class="ro"><span>Trap inlet · outlet temp</span><b id="roT">—</b></div>
+          <div class="ro"><span>Ultrasound</span><b id="roU">—</b></div>
+          <div class="ro"><span>Steam lost · cost/yr</span><b id="roC">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 230" width="100%" role="img" aria-label="Trend over the last minute of trap discharge, ultrasound level and drip leg level, showing the discharge pattern of each trap type"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How traps work</h2>
+      <ul class="tight">
+        <li>Steam gives up its latent heat and turns to condensate in mains, heat exchangers and tracing. That water must be removed or it blocks heat transfer and gets picked up by the steam as slugs.</li>
+        <li>A trap tells steam from condensate by <b>density</b> (bucket, float), <b>temperature</b> (thermostatic) or <b>velocity and flash</b> (thermodynamic disc).</li>
+        <li>Air and other non-condensable gases must be vented too, especially on start-up; air insulates heat transfer surfaces.</li>
+        <li>The pressure difference across the trap pushes condensate out; back pressure in the return reduces it.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Trap types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Discharge</th><th>Good for</th><th>Weak spots</th></tr></thead>
+        <tbody>
+          <tr><td>Inverted bucket</td><td>Intermittent</td><td>Drips on mains, dirty systems, superheat</td><td>Slow to vent air; loses its water seal on superheat or pressure swings</td></tr>
+          <tr><td>Float &amp; thermostatic</td><td>Continuous, modulating</td><td>Heat exchangers, variable loads, lots of air</td><td>Freezing; water hammer damages floats</td></tr>
+          <tr><td>Thermodynamic disc</td><td>Intermittent, cycling</td><td>Drips, tracing, high pressure, compact</td><td>High back pressure (over ~80%); low pressure; noisy</td></tr>
+          <tr><td>Thermostatic (balanced pressure / bimetal)</td><td>Holds back subcooled condensate</td><td>Tracing, air venting, instrument heating</td><td>Backs water up; not for drips on mains or heat exchangers</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="station">
+      <h2>The trap station</h2>
+      <ul class="tight">
+        <li>Drip pockets the full main size up to 4 in (half size above), at least 28 in deep, every 150–300 ft and at every rise and low point.</li>
+        <li>Inlet isolation, strainer with blowdown, trap, test valve, check valve and outlet isolation.</li>
+        <li>Size traps on load × safety factor (2× for drips, 2–3× for heat exchangers) at the real differential pressure.</li>
+        <li>Lift condensate after the trap only if the differential allows it: 1 psi lifts about 2 ft.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="test">
+      <h2>Testing traps</h2>
+      <ul class="tight">
+        <li><b>Temperature:</b> inlet at saturation temperature and outlet lower means it's working. A cold inlet (well below saturation) means it's backing up or plugged.</li>
+        <li><b>Ultrasound:</b> listen at the outlet. Cycling traps open and close; a continuous roar means blowing steam.</li>
+        <li><b>Visual:</b> open the test valve: condensate with lazy flash steam is normal; a sharp blue-white jet of live steam is a failure.</li>
+        <li>Survey every trap at least yearly; unmanaged systems have 15–30% of traps failed.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="hammer">
+      <h2>Water hammer</h2>
+      <ul class="tight">
+        <li>When condensate backs up into a steam main, steam at up to 100 mph pushes it into a slug that slams into elbows and valves.</li>
+        <li>It also happens when steam bubbles collapse in a flooded line (thermal shock).</li>
+        <li>Prevent it with working traps, sloped mains, warm-up procedures and opening valves slowly.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ISO 6552 / 6554 / 7841</td><td>Trap definitions, testing, steam loss</td></tr>
+          <tr><td>ASME PTC 39</td><td>Steam trap performance testing</td></tr>
+          <tr><td>ASME B31.1</td><td>Power piping, drip legs</td></tr>
+          <tr><td>DOE Steam Tip Sheets</td><td>Trap surveys, steam loss estimates</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Return line hot, receiver venting steam</td><td>Traps blowing through</td><td>Ultrasound survey</td></tr>
+          <tr><td class="sym">Banging in the main</td><td>Trap failed closed or undersized; outlet valve shut; poor drainage</td><td>Inlet temperature of drip traps</td></tr>
+          <tr><td class="sym">Heat exchanger slow to heat</td><td>Waterlogged (stall) or air-bound</td><td>F&amp;T trap with vacuum breaker</td></tr>
+          <tr><td class="sym">TD trap rapid cycling or blowing</td><td>High back pressure; worn disc</td><td>Return pressure</td></tr>
+          <tr><td class="sym">Bucket trap blowing on start-up</td><td>Lost prime (water seal)</td><td>Re-prime; check valve on inlet</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Steam and condensate cause severe burns, and flash steam from a test valve is invisible near the outlet. Isolate both sides, vent and let a trap cool before opening it. Never stand in front of a test valve outlet. Bring steam into cold lines slowly to avoid water hammer.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#F3E3E3"></i>Steam</li>
+        <li><i style="background:#7FB2DD"></i>Condensate</li>
+        <li><i style="background:#FFFFFF;border:1px solid #ccc"></i>Flash steam</li>
+        <li><i style="background:#C9A227"></i>Bucket, float, disc or element</li>
+      </ul>
+      <div class="pid">
+        <svg width="180" height="80" viewBox="0 0 180 80" aria-label="Steam trap symbol">
+          <line x1="10" y1="40" x2="70" y2="40" stroke="currentColor" stroke-width="2"/><circle cx="90" cy="40" r="20" fill="none" stroke="currentColor" stroke-width="2"/><text x="90" y="45" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">T</text><line x1="110" y1="40" x2="170" y2="40" stroke="currentColor" stroke-width="2" stroke-dasharray="6 3"/>
+        </svg>
+        <p>A circle with a T, often with the type (IB, F&amp;T, TD, TS); condensate return lines are often drawn dashed or labelled CR.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 3/16 in orifice; steam at $10 per 1,000 lb, 8,760 h a year; steam loss from a failed-open trap estimated with Napier's formula at 70% open. Time is sped up; figures are illustrative.</p>
+</div>

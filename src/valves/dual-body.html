@@ -1,0 +1,173 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Check valves · Page 12</div>
+    <h1>Dual-Plate Wafer Check Valve</h1>
+    <p class="lede">An 8 in dual-plate (split-disc) check valve clamped between two flanges and cut in half: two half-moon plates fold back on a central hinge pin when the flow runs, and torsion springs snap them shut the moment it stops. It's short, light and closes fast, which makes it the usual "non-slam" check on pump discharges. Start and trip the pump and compare with the swing check on page 10.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#slam">Why it doesn't slam</a><a href="#install">Installation</a><a href="#design">Design details</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Dual-plate check valve drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-92 -62 196 112" role="img" aria-label="Isometric half-section of a dual-plate wafer check valve between flanges, with body, seat, plate, hinge pin, stop pin, torsion spring, pin retainers, mating flanges and flow path"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="start">Start pump</button>
+          <button class="btn" type="button" id="trip">Trip pump</button>
+        </div>
+        <label for="flow">Pump flow (velocity when running)</label>
+        <div class="ctl-row"><input id="flow" type="range" min="15" max="100" step="5" value="80"><b class="result" id="flowV">—</b></div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Springs">
+            <button type="button" data-sp="std" aria-pressed="true">Standard springs</button>
+            <button type="button" data-sp="heavy" aria-pressed="false">Heavy springs</button>
+            <button type="button" data-sp="none" aria-pressed="false">Springs broken</button>
+          </div>
+          <div class="seg" role="group" aria-label="System">
+            <button type="button" data-sy="low" aria-pressed="false">Slow flow reversal</button>
+            <button type="button" data-sy="high" aria-pressed="true">Fast flow reversal</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <label for="elbow"><input id="elbow" type="checkbox"> Installed right after an elbow</label>
+          <label for="tight"><input id="tight" type="checkbox"> Small bore next to the valve</label>
+          <label for="seat"><input id="seat" type="checkbox"> Seat damaged</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Velocity · flow</span><b id="roV">—</b></div>
+          <div class="ro"><span>Plate opening</span><b id="roD">—</b></div>
+          <div class="ro"><span>Valve ΔP running</span><b id="roK">—</b></div>
+          <div class="ro"><span>Surge at last closure</span><b id="roP">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Live trace of velocity, plate opening and pressure surge over the last 12 seconds"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Two half discs.</b> The disc is split into two D-shaped plates <button class="ref" data-p="3" type="button">3</button> that hinge on one pin <button class="ref" data-p="4" type="button">4</button> across the middle of the bore. The cutaway removes the front plate; the back one is shown.</p></li>
+        <li><p><b>Flow folds them back.</b> Forward flow pushes the plates open until they rest on the stop pin <button class="ref" data-p="5" type="button">5</button>, nearly in line with the flow.</p></li>
+        <li><p><b>Springs close them.</b> A torsion spring <button class="ref" data-p="6" type="button">6</button> on the hinge pin pushes the plates back onto the seat <button class="ref" data-p="2" type="button">2</button> as soon as the flow slows.</p></li>
+        <li><p><b>Wafer body.</b> The body <button class="ref" data-p="1" type="button">1</button> is a short ring clamped between the pipe flanges <button class="ref" data-p="8" type="button">8</button>, a fraction of the length and weight of a swing check.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="slam">
+      <h2>Why it doesn't slam</h2>
+      <ul class="tight">
+        <li>Each plate's weight sits close to the hinge and only swings about 80°, so it moves fast.</li>
+        <li>The springs start closing the plates while the flow is still forward but slowing, so they're nearly shut when the flow reaches zero.</li>
+        <li>Little backflow builds, so the pressure surge is small. Compare the trace here with a plain swing check in the same "fast reversal" system.</li>
+        <li>Heavy springs close even faster, at the cost of more pressure drop and a higher velocity to hold the plates open.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Follow the arrow. In horizontal lines, fit the hinge pin <b>vertical</b> so both plates behave the same. In vertical lines, flow must be upward.</li>
+        <li>Allow straight pipe upstream, typically about 3–5 diameters after elbows, pumps and reducers, or the plates flutter in the uneven flow.</li>
+        <li>The open plates stick out past the downstream face. Check that they clear lined or heavy-wall pipe, reducers and the disc of an adjacent butterfly valve.</li>
+        <li>Centre the wafer on the flange bolts and use the gaskets the maker specifies.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="design">
+      <h2>Design details</h2>
+      <ul class="tight">
+        <li><b>Retainer-type:</b> the hinge and stop pins pass through holes in the body sealed with plugs <button class="ref" data-p="7" type="button">7</button>; these are potential leak paths.</li>
+        <li><b>Retainerless:</b> pins are held inside the body with no holes through the wall, so there's no external leak path. Preferred for hazardous fluids.</li>
+        <li>Seats can be resilient (bonded rubber, tight shutoff, lower temperature) or metal (high temperature, small allowed leakage).</li>
+        <li>Lug and double-flanged bodies are available for dead-end service or larger sizes.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 594</td><td>Check valves; Type A covers wafer, lug and double-flanged dual-plate valves</td></tr>
+          <tr><td>API 6D</td><td>Pipeline check valves</td></tr>
+          <tr><td>ASME B16.34 / API 598</td><td>Ratings / pressure and seat testing</td></tr>
+          <tr><td>ASME B16.5</td><td>Mating flange drilling the wafer centres on</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Listen for chatter (plates hitting the stop or seat repeatedly) when running and banging when the pump stops.</li>
+        <li>On removal, check spring legs, hinge-pin wear and the plate bushings; replace springs as a set.</li>
+        <li>Check retainer plugs for weeping on retainer-type valves.</li>
+        <li>Resilient seats: look for tears and swelling.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Chattering while running</td><td>Flow below the full-open velocity; turbulence from a nearby elbow or pump; springs too heavy</td><td>Flow vs size; straight run upstream</td></tr>
+          <tr><td class="sym">High pressure drop</td><td>Plates not fully open: low flow, or hitting the downstream pipe</td><td>Plate clearance; velocity</td></tr>
+          <tr><td class="sym">Bang on pump stop</td><td>Broken spring; plates jammed open</td><td>Springs; debris</td></tr>
+          <tr><td class="sym">Leak back when stopped</td><td>Seat damaged; spring broken on one plate; plate bushing worn</td><td>Seat and plates</td></tr>
+          <tr><td class="sym">External leak at the body</td><td>Retainer plug seal</td><td>Plugs; consider retainerless design</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">A wafer check is held only by the flange bolts. Isolate and drain both sides before loosening them. The springs are preloaded, so keep fingers clear of the plates when handling the valve.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body and flanges</li>
+        <li><i style="background:#C9A227"></i>Plates and pins</li>
+        <li><i style="background:#2A2D30"></i>Resilient seat, gaskets</li>
+        <li><i style="background:#5B6670"></i>Spring</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="90" viewBox="0 0 220 90" aria-label="Check valve symbol">
+          <line x1="10" y1="60" x2="70" y2="60" stroke="currentColor" stroke-width="2"/><line x1="150" y1="60" x2="210" y2="60" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,44 L70,76 L150,44 L150,76 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M70,76 L150,44 L150,76 Z" fill="currentColor"/>
+        </svg>
+        <p>Drawn with the usual check valve symbol; the type (dual-plate, wafer) is in the valve specification.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">An 8 in water line on a pump discharge. Plate motion, flow reversal and surge come from a simple model (Joukowsky surge for a steel water line); the drawing exaggerates clearances. Numbers are illustrative.</p>
+</div>

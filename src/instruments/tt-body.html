@@ -1,0 +1,215 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Temperature · Page 08</div>
+    <h1>Temperature Transmitter</h1>
+    <p class="lede">A head-mounted ("puck") temperature transmitter inside a sensor connection head, cut in half to show the potted electronics. It takes an RTD or thermocouple signal right at the sensor and sends a clean 4–20 mA signal. Pick the sensor, set the range, then break the sensor or create a ground loop to see how the transmitter responds.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#chain">Signal chain</a><a href="#acc">Total accuracy</a><a href="#config">Configuration</a><a href="#types">Mounting styles</a><a href="#cal">Calibration</a><a href="#trouble">Troubleshooting</a><a href="#install">Installation</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -108 220 168" role="img" aria-label="Isometric half-section of a head-mount temperature transmitter with 14 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Sensor type">
+            <button type="button" data-s="rtd" aria-pressed="true">Pt100, 3-wire</button>
+            <button type="button" data-s="tc" aria-pressed="false">Type K thermocouple</button>
+          </div>
+        </div>
+        <label for="tP">Process temperature</label>
+        <div class="ctl-row"><input id="tP" type="range" min="-50" max="900" step="1" value="120"><b class="result" id="tPv">120 °C</b></div>
+        <div class="cfg">
+          <label for="lrv">LRV <input id="lrv" type="number" value="0" step="5"> °C</label>
+          <label for="urv">URV <input id="urv" type="number" value="200" step="5"> °C</label>
+          <label for="alm">Alarm <select id="alm"><option value="hi" selected>High (≥ 21.0 mA)</option><option value="lo">Low (≤ 3.6 mA)</option></select></label>
+        </div>
+        <div class="cfg">
+          <label for="open"><input id="open" type="checkbox"> Sensor broken</label>
+          <label for="iso">Input <select id="iso"><option value="iso" selected>Isolated transmitter</option><option value="non">Non-isolated transmitter</option></select></label>
+          <label for="vg">Ground difference <input id="vg" type="number" value="0" step="0.5" min="0" max="10"> V</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Sensor signal</span><b id="roA">—</b></div>
+          <div class="ro"><span>Digital PV</span><b id="roB">—</b></div>
+          <div class="ro"><span>Percent of range</span><b id="roC">—</b></div>
+          <div class="ro"><span>Loop current</span><b id="roD">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 8 of 14</div>
+          <h2 id="dName">Isolation barrier</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>The sensor lands on terminals 1–4.</b> RTD leads or thermocouple legs come up through the center of the transmitter to the sensor terminals <button class="ref" data-p="4" type="button">4</button>.</p></li>
+        <li><p><b>It measures the sensor.</b> For an RTD it sends a small current and measures resistance. For a thermocouple it measures millivolts and reads the CJC sensor <button class="ref" data-p="9" type="button">9</button> next to the terminals.</p></li>
+        <li><p><b>It linearizes.</b> The microprocessor on the board <button class="ref" data-p="7" type="button">7</button> converts ohms or millivolts to temperature using the IEC or NIST tables for that sensor type.</p></li>
+        <li><p><b>It isolates.</b> The isolation barrier <button class="ref" data-p="8" type="button">8</button> separates the sensor side from the loop side, so a grounded sensor and a grounded loop cannot form a ground loop.</p></li>
+        <li><p><b>It drives the loop.</b> The output stage sets 4–20 mA on the loop terminals <button class="ref" data-p="5" type="button">5</button>, with HART on top. The same two wires power the transmitter.</p></li>
+      </ol>
+      <p class="note">Converting at the head means the long run back to the control room carries 4–20 mA, which ignores wire resistance, resists noise, and does not need special thermocouple extension wire.</p>
+    </section>
+
+    <section class="card stack" id="chain">
+      <h2>Signal chain</h2>
+      <svg viewBox="0 0 340 170" width="100%" style="max-width:480px" role="img" aria-label="Block diagram: sensor, A/D, microprocessor, isolation, D/A, loop">
+        <g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor" text-anchor="middle">
+          <rect x="4" y="20" width="58" height="40" rx="4" fill="#F07C1B" fill-opacity=".2" stroke="currentColor"/><text x="33" y="38">Sensor</text><text x="33" y="50">Ω or mV</text>
+          <rect x="74" y="20" width="58" height="40" rx="4" fill="#3E9B5C" fill-opacity=".2" stroke="currentColor"/><text x="103" y="38">A/D</text><text x="103" y="50">24-bit</text>
+          <rect x="144" y="20" width="70" height="40" rx="4" fill="#3E9B5C" fill-opacity=".2" stroke="currentColor"/><text x="179" y="34">μP</text><text x="179" y="45">linearize</text><text x="179" y="55">CJC, diag.</text>
+          <rect x="74" y="80" width="58" height="22" rx="4" fill="none" stroke="currentColor" stroke-dasharray="3 2"/><text x="103" y="94">CJC sensor</text>
+          <line x1="103" y1="80" x2="103" y2="60" stroke="currentColor"/>
+          <rect x="226" y="10" width="14" height="60" fill="#B4235A" fill-opacity=".25" stroke="#B4235A"/><text x="233" y="84" fill="#B4235A">isolation</text>
+          <rect x="252" y="20" width="58" height="40" rx="4" fill="#3E9B5C" fill-opacity=".2" stroke="currentColor"/><text x="281" y="38">D/A +</text><text x="281" y="50">HART</text>
+          <line x1="62" y1="40" x2="74" y2="40" stroke="currentColor"/><line x1="132" y1="40" x2="144" y2="40" stroke="currentColor"/><line x1="214" y1="40" x2="252" y2="40" stroke="currentColor"/>
+          <line x1="310" y1="34" x2="334" y2="34" stroke="#F2C230" stroke-width="2"/><line x1="310" y1="46" x2="334" y2="46" stroke="#F2C230" stroke-width="2"/><text x="322" y="28">+</text><text x="322" y="60">−</text>
+          <text x="110" y="130" text-anchor="middle" opacity=".8">sensor side (floating)</text><text x="285" y="130" text-anchor="middle" opacity=".8">loop side</text>
+          <line x1="10" y1="140" x2="220" y2="140" stroke="currentColor" opacity=".4"/><line x1="246" y1="140" x2="330" y2="140" stroke="currentColor" opacity=".4"/>
+          <text x="170" y="162" opacity=".7">typical isolation 500–1500 VAC</text>
+        </g>
+      </svg>
+      <p class="note">Smart transmitters also run diagnostics on the sensor side: open and short sensor detection, lead resistance checks, thermocouple degradation (rising loop resistance), and on dual-sensor models, drift alerts between the two elements.</p>
+    </section>
+
+    <section class="card stack full" id="acc">
+      <h2>Total accuracy (root sum of squares)</h2>
+      <div class="grid2">
+        <div class="stack">
+          <p class="note" style="color:var(--ink)">Each part of the measurement adds its own error. Independent errors combine as the square root of the sum of their squares, not by straight addition.</p>
+          <div class="eq">E<sub>total</sub> = √(E<sub>sensor</sub>² + E<sub>digital</sub>² + E<sub>D/A</sub>² + E<sub>ambient</sub>²)</div>
+          <p class="note">Typical values: a class B Pt100 at 100 °C is ±0.8 °C, but sensor-transmitter matching (entering the sensor's own CVD constants) can bring it near ±0.1–0.2 °C. Transmitter digital accuracy is often about ±0.1 °C for RTDs and ±0.25–0.5 °C for type K including CJC. D/A error is often ±0.02–0.03 % of span. Check the datasheet.</p>
+        </div>
+        <div class="form">
+          <label for="e1">Sensor (± °C) <input id="e1" type="number" value="0.8" step="0.05"></label>
+          <label for="e2">Digital (± °C) <input id="e2" type="number" value="0.1" step="0.05"></label>
+          <label for="e3">D/A (± % span) <input id="e3" type="number" value="0.02" step="0.01"></label>
+          <label for="e4">Span (°C) <input id="e4" type="number" value="200" step="10"></label>
+          <label for="e5">Ambient effect (± °C) <input id="e5" type="number" value="0.1" step="0.05"></label>
+          <div class="eq full" id="accOut" style="grid-column:1/-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stack" id="config">
+      <h2>Configuration checklist</h2>
+      <ul class="tight">
+        <li><b>Sensor type:</b> Pt100 α 0.00385, Pt1000, type J, K, T, N and so on. A wrong type is the most common configuration error.</li>
+        <li><b>Wiring:</b> 2-, 3- or 4-wire for RTDs; for 2-wire, enter the lead resistance.</li>
+        <li><b>Range:</b> LRV and URV in engineering units. Keep the span within the transmitter's minimum span (often 10 °C).</li>
+        <li><b>Damping:</b> usually 0–5 s on temperature. Too much hides real changes.</li>
+        <li><b>Alarm direction:</b> high or low, set by switch or software. Must match what the control system expects.</li>
+        <li><b>Sensor matching:</b> enter CVD constants (R₀, A, B, C) from the sensor's calibration certificate.</li>
+        <li><b>Dual sensor:</b> hot backup (automatic switch to the second element on failure), average, or differential.</li>
+        <li><b>Tag and descriptor:</b> loop tag in the HART tag field so a handheld confirms the right instrument.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Mounting styles</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Style</th><th>Where</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Head mount</td><td>In the sensor head (shown)</td><td>Shortest sensor wiring; ambient limit around 85 °C</td></tr>
+          <tr><td class="sym">Field mount</td><td>Own explosion-proof housing near the sensor, often with LCD</td><td>Better environmental protection, dual compartments, local display</td></tr>
+          <tr><td class="sym">DIN rail</td><td>In a panel or junction box</td><td>Easy access, many points together; needs extension wire or copper to the panel</td></tr>
+          <tr><td class="sym">Wireless</td><td>On the sensor, battery-powered</td><td>No signal wiring; update rate in seconds</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Calibration</h2>
+      <ul class="tight">
+        <li><b>Bench or in place:</b> disconnect the sensor and connect a calibrator in simulate mode (resistance for RTDs, mV with CJC for thermocouples), wired the same way as the sensor.</li>
+        <li><b>Sensor input trim:</b> corrects the digital PV against the simulated input at two points. Use only with a reference better than the transmitter.</li>
+        <li><b>Output (D/A) trim:</b> sets 4.000 and 20.000 mA against a reference meter.</li>
+        <li><b>Sensor check:</b> calibrate the sensor separately in a bath or dry-block, or check the whole loop with the sensor in the bath.</li>
+        <li>Check at 0, 50 and 100 % up and down, record as-found and as-left. Output tolerance on a 4–20 mA loop is often ±0.016 mA (0.1 % of span) or per site procedure.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Output ≥ 21 mA or ≤ 3.6 mA</td><td>Sensor open or shorted, transmitter fault</td><td>Read the diagnostic with HART; measure the sensor at terminals 1–4</td></tr>
+          <tr><td class="sym">Fixed at 3.8 or 20.5 mA</td><td>Process outside the configured range</td><td>Compare PV to LRV/URV; rerange if the process really goes there</td></tr>
+          <tr><td class="sym">Reads a fixed offset</td><td>Wrong sensor type or wire count, no lead compensation on 2-wire</td><td>Check configuration against the sensor tag</td></tr>
+          <tr><td class="sym">Jumpy or noisy with a grounded TC</td><td>Ground loop through a non-isolated input</td><td>Use an isolated transmitter or ungrounded junction</td></tr>
+          <tr><td class="sym">Output 0 mA, no HART</td><td>No loop power, reversed loop polarity, blown fuse</td><td>Measure voltage across + and −; check polarity</td></tr>
+          <tr><td class="sym">PV right, DCS wrong</td><td>Output trim, DCS range mismatch, ground loop on the loop side</td><td>Measure mA at the transmitter and at the card; compare ranges</td></tr>
+          <tr><td class="sym">Fails in summer</td><td>Head too hot (above the transmitter's ambient rating)</td><td>Measure head temperature; use a longer nipple or remote mount</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation and safety</h2>
+      <ul class="tight">
+        <li>Check that the loop supply leaves the transmitter's minimum terminal voltage at 21–22 mA (often 7.5–12 V for head-mount HART units). See the loop power calculator on the DP transmitter page.</li>
+        <li>Mount with the supplied screws and springs so the sensor stays spring-loaded in the thermowell.</li>
+        <li>Keep the sensor wires short and routed through the center hole; avoid running them across the loop terminals.</li>
+        <li>Ground the cable shield at one end only, normally the control room.</li>
+        <li>In hazardous areas, use transmitters and heads certified for the area (intrinsically safe with barriers, or explosion-proof heads).</li>
+      </ul>
+      <p class="warnbox">The output of a temperature transmitter often feeds interlocks and trips. Put the loop in bypass or manual with operations' approval before disconnecting or simulating anything.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Head and fittings</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#3B4046"></i>Potting and housing</li>
+        <li><i style="background:#B4235A"></i>Isolation barrier</li>
+        <li><i style="background:#F2C230"></i>Loop wiring</li>
+        <li><i style="background:#D64545"></i>Sensor leads (red)</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="140" height="80" viewBox="0 0 140 80" aria-label="ISA symbol TE 108 to TT 108">
+          <circle cx="28" cy="40" r="20" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="28" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">TE</text>
+          <text x="28" y="51" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">108</text>
+          <line x1="48" y1="40" x2="92" y2="40" stroke="currentColor" stroke-width="1.3" stroke-dasharray="5 3"/>
+          <circle cx="112" cy="40" r="20" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="112" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">TT</text>
+          <text x="112" y="51" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">108</text>
+        </svg>
+        <p>The transmitter is a <b>TT</b>. When it is head-mounted, some sites draw TE and TT as touching bubbles or one bubble tagged TT with the element implied.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic head-mount HART temperature transmitter. Values are typical; check the manufacturer's data. Output levels follow NAMUR NE43: measurement range 3.8–20.5 mA, failure ≤ 3.6 or ≥ 21.0 mA.</p>
+</div>

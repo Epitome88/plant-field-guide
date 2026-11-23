@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confined Space Entry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Millwright skills · Page 54</div>
+    <h1>Confined Space Entry: Isolate, Test, Ventilate, Monitor</h1>
+    <p class="lede">A tank needs a new mixer seal. Before anyone goes through the manway, the space must be isolated from every line that could fill it, tested for oxygen, flammables and toxics at the top, middle and bottom, ventilated with clean air, and set up with an attendant and a way to get the entrant out. This page cuts the tank open so you can see the gas layers your meter can't. Each job hides a different hazard. Do the steps in order, read the meter, and decide when it's safe to enter.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#what">What makes it a permit space</a><a href="#test">Atmospheric testing</a><a href="#limits">Limits</a><a href="#vent">Ventilation</a><a href="#people">Roles and rescue</a><a href="#trouble">Hazards in this exercise</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Tank drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-70 -58 144 104" role="img" aria-label="Isometric half-section of a vertical process tank with top and side manways, sludge in the bottom, gas layers shaded inside, the inlet line with a spectacle blind, a nitrogen line with its valve and blind, the mixer motor with a lockout, a ventilation blower with its duct into the manway and its intake hose, a vacuum truck with its exhaust, a four-gas monitor with a probe hose lowered to the selected height, a rescue tripod and winch, and the permit board."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New job</button>
+          <span class="note">1 · Isolate:</span>
+          <button class="btn" type="button" id="iIn" aria-pressed="false">Blind the inlet line</button>
+          <button class="btn" type="button" id="iN2" aria-pressed="false">Blind the nitrogen line</button>
+          <button class="btn" type="button" id="iMx" aria-pressed="false">Lock out the mixer</button>
+        </div>
+        <div class="cfg">
+          <span class="note">2 · Test:</span>
+          <button class="btn" type="button" id="bBump">Bump test the meter</button>
+          <div class="seg" role="group" aria-label="Probe height"><button type="button" data-lv="0" aria-pressed="true">Top</button><button type="button" data-lv="1" aria-pressed="false">Middle</button><button type="button" data-lv="2" aria-pressed="false">Bottom</button></div>
+          <button class="btn" type="button" id="bRead">Read the meter</button>
+        </div>
+        <div class="cfg">
+          <span class="note">3 · Ventilate:</span>
+          <button class="btn" type="button" id="bFan" aria-pressed="false">Blower on</button>
+          <label for="intk">Blower intake</label>
+          <select id="intk"><option value="clean">Upwind, clear area</option><option value="truck">Beside the vac truck</option></select>
+        </div>
+        <div class="cfg">
+          <span class="note">4 · Set up:</span>
+          <button class="btn" type="button" id="pAtt" aria-pressed="false">Attendant posted</button>
+          <button class="btn" type="button" id="pRes" aria-pressed="false">Tripod and retrieval rigged</button>
+          <button class="btn" type="button" id="bEnter">Sign the permit and enter</button>
+          <button class="btn" type="button" id="bExit">Order everyone out</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>O₂</span><b id="roO">—</b></div>
+          <div class="ro"><span>LEL</span><b id="roL">—</b></div>
+          <div class="ro"><span>H₂S / CO</span><b id="roT">—</b></div>
+          <div class="ro"><span>Job</span><b id="roJ">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Permit checklist, the table of your meter readings at each height with limits, a trend of the entrant's monitor during entry, and the log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="what">
+      <h2>What makes it a permit space</h2>
+      <ul class="tight">
+        <li>A confined space is big enough to enter, has limited means of entry or exit, and isn't designed for continuous occupancy.</li>
+        <li>It's a <b>permit-required</b> space if it has (or could have) a hazardous atmosphere, an engulfment hazard, an inwardly converging or trapping shape, or any other serious hazard such as moving parts.</li>
+        <li>Tanks, vessels, pits, silos, baghouses and large ducts are typical.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="test">
+      <h2>Atmospheric testing</h2>
+      <ol class="steps">
+        <li><p>Bump test the meter before use: expose it to a known gas and confirm every sensor alarms.</p></li>
+        <li><p>Test from outside, before entry, with a probe and hose. Allow time for the sample to travel up the hose.</p></li>
+        <li><p>Test in order: <b>oxygen</b> first (low O₂ makes the LEL sensor read wrong), then <b>flammables</b>, then <b>toxics</b>.</p></li>
+        <li><p>Test at the <b>top, middle and bottom</b>. Gases layer: hydrogen sulphide and solvent vapours are heavier than air and pool low; methane rises.</p></li>
+        <li><p>Monitor continuously while people are inside.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="limits">
+      <h2>Limits (typical)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reading</th><th>Acceptable for entry</th></tr></thead>
+        <tbody>
+          <tr><td>Oxygen</td><td>19.5 % to 23.5 %</td></tr>
+          <tr><td>Flammable gas</td><td>Below 10 % of the LEL</td></tr>
+          <tr><td>Hydrogen sulphide</td><td>Below 10 ppm (common alarm setpoint)</td></tr>
+          <tr><td>Carbon monoxide</td><td>Below 35 ppm (common alarm setpoint)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Use the limits in your site's confined space programme and on your meter's alarm settings; they may be lower.</p>
+    </section>
+
+    <section class="card stack" id="vent">
+      <h2>Ventilation</h2>
+      <ul class="tight">
+        <li>Continuous forced-air ventilation dilutes and removes contaminants. Blow clean air in rather than relying on natural draft.</li>
+        <li>Put the blower intake where the air is clean: away from engine exhausts, vents and process releases. A blower beside a running truck pumps carbon monoxide into the space.</li>
+        <li>Ventilation doesn't replace testing. Retest after ventilating, and keep monitoring: sludge and residues keep giving off gas.</li>
+        <li>Never ventilate with oxygen.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="people">
+      <h2>Roles and rescue</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Role</th><th>Duty</th></tr></thead>
+        <tbody>
+          <tr><td>Entry supervisor</td><td>Checks conditions, signs and cancels the permit</td></tr>
+          <tr><td>Attendant</td><td>Stays outside, keeps count, monitors, orders evacuation, calls rescue; never enters</td></tr>
+          <tr><td>Entrant</td><td>Knows the hazards, uses the equipment, leaves when told or when the alarm sounds</td></tr>
+          <tr><td>Rescue</td><td>Non-entry retrieval (tripod, winch, harness) where possible; trained team on call</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Most confined space deaths are would-be rescuers who went in without protection.</p>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>OSHA 1910.146</td><td>Permit-required confined spaces (general industry)</td></tr>
+          <tr><td>OSHA 1926 Subpart AA</td><td>Confined spaces in construction</td></tr>
+          <tr><td>ANSI/ASSP Z117.1</td><td>Safety requirements for confined spaces</td></tr>
+          <tr><td>OSHA 1910.147</td><td>Lockout of mechanical and process energy</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Hazards in this exercise</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Hazard</th><th>How you find it</th><th>Control</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">H₂S from sludge</td><td>High at the bottom, lower at the top</td><td>Ventilate, retest at the bottom, monitor continuously</td></tr>
+          <tr><td class="sym">Oxygen deficiency from an earlier nitrogen purge</td><td>Low O₂ at every level</td><td>Ventilate until O₂ is normal; blind the N₂ line</td></tr>
+          <tr><td class="sym">Solvent vapour</td><td>High LEL near the bottom</td><td>Ventilate (intrinsically safe blower), remove residue, retest</td></tr>
+          <tr><td class="sym">Nitrogen valve passing</td><td>O₂ falls again after it was good, if the line isn't blinded</td><td>Blind or disconnect; a closed valve isn't isolation</td></tr>
+          <tr><td class="sym">CO from the blower intake</td><td>CO appears after ventilation starts</td><td>Move the intake to clean air</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">This is a training simulation, not a substitute for your site's confined space programme, permits and training. Never enter a space, or reach into one, without a permit, testing and an attendant. If someone collapses inside, don't go in after them: call rescue and use the retrieval system.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#9FD3B0"></i>Safe air</li>
+        <li><i style="background:#E2C25A"></i>Flammable vapour</li>
+        <li><i style="background:#B4235A"></i>Toxic (H₂S, CO)</li>
+        <li><i style="background:#6E9BC9"></i>Oxygen deficient</li>
+      </ul>
+      <div class="pid">
+        <svg width="240" height="70" viewBox="0 0 240 70" aria-label="Confined space danger sign">
+          <rect x="10" y="8" width="220" height="54" rx="4" fill="#FFFFFF" stroke="currentColor" stroke-width="2"/><rect x="10" y="8" width="220" height="18" rx="4" fill="#C8362A"/><text x="120" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">DANGER</text><text x="120" y="40" text-anchor="middle" font-size="9" fill="#15202B">PERMIT-REQUIRED CONFINED SPACE</text><text x="120" y="53" text-anchor="middle" font-size="9" fill="#15202B">DO NOT ENTER</text>
+        </svg>
+        <p>Permit spaces are posted with a danger sign at every entry point.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Gas behaviour and timings are simplified and sped up for teaching.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=3.2;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+initSvg(null);
+CO={L:-64,R:68,top:-52,bot:40,gap:11};
+const SC={sludge:'H₂S from sludge in the bottom',n2:'Oxygen-deficient after a nitrogen purge',solvent:'Solvent vapour pooled near the bottom',clean:'Clean tank (watch your own setup)'};
+const LIM={o2:[19.5,23.5],lel:10,h2s:10,co:35};
+const S={sc:'sludge',gas:[],iso:{in:false,n2:false,mx:false},bump:false,lv:0,fan:false,fanT:0,intk:'clean',att:false,res:false,reads:[],in:false,inT:0,ev:null,alarm:false,res2:null,job:0,log:[],H:[],hT:0,t:0,ph:0,mist:0};
+PARTS=[
+{n:1,name:'Tank shell (half-section)',c:'#C8CDD2',a:()=>[-3.4,0,10],does:'10 ft diameter process tank, cut away to show the air inside.',fails:'—',tip:'The colours inside are what your meter can\'t show you until you test at each height.',spec:'—'},
+{n:2,name:'Top manway',c:'#8E99A4',a:()=>[1.6,0,12.6],does:'24 in entry point; the only way in or out.',fails:'—',tip:'Rescue through a top manway means a tripod and winch.',spec:'24 in.'},
+{n:3,name:'Sludge',c:'#7A5E35',a:()=>[0,0,0.4],does:'Residue in the bottom that keeps giving off gas when disturbed.',fails:'—',tip:'Stirring sludge during cleaning releases H₂S: monitor continuously.',spec:'—'},
+{n:4,name:'Inlet line and spectacle blind',c:'#3E86C9',a:()=>[-5.4,0,9],does:'Product feed. A spectacle blind turned to the solid side positively isolates it.',fails:'Relying on a closed valve: someone opens it, or it passes.',tip:'Blind or disconnect every line, as close to the tank as possible.',spec:'4 in, class 150 spectacle blind.'},
+{n:5,name:'Nitrogen line, valve and blind',c:'#6E9BC9',a:()=>[5.6,0,11],does:'Used to inert the tank. Must be blinded before entry.',fails:'A closed valve that passes slowly displaces oxygen during the job.',tip:'Nitrogen is odourless and gives no warning: people collapse without noticing.',spec:'1 in.'},
+{n:6,name:'Mixer and lockout',c:'#5B6670',a:()=>[0,0,14],does:'Agitator on the roof; its blades are inside the space.',fails:'Started by someone who didn\'t know you were inside.',tip:'Lock out at the disconnect and try-start.',spec:'15 hp.'},
+{n:7,name:'Ventilation blower and duct',c:'#E2C25A',a:()=>[8,4,1.4],does:'Blows clean air into the space through the manway.',fails:'Intake in dirty air pumps contaminants in.',tip:'Intrinsically safe (or air-driven) blower if flammables are possible.',spec:'2,000 cfm.'},
+{n:8,name:'Blower intake hose',c:'#C9A227',a:()=>[S.intk==='truck'?-8:12,6,0.6],does:'Where the blower draws its air from.',fails:'Beside an engine: carbon monoxide.',tip:'Upwind, away from vents, engines and process releases.',spec:'—'},
+{n:9,name:'Vacuum truck',c:'#5D8BBB',a:()=>[-10,6,3],does:'Removes the sludge; its engine runs during the job.',fails:'Exhaust drawn into the space.',tip:'—',spec:'—'},
+{n:10,name:'Four-gas monitor and probe',c:'#E08A2A',a:()=>[3.4,5.2,1.2],does:'Reads O₂, LEL, H₂S and CO; the probe hose samples at any height.',fails:'Not bump tested: a dead sensor reads zero.',tip:'Allow 1–2 s per foot of hose for the sample to arrive.',spec:'Pump-drawn, 20 ft hose.'},
+{n:11,name:'Tripod and retrieval winch',c:'#C8362A',a:()=>[1.6,0,17],does:'Lets the attendant pull the entrant out without going in.',fails:'—',tip:'Entrant wears a full-body harness clipped to the winch line.',spec:'—'},
+{n:12,name:'Permit board and attendant station',c:'#F4F4F2',a:()=>[-4,6,2.6],does:'Posted permit, entry log, and the attendant who stays outside.',fails:'—',tip:'The attendant never enters. Their job is to get help and get people out.',spec:'—'}
+];
+wireUI();legend();
+const L=(o2,lel,h2s,co)=>({o2,lel,h2s,co});
+function newJob(force){const ks=Object.keys(SC);let sc=force;if(!sc)do{sc=ks[Math.floor(Math.random()*ks.length)];}while(sc===S.sc&&S.job>0);S.sc=sc;
+  S.gas={sludge:[L(20.9,0,3,0),L(20.9,0,14,0),L(20.8,4,70,0)],n2:[L(16.5,0,0,0),L(15.6,0,0,0),L(15,0,0,0)],solvent:[L(20.8,2,0,0),L(20.7,10,0,0),L(20.6,38,0,0)],clean:[L(20.9,0,0,0),L(20.9,0,0,0),L(20.9,0,0,0)]}[sc].map(o=>({...o}));
+  Object.assign(S,{iso:{in:false,n2:false,mx:false},bump:false,fan:false,fanT:0,att:false,res:false,reads:[],in:false,inT:0,ev:null,alarm:false,res2:null,H:[],mist:0});
+  ['iIn','iN2','iMx','bFan','pAtt','pRes'].forEach(i=>$(i).setAttribute('aria-pressed','false'));$('bFan').textContent='Blower on';$('intk').value=Math.random()<0.5?'truck':'clean';S.intk=$('intk').value;
+  S.jt=0;S.job++;S.log=['Job: replace the mixer seal inside tank T-4. The tank was emptied and the vac truck is removing the sludge. Prepare the entry.'];}
+window.__cj=s=>newJob(s);
+$('bNew').addEventListener('click',()=>newJob());
+const addLog=m=>{S.log.push(m);if(S.log.length>8)S.log.shift();};
+const tog=(id,key,msg)=>$(id).addEventListener('click',()=>{if(S.iso[key])return;S.iso[key]=true;$(id).setAttribute('aria-pressed','true');addLog(msg);});
+tog('iIn','in','Inlet spectacle blind swung to the solid side; tagged.');tog('iN2','n2','Nitrogen line blinded at the tank nozzle; tagged.');tog('iMx','mx','Mixer locked out at the disconnect; try-start: nothing.');
+$('bBump').addEventListener('click',()=>{S.bump=true;addLog('Bump test passed: all four sensors alarmed on test gas.');});
+seg('data-lv',v=>{S.lv=+v;});
+$('intk').addEventListener('change',()=>{S.intk=$('intk').value;});
+$('bFan').addEventListener('click',()=>{S.fan=!S.fan;$('bFan').setAttribute('aria-pressed',S.fan);$('bFan').textContent=S.fan?'Blower off':'Blower on';if(S.fan)S.fanT=0;addLog(S.fan?`Blower running, intake ${S.intk==='truck'?'beside the vac truck':'upwind in clear air'}.`:'Blower stopped.');});
+$('pAtt').addEventListener('click',()=>{S.att=true;$('pAtt').setAttribute('aria-pressed','true');});
+$('pRes').addEventListener('click',()=>{S.res=true;$('pRes').setAttribute('aria-pressed','true');});
+const fmt=g=>`O₂ ${g.o2.toFixed(1)} % · LEL ${Math.round(g.lel)} % · H₂S ${Math.round(g.h2s)} ppm · CO ${Math.round(g.co)} ppm`;
+const okGas=g=>g.o2>=LIM.o2[0]&&g.o2<=LIM.o2[1]&&g.lel<LIM.lel&&g.h2s<LIM.h2s&&g.co<LIM.co;
+const disp=g=>S.bump?g:{o2:g.o2,lel:S.sc==='solvent'?0:g.lel,h2s:S.sc==='sludge'?0:g.h2s,co:g.co};
+$('bRead').addEventListener('click',()=>{const g=disp(S.gas[S.lv]);S.reads.push({lv:S.lv,t:S.t,g:{...g},vent:S.fan&&S.fanT>15,bump:S.bump});addLog(`${['Top','Middle','Bottom'][S.lv]}: ${fmt(g)}${S.bump?'':' (meter not bump tested)'}${okGas(g)?'':' ⚠ ALARM'}`);});
+$('bEnter').addEventListener('click',()=>{if(S.in)return;const why=[];
+  if(!S.bump)why.push('the meter hasn\'t been bump tested');
+  const recent=[0,1,2].map(lv=>S.reads.filter(r=>r.lv===lv&&S.t-r.t<90).pop());if(recent.some(r=>!r))why.push('you haven\'t tested all three levels recently');else{if(recent.some(r=>!r.vent)&&S.sc!=='clean')why.push('the readings were taken before ventilating');if(recent.some(r=>!okGas(r.g)))why.push('a reading is outside the limits');}
+  if(!S.att)why.push('no attendant posted');if(!S.res)why.push('no retrieval system rigged');
+  if(why.length){addLog('✘ Entry supervisor won\'t sign: '+why.join('; ')+'.');S.mist++;return;}
+  S.in=true;S.inT=0;S.alarm=false;S.ev=null;addLog('Permit signed. Entrant down the ladder to the mixer at the bottom, wearing a harness and a personal monitor. Attendant at the manway.');});
+$('bExit').addEventListener('click',()=>{if(!S.in)return;S.in=false;addLog('Attendant orders everyone out. Entrant climbs out.');});
+newJob();
+function step(dt){S.t+=dt;S.jt=(S.jt||0)+dt;S.ph+=dt;if(S.fan)S.fanT+=dt;
+  const n2leak=!S.iso.n2;const truck=S.fan&&S.intk==='truck';
+  S.gas.forEach((g,i)=>{const k=[0.09,0.07,0.05][i];
+    if(S.fan){const o2eq=20.9-(n2leak?Math.min(3,0.6+0.018*S.jt):0);g.o2+=(o2eq-g.o2)*k*dt;
+      const h2sEq=S.sc==='sludge'?[0.3,1.5,4][i]*(S.in?2.4:1):0;g.h2s+=(h2sEq-g.h2s)*k*dt;
+      const lelEq=S.sc==='solvent'?[0,0.5,2][i]:0;g.lel+=(lelEq-g.lel)*k*dt;
+      g.co+=((truck?[70,78,74][i]:0)-g.co)*k*dt;}
+    else{if(n2leak)g.o2=Math.max(10,g.o2-0.015*dt);if(S.sc==='sludge'&&i===2)g.h2s=Math.min(90,g.h2s+0.4*dt);g.co=Math.max(0,g.co-0.02*g.co*dt);}});
+  if(S.in){S.inT+=dt;const g=S.gas[2];
+    if(!okGas(g)&&!S.alarm){S.alarm=true;S.in=false;addLog(`🚨 Personal monitor alarm at the bottom: ${fmt(g)}. Attendant orders the entrant out. They get out. ${!S.iso.n2&&g.o2<19.5?'Cause: the nitrogen valve was passing. A closed valve is not isolation.':truck&&g.co>=35?'Cause: the blower was pulling truck exhaust into the tank.':S.sc==='sludge'?'Cause: disturbing the sludge released more H₂S.':''}`);S.res2='alarm';}
+    if(!S.iso.mx&&S.inT>9&&!S.ev){S.ev='mx';S.in=false;addLog('⚠ An operator who didn\'t know anyone was inside bumped the mixer on to "check rotation." The entrant was clear of the blades this time. Lock out every energy source.');S.res2='event';}
+    if(!S.iso.in&&S.inT>13&&!S.ev){S.ev='in';S.in=false;addLog('⚠ The transfer pump upstream started on a schedule; product poured in through the unblinded inlet. Entrant got out wet and shaken. A closed valve isn\'t isolation: blind it.');S.res2='event';}
+    if(S.in&&S.inT>24){S.in=false;S.res2='done';addLog(`✔ Seal replaced, entrant out, permit closed. ${S.mist?S.mist+' false start'+(S.mist>1?'s':'')+' at the permit.':'Clean entry.'}`);}}
+  S.hT+=dt;if(S.hT>0.3){S.hT=0;const g=S.gas[2];S.H.push([g.o2,g.lel,g.h2s,g.co,S.in?1:0]);if(S.H.length>150)S.H.shift();}}
+// ---------- chart ----------
+function chart(){let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  g+=`<text x="8" y="14" font-weight="700">Permit checklist</text>`;
+  const recentOK=[0,1,2].every(lv=>{const r=S.reads.filter(x=>x.lv===lv&&S.t-x.t<90).pop();return r&&r.vent&&okGas(r.g);});
+  const items=[['Inlet blinded',S.iso.in],['Nitrogen blinded',S.iso.n2],['Mixer locked out',S.iso.mx],['Meter bump tested',S.bump],['Ventilating ≥ 15 s',S.fan&&S.fanT>15],['Top, middle, bottom tested and OK',recentOK],['Attendant posted',S.att],['Retrieval rigged',S.res]];
+  items.forEach(([t,ok],i)=>g+=`<text x="8" y="${30+i*13}" fill="${ok?'#2F9E5B':'#8E99A4'}">${ok?'✔':'☐'} ${t}</text>`);
+  const tx=226;g+=`<text x="${tx}" y="14" font-weight="700">Your readings</text>`;['','O₂ %','LEL %','H₂S','CO'].forEach((h,i)=>g+=`<text x="${tx+52+i*48-48}" y="28" font-size="8">${h}</text>`);
+  ['Top','Middle','Bottom'].forEach((l,lv)=>{const r=S.reads.filter(x=>x.lv===lv).pop();const y=44+lv*16;g+=`<text x="${tx}" y="${y}">${l}</text>`;if(r){const v=r.g;[[v.o2.toFixed(1),v.o2<LIM.o2[0]||v.o2>LIM.o2[1]],[Math.round(v.lel),v.lel>=LIM.lel],[Math.round(v.h2s),v.h2s>=LIM.h2s],[Math.round(v.co),v.co>=LIM.co]].forEach(([t,bad],j)=>g+=`<text x="${tx+52+j*48}" y="${y}" fill="${bad?'#C8362A':'#2F9E5B'}" font-weight="700">${t}</text>`);g+=`<text x="${tx+244}" y="${y}" font-size="7" opacity=".7">${Math.round(S.t-r.t)} s ago${r.vent?'':', no vent'}${r.bump?'':', no bump'}</text>`;}else g+=`<text x="${tx+52}" y="${y}" opacity=".5">not tested</text>`;});
+  g+=`<text x="${tx}" y="104" font-size="7.5" opacity=".75">Limits: O₂ 19.5–23.5 % · LEL &lt; 10 % · H₂S &lt; 10 ppm · CO &lt; 35 ppm</text>`;
+  // entrant monitor trend
+  const x0=tx,x1=550,y0=112,y1=170;g+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="none" stroke="#A3ADB7"/><text x="${x0+3}" y="${y0+10}" font-size="7.5">Bottom of the tank: O₂ (blue) and H₂S/CO (red)${S.in?' · entrant inside':''}</text>`;
+  if(S.H.length>1){let d1='',d2='';S.H.forEach((h,i)=>{const X=x0+i/149*(x1-x0);d1+=(i?'L':'M')+X.toFixed(1)+','+(y1-(h[0]-12)/10*(y1-y0)).toFixed(1);d2+=(i?'L':'M')+X.toFixed(1)+','+(y1-Math.min(1,Math.max(h[2],h[3])/90)*(y1-y0)).toFixed(1);if(h[4])g+=`<rect x="${X}" y="${y1-3}" width="${(x1-x0)/149+0.3}" height="3" fill="#E2C25A"/>`;});g+=`<path d="${d1}" fill="none" stroke="#3E86C9" stroke-width="1.6"/><path d="${d2}" fill="none" stroke="#C8362A" stroke-width="1.6"/>`;}
+  g+=`<line x1="${x0}" y1="${y1-(19.5-12)/10*(y1-y0)}" x2="${x1}" y2="${y1-(19.5-12)/10*(y1-y0)}" stroke="#3E86C9" stroke-dasharray="3 2" opacity=".6"/>`;
+  g+=`<text x="8" y="196" font-weight="700">Log</text>`;let yy=210;
+  const wrap=(s,n)=>{const out=[];let line='';s.split(' ').forEach(w=>{if((line+' '+w).length>n){out.push(line);line=w;}else line=line?line+' '+w:w;});if(line)out.push(line);return out;};
+  const lines=[];S.log.forEach(m=>wrap(m,102).forEach(l=>lines.push(l)));lines.slice(-8).forEach(l=>{g+=`<text x="8" y="${yy}" font-size="8.5">${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`;yy+=11;});
+  $('chart').innerHTML=g+'</g>';}
+// ---------- drawing ----------
+const tint=g=>!okGas(g)?(g.h2s>=10||g.co>=35?'#C87090':g.lel>=10?'#E8CF7A':'#8DB3DA'):'#BFE3CB';
+function draw(){let g='';const ph=RM?0:S.ph;
+  g+=polyS([[-14,-5,0],[14,-5,0],[14,8,0],[-14,8,0]],`fill="currentColor" opacity=".05"`);
+  // truck
+  g+=part(9,boxS(-13,-7,5,7.4,0.6,4,['#6E9BC9','#3D6A99','#4E7DB0'])+boxS(-7,-5.4,5.2,7.2,0.6,3,['#8E99A4','#5B6670','#6E7F90'])+(!RM&&Math.sin(ph*4)>0?tYp(-13.6,6,4.6,'~ exhaust',0.8,'#8E99A4'):''));
+  // tank back half
+  g+=part(1,polyS(zH(0,4,0,12),`fill="#C8CDD2" ${ES}`)+rY(-4.2,-4,0,12,`fill="#A3ADB7"`)+rY(4,4.2,0,12,`fill="#A3ADB7"`));
+  // gas layers
+  [[8,12],[4,8],[0.6,4]].forEach(([z0,z1],i)=>{g+=rY(-4,4,z0,z1,`fill="${tint(S.gas[i])}" opacity=".7"`);});
+  g+=part(3,rY(-4,4,0,0.6,`fill="#7A5E35"`));
+  // roof
+  g+=polyS(zEnd(0,0,12,4.2).filter(p=>p[1]<=0.01),`fill="none" stroke="#7E8893" stroke-width=".8"`)+rY(-4.2,4.2,12,12.3,`fill="#8E99A4"`);
+  g+=part(2,polyS(zCyl(1.6,0,0.9,12.3,13),`fill="#8E99A4" ${ES}`)+polyS(zEnd(1.6,0,13,0.9),`fill="#2A3036"`));
+  g+=part(6,boxS(-0.8,0.8,-0.8,0.8,12.3,14.2,['#5B6670','#2A3036','#3A4048'])+`<path d="${path3([[0,0,12.3],[0,0,1.6]])}" stroke="#5B6670" stroke-width="1.4"/>`+rY(-1.6,1.6,1.4,1.8,`fill="#5B6670"`)+(S.iso.mx?boxS(0.8,1.2,0.6,1,13,13.6,['#E2C25A','#9C7C17','#C9A227'])+tYp(1,1.02,12.6,'LOCK',0.5,'#C8362A'):''));
+  g+=part(4,pipe([[-8,0,9],[-4.2,0,9]],'#3E86C9',2.4)+boxS(-5.6,-5.2,-0.7,0.7,8.3,9.7,[S.iso.in?'#2A3036':'#C8D0D7','#5B6670','#6E7F90'])+(S.iso.in?'':polyS(circ(-5.4,9,0.5,12).map(p=>[p[0],0.72,p[2]]),`fill="none" stroke="#2A3036" stroke-width=".8"`)));
+  g+=part(5,pipe([[4.2,0,11],[8,0,11]],'#6E9BC9',1.6)+boxS(5.8,6.4,-0.4,0.4,10.6,11.4,[S.iso.n2?'#2A3036':'#C8D0D7','#5B6670','#6E7F90'])+boxS(6.8,7.4,-0.5,0.5,10.5,11.5,['#C8362A','#8E2020','#A82828'])+(!S.iso.n2&&!RM&&Math.sin(ph*2)>0.6?tYp(3.6,0,10.6,'· N₂',0.6,'#3E86C9'):''));
+  // blower + duct + intake
+  const ix=S.intk==='truck'?-8:12;
+  g+=part(7,boxS(7,9,3,5,0,1.8,['#E2C25A','#B08D1C','#C9A227'])+`<path d="${path3([[7,4,1.4],[3,3,4],[1.6,0.6,13],[1.6,0.2,12.6],[1.6,0,10]])}" fill="none" stroke="#C9A227" stroke-width="2.6"/>`+(S.fan&&!RM?flow([[1.6,0,12.4],[1.6,0,6]],'#9FD3B0',1.4,ph*20):''));
+  g+=part(8,`<path d="${path3([[9,4,1],[ix,6,0.4]])}" fill="none" stroke="#C9A227" stroke-width="2"/>`+polyS(circ(ix,0.6,0.4,10).map(p=>[p[0],6,p[2]]),`fill="#2A3036"`));
+  // meter + probe hose
+  const pz=[10,6,2.2][S.lv];
+  g+=part(10,boxS(3,4,4.6,5.4,0,1.6,['#E08A2A','#B06A1A','#C97A22'])+`<path d="${path3([[3.5,4.6,1.4],[2.4,1,12.6],[2.2,0,12.4],[2.2,0,pz]])}" fill="none" stroke="#2A3036" stroke-width=".8"/>`+polyS(circ(2.2,pz,0.18,8),`fill="#E08A2A"`));
+  if(S.res)g+=part(11,['#C8362A'].map(()=>`<path d="${path3([[0,-1.4,12.3],[1.6,0,17]])}" stroke="#C8362A" stroke-width="1.4"/><path d="${path3([[3.4,0.6,12.3],[1.6,0,17]])}" stroke="#C8362A" stroke-width="1.4"/><path d="${path3([[1.2,1.6,12.3],[1.6,0,17]])}" stroke="#C8362A" stroke-width="1.4"/><path d="${path3([[1.6,0,17],[1.6,0,S.in?2:12.6]])}" stroke="#2A3036" stroke-width=".6"/>`).join(''));else g+=part(11,'');
+  g+=part(12,boxS(-4.6,-3.4,5.6,6,0,3,['#F4F4F2','#A3ADB7','#E8EBEE'])+tYp(-4,6.02,2.2,'PERMIT',0.55,'#C8362A')+(S.att?tYp(-4,6.02,1.4,'ATTENDANT',0.45,'#2F9E5B'):''));
+  if(S.in){g+=polyS(circ(1.4,2.4,0.4,12).map(p=>[p[0],0.02,p[2]]),`fill="#E2C25A" stroke="#2a2f35" stroke-width=".4"`)+tYp(1.4,0.03,3.2,'ENTRANT',0.6,'#2A3036');}
+  if(S.alarm&&!RM&&Math.sin(ph*12)>0)g+=tYp(0,0,6.4,'ALARM',1.4,'#C8362A');
+  $('dyn').innerHTML=g;}
+// ---------- ui ----------
+function ui(){const g=disp(S.gas[S.lv]);$('roO').textContent=g.o2.toFixed(1)+' %';$('roL').textContent=Math.round(g.lel)+' %';$('roT').textContent=Math.round(g.h2s)+' / '+Math.round(g.co)+' ppm';$('roJ').textContent='#'+S.job+(S.res2==='done'?' · done':'');
+  const n=[];let cls='ok';if(S.res2==='done')n.push(`Done. Hazard this time: ${SC[S.sc]}${!S.iso.n2?' (and an unblinded nitrogen line)':''}. Press New job for another tank.`);
+  else if(S.res2==='alarm'||S.res2==='event'){cls='warn';n.push('Fix what caused it, re-test all three levels, and re-issue the permit before going back in.');}
+  else if(S.in)n.push('Entrant inside: watch the bottom monitor trend.');
+  else n.push('Work through the steps in order: isolate, bump test, test top/middle/bottom, ventilate, re-test, set up, then sign.');setStatus(n,cls);}
+startLoop(step,draw,chart,ui,2);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

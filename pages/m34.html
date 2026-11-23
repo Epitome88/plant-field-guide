@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cooling Tower</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Fans and HVAC · Page 34</div>
+    <h1>Cooling Tower</h1>
+    <p class="lede">A counterflow, induced-draft cooling tower: hot water is sprayed over the fill, air is pulled up through it, and a little evaporation carries the heat away. Cold water temperature depends on the wet-bulb temperature, the heat load and how much air the fan moves. Evaporation leaves minerals behind, so blowdown and makeup keep the water chemistry in check. Change the weather, the load and fan control, then scale the fill, plug the nozzles, pull out the drift eliminators, run the gearbox low on oil and jam the makeup valve.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#terms">Range and approach</a><a href="#water">Water balance</a><a href="#ctl">Fan control</a><a href="#maint">Maintenance</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cooling tower drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-92 -76 196 114" role="img" aria-label="Isometric half-section of a counterflow induced-draft cooling tower: cold water basin with makeup float valve, air inlet louvers, rain zone, film fill, spray distribution with nozzles, drift eliminators, fan deck, fan stack with fan and gearbox, motor and drive shaft, hot water riser, circulating pump and heat load, and blowdown. Droplets fall, air rises, plume leaves the stack."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Fan control">
+            <button type="button" data-fm="off" aria-pressed="false">Fan off</button>
+            <button type="button" data-fm="half" aria-pressed="false">Half speed</button>
+            <button type="button" data-fm="full" aria-pressed="false">Full speed</button>
+            <button type="button" data-fm="vfd" aria-pressed="true">VFD on 85 °F</button>
+          </div>
+          <button class="btn" type="button" id="bRst">Reset fan trip</button>
+        </div>
+        <label for="wb">Outdoor wet-bulb temperature</label>
+        <div class="ctl-row"><input id="wb" type="range" min="20" max="82" step="1" value="74"><b class="result" id="wbV">—</b></div>
+        <label for="ld">Heat load</label>
+        <div class="ctl-row"><input id="ld" type="range" min="30" max="120" step="5" value="90"><b class="result" id="ldV">—</b></div>
+        <label for="cy">Cycles of concentration (blowdown setting)</label>
+        <div class="ctl-row"><input id="cy" type="range" min="2" max="10" step="0.5" value="4"><b class="result" id="cyV">—</b></div>
+        <div class="cfg">
+          <label for="sc"><input id="sc" type="checkbox"> Scaled / fouled fill</label>
+          <label for="pn"><input id="pn" type="checkbox"> Plugged spray nozzles</label>
+          <label for="de"><input id="de" type="checkbox"> Drift eliminators missing</label>
+          <label for="go"><input id="go" type="checkbox"> Gearbox low on oil</label>
+          <label for="mv"><input id="mv" type="checkbox"> Makeup valve stuck shut</label>
+          <label for="wt"><input id="wt" type="checkbox"> Water treatment off</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Hot / cold water</span><b id="roT">—</b></div>
+          <div class="ro"><span>Range · approach</span><b id="roR">—</b></div>
+          <div class="ro"><span>Fan speed · power</span><b id="roF">—</b></div>
+          <div class="ro"><span>Makeup · basin level</span><b id="roM">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Tower performance: cold water temperature against wet bulb for fan off, half and full speed, with the operating point; and a water balance bar showing evaporation, blowdown and drift adding up to makeup"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Distribute.</b> Hot water from the process is sprayed evenly over the fill by the <button class="ref" data-p="7" type="button">nozzles</button>.</p></li>
+        <li><p><b>Contact.</b> The <button class="ref" data-p="6" type="button">fill</button> spreads it into thin films with huge surface area.</p></li>
+        <li><p><b>Evaporate.</b> The <button class="ref" data-p="10" type="button">fan</button> pulls air up through the fill. About 1% of the water evaporates for every 10 °F of cooling, and that carries most of the heat.</p></li>
+        <li><p><b>Collect.</b> Cold water falls through the rain zone into the <button class="ref" data-p="1" type="button">basin</button> and goes back to the process.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="terms">
+      <h2>Range and approach</h2>
+      <ul class="tight">
+        <li><b>Range</b> = hot water − cold water. It's set by the heat load and the flow, not by the tower.</li>
+        <li><b>Approach</b> = cold water − wet bulb. This is the tower's performance: 5–10 °F is typical.</li>
+        <li>The tower can never cool below the wet bulb, however big the fan. Dry bulb doesn't matter much.</li>
+        <li>Heat load (Btu/h) = gpm × 500 × range.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="water">
+      <h2>Water balance</h2>
+      <ul class="tight">
+        <li><b>Evaporation</b> ≈ 0.001 × gpm × range (°F).</li>
+        <li><b>Cycles of concentration (C)</b> = makeup conductivity ÷ basin conductivity.</li>
+        <li><b>Blowdown</b> = evaporation ÷ (C − 1) − drift.</li>
+        <li><b>Makeup</b> = evaporation + blowdown + drift.</li>
+        <li>Higher cycles save water but raise the scaling and corrosion risk; the treatment program sets the limit.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ctl">
+      <h2>Fan control</h2>
+      <ul class="tight">
+        <li>Fan power varies with speed cubed, so a VFD holding the cold water setpoint saves most of the fan energy at part load or in cool weather.</li>
+        <li>Two-speed motors and fan cycling are cheaper but swing the water temperature.</li>
+        <li><b>Winter:</b> run the fan slower (or reverse it to de-ice), keep the water flow up, bypass to the basin, and use basin heaters. Don't let the cold water fall much below 40 °F.</li>
+        <li>A vibration switch trips the fan on high vibration (blade or gearbox failure).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Check gearbox oil level and condition; replace per the maker. Check the driveshaft couplings.</li>
+        <li>Clean the distribution nozzles and basin strainers; look for dry spots on the fill.</li>
+        <li>Inspect fill for scale, biofilm and sagging; eliminators for gaps.</li>
+        <li>Keep the water treatment program running: scale, corrosion and biological control (<b>Legionella</b>).</li>
+        <li>Check the makeup float and the blowdown controller calibration.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>CTI ATC-105 / STD-201</td><td>Thermal performance testing and certification</td></tr>
+          <tr><td>ASHRAE 188</td><td>Legionellosis risk management for water systems</td></tr>
+          <tr><td>CTI Guideline WTB-148</td><td>Legionella control in cooling towers</td></tr>
+          <tr><td>OSHA 1910.23 / .28</td><td>Fan deck walking surfaces and fall protection</td></tr>
+          <tr><td>CTI STD-111</td><td>Gear speed reducers for cooling towers</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Cold water too warm (big approach)</td><td>Scaled or fouled fill; plugged nozzles; fan slow or off; recirculation of plume</td><td>Approach vs design at this wet bulb; fill and nozzle inspection</td></tr>
+          <tr><td class="sym">High water use</td><td>Blowdown too high; drift; overflow (float set high); leaks</td><td>Cycles; eliminators; overflow</td></tr>
+          <tr><td class="sym">White deposits on fill and louvers</td><td>Cycles too high; treatment off</td><td>Conductivity and chemistry</td></tr>
+          <tr><td class="sym">Slime, algae</td><td>Biocide program off; sunlight on the basin</td><td>Treatment; Legionella testing</td></tr>
+          <tr><td class="sym">Fan vibration trip</td><td>Gearbox failing (low oil), blade pitch uneven, ice</td><td>Oil level; blade angles</td></tr>
+          <tr><td class="sym">Basin level low, pump cavitating</td><td>Makeup valve stuck or supply off</td><td>Float valve</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out the fan motor and confirm the fan can't windmill before going on the fan deck or into the plenum. Wind can spin a stopped fan. Wear respiratory protection where drift or aerosols could carry Legionella, and follow the water management plan. Fan decks and basins are fall and confined-space hazards; ice makes them worse.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#E0533A"></i>Hot water</li>
+        <li><i style="background:#3E86C9"></i>Cold water</li>
+        <li><i style="background:#C8D0D7"></i>Fill</li>
+        <li><i style="background:#F2F0EA"></i>Scale / plume</li>
+        <li><i style="background:#5FA35A"></i>Biofilm</li>
+      </ul>
+      <div class="pid">
+        <svg width="140" height="90" viewBox="0 0 140 90" aria-label="Cooling tower symbol">
+          <g stroke="currentColor" stroke-width="2" fill="none"><path d="M30 85 L40 20 L100 20 L110 85 Z"/><line x1="50" y1="20" x2="90" y2="20"/><circle cx="70" cy="12" r="8"/><line x1="30" y1="70" x2="110" y2="70"/></g>
+        </svg>
+        <p>A cooling tower is a tapered box with the fan drawn on top, tagged CT-1, with supply (CWS) and return (CWR) lines.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 3,000 gpm counterflow tower, design 95 → 85 °F at 78 °F wet bulb (7 °F approach), 30 hp fan. Figures are illustrative.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=2.9;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+initSvg(null);
+CO={L:-84,R:96,top:-68,bot:30,gap:13.5};
+const QW=3000,FHP=30;
+const S={fm:'vfd',spd:0.8,ang:0,CWT:84,HWT:94,lvl:0.75,vib:0.08,trip:false,gbT:120,bio:0,t:0,trC:[],trT:0};
+const cfg=()=>({wb:+$('wb').value,ld:+$('ld').value/100,cy:+$('cy').value,sc:$('sc').checked,pn:$('pn').checked,de:$('de').checked,go:$('go').checked,mv:$('mv').checked,wt:$('wt').checked});
+PARTS=[
+{n:1,name:'Cold water basin',c:'#3E86C9',a:()=>[-5,0,0.9],does:'Collects cold water for the pump suction; holds enough volume to ride through changes.',fails:'Sludge and debris build up; ice in winter; low level starves the pump.',tip:'Keep suction strainers clean and the basin drained and cleaned at least yearly.',spec:'Concrete basin, 18 in operating depth.'},
+{n:2,name:'Makeup float valve',c:'#C9A227',a:()=>[6.2,0,2.6],does:'Adds city or raw water to replace evaporation, blowdown and drift.',fails:'Stuck shut: level falls. Stuck open: basin overflows down the drain.',tip:'A makeup water meter is the cheapest way to spot a problem.',spec:'2 in mechanical float valve.'},
+{n:3,name:'Air inlet louvers',c:'#8E99A4',a:()=>[-8,-3,3.2],does:'Let air in low on the sides while keeping water splashing out and sunlight off the basin.',fails:'Ice forms on them in freezing weather; algae where the sun reaches.',tip:'In winter, ice on louvers means the fan is moving too much air for the load.',spec:'PVC louvers.'},
+{n:4,name:'Rain zone',c:'#9FC7E8',a:()=>[-3,0,3.4],does:'Open space under the fill where water falls as drops and air enters.',fails:'—',tip:'Air entering here should be at outdoor conditions; watch for recirculated plume.',spec:'—'},
+{n:5,name:'Fill scale / biofilm',c:'#F2F0EA',a:()=>[3,0,6.6],does:'Deposits that build up on the fill surfaces.',fails:'Scale from high cycles; biofilm without biocide. Both block passages and add weight (fill can collapse).',tip:'Look at the fill from below with a flashlight; white crust or slime means a treatment problem.',spec:'—'},
+{n:6,name:'Film fill',c:'#C8D0D7',a:()=>[-5,0,6.4],does:'Corrugated PVC sheets that spread water into thin films for maximum contact with air.',fails:'Scaled, fouled or sagging fill cuts performance badly.',tip:'Approach rising over months at the same wet bulb and load is the fouled-fill signature.',spec:'4 ft deep cross-corrugated PVC.'},
+{n:7,name:'Spray nozzles and headers',c:'#E0533A',a:()=>[-3.5,0,8.7],does:'Distribute hot water evenly over the fill.',fails:'Plugged nozzles leave dry spots, and air takes the easy path through them.',tip:'Look down through the eliminators with the fan locked out and water on: you\'re looking for even spray cones.',spec:'Low-pressure square spray nozzles.'},
+{n:8,name:'Drift eliminators',c:'#6E9BC9',a:()=>[-5.5,0,10],does:'Chevron blades that catch droplets carried by the air.',fails:'Missing or broken sections: water and treatment chemicals (and Legionella) blow off the tower.',tip:'Drift should be below 0.005% of flow with good eliminators.',spec:'Cellular PVC, 0.001% drift.'},
+{n:9,name:'Fan stack',c:'#8E99A4',a:()=>[-4,-1,13.4],does:'Velocity-recovery cylinder that improves fan efficiency and throws the plume up.',fails:'Corrosion; tip clearance too big.',tip:'Keep blade tip clearance per the maker (about 1/2 in to 1 in).',spec:'14 ft diameter.'},
+{n:10,name:'Fan',c:'#5B6670',a:()=>[2,0,12.2],does:'Multi-blade axial fan that pulls air up through the tower (induced draft).',fails:'Uneven blade pitch, cracked hubs, ice build-up: vibration.',tip:'Set all blades to the same pitch with a protractor; check after any work.',spec:'8 blades, adjustable pitch.'},
+{n:11,name:'Gearbox',c:'#4E7DB0',a:()=>[0.6,0,11.6],does:'Right-angle reducer under the fan; the motor drives it through a long driveshaft.',fails:'Low oil: bearing and gear failure, high vibration.',tip:'The oil level gauge and fill line are usually piped to outside the stack so you can check them safely.',spec:'Ratio about 10:1.'},
+{n:12,name:'Motor and driveshaft',c:'#4E7DB0',a:()=>[7.4,-1,11.6],does:'Motor outside the airstream drives the gearbox through a composite driveshaft.',fails:'Shaft misalignment; coupling failure.',tip:'A VFD often needs a minimum speed to keep the gearbox splash-lubricated.',spec:'30 hp, VFD.'},
+{n:13,name:'Vibration switch',c:'#E08A2A',a:()=>[1.6,-1,11.2],does:'Trips the fan on high vibration.',fails:'Bypassed after nuisance trips.',tip:'Never bypass it: a thrown blade can go through the stack.',spec:'Trip 0.5 in/s.'},
+{n:14,name:'Pump, load and blowdown',c:'#3E86C9',a:()=>[11.4,-1,1.4],does:'Pumps cold water to the condenser or heat exchanger and back as hot water. Blowdown bleeds off concentrated water.',fails:'Blowdown valve stuck: cycles too high (scale) or too low (water wasted).',tip:'Conductivity controller opens blowdown at a set point.',spec:'3,000 gpm.'}
+];
+wireUI();legend();
+seg('data-fm',v=>{S.fm=v;});
+$('bRst').addEventListener('click',()=>{if(S.vib<0.45)S.trip=false;});
+function approach(wb,range,air,c){const a=Math.max(0.12,air);let ap=7*Math.pow(Math.max(1,range)/10,0.4)*Math.pow(a,-0.75)*(1+(78-wb)*0.018);if(c.sc)ap*=1.7;if(c.pn)ap*=1.3;if(S.bio>0.5)ap*=1+0.5*(S.bio-0.5);return ap;}
+// ---------- model ----------
+function step(dt){const c=cfg();S.t+=dt;
+  const range=10*c.ld;
+  let tgt={off:0,half:0.5,full:1}[S.fm];
+  if(S.fm==='vfd'){let lo=0.2,hi=1;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(c.wb+approach(c.wb,range,m,c)>85)lo=m;else hi=m;}tgt=hi;if(c.wb+approach(c.wb,range,0.2,c)<85)tgt=0.2;}
+  if(S.trip)tgt=0;S.spd+=(tgt-S.spd)*Math.min(1,dt*0.8);
+  const ap=approach(c.wb,range,S.spd+0.12*(1-S.spd),c);const cw=c.wb+ap;S.CWT+=(cw-S.CWT)*Math.min(1,dt*0.6);S.HWT=S.CWT+range;S.ap=S.CWT-c.wb;S.range=range;
+  // water balance
+  S.E=0.001*QW*range*(S.spd>0.05?1:0.8);S.D=QW*(c.de?0.002:0.00001);S.B=Math.max(0,S.E/(c.cy-1)-S.D);S.M=c.mv?0:S.E+S.B+S.D;
+  S.lvl=Math.max(0,Math.min(0.8,S.lvl+((S.M)-(S.E+S.B+S.D))/2000*dt+(c.mv?0:(0.75-S.lvl)*dt*0.5)));
+  // vibration
+  if(c.go)S.gbT=Math.min(260,S.gbT+dt*9*Math.max(0.3,S.spd));else S.gbT+=(110+40*S.spd-S.gbT)*dt*0.1;
+  const vt=(0.06+(c.go?Math.max(0,(S.gbT-150)/110)*0.6:0)+(S.ice?0.15:0))*(0.5+0.5*S.spd);S.vib+=(vt-S.vib)*Math.min(1,dt*1.5);if(S.vib>0.5)S.trip=true;
+  S.bio=c.wt?Math.min(1,S.bio+dt*0.03):Math.max(0,S.bio-dt*0.05);
+  S.ice=c.wb<34&&S.CWT<42&&S.spd>0.3;
+  if(!RM)S.ang+=dt*S.spd*9;
+  if(S.t-S.trT>0.12){S.trT=S.t;S.trC.push(S.CWT);if(S.trC.length>200)S.trC.shift();}}
+// ---------- chart ----------
+function chart(){const c=cfg();let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  const x0=40,x1=300,y0=16,y1=200,wmin=20,wmax=85,tmin=30,tmax=120;const X=w=>x0+(w-wmin)/(wmax-wmin)*(x1-x0),Y=t=>y1-(Math.max(tmin,Math.min(tmax,t))-tmin)/(tmax-tmin)*(y1-y0);
+  for(const t of [40,60,80,100,120])g+=`<line x1="${x0}" y1="${Y(t)}" x2="${x1}" y2="${Y(t)}" stroke="currentColor" opacity=".07"/><text x="${x0-3}" y="${Y(t)+3}" text-anchor="end">${t}</text>`;
+  for(const w of [20,40,60,80])g+=`<text x="${X(w)}" y="${y1+12}" text-anchor="middle">${w}</text>`;g+=`<text x="${(x0+x1)/2}" y="${y1+24}" text-anchor="middle" opacity=".7">wet bulb, °F</text><text x="${x0}" y="10" opacity=".8">cold water, °F</text>`;
+  let dw='';for(let w=wmin;w<=wmax;w+=5)dw+=(w===wmin?'M':'L')+X(w)+','+Y(w);g+=`<path d="${dw}" stroke="currentColor" stroke-dasharray="2 3" opacity=".5" fill="none"/><text x="${X(80)}" y="${Y(80)+12}" opacity=".6">wet bulb</text>`;
+  [['full',1,'#3E86C9'],['half',0.5,'#8E6FC1'],['off',0,'#B4235A']].forEach(([n,s,col],i)=>{let d='';for(let w=wmin;w<=wmax;w+=2){d+=(w===wmin?'M':'L')+X(w).toFixed(1)+','+Y(w+approach(w,S.range||9,s+0.12*(1-s),c)).toFixed(1);}g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6"/><text x="${x0+4}" y="${y0+8+i*11}" fill="${col}">fan ${n}</text>`;});
+  g+=`<line x1="${x0}" y1="${Y(85)}" x2="${x1}" y2="${Y(85)}" stroke="#2F9E5B" stroke-dasharray="4 3"/><text x="${x1}" y="${Y(85)-3}" text-anchor="end" fill="#2F9E5B">setpoint 85</text>`;
+  g+=`<circle cx="${X(c.wb)}" cy="${Y(S.CWT)}" r="5" fill="#E08A2A" stroke="#fff" stroke-width="1.5"/>`;
+  // water balance bar
+  const bx=370,bw=50,by0=30,by1=200;const tot=Math.max(S.E+S.B+S.D,1);const sc=v=>v/80*(by1-by0);let yy=by1;
+  g+=`<text x="${bx-20}" y="16" opacity=".8">water use, gpm</text>`;
+  [['evaporation',S.E,'#9FC7E8'],['blowdown',S.B,'#C9A227'],['drift',S.D,'#E0533A']].forEach(([n,v,col])=>{const h=Math.min(by1-by0,sc(v));yy-=h;g+=`<rect x="${bx}" y="${yy}" width="${bw}" height="${h}" fill="${col}"/>`+(h>8?`<text x="${bx+bw+6}" y="${yy+h/2+3}">${n} ${v.toFixed(1)}</text>`:`<text x="${bx+bw+6}" y="${yy+3}">${n} ${v.toFixed(1)}</text>`);});
+  g+=`<rect x="${bx}" y="${by0}" width="${bw}" height="${by1-by0}" fill="none" stroke="currentColor" opacity=".3"/><text x="${bx}" y="${by1+14}">makeup ${S.M.toFixed(1)} gpm${c.mv?' (STUCK)':''}</text><text x="${bx}" y="${by1+28}">${c.cy} cycles · ${Math.round(S.M*60*24).toLocaleString()} gal/day</text>`;
+  $('chart').innerHTML=g+'</g>';}
+// ---------- drawing ----------
+function draw(){const c=cfg();let g='';const t=S.t;const X0=-8,X1=8,YB=-6,ZT=11;const hot='#E0533A',cold='#3E86C9';
+  // ground
+  g+=polyS([[-10,-8,0],[15,-8,0],[15,3,0],[-10,3,0]],`fill="currentColor" opacity=".05"`);
+  // casing back & left walls (interior)
+  g+=polyS([[X0,YB,0],[X1,YB,0],[X1,YB,ZT],[X0,YB,ZT]],`fill="#C8CDD2" ${ES}`)+polyS([[X0,YB,4.6],[X0,0,4.6],[X0,0,ZT],[X0,YB,ZT]],`fill="#B9C1C9" ${ES}`);
+  // louvers left wall
+  g+=part(3,polyS([[X0,YB,1.8],[X0,0,1.8],[X0,0,4.6],[X0,YB,4.6]],`fill="#E3E6E9" opacity=".7" ${ES}`)+(()=>{let d='';for(let z=2.1;z<4.6;z+=0.5)d+=`<path d="${path3([[X0,YB,z],[X0,0,z+0.25]])}" stroke="${S.ice?'#E8EEF3':'#8E99A4'}" stroke-width="${S.ice?2.2:1}"/>`;return d;})()+(S.ice?tYp(X0,-3,1.2,'ICE',1.3,'#3E86C9'):''));
+  // basin
+  const lz=0.2+1.6*S.lvl;
+  g+=part(1,boxS(X0,X1,YB,0,-0.3,0,['#A3ADB7','#7E8893','#8E99A4'])+polyS([[X0,0,0],[X1,0,0],[X1,0,lz],[X0,0,lz]],`fill="${S.bio>0.5?lerpC(cold,'#5FA35A',S.bio-0.4):cold}" opacity=".8"`)+polyS([[X0,YB,lz],[X1,YB,lz],[X1,0,lz],[X0,0,lz]],`fill="${cold}" opacity=".35"`)+cutS([[X0-0.3,0,-0.3],[X0,0,-0.3],[X0,0,2],[X0-0.3,0,2]])+(S.lvl<0.25?tYp(0,0,0.6,'LOW LEVEL',1.3,'#B4235A'):''));
+  // makeup valve
+  g+=part(2,pipe([[9,-1,2.4],[6.4,-1,2.4]],'#7E8893',0.8)+boxS(6,6.8,-1.4,-0.6,2,2.8,[c.mv?'#B4235A':'#C9A227','#9C7C17','#B08D1C'])+`<path d="${path3([[6.2,-1,2],[5.4,-1,lz+0.1]])}" stroke="#5B6670" stroke-width=".8"/>`+polyS(circ(0,0,0.35,10).map(p=>[5.4+p[0],-1,lz+0.1+p[2]*0.6]),`fill="#E2C25A" ${ES}`)+(S.M>0.5&&!RM?flow([[9,-1,2.4],[6.4,-1,2.4]],'#fff',0.6,t*30):''));
+  // rain zone drops
+  if(!RM){let d='';for(let k=0;k<40;k++){const x=X0+0.5+(k*37%150)/10,yy=-0.2-(k*13%55)/10;const zz=4.6-((t*3+k*0.37)%1)*(4.6-lz);d+=`<path d="${path3([[x,yy,zz],[x,yy,zz-0.25]])}" stroke="${lerpC(cold,'#9FC7E8',0.4)}" stroke-width=".8"/>`;}g+=part(4,d);}
+  // fill
+  const scale=c.sc,bioC=S.bio>0.5;
+  g+=part(6,polyS([[X0,0,4.6],[X1,0,4.6],[X1,0,8],[X0,0,8]],`fill="${bioC?'#B9D3B0':'#DCE2E6'}" ${ES}`)+polyS([[X0,YB,8],[X1,YB,8],[X1,0,8],[X0,0,8]],`fill="#C8D0D7" ${ES}`)+(()=>{let d='';for(let x=X0+0.3;x<X1;x+=0.5)d+=`<path d="${path3([[x,0,4.6],[x+0.25,0,5.45],[x,0,6.3],[x+0.25,0,7.15],[x,0,8]])}" fill="none" stroke="#8E99A4" stroke-width=".55"/>`;return d;})());
+  if(scale||bioC)g+=part(5,(()=>{let d='';for(let k=0;k<26;k++){const x=X0+0.6+(k*53%146)/10,z=4.8+(k*29%31)/10;d+=polyS(circ(x,z,0.22,6),`fill="${scale?'#F2F0EA':'#5FA35A'}" opacity=".9"`);}return d;})()+tYp(3,0,4.0,scale?'SCALE':'BIOFILM',1.2,scale?'#7E8893':'#3E7A39'));else g+=part(5,'');
+  // distribution
+  g+=part(7,pipe([[X0+0.5,-3,8.7],[X1-0.2,-3,8.7]],hot,1.4)+[-6,-3.5,-1,1.5,4,6.5].map((x,i)=>{const plug=c.pn&&(i===1||i===4);return polyS([[x-0.25,-3,8.5],[x+0.25,-3,8.5],[x+0.15,-3,8.2],[x-0.15,-3,8.2]],`fill="#5B6670"`)+(plug?tYp(x,-3,7.4,'×',1.6,'#B4235A'):polyS([[x,-3,8.2],[x-1.2,-1.2,8.0],[x+1.2,-1.2,8.0]],`fill="#9FC7E8" opacity=".5"`));}).join('')+pipe([[X1+1.4,-3,1],[X1+1.4,-3,8.7],[X1-0.2,-3,8.7]],hot,1.4));
+  // eliminators
+  g+=part(8,c.de?tYp(0,0,10,'NO ELIMINATORS',1.2,'#B4235A'):polyS([[X0,YB,9.6],[X1,YB,9.6],[X1,0,9.6],[X0,0,9.6]],`fill="#8EB3D9" opacity=".6" ${ES}`)+(()=>{let d='';for(let x=X0+0.3;x<X1;x+=0.6)d+=`<path d="${path3([[x,0,9.6],[x+0.3,0,10],[x,0,10.4]])}" fill="none" stroke="#3D6A99" stroke-width=".7"/>`;return d;})());
+  // air flow arrows
+  if(!RM&&S.spd>0.05){let d='';for(let k=0;k<5;k++){const x=X0+1.6+k*3;d+=flow([[X0-2,-3,3.2],[x,-3,3.6],[x,-3,10.6]],'#fff',0.9,t*20*S.spd);}g+=d;}
+  // fan deck + stack
+  g+=polyS([[X0,YB,ZT+0.35],[X1,YB,ZT+0.35],[X1,0,ZT+0.35],[X0,0,ZT+0.35]],`fill="#A3ADB7" opacity=".28" stroke="#5B6670" stroke-width=".4"`)+cutS([[X0,0,ZT],[X1,0,ZT],[X1,0,ZT+0.35],[X0,0,ZT+0.35]]);
+  g+=part(9,polyS(zH(0,4.2,ZT+0.35,ZT+3.6),`fill="#8E99A4" ${ES}`)+cutS([[-4.2,0,ZT+0.35],[-3.9,0,ZT+0.35],[-3.9,0,ZT+3.6],[-4.2,0,ZT+3.6]])+cutS([[3.9,0,ZT+0.35],[4.2,0,ZT+0.35],[4.2,0,ZT+3.6],[3.9,0,ZT+3.6]]));
+  // gearbox + fan
+  g+=part(11,boxS(-0.6,0.6,-0.8,0.4,ZT+0.35,ZT+1.2,[c.go&&S.gbT>170?'#E08A2A':'#6E9BC9','#3D6A99','#4E7DB0']));
+  g+=part(10,(()=>{let d='';for(let k=0;k<8;k++){const a=S.ang+k*Math.PI/4;const ca=Math.cos(a),sa=Math.sin(a);if(sa>0.15)continue;const p=[[0.4*ca,0.4*sa,ZT+1.5],[3.8*ca-0.3*sa,3.8*sa+0.3*ca,ZT+1.5],[3.8*ca+0.3*sa,3.8*sa-0.3*ca,ZT+1.55],[0.4*ca,0.4*sa,ZT+1.55]];d+=polyS(p,`fill="#5B6670" ${ES}`);}return d+polyS(zEnd(0,0,ZT+1.55,0.5),`fill="#3A4048"`);})()+(S.trip?tYp(0,0,ZT+4.2,'FAN TRIPPED',1.4,'#B4235A'):''));
+  // vib switch
+  g+=part(13,boxS(1,1.6,-1.4,-0.8,ZT+0.35,ZT+0.9,[S.trip?'#B4235A':'#E08A2A','#B06A1A','#C97A22']));
+  // motor & shaft
+  g+=part(12,polyS(xCyl(0.6,6.6,-0.2,ZT+0.8,0.18),`fill="#7E8893" ${ES}`)+polyS(xCyl(6.6,9.2,-0.2,ZT+1.0,0.8),`fill="#4E7DB0" ${ES}`)+polyS(xEnd(9.2,-0.2,ZT+1.0,0.8),`fill="#6E9BC9" ${ES}`));
+  // plume / drift
+  if(!RM&&S.spd>0.05){for(let k=0;k<6;k++){const tt=((t*0.5*S.spd+k/6)%1);g+=polyS(circ((k%3-1)*1.2+tt*2,ZT+4+tt*5,0.8+tt*2,10).map(p=>[p[0],-2,p[2]]),`fill="#F2F0EA" opacity="${(0.55-tt*0.5)*(c.wb<50?1.4:0.7)}"`);}
+    if(c.de)for(let k=0;k<12;k++){const tt=((t*0.9+k/12)%1);g+=polyS(circ(-3+(k*7%60)/10+tt*3,ZT+3.6+tt*4,0.12,6).map(p=>[p[0],-1.5,p[2]]),`fill="${cold}"`);}}
+  // pump loop
+  g+=part(14,pipe([[X1,-3,0.9],[11,-3,0.9]],cold,1.4)+boxS(10.6,12.2,-4,-2,0,1.8,['#6E9BC9','#3D6A99','#4E7DB0'])+pipe([[11.4,-3,1.8],[11.4,-3,4.5],[13,-3,4.5]],cold,1.4)+boxS(12.6,14.4,-4.2,-1.8,3.6,6.6,['#DCC06A','#9C7C17','#C9A227'])+tXp(14.45,-3,5,'LOAD',1.2,'#3A4048')+pipe([[13.5,-3,6.6],[13.5,-3,7.4],[X1+1.4,-3,7.4]],hot,1.4)+pipe([[11.4,-3,3],[12.6,-1,3],[12.6,-1,0.2]],'#C9A227',0.6)+tYp(12.8,-1,-0.6,'BLOWDOWN',0.9,'#9C7C17'));
+  $('dyn').innerHTML=g;}
+// ---------- ui ----------
+function ui(){const c=cfg();$('wbV').textContent=c.wb+' °F';$('ldV').textContent=Math.round(c.ld*100)+'% ('+(c.ld*15).toFixed(1)+' MBtu/h, '+Math.round(c.ld*1250)+' tons)';$('cyV').textContent=c.cy+' ×';
+  $('roT').textContent=S.HWT.toFixed(1)+' / '+S.CWT.toFixed(1)+' °F';$('roR').textContent=(S.range||0).toFixed(1)+' · '+(S.ap||0).toFixed(1)+' °F';$('roF').textContent=Math.round(S.spd*100)+'% · '+(FHP*Math.pow(S.spd,3)).toFixed(1)+' hp';$('roM').textContent=S.M.toFixed(1)+' gpm · '+Math.round(S.lvl/0.8*100)+'%';
+  const ns=[];let cls='ok';
+  if(S.trip){cls='warn';ns.push(`Fan tripped on vibration (${S.vib.toFixed(2)} in/s)${c.go?': the gearbox ran low on oil and its bearings are failing. Check oil before resetting.':'.'} Without the fan, cold water climbs to ${S.CWT.toFixed(0)} °F.`);}
+  if(c.sc||c.pn){cls='warn';ns.push(`Approach ${S.ap.toFixed(1)} °F at ${c.wb} °F wet bulb: ${c.sc?'scaled fill has lost surface and airflow':''}${c.sc&&c.pn?'; ':''}${c.pn?'plugged nozzles leave dry patches the air short-circuits through':''}. The fan works harder for the same water temperature.`);}
+  if(c.go&&!S.trip){cls='warn';ns.push(`Gearbox low on oil: gearbox ${Math.round(S.gbT)} °F and vibration ${S.vib.toFixed(2)} in/s, rising toward the 0.5 in/s trip.`);}
+  if(c.de){cls='warn';ns.push(`Drift eliminators missing: ${S.D.toFixed(1)} gpm of water droplets with treatment chemicals (and any Legionella) blowing off the tower.`);}
+  if(c.mv){cls='warn';ns.push(`Makeup valve stuck shut: the basin is losing ${(S.E+S.B+S.D).toFixed(0)} gpm. ${S.lvl<0.25?'Level is low: the pump will start to vortex and cavitate.':''}`);}
+  if(c.cy>=7&&!c.wt)ns.push(`${c.cy} cycles saves water, but minerals are ${c.cy}× concentrated: scale risk unless the treatment program allows it.`);
+  if(c.wt){cls='warn';ns.push(S.bio>0.5?'Water treatment off: biofilm is growing on the fill and in the basin, cutting performance and raising Legionella risk.':'Water treatment off: biofilm will start to grow.');}
+  if(S.ice){cls='warn';ns.push('Ice on the louvers: freezing wet bulb and the fan moving too much air. Slow the fan or reverse it to de-ice, and keep water flowing.');}
+  if(!ns.length)ns.push(`Cold water ${S.CWT.toFixed(1)} °F: ${S.ap.toFixed(1)} °F above the ${c.wb} °F wet bulb, ${S.range.toFixed(1)} °F range. ${S.fm==='vfd'?`VFD holds 85 °F at ${Math.round(S.spd*100)}% speed, using ${(FHP*Math.pow(S.spd,3)).toFixed(1)} hp instead of ${FHP}.`:''}`);
+  setStatus(ns,cls);}
+startLoop(step,draw,chart,ui,2);
+select(6,false);
+})();
+
+</script>
+</body>
+</html>

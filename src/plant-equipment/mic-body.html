@@ -1,0 +1,178 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Millwright skills · Page 51</div>
+    <h1>Precision Measurement: Reading a Micrometer and Checking a Bearing Seat</h1>
+    <p class="lede">Bearing fits are measured in ten-thousandths of an inch. A shaft a few tenths undersize lets the inner ring creep; a few tenths oversize, and the bearing won't go on or runs with no clearance. This page puts a 2–3 inch outside micrometer on a pump shaft. First learn to read the sleeve, thimble and vernier. Then check the micrometer against its standard and measure the bearing seat at three positions and two angles, and decide if the shaft is good. Watch out for a shaft that is still hot from service.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#read">Reading the micrometer</a><a href="#zero">Zero and standards</a><a href="#where">Where to measure</a><a href="#temp">Temperature</a><a href="#tools">Other tools</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Micrometer drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-66 -54 136 100" role="img" aria-label="Isometric view of a 2 to 3 inch outside micrometer measuring a pump shaft bearing seat: C-frame, anvil, spindle, sleeve with graduations, rotating thimble, ratchet stop, spindle lock, the shaft with positions A, B and C marked, a thermometer on the shaft, and the 2-inch setting standard."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Mode</span>
+          <div class="seg" role="group" aria-label="Mode"><button type="button" data-md="read" aria-pressed="true">Reading drill</button><button type="button" data-md="shaft" aria-pressed="false">Check a bearing seat</button></div>
+          <button class="btn" type="button" id="bNew">New</button>
+        </div>
+        <div class="cfg" id="cRead">
+          <label for="ans">Your reading (in)</label><input id="ans" type="text" inputmode="decimal" placeholder="2.____" style="width:9em">
+          <button class="btn" type="button" id="bChk">Check</button>
+          <label><input type="checkbox" id="vern" checked> Use the vernier (0.0001)</label>
+        </div>
+        <div class="cfg" id="cShaft" hidden>
+          <button class="btn" type="button" id="bZero">Check zero on the 2" standard</button>
+          <button class="btn" type="button" id="bAdj">Adjust the sleeve to zero</button>
+          <button class="btn" type="button" id="bCool">Let the shaft cool</button>
+        </div>
+        <div class="cfg" id="cMeas" hidden>
+          <span class="note">Measure at</span>
+          <button class="btn" type="button" data-m="A0">A 0°</button><button class="btn" type="button" data-m="A90">A 90°</button><button class="btn" type="button" data-m="B0">B 0°</button><button class="btn" type="button" data-m="B90">B 90°</button><button class="btn" type="button" data-m="C0">C 0°</button><button class="btn" type="button" data-m="C90">C 90°</button>
+        </div>
+        <div class="cfg" id="cDec" hidden>
+          <label for="dg">Verdict</label>
+          <select id="dg"><option value="">— choose —</option><option value="good">Good: within 2.1655–2.1660 everywhere</option><option value="under">Undersize (worn)</option><option value="taper">Tapered</option><option value="oval">Out of round (oval)</option><option value="over">Oversize</option></select>
+          <button class="btn" type="button" id="bDec">Submit</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Reading</span><b id="roR">—</b></div>
+          <div class="ro"><span>Shaft temp</span><b id="roT">—</b></div>
+          <div class="ro"><span>Zero</span><b id="roZ">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 320" width="100%" role="img" aria-label="Close-up of the micrometer sleeve, thimble and vernier scales at the current reading, the measurement table for positions A, B and C, and the log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="read">
+      <h2>Reading the micrometer (inch)</h2>
+      <ol class="steps">
+        <li><p>Start with the range: this is a 2–3 inch micrometer, so add 2.000.</p></li>
+        <li><p><b>Sleeve numbers</b> are tenths: each numbered line is 0.100.</p></li>
+        <li><p><b>Sleeve lines</b> between numbers are 0.025 each.</p></li>
+        <li><p><b>Thimble</b>: 25 divisions, each 0.001. Read the line at the sleeve's long line.</p></li>
+        <li><p><b>Vernier</b> (on top of the sleeve): find the vernier line that lines up exactly with a thimble line. That number is ten-thousandths.</p></li>
+        <li><p>Add them up: 2 + 0.300 + 0.050 + 0.012 + 0.0004 = 2.3624.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="zero">
+      <h2>Zero and standards</h2>
+      <ul class="tight">
+        <li>Micrometers larger than 1 inch come with a setting standard (a rod of known length). Close the micrometer on it with the ratchet: it must read exactly the standard's size.</li>
+        <li>If it doesn't, turn the sleeve with the spanner until it does. Otherwise every reading carries the same error.</li>
+        <li>Check zero at the same temperature as the work, and hold the standard by its insulated grips.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="where">
+      <h2>Where to measure</h2>
+      <ul class="tight">
+        <li>Measure a bearing seat at three positions along its length (A, B, C) and at two angles 90° apart.</li>
+        <li>Different readings along the seat: <b>taper</b>. Different readings at 0° and 90°: <b>out of round</b>. All low: <b>undersize</b> (wear or fretting).</li>
+        <li>Use the ratchet or friction thimble for the same light pressure every time, and rock the micrometer slightly to find the true diameter.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="temp">
+      <h2>Temperature</h2>
+      <ul class="tight">
+        <li>Steel grows about 6.5 millionths of an inch per inch per °F.</li>
+        <li>A 2.166 in shaft at 140 °F reads about 0.001 in larger than at 68 °F: four times the width of the tolerance band.</li>
+        <li>Measure parts at room temperature, or let the part and the micrometer reach the same temperature.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="tools">
+      <h2>Other precision tools</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Tool</th><th>Typical resolution</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Outside micrometer</td><td>0.001 / 0.0001 in</td><td>Shafts, journals, parts</td></tr>
+          <tr><td>Inside / bore micrometer, telescoping gauge</td><td>0.0001–0.001 in</td><td>Housing bores</td></tr>
+          <tr><td>Vernier or dial caliper</td><td>0.001 in</td><td>General dimensions; not for bearing fits</td></tr>
+          <tr><td>Feeler gauges</td><td>0.001 in steps</td><td>Gaps, soft foot, bearing clearance</td></tr>
+          <tr><td>Dial indicator</td><td>0.001 / 0.0001 in</td><td>Runout, endplay, alignment (page 09)</td></tr>
+          <tr><td>Machinist's level</td><td>0.0005 in/ft</td><td>Leveling bases and soleplates</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ASME B89.1.13</td><td>Micrometers</td></tr>
+          <tr><td>ISO 1</td><td>Reference temperature 20 °C (68 °F)</td></tr>
+          <tr><td>ABMA / ISO 286</td><td>Bearing fits and shaft tolerances</td></tr>
+          <tr><td>Bearing maker's catalogue</td><td>Seat dimensions for the load and fit</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Skipping the zero check</td><td>Every reading off by the same amount</td><td>Check on the standard, adjust the sleeve</td></tr>
+          <tr><td class="sym">Measuring a hot shaft</td><td>Reads oversize by up to 0.001 in</td><td>Let it cool to room temperature</td></tr>
+          <tr><td class="sym">One reading only</td><td>Taper or ovality missed</td><td>Three positions, two angles</td></tr>
+          <tr><td class="sym">Cranking the thimble instead of the ratchet</td><td>Too much pressure, reading low</td><td>Use the ratchet, same feel every time</td></tr>
+          <tr><td class="sym">Misreading by one 0.025 line</td><td>Error of 0.025 in</td><td>Count sleeve lines past the last number</td></tr>
+          <tr><td class="sym">Holding the micrometer by the frame</td><td>Hand heat grows the frame</td><td>Hold by the insulated pads</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out and isolate equipment before taking measurements on shafts and couplings, and protect the bearing seat from dirt and nicks. Seat tolerances on this page are an example: use the bearing maker's dimensions for the actual bearing and fit.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#C8D0D7"></i>Micrometer steel</li>
+        <li><i style="background:#2F9E5B"></i>Within tolerance</li>
+        <li><i style="background:#C8362A"></i>Out of tolerance</li>
+        <li><i style="background:#E2C25A"></i>Aligned vernier line</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="60" viewBox="0 0 220 60" aria-label="Diameter and tolerance callout">
+          <text x="10" y="35" font-size="16" fill="currentColor" font-family="IBM Plex Mono, monospace">⌀ 2.1660 / 2.1655</text>
+        </svg>
+        <p>Drawings give a bearing seat as a diameter with an upper and lower limit. Anything between them is good.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model. Readings include a random zero error and temperature growth when not corrected.</p>
+</div>

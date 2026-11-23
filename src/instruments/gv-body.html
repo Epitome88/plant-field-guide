@@ -1,0 +1,245 @@
+<body>
+<style>.calc{display:flex;gap:12px;flex-wrap:wrap;font-size:14px}.calc label{display:flex;flex-direction:column;gap:3px;color:var(--muted)}.calc input{width:96px;padding:6px 8px;font-family:var(--mono);font-size:14px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Final control elements · Page 23</div>
+    <h1>Globe Control Valve</h1>
+    <p class="lede">A single-seat globe control valve body and bonnet cut in half, flow under the plug. Stroke the valve, change the trim characteristic and the pressure drop, and see how Cv becomes flow, how the installed curve differs from the catalog curve, and where cavitation and flashing begin.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#char">Characteristics</a><a href="#cv">Cv sizing</a><a href="#cav">Cavitation and flashing</a><a href="#trim">Trim types</a><a href="#shut">Shutoff</a><a href="#pack">Packing</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-112 -142 240 196" role="img" aria-label="Isometric half-section of a globe control valve body and bonnet, 15 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="tr">Travel command (actuator / positioner signal)</label>
+        <div class="ctl-row"><input id="tr" type="range" min="0" max="100" step="0.5" value="50"><b class="result" id="trV">—</b></div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Trim characteristic">
+            <button type="button" data-ch="eq" aria-pressed="true">Equal %</button>
+            <button type="button" data-ch="lin" aria-pressed="false">Linear</button>
+            <button type="button" data-ch="qo" aria-pressed="false">Quick opening</button>
+          </div>
+          <div class="seg" role="group" aria-label="Pressure drop">
+            <button type="button" data-md="const" aria-pressed="true">Constant ΔP</button>
+            <button type="button" data-md="inst" aria-pressed="false">Installed (pump + pipe)</button>
+          </div>
+        </div>
+        <label for="dp" id="dpLab">Pressure drop across valve (P1 = 40 psig)</label>
+        <div class="ctl-row"><input id="dp" type="range" min="2" max="45" step="0.5" value="15"><b class="result" id="dpV">—</b></div>
+        <div class="cfg">
+          <label for="tw">Water temperature <select id="tw">
+            <option value="0.34" selected>20 °C (Pv 0.34 psia)</option>
+            <option value="6.87">80 °C (Pv 6.9 psia)</option>
+            <option value="14.7">100 °C (Pv 14.7 psia)</option>
+            <option value="20.8">110 °C (Pv 20.8 psia)</option>
+          </select></label>
+          <label for="worn"><input id="worn" type="checkbox"> Worn / wire-drawn seat</label>
+          <label for="pk"><input id="pk" type="checkbox"> Overtightened packing (stick-slip)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Actual travel · Cv</span><b id="roC">—</b></div>
+          <div class="ro"><span>ΔP across valve</span><b id="roP">—</b></div>
+          <div class="ro"><span>Flow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Flow regime</span><b id="roR">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Flow against travel: inherent and installed characteristics"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 5 of 15</div>
+          <h2 id="dName">Plug</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>An S-shaped path.</b> Liquid enters the body <button class="ref" data-p="1" type="button">1</button>, turns down under the bridge, and must pass up through the seat ring <button class="ref" data-p="4" type="button">4</button> to reach the outlet.</p></li>
+        <li><p><b>The plug sets the opening.</b> The plug <button class="ref" data-p="5" type="button">5</button> moves up and down in the seat. Its profile decides how much flow area each bit of travel uncovers.</p></li>
+        <li><p><b>The stem carries the motion.</b> The actuator (next page) moves the stem <button class="ref" data-p="6" type="button">6</button> through the bonnet <button class="ref" data-p="7" type="button">7</button>, where the packing <button class="ref" data-p="9" type="button">9</button> seals it.</p></li>
+        <li><p><b>Area makes a pressure drop.</b> The restriction converts pressure into velocity at the vena contracta, then most of it recovers downstream. Flow follows Q = Cv · √(ΔP/SG).</p></li>
+        <li><p><b>Travel is shown on the yoke.</b> The stem connector <button class="ref" data-p="13" type="button">13</button> carries a pointer over the travel scale <button class="ref" data-p="14" type="button">14</button> on the yoke <button class="ref" data-p="12" type="button">12</button>.</p></li>
+      </ol>
+      <p class="note">A control valve is a variable restriction. It does not create flow; it takes away pressure. How much it can take away depends on the rest of the system.</p>
+    </section>
+
+    <section class="card stack" id="char">
+      <h2>Flow characteristics</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Characteristic</th><th>Inherent Cv vs travel h</th><th>Typical use</th></tr></thead>
+        <tbody>
+          <tr><td>Equal percentage</td><td class="m">Cv = Cv<sub>max</sub> · R<sup>(h−1)</sup>, R ≈ 50</td><td>Most process loops; pressure and flow where valve ΔP falls as flow rises</td></tr>
+          <tr><td>Linear</td><td class="m">Cv = Cv<sub>max</sub> · h</td><td>Level loops; systems where valve ΔP stays nearly constant</td></tr>
+          <tr><td>Quick opening</td><td class="m">most Cv in first ≈ 30–40 %</td><td>On/off, relief and safety service</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li><b>Inherent</b> characteristic: measured at constant ΔP (catalog curve).</li>
+        <li><b>Installed</b> characteristic: in a real system the pipe and equipment take more pressure as flow rises, so the valve gets less. Linear trim becomes quick-opening-like; equal % becomes nearly linear.</li>
+        <li>Each equal-% step of travel changes Cv by the same percentage of its current value: with R = 50, each 10 % of travel multiplies Cv by about 1.48.</li>
+        <li>Switch between Constant ΔP and Installed in the simulation to see this happen.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="cv">
+      <h2>Cv sizing</h2>
+      <div class="eq">Q = Cv · √(ΔP / SG) &nbsp;&nbsp;(US gpm, psi)<br>
+      Cv required = Q · √(SG / ΔP)<br>
+      Kv = 0.865 · Cv &nbsp;&nbsp;(m³/h, bar)</div>
+      <div class="calc">
+        <label>Flow (gpm) <input id="cQ" type="number" value="120" min="0" step="1"></label>
+        <label>ΔP (psi) <input id="cP" type="number" value="15" min="0.1" step="0.5"></label>
+        <label>SG <input id="cS" type="number" value="1.0" min="0.1" step="0.05"></label>
+      </div>
+      <div class="eq" id="cOut">—</div>
+      <p class="note">For this valve (Cv<sub>max</sub> 50). Aim for normal flow between about 20 % and 80 % travel; ISA 75.01 / IEC 60534-2-1 add corrections for viscosity, pipe reducers and choked flow.</p>
+    </section>
+
+    <section class="card stack" id="cav">
+      <h2>Cavitation and flashing</h2>
+      <div class="eq">ΔP<sub>choked</sub> = F<sub>L</sub>² · (P1 − F<sub>F</sub> · Pv)<br>
+      F<sub>F</sub> = 0.96 − 0.28 · √(Pv / Pc)<br>
+      σ = (P1 − Pv) / ΔP</div>
+      <ul class="tight">
+        <li>At the vena contracta, pressure dips below P2. If it falls below the vapor pressure Pv, vapor bubbles form.</li>
+        <li><b>Cavitation:</b> P2 recovers above Pv and the bubbles collapse violently downstream. Noise like gravel, vibration, and pitting of trim and body.</li>
+        <li><b>Flashing:</b> P2 stays below Pv, so the bubbles remain. The outlet carries a vapor and liquid mix at high velocity; erosion looks smooth and polished.</li>
+        <li><b>Choked flow:</b> beyond ΔP<sub>choked</sub>, more pressure drop gives no more flow.</li>
+        <li>Globe valves have high F<sub>L</sub> (≈ 0.85–0.9), so they resist cavitation better than ball or butterfly valves. Anti-cavitation cages stage the drop.</li>
+        <li>Here F<sub>L</sub> = 0.90, P1 = 54.7 psia, Pc (water) = 3 206 psia. Incipient cavitation is taken at ΔP = 0.55 · (P1 − Pv); illustrative.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="trim">
+      <h2>Trim types</h2>
+      <ul class="tight">
+        <li><b>Top-guided contoured plug</b> (shown): plug profile sets the characteristic; simple and rugged.</li>
+        <li><b>Cage-guided:</b> plug slides in a cage; the window shapes set the characteristic, and the trim changes without changing the body. Better stability at high ΔP.</li>
+        <li><b>Balanced trim:</b> holes through the plug equalize pressure above and below it, so a smaller actuator can handle high ΔP. Needs a seal ring (higher leakage class, usually IV).</li>
+        <li><b>Low-noise / anti-cavitation:</b> multi-hole, multi-stage cages split the drop into steps.</li>
+        <li><b>Hardened trim:</b> stellite or tungsten carbide for erosive or high-ΔP service.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="shut">
+      <h2>Shutoff classes (ANSI/FCI 70-2)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Class</th><th>Allowed leakage</th><th>Typical seat</th></tr></thead>
+        <tbody>
+          <tr><td>II</td><td class="m">0.5 % of rated capacity</td><td>Double-seat, balanced</td></tr>
+          <tr><td>III</td><td class="m">0.1 %</td><td>Balanced, metal seat</td></tr>
+          <tr><td>IV</td><td class="m">0.01 %</td><td>Single seat, metal (shown)</td></tr>
+          <tr><td>V</td><td class="m">5×10⁻⁴ mL/min per in of port dia per psi ΔP</td><td>Metal seat, high seat load</td></tr>
+          <tr><td>VI</td><td class="m">bubbles per minute by port size</td><td>Soft (PTFE) seat</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">A control valve is not an isolation valve. Use block valves for maintenance isolation.</p>
+    </section>
+
+    <section class="card stack" id="pack">
+      <h2>Packing</h2>
+      <ul class="tight">
+        <li><b>PTFE V-rings:</b> low friction, to ≈ 230 °C. Good for control.</li>
+        <li><b>Graphite:</b> high temperature and fire-safe, but higher friction.</li>
+        <li><b>Live-loaded:</b> Belleville springs on the gland studs keep load constant; used for low-emission (fugitive emissions) service.</li>
+        <li>Over-tightened packing adds friction: the valve sticks, then jumps (stick-slip), and loops cycle. Under-tightened packing leaks.</li>
+        <li>Tighten in small, even steps per the manufacturer's torque; stroke the valve after adjusting.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Size (shown)</td><td class="m">2 in, Cv<sub>max</sub> 50</td></tr>
+          <tr><td>Rangeability</td><td class="m">≈ 30:1–50:1 (equal %)</td></tr>
+          <tr><td>Pressure class</td><td class="m">ASME 150–2500</td></tr>
+          <tr><td>F<sub>L</sub></td><td class="m">≈ 0.85–0.90 (flow up)</td></tr>
+          <tr><td>Travel</td><td class="m">≈ 0.75 in for 2 in valve</td></tr>
+          <tr><td>Leakage</td><td class="m">Class IV metal, VI soft seat</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Flow direction:</b> follow the arrow on the body. Flow-up (under the plug) is most common; flow-down is used on some high-ΔP and flashing services.</li>
+        <li><b>Clean the line</b> before installing: weld slag and scale wreck seats. Install a strainer if the process can carry debris.</li>
+        <li><b>Orientation:</b> actuator vertical is preferred; horizontal mounting wears guides and packing on one side.</li>
+        <li><b>Straight pipe and reducers:</b> keep reducers close and allow a few diameters of straight run; account for them in sizing (F<sub>P</sub>).</li>
+        <li><b>Block and bypass:</b> provide isolation and, where needed, a manual bypass for maintenance.</li>
+        <li><b>Access:</b> leave room above for removing the actuator and bonnet.</li>
+      </ul>
+      <p class="warnbox">Before removing a bonnet or adjusting packing: isolate, depressurize and drain the valve, vent the actuator, and lock out the air supply. A stem moving under spring force can crush hands; keep fingers out of the yoke.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Flow when closed (passing)</td><td>Worn or wire-drawn seat; debris on seat; actuator not reaching full seat load</td><td>Check travel at 0 %; bench set and seat load; inspect trim</td></tr>
+          <tr><td class="sym">Loop cycles, valve moves in jumps</td><td>Packing friction (stick-slip); positioner gain; oversized valve working near closed</td><td>Step test in small increments; check packing torque; check travel range in use</td></tr>
+          <tr><td class="sym">Gravel noise, vibration, damage downstream</td><td>Cavitation</td><td>Compare ΔP with ΔP<sub>choked</sub> and σ; consider anti-cav trim, staging or moving the valve to higher pressure</td></tr>
+          <tr><td class="sym">Cannot reach required flow at 100 %</td><td>Undersized; choked flow; strainer or upstream restriction</td><td>Measure P1 and P2 at max flow; recalculate Cv</td></tr>
+          <tr><td class="sym">Poor control at low flow</td><td>Oversized valve, linear trim in installed system</td><td>Check normal travel; consider equal % or a smaller trim</td></tr>
+          <tr><td class="sym">Stem leak</td><td>Packing worn or loose; stem scratched</td><td>Tighten evenly; replace packing and inspect stem finish</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, bonnet, yoke</li>
+        <li><i style="background:#C9A227"></i>Trim and stem (moving parts)</li>
+        <li><i style="background:#3E86C9"></i>Process liquid</li>
+        <li><i style="background:#1B1D1F"></i>Packing and gasket</li>
+        <li><i style="background:#BCC3CA"></i>Cut surface</li>
+        <li><i style="background:#F4F4F2"></i>Vapor bubbles</li>
+      </ul>
+      <div class="pid">
+        <svg width="170" height="96" viewBox="0 0 170 96" aria-label="Flow control valve FV 123 with diaphragm actuator">
+          <line x1="10" y1="70" x2="56" y2="70" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="104" y1="70" x2="160" y2="70" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M56,56 L56,84 L104,56 L104,84 Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <line x1="80" y1="70" x2="80" y2="40" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M64,40 A16,12 0 0 1 96,40 Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="130" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="130" y="22" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">FV</text>
+          <text x="130" y="33" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">123</text>
+          <line x1="96" y1="34" x2="114" y2="28" stroke="currentColor" stroke-width="1"/>
+        </svg>
+        <p>Bow-tie body symbol with a dome (diaphragm actuator) on top. Tagged <b>FV</b>, <b>PV</b>, <b>LV</b>, <b>TV</b> after the loop it controls. Fail action is marked FC, FO or FL.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic top-guided single-seat globe valve. Travel and trim are scaled up in the drawing; Cv curves use R = 50 (equal %) and a simplified quick-opening curve; the installed system has 40 psi available for valve and pipe, with 75 % of it in the pipe at full flow; cavitation thresholds are illustrative.</p>
+</div>

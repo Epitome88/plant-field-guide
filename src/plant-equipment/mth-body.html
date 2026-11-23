@@ -1,0 +1,138 @@
+<body>
+<style>select{font:inherit;font-family:var(--mono);font-size:15px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%}.tin{font:inherit;width:7em;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Shop skills · Page 76</div>
+    <h1>Shop Math: The Numbers You Use on the Job</h1>
+    <p class="lede">You don't need much math in maintenance, but you need the same handful of formulas over and over, and you need them right: how many gallons are in that tank, how fast a pulley change will run the fan, how long to cut a 45° offset, how hard a cylinder pushes. Each problem is drawn from real equipment. Work it out on paper or a calculator, enter your answer, then check the worked solution.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#core">Formulas</a><a href="#conv">Conversions</a><a href="#hab">Good habits</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Equipment for the problems">
+      <div class="figure">
+        <svg id="rig" viewBox="-70 -64 140 96" role="img" aria-label="Isometric view of the equipment the problems are about: a vertical storage tank with a level, a motor and fan with a V-belt over two pulleys, a pipe run with a 45 degree offset, a hydraulic cylinder with a pressure gauge, and a flange with its bolt circle. The part the current problem is about is highlighted."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg"><label for="ty">Problem type</label><select id="ty"><option value="any">Mixed</option><option value="tank">Tank volume</option><option value="belt">Pulley speed</option><option value="off">Pipe offset</option><option value="cyl">Cylinder force</option><option value="bc">Bolt circle</option><option value="conv">Conversions</option></select><button class="btn" type="button" id="bNew">New problem</button></div>
+        <div class="note" id="job" style="font-size:16px"></div>
+        <div class="cfg"><label for="ans">Answer</label><input id="ans" class="tin" type="text" inputmode="decimal"><span class="note" id="unit"></span><button class="btn pri" type="button" id="bChk">Check</button><button class="btn" type="button" id="bShow">Show me</button></div>
+        <div class="readouts four">
+          <div class="ro"><span>Type</span><b id="ro1">—</b></div>
+          <div class="ro"><span>Tries</span><b id="ro2">0</b></div>
+          <div class="ro"><span>Streak</span><b id="ro3">0</b></div>
+          <div class="ro"><span>Score</span><b id="roS">0 / 0</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 190" width="100%" role="img" aria-label="The formula for this kind of problem, and after you answer, the worked solution step by step"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="core">
+      <h2>Formulas</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Job</th><th>Formula</th></tr></thead>
+        <tbody>
+          <tr><td>Circle area</td><td>A = 0.7854 × D²</td></tr>
+          <tr><td>Cylinder volume</td><td>V = 0.7854 × D² × H; gallons = ft³ × 7.48</td></tr>
+          <tr><td>Pulley speed</td><td>RPM₂ = RPM₁ × D₁ ÷ D₂</td></tr>
+          <tr><td>Pipe offset travel</td><td>45°: offset × 1.414; 60°: × 1.155; 30°: × 2</td></tr>
+          <tr><td>Cylinder force</td><td>F = pressure × 0.7854 × bore²</td></tr>
+          <tr><td>Bolt circle spacing</td><td>chord = BC × sin(180° ÷ holes)</td></tr>
+          <tr><td>Right triangle</td><td>c² = a² + b²</td></tr>
+          <tr><td>Fan law (speed)</td><td>flow ∝ rpm; pressure ∝ rpm²; power ∝ rpm³</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="conv">
+      <h2>Conversions</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>From</th><th>To</th></tr></thead>
+        <tbody>
+          <tr><td>1 in</td><td>25.4 mm (exact)</td></tr>
+          <tr><td>1 ft³</td><td>7.48 US gal</td></tr>
+          <tr><td>1 US gal water</td><td>8.34 lb</td></tr>
+          <tr><td>1 psi</td><td>2.31 ft of water; 6.895 kPa</td></tr>
+          <tr><td>1 hp</td><td>0.746 kW; 33,000 ft-lb/min</td></tr>
+          <tr><td>°C</td><td>(°F − 32) ÷ 1.8</td></tr>
+          <tr><td>Fraction to decimal</td><td>top ÷ bottom: 23/64 = 0.359</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="hab">
+      <h2>Good habits</h2>
+      <ul class="tight">
+        <li><b>Units first.</b> Write units on every number. Mixing inches and feet is the most common error.</li>
+        <li><b>Estimate before you calculate.</b> A 10 ft tank holding 50 gallons, or a cylinder making 2 million pounds, is a typo.</li>
+        <li><b>Diameter versus radius.</b> 0.7854 × D² and π × r² give the same answer; mixing them gives four times too much.</li>
+        <li><b>Round at the end</b>, not in the middle.</li>
+        <li>Write the calculation on the work order so the next person can check it.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>References</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>Machinery's Handbook</td><td>Formulas, conversions, trig tables</td></tr>
+          <tr><td>NIST SP 811</td><td>Using SI units and conversion factors</td></tr>
+          <tr><td>Pipefitters' handbooks</td><td>Offset multipliers, take-outs, rolling offsets</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Tank in feet, level in inches</td><td>Volume off by 12×</td><td>Convert everything to feet first</td></tr>
+          <tr><td class="sym">Pulley ratio upside down</td><td>Fan runs too fast and overloads the motor (power goes with speed cubed)</td><td>Bigger driven pulley = slower</td></tr>
+          <tr><td class="sym">Rod-side area for push force</td><td>Wrong force: the rod side has less area</td><td>Full bore pushes; bore minus rod pulls</td></tr>
+          <tr><td class="sym">Radius in the D² formula</td><td>A quarter of the real area</td><td>Check which one the formula wants</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#2F9E5B"></i>Part this problem is about</li>
+        <li><i style="background:#6E9BC9"></i>Liquid</li>
+        <li><i style="background:#C9A227"></i>Belt and pulleys</li>
+        <li><i style="background:#8E99A4"></i>Steel</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model. Check critical calculations with a second person.</p>
+</div>

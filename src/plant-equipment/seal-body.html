@@ -1,0 +1,226 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Seals, bearings and couplings · Page 06</div>
+    <h1>Shaft Seals: Packing, Mechanical Seals and Flush Plans</h1>
+    <p class="lede">Where a pump shaft leaves the casing, something has to hold the liquid in. Compression packing does it with braided rings that are meant to leak a little to stay cool. A mechanical seal does it with two flat faces, one spinning and one still, running on a film of liquid thinner than a hair. The flush plan around the seal decides whether that film stays clean, cool and liquid. Switch between the two, tighten the gland, change the service and the flush plan, and see burned packing, flashing faces, a plugged flush, clogged springs, misalignment and a lost barrier.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#pack">Packing</a><a href="#mech">Mechanical seals</a><a href="#plans">Flush plans</a><a href="#choose">Choosing</a><a href="#inst">Installation</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Shaft seal drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-87 -75 180 128" role="img" aria-label="Isometric half-section through a pump seal chamber along the shaft: casing and impeller hub, throat bushing, shaft and sleeve, and either packing rings, lantern ring and gland, or a mechanical seal with rotating face, stationary seat, springs, O-rings and gland plate, with the selected flush plan piping and the bearing frame"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Start pump</button>
+          <div class="seg" role="group" aria-label="Seal type">
+            <button type="button" data-md="pack" aria-pressed="true">Packing</button>
+            <button type="button" data-md="mech" aria-pressed="false">Mechanical seal</button>
+          </div>
+        </div>
+        <div class="seg" role="group" aria-label="Service">
+          <button type="button" data-sv="cold" aria-pressed="true">Cold water</button>
+          <button type="button" data-sv="hot" aria-pressed="false">Hot water 280 °F</button>
+          <button type="button" data-sv="slurry" aria-pressed="false">Abrasive slurry</button>
+          <button type="button" data-sv="voc" aria-pressed="false">Flammable solvent</button>
+        </div>
+        <div class="g-pack">
+          <label for="gl">Gland nut tightness</label>
+          <div class="ctl-row"><input id="gl" type="range" min="0" max="100" step="1" value="58"><b class="result" id="glV">—</b></div>
+          <div class="cfg">
+            <label for="lf"><input id="lf" type="checkbox"> Lantern ring flush on (clean water)</label>
+            <label for="sw"><input id="sw" type="checkbox"> Shaft sleeve grooved</label>
+          </div>
+        </div>
+        <div class="g-mech" hidden>
+          <div class="seg" role="group" aria-label="Flush plan">
+            <button type="button" data-pl="11" aria-pressed="true">Plan 11</button>
+            <button type="button" data-pl="23" aria-pressed="false">Plan 23</button>
+            <button type="button" data-pl="32" aria-pressed="false">Plan 32</button>
+            <button type="button" data-pl="53" aria-pressed="false">Plan 53A dual</button>
+          </div>
+          <div class="cfg">
+            <label for="plg"><input id="plg" type="checkbox"> Flush orifice or cooler plugged</label>
+            <label for="spr"><input id="spr" type="checkbox"> Springs clogged (seal hang-up)</label>
+            <label for="bar"><input id="bar" type="checkbox"> Barrier pressure lost (53A)</label>
+          </div>
+        </div>
+        <div class="cfg">
+          <label for="mis"><input id="mis" type="checkbox"> Misalignment and worn bearing (shaft runout)</label>
+          <label for="dry"><input id="dry" type="checkbox"> Started dry (casing not primed)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Leakage</span><b id="roL">—</b></div>
+          <div class="ro"><span id="roTl">Packing temperature</span><b id="roT">—</b></div>
+          <div class="ro"><span>Seal chamber · barrier</span><b id="roP">—</b></div>
+          <div class="ro"><span>Drag · expected life</span><b id="roX">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 240" width="100%" role="img" aria-label="For packing: leakage and packing temperature against gland tightness. For a mechanical seal: face temperature, boiling point and expected life for each flush plan in the chosen service"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="pack">
+      <h2>How packing works</h2>
+      <ol class="steps">
+        <li><p><b>Rings in a box.</b> Five or six rings of braided, lubricated yarn sit in the stuffing box around the shaft sleeve.</p></li>
+        <li><p><b>The gland squeezes them.</b> Tightening the gland nuts pushes the follower in and the rings swell against the sleeve and the bore.</p></li>
+        <li><p><b>It must leak.</b> A steady drip (roughly 20–60 drops a minute on a small pump) cools and lubricates the rings. Stop the drip and the rings burn, harden and groove the sleeve.</p></li>
+        <li><p><b>Lantern ring.</b> A spacer ring with holes lines up with a port, so clean water can be injected to cool the packing and keep grit out.</p></li>
+        <li><p><b>Adjust a little at a time.</b> Pinch the nuts a flat at a time with the pump running, and let it settle between adjustments.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="mech">
+      <h2>How a mechanical seal works</h2>
+      <ol class="steps">
+        <li><p><b>Two faces.</b> A rotating face turns with the shaft; a stationary seat sits in the gland. Both are lapped flat to within a few millionths of an inch.</p></li>
+        <li><p><b>Held closed.</b> Springs and the chamber pressure press the faces together. A liquid film about 1 µm thick separates them.</p></li>
+        <li><p><b>Secondary seals.</b> O-rings (or bellows) seal the faces to the sleeve and gland, and let the rotating face move forward as it wears.</p></li>
+        <li><p><b>Leakage is tiny.</b> A healthy seal loses a few drops an hour, usually as vapour you can't see.</p></li>
+        <li><p><b>The film is everything.</b> If it boils, runs dirty or dries out, the faces touch, overheat, chip and leak.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack full" id="plans">
+      <h2>Seal flush plans (API 682)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Plan</th><th>What it does</th><th>Use it for</th><th>Watch for</th></tr></thead>
+        <tbody>
+          <tr><td>11</td><td>Recirculates from pump discharge through an orifice to the seal faces</td><td>Clean, cool liquids; the default single seal</td><td>Plugged orifice; heats if the liquid is near boiling</td></tr>
+          <tr><td>13</td><td>Recirculates from the seal chamber back to pump suction</td><td>Vertical pumps; venting the chamber</td><td>Lowers chamber pressure</td></tr>
+          <tr><td>21</td><td>Like Plan 11 but through a cooler</td><td>Hot liquids</td><td>Cooler duty is high; fouls</td></tr>
+          <tr><td>23</td><td>A pumping ring circulates chamber liquid through a cooler and back</td><td>Hot water and boiler feed</td><td>Vent the loop; cooler fouling</td></tr>
+          <tr><td>32</td><td>Injects clean liquid from outside into the chamber</td><td>Slurries and dirty liquids</td><td>Dilutes the product; needs a reliable supply</td></tr>
+          <tr><td>52</td><td>Unpressurised buffer liquid between two seals, from a reservoir</td><td>Light hydrocarbons; leakage goes to a vent</td><td>Rising reservoir pressure means the inner seal is leaking</td></tr>
+          <tr><td>53A/B/C</td><td>Pressurised barrier liquid between two seals (gas, bladder or piston)</td><td>Toxic, flammable or dirty products</td><td>Barrier pressure must stay above the chamber</td></tr>
+          <tr><td>54</td><td>Barrier liquid from an external circulating system</td><td>Multiple pumps, high heat removal</td><td>System reliability</td></tr>
+          <tr><td>62</td><td>Quench (water or steam) on the atmospheric side</td><td>Crystallising or coking products</td><td>Quench water reaching the bearings</td></tr>
+          <tr><td>72/74/75/76</td><td>Gas-lubricated seals and secondary containment</td><td>Zero emissions, compressors</td><td>Clean, dry gas supply</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="choose">
+      <h2>Packing or a mechanical seal?</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Packing</th><th>Mechanical seal</th></tr></thead>
+        <tbody>
+          <tr><td>Leakage</td><td>Visible, needed</td><td>Near zero</td></tr>
+          <tr><td>First cost</td><td>Low</td><td>Higher</td></tr>
+          <tr><td>Running cost</td><td>Adjustment, sleeves, drag</td><td>Low until it fails</td></tr>
+          <tr><td>Hazardous liquids</td><td>No</td><td>Yes (dual seals)</td></tr>
+          <tr><td>Repair</td><td>Repack in place</td><td>Pump strip-down (cartridge helps)</td></tr>
+          <tr><td>Where still common</td><td>Water, slurry, old pumps, valves</td><td>Process pumps</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="inst">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Packing:</b> cut rings on a mandrel the size of the sleeve with a butt or skive cut; stagger the joints 90°; seat each ring separately; line the lantern ring up with the port.</li>
+        <li>Start with the gland finger-tight and plenty of leakage, then take it up over the first hour as the rings break in.</li>
+        <li><b>Mechanical seal:</b> check shaft runout (under 0.002 in), end play and the squareness of the chamber face before fitting.</li>
+        <li>Use cartridge seals where possible; remove the setting clips after tightening the gland and the sleeve collar.</li>
+        <li>Vent the seal chamber and the flush line before start; never start a seal dry.</li>
+        <li>Fit the flush piping as the plan drawing shows; keep orifices at the gland and install pressure and level gauges on Plan 52/53 reservoirs.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 682 / ISO 21049</td><td>Seal categories, arrangements and piping plans</td></tr>
+          <tr><td>ASME B73.1</td><td>Chemical process pumps, seal chamber sizes</td></tr>
+          <tr><td>ANSI/HI 14.3</td><td>Rotodynamic pump design, seal chambers</td></tr>
+          <tr><td>EPA LDAR (40 CFR 60/63)</td><td>Leak detection and repair for pumps in VOC service</td></tr>
+          <tr><td>FSA/ESA guides</td><td>Compression packing installation</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Packing: check the drip on rounds; adjust a flat at a time; repack when the follower has run out of travel. Don't add a ring on top of old rings.</li>
+        <li>Check sleeves for grooves at each repack; a grooved sleeve will never seal.</li>
+        <li>Mechanical seals: watch the flush (warm, flowing lines), the reservoir level and pressure, and the drain for leakage.</li>
+        <li>Look at failed faces: heat checking, chips and wear tracks tell you whether it was dry running, flashing, solids or misalignment.</li>
+        <li>Fix alignment and bearing problems before fitting a new seal.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Packing smoking, no drip</td><td>Gland too tight; no lubricating leak; dry start</td><td>Back the nuts off; flush</td></tr>
+          <tr><td class="sym">Packing leaks however tight</td><td>Grooved sleeve; burned rings; shaft runout</td><td>Sleeve condition; bearings</td></tr>
+          <tr><td class="sym">Seal fails in weeks, faces heat-checked</td><td>Dry running; flashing at the faces; plugged flush</td><td>Flush line temperature and flow</td></tr>
+          <tr><td class="sym">Seal popping and spitting on hot water</td><td>Liquid boiling at the faces</td><td>Vapour margin; Plan 23 cooler</td></tr>
+          <tr><td class="sym">Steady leak, faces worn but intact</td><td>Springs or O-ring hung up by solids or crystals</td><td>Flush plan; quench</td></tr>
+          <tr><td class="sym">Seal leaks in spurts, chipped edges</td><td>Misalignment, runout, cavitation, worn bearings</td><td>Vibration and alignment</td></tr>
+          <tr><td class="sym">53A reservoir level rising</td><td>Barrier pressure lost; inner seal leaking product into the barrier</td><td>Nitrogen supply, set pressure</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out the driver and isolate, drain and depressurise the pump before touching packing or seals. Don't adjust packing on a running pump without guards in place; keep hands and loose clothing away from the shaft. Hot water, solvents and toxic liquids can spray from a failing seal; wear the right PPE and treat a leaking seal on hazardous service as an emergency.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#3B3F44"></i>Packing</li>
+        <li><i style="background:#6B7178"></i>Rotating face (silicon carbide)</li>
+        <li><i style="background:#F1EEE6"></i>Stationary seat</li>
+        <li><i style="background:#E0533A"></i>O-rings, hot faces</li>
+        <li><i style="background:#BFE0F5"></i>Clean flush water</li>
+        <li><i style="background:#E8C860"></i>Barrier liquid</li>
+      </ul>
+      <div class="pid">
+        <svg width="240" height="110" viewBox="0 0 240 110" aria-label="Seal plan 53A symbols: pump, seal, barrier reservoir with pressure gauge and nitrogen supply">
+          <circle cx="40" cy="70" r="22" fill="none" stroke="currentColor" stroke-width="2"/><rect x="62" y="64" width="20" height="12" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <line x1="68" y1="64" x2="68" y2="40" stroke="currentColor" stroke-width="1.4"/><line x1="76" y1="64" x2="76" y2="48" stroke="currentColor" stroke-width="1.4"/><line x1="68" y1="40" x2="130" y2="40" stroke="currentColor" stroke-width="1.4"/><line x1="76" y1="48" x2="130" y2="48" stroke="currentColor" stroke-width="1.4"/>
+          <rect x="130" y="20" width="30" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="145" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="145" y="13" font-size="8" text-anchor="middle" fill="currentColor">PI</text>
+          <line x1="160" y1="30" x2="220" y2="30" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/><text x="190" y="25" font-size="9" text-anchor="middle" fill="currentColor">N₂</text>
+          <text x="145" y="98" font-size="9" text-anchor="middle" fill="currentColor">53A</text>
+        </svg>
+        <p>Seals are usually shown on the pump data sheet; the flush plan appears on the P&amp;ID as its own piping with the API plan number, orifices, coolers, reservoirs (with PI, LI and alarms) and the barrier gas supply.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 2.5 in sleeve at 1780 rpm with about 50 psi in the seal chamber. Heating, flashing and wear are sped up; leakage, temperatures and life figures are illustrative.</p>
+</div>

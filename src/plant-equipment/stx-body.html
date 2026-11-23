@@ -1,0 +1,180 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Steam and heat transfer · Page 14</div>
+    <h1>Shell-and-Tube Heat Exchanger</h1>
+    <p class="lede">The workhorse heat exchanger: one fluid flows through a bundle of tubes, the other flows around them inside a shell, guided back and forth by baffles. Here hot oil in the shell is cooled by cooling water making two passes through the tubes. Change the flows and the water temperature, let the tubes scale up, damage the baffles, trap air in the shell or spring a tube leak, and watch the outlet temperatures, the heat transfer coefficient and the temperature profile.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#eq">The numbers</a><a href="#tema">TEMA types</a><a href="#foul">Fouling</a><a href="#inst">Installation and operation</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Shell-and-tube heat exchanger drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -64 192 130" role="img" aria-label="Isometric half-section of a two-pass shell-and-tube heat exchanger: channel head with pass partition, tubesheets, tube bundle, segmental baffles, shell, rear head, shell and tube nozzles with thermometers, vent, drain and saddles"></svg>
+      </div>
+      <div class="controls">
+        <label for="qh">Hot oil flow (shell side)</label>
+        <div class="ctl-row"><input id="qh" type="range" min="20" max="200" step="5" value="100"><b class="result" id="qhV">—</b></div>
+        <label for="qc">Cooling water flow (tube side)</label>
+        <div class="ctl-row"><input id="qc" type="range" min="10" max="300" step="5" value="150"><b class="result" id="qcV">—</b></div>
+        <label for="tc">Cooling water supply temperature</label>
+        <div class="ctl-row"><input id="tc" type="range" min="50" max="100" step="1" value="80"><b class="result" id="tcV">—</b></div>
+        <div class="cfg">
+          <button class="btn" type="button" id="bClean">Clean the tubes</button>
+          <label for="sc"><input id="sc" type="checkbox"> Hard water: tubes scaling up</label>
+          <label for="bf"><input id="bf" type="checkbox"> Baffles damaged (bypassing)</label>
+          <label for="vt"><input id="vt" type="checkbox"> Shell not vented (air pocket)</label>
+          <label for="lk"><input id="lk" type="checkbox"> Tube leak</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Oil in → out</span><b id="roH">—</b></div>
+          <div class="ro"><span>Water in → out</span><b id="roC">—</b></div>
+          <div class="ro"><span>Duty · LMTD</span><b id="roQ">—</b></div>
+          <div class="ro"><span>U · fouling</span><b id="roU">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Temperature profile of oil and water along the exchanger, and a trend of the overall heat transfer coefficient over time"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Tube side.</b> Cooling water enters the channel head <button class="ref" data-p="1" type="button">1</button>, flows through the bottom half of the tubes, turns in the rear head and comes back through the top half: two passes.</p></li>
+        <li><p><b>Shell side.</b> Hot oil enters at the top and zig-zags across the tubes, steered by the baffles <button class="ref" data-p="6" type="button">6</button>.</p></li>
+        <li><p><b>Heat moves</b> from oil to tube wall to water. The overall coefficient U combines the oil film, the wall, the water film and any fouling.</p></li>
+        <li><p><b>Velocity matters:</b> faster flow means thinner films, higher U and less fouling, at the cost of pressure drop.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="eq">
+      <h2>The numbers</h2>
+      <p class="eq">Q = U × A × LMTD × F</p>
+      <ul class="tight">
+        <li>Q is duty (Btu/h); A the tube area (600 ft² here); F a correction for the multi-pass arrangement.</li>
+        <li><b>LMTD</b> = (ΔT₁ − ΔT₂) / ln(ΔT₁/ΔT₂), using the temperature differences at each end.</li>
+        <li>Duty also equals flow × specific heat × temperature change on each side: the two must agree.</li>
+        <li>The simulation uses the effectiveness-NTU method for one shell pass and two tube passes.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="tema">
+      <h2>TEMA types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Feature</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Fixed tubesheet (BEM, AEL)</td><td>Cheap; can't remove the bundle</td><td>Clean shell side; small temperature difference</td></tr>
+          <tr><td>U-tube (BEU)</td><td>Bundle free to expand; tubes hard to clean inside</td><td>Steam heaters, clean tube side</td></tr>
+          <tr><td>Floating head (AES)</td><td>Removable bundle, expansion allowed</td><td>Dirty services, large ΔT</td></tr>
+          <tr><td>Kettle (AKT)</td><td>Pool boiling in an enlarged shell</td><td>Reboilers, chillers</td></tr>
+        </tbody>
+      </table></div>
+      <p>The three letters are front head, shell and rear head (e.g. A-E-S).</p>
+    </section>
+
+    <section class="card stack" id="foul">
+      <h2>Fouling</h2>
+      <ul class="tight">
+        <li>Scale, biological slime, corrosion products and sludge form an insulating layer.</li>
+        <li>Low velocity and high wall temperature on the water side make scale grow faster.</li>
+        <li>Designers add a fouling factor (e.g. 0.001–0.002 h·ft²·°F/Btu for cooling water), so a clean exchanger over-performs.</li>
+        <li>Trend U (or the approach temperature) to schedule cleaning before it limits production.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="inst">
+      <h2>Installation and operation</h2>
+      <ul class="tight">
+        <li>Put the dirtier or higher-pressure fluid in the tubes when you can; tubes are easier to clean and cheaper to rate for pressure.</li>
+        <li>Vent the shell and channel on filling; trapped gas blanks off tubes.</li>
+        <li>Start the cold side first, then bring in the hot fluid slowly to limit thermal shock.</li>
+        <li>Never block in a full exchanger with heat applied: thermal expansion of the trapped liquid can burst it. Fit thermal relief.</li>
+        <li>Leave pull space for the bundle.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>TEMA</td><td>Construction classes R, C, B; nomenclature</td></tr>
+          <tr><td>ASME Section VIII Div. 1</td><td>Pressure design, UHX tubesheets</td></tr>
+          <tr><td>API 660</td><td>Refinery shell-and-tube exchangers</td></tr>
+          <tr><td>HEI</td><td>Power plant closed feedwater heaters and condensers</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Clean tubes by hydroblasting, brushing or chemical cleaning; clean the shell side by pulling the bundle (removable types).</li>
+        <li>Eddy-current test tubes for wall loss; plug failed tubes at both ends (usually up to 10% of tubes).</li>
+        <li>Pressure-test the shell side to find leaking tubes.</li>
+        <li>Check anodes and coatings in seawater service.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Outlet slowly getting hotter over months</td><td>Fouling</td><td>Trend U and approach; tube-side pressure drop</td></tr>
+          <tr><td class="sym">Suddenly poor performance after maintenance</td><td>Pass partition gasket leaking; air not vented; valves not fully open</td><td>Vents; channel gasket</td></tr>
+          <tr><td class="sym">Product in the cooling water (or vice versa)</td><td>Tube leak, tube-to-tubesheet joint leak</td><td>Sample; shell-side hydrotest</td></tr>
+          <tr><td class="sym">High shell-side pressure drop, poor duty</td><td>Fouled shell; or low drop and poor duty: damaged baffles bypassing</td><td>ΔP vs design</td></tr>
+          <tr><td class="sym">Vibration, rattling, tube failures near inlet</td><td>Flow-induced vibration; no impingement plate</td><td>Flow rate vs design</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Isolate, drain, depressurise and cool both sides before opening heads. Hot oil and steam cause severe burns. Hydroblasting is high-pressure work with its own permit and PPE. Watch for flammable vapour from a tube leak in the cooling water system.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#E0533A"></i>Hot</li>
+        <li><i style="background:#3E86C9"></i>Cold</li>
+        <li><i style="background:#C9A227"></i>Tubes</li>
+        <li><i style="background:#8B6B3E"></i>Scale</li>
+        <li><i style="background:#FFFFFF;border:1px solid #ccc"></i>Air pocket</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="90" viewBox="0 0 220 90" aria-label="Shell and tube heat exchanger symbol">
+          <rect x="40" y="25" width="130" height="40" rx="20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M40,45 h20 l10,-12 l15,24 l15,-24 l15,24 l15,-24 l10,12 h30" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <line x1="70" y1="10" x2="70" y2="25" stroke="currentColor" stroke-width="2"/><line x1="140" y1="65" x2="140" y2="80" stroke="currentColor" stroke-width="2"/><text x="105" y="88" font-size="10" text-anchor="middle" fill="currentColor">E-101</text>
+        </svg>
+        <p>A rounded shell with a zig-zag tube path, tagged E-xxx, with nozzles and temperature indicators on each stream.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">600 ft² of tube area; oil specific heat 0.5 Btu/lb·°F at 250 °F inlet; fouling grows about 1,000× faster than real time. Figures are illustrative.</p>
+</div>

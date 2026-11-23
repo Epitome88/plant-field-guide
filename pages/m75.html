@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Mechanical Prints and GD&T</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<style>.fr{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:7px 9px;border:1px solid var(--line);border-radius:8px}.fr .seg button{padding:5px 10px}.fr.good{border-color:#2F9E5B;background:color-mix(in srgb,#2F9E5B 10%,transparent)}.fr.bad{border-color:#C8362A;background:color-mix(in srgb,#C8362A 9%,transparent)}.fr small{display:block;opacity:.8}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Shop skills · Page 75</div>
+    <h1>Reading Mechanical Prints and GD&amp;T</h1>
+    <p class="lede">A mechanical drawing says exactly what a good part is, including how far off it's allowed to be. Inspect a machined block against its print: a length with a plus-minus tolerance, a hole with a limit size, a flatness callout, and a true position at maximum material condition (MMC). The position check has a catch: a hole that's bigger than its smallest size gets extra position tolerance.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#views">Views and lines</a><a href="#tol">Tolerances</a><a href="#gdt">GD&amp;T symbols</a><a href="#dat">Datums and MMC</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Inspection setup">
+      <div class="figure">
+        <svg id="rig" viewBox="-64 -42 140 92" role="img" aria-label="Isometric view of a machined block on a granite surface plate with its datum faces A, B and C marked, a bored hole, a height gauge with a dial indicator on the top face, and a pin gauge in the hole."></svg>
+      </div>
+      <div class="controls">
+        <div class="note" id="job" style="font-size:15px"></div>
+        <div class="stack" id="feat"></div>
+        <div class="cfg"><button class="btn pri" type="button" id="bSub">Sign off the inspection</button><button class="btn" type="button" id="bNew">Next part</button></div>
+        <div class="readouts four">
+          <div class="ro"><span>Part</span><b id="ro1">—</b></div>
+          <div class="ro"><span>Calls made</span><b id="ro2">—</b></div>
+          <div class="ro"><span>Last part</span><b id="ro3">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">0 / 0</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="The part drawing: front view with the length dimension, the hole diameter and its feature control frame for position at MMC to datums A, B and C, and the flatness callout on the top face; after sign-off, the position worked out with bonus tolerance."></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="views">
+      <h2>Views and lines</h2>
+      <ul class="tight">
+        <li><b>Orthographic views</b>: front, top and right side, each looking straight on. US drawings use third-angle projection (top view above the front); ISO drawings often use first-angle (top view below). The symbol in the title block tells you which.</li>
+        <li><b>Line types</b>: thick solid for visible edges, dashed for hidden edges, long-short dash for center lines, thin lines with arrows for dimensions.</li>
+        <li><b>Section views</b> show the part cut open; the hatching marks cut material.</li>
+        <li><b>Title block</b>: part number, material, finish, scale, revision, units, and the default tolerances that apply wherever a dimension has none.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="tol">
+      <h2>Tolerances</h2>
+      <ul class="tight">
+        <li><b>Plus-minus</b>: 4.000 ±.010 means anything from 3.990 to 4.010 is good.</li>
+        <li><b>Limit dimensions</b>: Ø.502/.500 gives the largest and smallest sizes directly.</li>
+        <li><b>Title block defaults</b> often go by decimal places: .XX ±.01, .XXX ±.005, angles ±½°.</li>
+        <li><b>Fits</b>: a clearance fit always leaves a gap (bearing housing for a sliding fit); an interference (press) fit is always tight (bearing on a rotating shaft). Check both limits of both parts.</li>
+        <li>Measure at 68 °F (20 °C) where it matters: a 4 in steel part grows about 0.0003 in for every 10 °F.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="gdt">
+      <h2>GD&amp;T symbols</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symbol</th><th>Control</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td>⏥</td><td>Flatness</td><td>Surface lies between two parallel planes this far apart</td></tr>
+          <tr><td>○</td><td>Circularity</td><td>Each cross-section is round within this band</td></tr>
+          <tr><td>⟂</td><td>Perpendicularity</td><td>Square to a datum within this zone</td></tr>
+          <tr><td>∥</td><td>Parallelism</td><td>Parallel to a datum within this zone</td></tr>
+          <tr><td>⌖</td><td>Position</td><td>Axis lies inside a cylinder this wide, centered on the exact (basic) location</td></tr>
+          <tr><td>↗</td><td>Circular runout</td><td>Total dial swing when the part turns on its datum axis</td></tr>
+          <tr><td>Ⓜ</td><td>Maximum material condition</td><td>Tolerance grows as the feature departs from MMC</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="dat">
+      <h2>Datums and MMC</h2>
+      <ul class="tight">
+        <li>Datums A, B, C are the faces the part is measured from, in that order: A is set down first (3 points), then B (2 points), then C (1 point). Usually they're the faces that locate it in the assembly.</li>
+        <li><b>Basic dimensions</b> (in a box) are exact. The feature control frame says how far the real feature may be from them.</li>
+        <li>Position is a diameter: position = 2 × √(Δx² + Δy²).</li>
+        <li><b>MMC</b> is the size with the most metal: the smallest hole, the biggest pin. With Ⓜ, every thousandth the hole is bigger than MMC adds a thousandth of position tolerance (bonus), because a bigger hole still fits its mating bolt.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ASME Y14.5</td><td>Dimensioning and tolerancing (GD&amp;T)</td></tr>
+          <tr><td>ASME Y14.3 / Y14.2</td><td>Orthographic views; line conventions</td></tr>
+          <tr><td>ISO 1101 / ISO 286</td><td>Geometrical tolerancing; limits and fits</td></tr>
+          <tr><td>ANSI B4.1</td><td>Preferred limits and fits (inch)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reading position as Δx and Δy separately</td><td>Accepting parts outside the round zone</td><td>2 × √(Δx² + Δy²)</td></tr>
+          <tr><td class="sym">Forgetting bonus tolerance</td><td>Scrapping good parts</td><td>With Ⓜ, add (actual hole − MMC size)</td></tr>
+          <tr><td class="sym">Measuring from the wrong face</td><td>The numbers don't match the print</td><td>Set up on datums A, B, C in order</td></tr>
+          <tr><td class="sym">Scaling the drawing with a ruler</td><td>Wrong size: prints aren't to scale after copying</td><td>Use the dimensions; ask if one is missing</td></tr>
+          <tr><td class="sym">Old revision at the machine</td><td>Making last year's part</td><td>Check the revision letter against the current print</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">This page simplifies Y14.5. Real inspection follows the full standard and the edition named on the drawing.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#3D6A99"></i>Datum faces A, B, C</li>
+        <li><i style="background:#C9A227"></i>Hole and gauge pin</li>
+        <li><i style="background:#2A3036"></i>Granite surface plate</li>
+        <li><i style="background:#C8362A"></i>Out of tolerance</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model. The drawing and its referenced standard govern.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=5.6;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+initSvg(null);
+CO={L:-56,R:68,top:-34,bot:42,gap:10.5};
+const LEN=[4.004,4.009,3.991,4.012,3.988,4.0105],HOLE=[0.5005,0.5012,0.5018,0.4997,0.5023,0.5009],FLAT=[0.0008,0.0015,0.0019,0.0024,0.0031],POS=[[0.003,0.002],[0.004,0.003],[0.005,0.003],[0.0042,0.0045],[0.006,0.004],[0.0045,0.0036]];
+const S={p:null,call:{},done:false,score:0,n:0,msg:'',ph:0,num:0};
+const r4=v=>v.toFixed(4).replace(/^0/,''),r3=v=>v.toFixed(3).replace(/^0/,'');
+function feats(){const p=S.p,pos=2*Math.hypot(p.dx,p.dy),bonus=Math.max(0,Math.min(0.002,p.h-0.5)),allow=0.010+bonus;
+  return [
+  ['len','Overall length 4.000 ±.010',`Caliper: ${p.len.toFixed(4)}`,Math.abs(p.len-4)<=0.010+1e-9,`${p.len.toFixed(4)} is ${Math.abs(p.len-4)<=0.010+1e-9?'inside':'outside'} 3.990–4.010.`],
+  ['hole','Hole Ø.502/.500',`Bore gauge: Ø${r4(p.h)}`,p.h>=0.5-1e-9&&p.h<=0.502+1e-9,p.h<0.5?`Ø${r4(p.h)} is under the .500 low limit: a .500 pin won't go.`:p.h>0.502?`Ø${r4(p.h)} is over the .502 high limit.`:`Ø${r4(p.h)} is within .500–.502.`],
+  ['flat','Top face ⏥ .002',`Indicator sweep on the plate: ${r4(p.f)} total`,p.f<=0.002+1e-9,`${r4(p.f)} ${p.f<=0.002?'is within':'is over'} .002.`],
+  ['pos','Hole ⌖ Ø.010 Ⓜ | A | B | C',`CMM: ${r4(p.dx)} off in X, ${r4(p.dy)} off in Y from basic`,pos<=allow+1e-9,`Position = 2 × √(${r4(p.dx)}² + ${r4(p.dy)}²) = Ø${r4(pos)}. Bonus = ${r4(p.h)} − .500 = ${r4(bonus)}${p.h>0.502?' (capped at the .002 size range)':p.h<0.5?' (none: hole under MMC)':''}, so allowed = Ø${r4(allow)}: ${pos<=allow+1e-9?'good':'reject'}${pos>0.010&&pos<=allow+1e-9?' (good only because of the bonus)':''}.`]];}
+PARTS=[
+{n:1,name:'Granite surface plate',c:'#2A3036',a:()=>[-1,4,-0.4],does:'A flat reference surface: the measuring zero for heights and flatness.',fails:'Dirt or burrs under the part tilt every reading.',tip:'Wipe the plate and the part; cover it when not in use.',spec:'Grade A: flat within about 0.0002 in over 24 in.'},
+{n:2,name:'Datum A (bottom face)',c:'#3D6A99',a:()=>[2,3,0.05],does:'Primary datum: the part sits on it, touching at three high points.',fails:'A burr on A rocks the part.',tip:'A is usually the mounting face.',spec:'—'},
+{n:3,name:'Datum B (left side)',c:'#6E9BC9',a:()=>[4,1.4,0.9],does:'Secondary datum: two points, square to A.',fails:'—',tip:'Push the part against an angle plate for B.',spec:'—'},
+{n:4,name:'Datum C (back face)',c:'#4E7DB0',a:()=>[1.2,3,1.2],does:'Tertiary datum: one point; locks the last direction.',fails:'—',tip:'X is measured from B, Y from C.',spec:'—'},
+{n:5,name:'Bored hole',c:'#C9A227',a:()=>[2.5-(S.p?S.p.dx*80:0),2-(S.p?S.p.dy*80:0),1.8],does:'Ø.500–.502 hole located at basic 1.500 from B and 1.000 from C.',fails:'Bored undersize, or off position so the mating bolt won\'t line up.',tip:'Measure size with a bore gauge, location with a CMM or height gauge and pin.',spec:()=>S.p?'Ø'+r4(S.p.h):'—'},
+{n:6,name:'Top face',c:'#C8D0D7',a:()=>[3,1,1.81],does:'Controlled for flatness .002.',fails:'Warped by clamping or heat while machining.',tip:'Flatness needs no datum: it\'s the surface compared to itself.',spec:()=>S.p?'Flatness '+r4(S.p.f):'—'},
+{n:7,name:'Height gauge and indicator',c:'#8E99A4',a:()=>[6.4,-1.6,4.6],does:'Sweeps the top face for flatness and measures heights from the plate.',fails:'Indicator not zeroed on a gauge block.',tip:'Read the total swing.',spec:'Resolution .0001.'},
+{n:8,name:'Gauge pin',c:'#E2C25A',a:()=>[2.5,2,3.4],does:'Go/no-go pin: a .500 pin must enter, .5021 must not.',fails:'Forced in: damages the pin and the hole.',tip:'Pins should slide in under their own weight.',spec:'Class ZZ pins.'}
+];
+wireUI();legend();
+function next(){const R=a=>a[Math.floor(Math.random()*a.length)];const d=R(POS);S.p={len:R(LEN),h:R(HOLE),f:R(FLAT),dx:d[0],dy:d[1]};S.call={};S.done=false;S.msg='';S.num++;
+  $('job').innerHTML='<b>Inspect:</b> bracket block, rev C. The measurements are below. Mark each feature good or reject, then sign off.';
+  $('feat').innerHTML=feats().map(f=>`<div class="fr" data-f="${f[0]}"><div><b>${f[1]}</b><small>${f[2]}</small></div><div class="seg" role="group" aria-label="${f[1]}"><button type="button" data-c="1" aria-pressed="false">Good</button><button type="button" data-c="0" aria-pressed="false">Reject</button></div></div>`).join('');
+  $('feat').querySelectorAll('.fr').forEach(r=>r.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(S.done)return;S.call[r.dataset.f]=b.dataset.c==='1';r.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));})));coDue=true;}
+$('bNew').addEventListener('click',next);
+$('bSub').addEventListener('click',()=>{if(S.done)return;const F=feats();if(Object.keys(S.call).length<F.length){S.msg=`Make a call on every feature first (${Object.keys(S.call).length} of ${F.length}).`;return;}
+  S.done=true;S.n++;let wrong=[];F.forEach(f=>{const ok=S.call[f[0]]===f[3];if(!ok)wrong.push(f);const r=$('feat').querySelector(`[data-f="${f[0]}"]`);r.className='fr '+(ok?'good':'bad');r.querySelector('small').textContent+=' → '+f[4];});
+  const allOk=!wrong.length;if(allOk)S.score++;const partGood=F.every(f=>f[3]);
+  S.msg=(allOk?'✔ ':'✘ ')+(allOk?'Every call right. ':`${wrong.length} call${wrong.length>1?'s':''} wrong (see the red rows). `)+`The part is ${partGood?'GOOD: ship it':'a REJECT: tag it and send it to the MRB (material review) bin'}.`;coDue=true;});
+function step(dt){S.ph+=dt;}
+function draw(){let g='';const p=S.p;
+  g+=part(1,boxS(-2.5,8.5,-3.6,5,-0.8,0,['#4A4F55','#2A3036','#3A3F45']));
+  // block 4 x 3 x 1.8 at x0..4, y0..3
+  const W=4,Dp=3,H=1.8,bad=k=>S.done&&!feats().find(f=>f[0]===k)[3];
+  g+=polyS([[0,0,0],[W,0,0],[W,0,H],[0,0,H]],`fill="#8E99A4" ${ES}`)+polyS([[0,0,0],[0,Dp,0],[0,Dp,H],[0,0,H]],`fill="#A3ADB7" ${ES}`);
+  g+=part(2,`<path d="${path3([[0,Dp+0.03,0.02],[W+0.03,Dp+0.03,0.02],[W+0.03,0,0.02]])}" stroke="#3D6A99" stroke-width="3.2" fill="none"/>`);
+  g+=part(3,polyS([[W,0,0],[W,Dp,0],[W,Dp,H],[W,0,H]],`fill="#6E9BC9" ${ES}`));
+  g+=part(4,polyS([[0,Dp,0],[W,Dp,0],[W,Dp,H],[0,Dp,H]],`fill="#4E7DB0" ${ES}`));
+  g+=part(6,polyS([[0,0,H],[W,0,H],[W,Dp,H],[0,Dp,H]],`fill="${bad('flat')?'#E87A62':'#C8D0D7'}" ${ES}`));
+  const hx=W-1.5-(p?p.dx*80:0),hy=Dp-2-(p?p.dy*80:0),hr=0.25*(p?p.h/0.5:1)*1.6;
+  g+=part(5,polyS(zEnd(hx,hy+1,H+0.005,hr),`fill="${bad('pos')||bad('hole')?'#C8362A':'#2A3036'}" ${ES}`)+`<path d="${path3([[2.5,2,H+0.01],[2.5,2,H+0.01]])}"/>`+`<path d="${path3([[2.3,2,H+0.01],[2.7,2,H+0.01]])}" stroke="#2F9E5B" stroke-width=".8"/><path d="${path3([[2.5,1.8,H+0.01],[2.5,2.2,H+0.01]])}" stroke="#2F9E5B" stroke-width=".8"/>`);
+  g+=part(8,poly(sc(zCyl(hx,hy+1,hr*0.85,H,H+1.8)),`fill="#E2C25A" ${ES}`)+polyS(zEnd(hx,hy+1,H+1.8,hr*0.85),`fill="#F2E3A0" ${ES}`));
+  // height gauge
+  g+=part(7,boxS(5.4,7.4,-3,-1.2,0,0.6,DARK3)+boxS(6.2,6.6,-2.4,-2,0.6,4.6,['#C8D0D7','#8E99A4','#A3ADB7'])+boxS(5.2,6.4,-2.5,-1.9,3.4,3.8,DARK3)+`<path d="${path3([[5.2,-2.2,3.6],[3.4,-0.2,3.6],[3,0.6,H+0.1]])}" stroke="#5B6670" stroke-width="1" fill="none"/>`+poly(sc(xEnd(5.19,-2.2,4.4,0.6)),`fill="#F2F0EA" ${ES}`));
+  $('dyn').innerHTML=g;}
+function chart(){const nar=$('chart').clientWidth<520;$('chart').setAttribute('viewBox',nar?'0 0 320 400':'0 0 560 250');
+  const k=nar?50:48,x0=nar?40:60,y0=nar?60:50;let g=`<g font-family="IBM Plex Mono, monospace" font-size="9.5" fill="currentColor">`;
+  g+=`<text x="10" y="16" font-weight="700">Top view (third angle), inches</text>`;
+  g+=`<rect x="${x0}" y="${y0}" width="${4*k}" height="${3*k}" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+  const cx=x0+1.5*k,cy=y0+3*k-1*k;g+=`<circle cx="${cx}" cy="${cy}" r="${0.25*k}" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="${cx-0.4*k}" y1="${cy}" x2="${cx+0.4*k}" y2="${cy}" stroke="currentColor" stroke-dasharray="6 2 1 2" opacity=".7"/><line x1="${cx}" y1="${cy-0.4*k}" x2="${cx}" y2="${cy+0.4*k}" stroke="currentColor" stroke-dasharray="6 2 1 2" opacity=".7"/>`;
+  // dims
+  g+=`<line x1="${x0}" y1="${y0-14}" x2="${x0+4*k}" y2="${y0-14}" stroke="currentColor" opacity=".6"/><text x="${x0+2*k}" y="${y0-18}" text-anchor="middle">4.000 ±.010</text>`;
+  g+=`<line x1="${x0}" y1="${y0+3*k+14}" x2="${cx}" y2="${y0+3*k+14}" stroke="currentColor" opacity=".6"/><rect x="${x0+0.75*k-18}" y="${y0+3*k+18}" width="36" height="13" fill="none" stroke="currentColor"/><text x="${x0+0.75*k}" y="${y0+3*k+28}" text-anchor="middle">1.500</text>`;
+  g+=`<line x1="${x0+4*k+12}" y1="${y0+3*k}" x2="${x0+4*k+12}" y2="${cy}" stroke="currentColor" opacity=".6"/><rect x="${x0+4*k+16}" y="${(y0+3*k+cy)/2-8}" width="36" height="13" fill="none" stroke="currentColor"/><text x="${x0+4*k+34}" y="${(y0+3*k+cy)/2+2}" text-anchor="middle">1.000</text>`;
+  g+=`<text x="${x0-6}" y="${y0+1.5*k}" text-anchor="end" font-weight="700" fill="#6E9BC9">B</text><text x="${x0+2*k}" y="${y0+3*k+44}" text-anchor="middle" font-weight="700" fill="#4E7DB0">C</text><text x="${x0+4*k+6}" y="${y0+10}" font-weight="700" fill="#3D6A99">A = bottom</text>`;
+  // FCF
+  const fx=nar?20:x0+4*k+70,fy=nar?y0+3*k+60:y0+40;g+=`<text x="${fx}" y="${fy-8}">Ø.502/.500</text><rect x="${fx}" y="${fy}" width="196" height="18" fill="none" stroke="currentColor"/>`;
+  [[0,'⌖'],[24,'Ø.010 Ⓜ'],[100,'A'],[132,'B'],[164,'C']].forEach(([dx,t],i)=>{g+=(i?`<line x1="${fx+dx}" y1="${fy}" x2="${fx+dx}" y2="${fy+18}" stroke="currentColor"/>`:'')+`<text x="${fx+dx+(i?(i===1?36:16):12)}" y="${fy+13}" text-anchor="middle" font-size="11">${t}</text>`;});
+  g+=`<rect x="${fx}" y="${fy+30}" width="80" height="18" fill="none" stroke="currentColor"/><line x1="${fx+24}" y1="${fy+30}" x2="${fx+24}" y2="${fy+48}" stroke="currentColor"/><text x="${fx+12}" y="${fy+43}" text-anchor="middle" font-size="11">⏥</text><text x="${fx+52}" y="${fy+43}" text-anchor="middle">.002</text><text x="${fx+88}" y="${fy+43}">top face</text>`;
+  if(S.done){const pos=2*Math.hypot(S.p.dx,S.p.dy),bonus=Math.max(0,Math.min(0.002,S.p.h-0.5)),ok=pos<=0.010+bonus+1e-9;g+=`<text x="${fx}" y="${fy+72}" font-weight="700">Position check</text><text x="${fx}" y="${fy+88}">2 × √(${r4(S.p.dx)}² + ${r4(S.p.dy)}²) = Ø${r4(pos)}</text><text x="${fx}" y="${fy+102}">Bonus ${r4(bonus)} → allowed Ø${r4(0.010+bonus)}</text><text x="${fx}" y="${fy+118}" font-weight="700" fill="${ok?'#2F9E5B':'#C8362A'}">${ok?'Within position':'Out of position'}</text>`;}
+  $('chart').innerHTML=g+'</g>';}
+function ui(){$('ro1').textContent='#'+S.num;$('ro2').textContent=Object.keys(S.call).length+' / 4';$('ro3').textContent=S.done?(S.msg[0]==='✔'?'All right':'Missed'):'—';$('roS').textContent=S.score+' / '+S.n;
+  const n=[];let cls='ok';if(S.msg){n.push(S.msg);cls=S.msg[0]==='✘'||S.msg.startsWith('Make')?'warn':'ok';}else n.push('Compare each measurement with the print, call it good or reject, then sign off.');setStatus(n,cls);}
+next();
+startLoop(step,draw,chart,ui,1);
+})();
+
+</script>
+</body>
+</html>

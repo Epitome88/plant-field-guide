@@ -1,0 +1,179 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Safety devices · Page 30</div>
+    <h1>Flame Arrester and Tank Breather Valve</h1>
+    <p class="lede">A fixed-roof storage tank is surprisingly fragile: a few inches of water column of pressure will lift the roof seam, and less than that in vacuum will crumple the shell. A pressure/vacuum relief valve (PVRV) lets the tank breathe as it's filled, emptied, heated and cooled. A flame arrester under it stops a flame outside the vent from getting into the vapour space. Pump in, pump out, let a rainstorm cool the roof, ignite the vapour at the vent, and break each device in the ways they really fail.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#breathe">Breathing</a><a href="#fa">Flame arresters</a><a href="#burn">Stabilized burning</a><a href="#insp">Inspection</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Tank vent drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-82 -76 194 122" role="img" aria-label="Isometric half-section of a fixed-roof storage tank with liquid and vapour space. On the roof are a flame arrester with a crimped-ribbon element, a pressure/vacuum relief valve with weighted pallets and a weather hood, an emergency vent cover, a nitrogen blanketing regulator and a manometer. A pump fills and empties the tank. Flames, breathing flow and tank damage are shown as they happen."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Pump">
+            <button type="button" data-pm="in" aria-pressed="false">Pump in</button>
+            <button type="button" data-pm="off" aria-pressed="true">Pump off</button>
+            <button type="button" data-pm="out" aria-pressed="false">Pump out</button>
+          </div>
+          <button class="btn" type="button" id="bRain">Sudden rainstorm</button>
+          <button class="btn" type="button" id="bIgn">Lightning at the vent</button>
+          <button class="btn" type="button" id="bRst">Repair tank</button>
+        </div>
+        <label for="q">Pump rate</label>
+        <div class="ctl-row"><input id="q" type="range" min="100" max="1000" step="50" value="500"><b class="result" id="qV">—</b></div>
+        <div class="cfg">
+          <label for="sp"><input id="sp" type="checkbox"> Pressure pallet stuck shut</label>
+          <label for="sv"><input id="sv" type="checkbox"> Vacuum pallet frozen shut</label>
+          <label for="pl"><input id="pl" type="checkbox"> Arrester element plugged</label>
+          <label for="dm"><input id="dm" type="checkbox"> Arrester element damaged</label>
+          <label for="eb"><input id="eb" type="checkbox"> Arrester not rated for endurance burning</label>
+          <label for="n2"><input id="n2" type="checkbox"> Nitrogen blanket</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Tank pressure (in WC)</span><b id="roP">—</b></div>
+          <div class="ro"><span>Vent flow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Arrester dP · element</span><b id="roA">—</b></div>
+          <div class="ro"><span>Vapour space</span><b id="roV">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Tank pressure trend in inches of water column against the breather valve's pressure and vacuum settings, the emergency vent setting and the tank's design pressure and vacuum, plus the arrester element temperature"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Breathe out.</b> Filling or warming pushes vapour out. When pressure reaches its set point, the <button class="ref" data-p="7" type="button">pressure pallet</button> lifts.</p></li>
+        <li><p><b>Breathe in.</b> Emptying or cooling pulls a vacuum. The <button class="ref" data-p="8" type="button">vacuum pallet</button> opens and lets air in.</p></li>
+        <li><p><b>Stop the flame.</b> A flame front entering the <button class="ref" data-p="6" type="button">element</button> loses its heat to the thin metal passages and goes out (quenching).</p></li>
+        <li><p><b>Back-up.</b> The <button class="ref" data-p="10" type="button">emergency vent</button> lifts for fire exposure or if the PVRV can't keep up.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="breathe">
+      <h2>How fragile is the tank?</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Item</th><th>Typical value</th></tr></thead>
+        <tbody>
+          <tr><td>Tank design pressure (API 650 low-pressure)</td><td>+3 oz/in² ≈ 5.2 in WC</td></tr>
+          <tr><td>Tank design vacuum</td><td>−1 oz/in² ≈ 1.7 in WC</td></tr>
+          <tr><td>PVRV pressure setting</td><td>+1.5 oz/in² ≈ 2.6 in WC</td></tr>
+          <tr><td>PVRV vacuum setting</td><td>−0.5 oz/in² ≈ 0.9 in WC</td></tr>
+          <tr><td>Emergency vent</td><td>About 4.5 in WC</td></tr>
+        </tbody>
+      </table></div>
+      <p>1 psi = 27.7 in WC, so the tank's design pressure is less than 0.2 psi. Thermal in-breathing from a sudden rainstorm on a hot tank can exceed the pump-out rate (API 2000).</p>
+    </section>
+
+    <section class="card stack" id="fa">
+      <h2>Flame arresters</h2>
+      <ul class="tight">
+        <li><b>Element:</b> crimped metal ribbon wound into tiny triangular passages. The gap must be smaller than the gas group's MESG (maximum experimental safe gap).</li>
+        <li><b>Gas groups:</b> IIA (propane, gasoline), IIB (ethylene), IIC (hydrogen). The arrester must be tested for the gas.</li>
+        <li><b>End-of-line deflagration arrester:</b> on the tank vent, open to atmosphere.</li>
+        <li><b>In-line deflagration arrester:</b> within a limited distance (L/D) of the ignition source.</li>
+        <li><b>Detonation arrester:</b> anywhere in a pipe where a flame can accelerate to detonation.</li>
+        <li>Each one adds pressure drop. Sizing must include the PVRV and the arrester together.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="burn">
+      <h2>Stabilized burning</h2>
+      <ul class="tight">
+        <li>If vapour keeps flowing out while it's burning, the flame can sit on the arrester face and heat the element.</li>
+        <li>A <b>short-time burn</b> rated arrester holds for a limited time (minutes). An <b>endurance burn</b> rated one holds indefinitely.</li>
+        <li>A temperature sensor on the element should alarm and stop the flow (pump-in, blanket gas), so the flame goes out.</li>
+        <li>If the element gets hot enough, the flame passes through: flashback.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="insp">
+      <h2>Inspection</h2>
+      <ul class="tight">
+        <li>Pull and inspect the elements at a set interval, more often in polymerising, waxy or icing service. Clean them by soaking; don't use wire brushes.</li>
+        <li>Damaged or deformed elements must be replaced, never straightened.</li>
+        <li>Check that PVRV pallets lift freely, seats are clean, screens are intact (birds, insects) and weights are correct.</li>
+        <li>Steam-trace or heat vents in freezing climates.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 2000 / ISO 28300</td><td>Venting atmospheric and low-pressure storage tanks</td></tr>
+          <tr><td>ISO 16852</td><td>Flame arresters: performance and test methods</td></tr>
+          <tr><td>USCG 33 CFR 154 / ASTM F1273</td><td>Detonation arresters (marine vapour control)</td></tr>
+          <tr><td>API 650</td><td>Welded steel tanks; frangible roof joints</td></tr>
+          <tr><td>NFPA 30</td><td>Flammable and combustible liquids storage</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Tank shell buckled inward</td><td>Vacuum pallet stuck (ice, polymer, paint); arrester plugged during pump-out; steam-out then cooled shut</td><td>Pallets and element before every pump-out</td></tr>
+          <tr><td class="sym">Roof seam lifting, vapour at the hatch</td><td>Pressure pallet stuck; plugged arrester; overfill</td><td>Arrester dP; pallet free movement</td></tr>
+          <tr><td class="sym">Constant venting, odour</td><td>Pallet seat leaking; weight missing; blanket regulator set high</td><td>Pallet seat, blanket setting</td></tr>
+          <tr><td class="sym">Element temperature alarm</td><td>Stabilized burning on the arrester</td><td>Stop the flow, then inspect</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Tank vents release flammable and toxic vapour, so approach them upwind with a gas monitor and the right PPE. Never open a tank or vent cover while pumping. Before working on a PVRV or arrester, isolate the tank and stop transfers: removing one leaves the tank unprotected against both pressure and vacuum. Steaming a tank then closing it up can collapse it as the steam condenses.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#E8B36A"></i>Flammable vapour space</li>
+        <li><i style="background:#B9C1C9"></i>Nitrogen-blanketed vapour space</li>
+        <li><i style="background:#3E86C9"></i>Liquid</li>
+        <li><i style="background:#F07C1B"></i>Flame / hot element</li>
+        <li><i style="background:#2F9E5B"></i>Breathing flow</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="90" viewBox="0 0 200 90" aria-label="Flame arrester and PVRV symbols">
+          <g stroke="currentColor" stroke-width="2" fill="none"><line x1="40" y1="85" x2="40" y2="60"/><rect x="28" y="40" width="24" height="20"/><path d="M28 40 L52 60 M28 50 L42 60 M38 40 L52 52"/><line x1="40" y1="40" x2="40" y2="20"/>
+          <line x1="140" y1="85" x2="140" y2="55"/><path d="M125 55 h30 v-20 h-30 z"/><path d="M128 35 l12 -12 l12 12"/></g>
+          <g font-size="10" fill="currentColor" text-anchor="middle"><text x="40" y="12">FA</text><text x="140" y="14">PVRV</text></g>
+        </svg>
+        <p>On P&amp;IDs a flame arrester is a box with hatching (tag FA); a breather valve is a PVRV (or PVSV) with pressure and vacuum settings in oz/in² or in WC.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A fixed-roof tank 40 ft across with a flammable solvent. Pressures in inches of water column. Times are compressed. Figures are illustrative.</p>
+</div>

@@ -1,0 +1,224 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Level · Page 19</div>
+    <h1>DP Level Measurement</h1>
+    <p class="lede">A differential pressure transmitter measuring level on a tank cut in half, with its impulse lines and reference leg in view. Liquid head pushes on the high side; the low side cancels the tank pressure. Change level, product, tank type and transmitter height, and see how the range has to be set, and what happens when legs fill, drain or get vented.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#head">Hydrostatics</a><a href="#legs">Open, dry and wet leg</a><a href="#range">Range calculation</a><a href="#elev">Elevation and suppression</a><a href="#other">Other DP methods</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#cal">Calibration</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-100 -106 214 182" role="img" aria-label="Isometric half-section of a tank with a DP level transmitter, impulse line and reference leg, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Tank and leg type">
+          <button type="button" data-cfg="open" aria-pressed="false">Open tank</button>
+          <button type="button" data-cfg="dry" aria-pressed="true">Closed, dry leg</button>
+          <button type="button" data-cfg="wet" aria-pressed="false">Closed, wet leg</button>
+        </div>
+        <label for="lv">Tank level from bottom (lower tap at 0.5 m, upper tap at 6.0 m)</label>
+        <div class="ctl-row"><input id="lv" type="range" min="0" max="6.3" step="0.01" value="3.0"><b class="result" id="lvV">—</b></div>
+        <label for="pv">Tank pressure (vapor space)</label>
+        <div class="ctl-row"><input id="pv" type="range" min="0" max="200" step="1" value="50"><b class="result" id="pvV">—</b></div>
+        <label for="ht">Transmitter below the lower tap</label>
+        <div class="ctl-row"><input id="ht" type="range" min="0" max="2" step="0.05" value="1.0"><b class="result" id="htV">—</b></div>
+        <div class="cfg">
+          <label for="sg">Product <select id="sg">
+            <option value="1.0" selected>Water (SG 1.00)</option>
+            <option value="0.85">Diesel (SG 0.85)</option>
+            <option value="1.2">Brine (SG 1.20)</option>
+            <option value="1.84">Sulfuric acid 98 % (SG 1.84)</option>
+          </select></label>
+          <label for="rng"><input id="rng" type="checkbox" checked> Ranged for this product's SG</label>
+        </div>
+        <div class="cfg">
+          <label for="cond"><input id="cond" type="checkbox"> Condensate in dry leg (1.5 m)</label>
+          <label for="drain"><input id="drain" type="checkbox"> Wet leg partly drained (1.5 m)</label>
+          <label for="vent"><input id="vent" type="checkbox"> LP side vented on a closed tank</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Differential pressure</span><b id="roDP">—</b></div>
+          <div class="ro"><span>Calibrated range</span><b id="roR">—</b></div>
+          <div class="ro"><span>Output</span><b id="roM">—</b></div>
+          <div class="ro"><span>Indicated level</span><b id="roL">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Differential pressure against level: actual line and calibrated line"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 8 of 12</div>
+          <h2 id="dName">Reference leg</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Liquid makes head.</b> The weight of liquid above the lower tap <button class="ref" data-p="5" type="button">5</button> pushes on the high side <button class="ref" data-p="2" type="button">2</button> through the impulse line <button class="ref" data-p="7" type="button">7</button>.</p></li>
+        <li><p><b>The low side cancels tank pressure.</b> On a closed tank, the low side <button class="ref" data-p="3" type="button">3</button> is piped to the vapor space through the upper tap <button class="ref" data-p="6" type="button">6</button> and reference leg <button class="ref" data-p="8" type="button">8</button>, so the vapor pressure appears on both sides and drops out.</p></li>
+        <li><p><b>The transmitter measures the difference.</b> DP = head of liquid + head of the line below the tap − head of any liquid in the reference leg.</p></li>
+        <li><p><b>Ranging turns DP into level.</b> The 4 mA and 20 mA points (LRV and URV) are set to the DP at empty and full, which includes those fixed line heads. That is zero elevation or suppression.</p></li>
+        <li><p><b>Density is part of the answer.</b> DP measures head, so level is only right when the product SG matches the SG used to range it.</p></li>
+      </ol>
+      <p class="note">DP level is simple, robust and well understood, and it works in foam, vapors and agitation. Its weak points are density changes and the impulse lines themselves.</p>
+    </section>
+
+    <section class="card stack" id="head">
+      <h2>Hydrostatics</h2>
+      <div class="eq">P = ρ · g · h = SG · γ<sub>w</sub> · h<br>
+      γ<sub>w</sub> = 9.807 kPa per m of water (at 4 °C)<br>
+      1 m H₂O = 9.807 kPa = 39.37 inH₂O = 1.422 psi</div>
+      <ul class="tight">
+        <li>Head depends only on vertical height and density, not on tank shape or pipe size.</li>
+        <li>Transmitters are often ranged in inH₂O or mmH₂O. Check whether the reference is 4 °C, 20 °C or 60 °F water (≈ 0.2 % difference).</li>
+        <li>Level = DP / (SG · γ<sub>w</sub>), measured from the lower tap. Anything below the tap is not measured.</li>
+        <li>Temperature changes SG: hot water at 90 °C has SG ≈ 0.965, so a tank ranged cold reads about 3.5 % low when hot.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="legs">
+      <h2>Open tank, dry leg and wet leg</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Setup</th><th>Low side</th><th>DP at the transmitter</th><th>Use when</th><th>Watch for</th></tr></thead>
+        <tbody>
+          <tr><td>Open (vented) tank</td><td>Open to atmosphere</td><td class="m">SG·γ·(L + h)</td><td>Tank at atmospheric pressure</td><td>Blocked or wet vent; a gauge transmitter or level transmitter alone would also work</td></tr>
+          <tr><td>Closed, dry leg</td><td>Piped to the vapor space, line kept empty</td><td class="m">SG·γ·(L + h)</td><td>Non-condensing vapor</td><td>Condensate collecting in the leg: reads low. Slope the leg and drain it, or use a condensate pot</td></tr>
+          <tr><td>Closed, wet leg</td><td>Leg kept full of a fill liquid</td><td class="m">SG·γ·(L + h) − SG<sub>f</sub>·γ·(H + h)</td><td>Condensing vapors, steam drums, or where a dry leg will not stay dry</td><td>Leg losing fill (leak, evaporation): reads high. DP is negative at low level, and the transmitter is reverse-acting in effect</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">L = level above lower tap, h = transmitter below lower tap, H = distance between taps, SG<sub>f</sub> = reference fill SG. Gas weight in a dry leg is ignored.</p>
+    </section>
+
+    <section class="card stack" id="range">
+      <h2>Range calculation (live)</h2>
+      <div class="eq" id="calc">—</div>
+      <p class="note">This updates with the simulation settings. Span = SG · γ<sub>w</sub> · 5.0 m (lower tap to 5.0 m above it). The fixed heads move both LRV and URV equally and do not change the span.</p>
+    </section>
+
+    <section class="card stack" id="elev">
+      <h2>Zero elevation and suppression</h2>
+      <ul class="tight">
+        <li><b>Zero suppression:</b> LRV is positive. Usually because the transmitter is below the lower tap and the impulse line adds head even at empty. Example (water, transmitter 1 m below the tap, 5 m span): 9.8 to 58.8 kPa.</li>
+        <li><b>Zero elevation:</b> LRV is negative. Usually from a wet leg, which pushes harder on the low side than the empty tank does on the high side. Example (water in the tank and in the leg, taps 5.5 m apart, transmitter 1 m below): −53.9 to −4.9 kPa.</li>
+        <li>Most smart transmitters accept negative LRVs directly; older analog ones needed elevation or suppression kits.</li>
+        <li>Wet leg on the "wrong" side? Some installs swap the legs (wet leg on the high side) to get positive DP. Then the transmitter range is reversed (LRV &gt; URV).</li>
+        <li>Move the "Transmitter below the lower tap" slider and watch the LRV and URV shift together.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="other">
+      <h2>Other DP level methods</h2>
+      <ul class="tight">
+        <li><b>Diaphragm seals and capillaries:</b> replace impulse lines and legs for dirty, corrosive, hot or freezing service. The capillary fill acts like a permanent wet leg (see page 04).</li>
+        <li><b>Electronic remote sensors (two sensors):</b> two pressure sensors linked by a cable; DP is calculated. No capillary temperature errors; best on tall tanks with low static pressure.</li>
+        <li><b>Bubbler (dip tube):</b> air or nitrogen bubbles slowly out of a tube near the bottom; the purge pressure equals the head. Good for slurries and sumps.</li>
+        <li><b>Density and interface:</b> two transmitters at known vertical spacing give density; DP across a fixed span inside an interface zone gives interface position.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Accuracy</td><td class="m">±0.04–0.1 % of span (transmitter)</td></tr>
+          <tr><td>System accuracy</td><td class="m">usually set by SG uncertainty and leg conditions</td></tr>
+          <tr><td>Range limits</td><td class="m">e.g. 0–25 kPa up to 0–2 MPa per sensor range</td></tr>
+          <tr><td>Static pressure</td><td class="m">to ≈ 14–40 MPa</td></tr>
+          <tr><td>Turndown</td><td class="m">up to 100:1 or more</td></tr>
+          <tr><td>Output</td><td class="m">4–20 mA HART, fieldbus</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Liquid service:</b> mount the transmitter below the lower tap so the impulse line stays full of liquid and any gas rises back into the tank. Slope lines continuously (≈ 1:12 or more), with no high points that trap gas.</li>
+        <li><b>Dry legs:</b> slope down toward the transmitter with a drain, or up to a condensate pot that drains back to the tank. Insulate or heat-trace where condensation is likely.</li>
+        <li><b>Wet legs:</b> provide a fill tee or seal pot at the top so the leg can be topped up to a known height. Use a fill fluid that does not evaporate, freeze or mix with the process.</li>
+        <li><b>Both legs at the same temperature:</b> route them together; a sunny side or heat-traced single leg changes fill SG.</li>
+        <li><b>Manifold:</b> a 3- or 5-valve manifold for isolation, equalizing and venting.</li>
+        <li><b>Lower tap position:</b> above any sediment level, but low enough for the measured range. Do not put it in the outlet nozzle where flow causes dynamic pressure.</li>
+      </ul>
+      <p class="warnbox">Impulse lines and legs are at tank pressure and may contain hot, toxic or corrosive process. Follow the site isolation and vent procedure, open the equalizing valve before isolating, and never open a leg drain on a pressurized tank without checking where it discharges.</p>
+    </section>
+
+    <section class="card stack full" id="cal">
+      <h2>Calibration and commissioning</h2>
+      <ol class="tight">
+        <li>Calculate LRV and URV from the actual tap elevations, transmitter elevation, product SG and fill SG. Measure elevations; drawings are often wrong.</li>
+        <li>Bench or in-place: apply LRV and URV pressures with a calibrator, check 0, 25, 50, 75 and 100 % (as found / as left).</li>
+        <li>On a wet leg, fill the leg completely to the fill tee before checking zero. A half-filled leg gives a false zero.</li>
+        <li>In place with the tank in service: equalize, check zero at DP = 0 (should read the output for DP = 0, not 4 mA unless LRV = 0).</li>
+        <li>Compare with a manual dip or sight glass at a stable level and record SG used.</li>
+      </ol>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reads low, worse over time (dry leg)</td><td>Condensate filling the dry leg</td><td>Drain the leg; check slope, pot and tracing</td></tr>
+          <tr><td class="sym">Reads high, drifting up (wet leg)</td><td>Wet leg losing fill (leak, evaporation)</td><td>Refill to the fill tee; look for leaks at fittings and manifold</td></tr>
+          <tr><td class="sym">Reading moves with tank pressure</td><td>LP side open to atmosphere or isolated; reference leg blocked</td><td>Check manifold valve positions and the upper root valve</td></tr>
+          <tr><td class="sym">Constant percentage error</td><td>Product SG different from ranging SG; temperature change</td><td>Sample SG; re-range or use density compensation</td></tr>
+          <tr><td class="sym">Stuck at 0 % with liquid in tank</td><td>Level below lower tap; plugged HP tap; equalizer open</td><td>Close the equalizing valve; rod out or blow down the tap</td></tr>
+          <tr><td class="sym">Noisy reading</td><td>Agitation, tap near inlet or outlet, gas in liquid lines</td><td>Move taps; vent the HP line; increase damping</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Tank, valves, transmitter body</li>
+        <li><i style="background:#3E86C9"></i>Process liquid</li>
+        <li><i style="background:#E3B04B"></i>Wet leg fill</li>
+        <li><i style="background:#D9E4EE"></i>Vapor / gas</li>
+        <li><i style="background:#F07C1B"></i>Sensing module</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+      </ul>
+      <div class="pid">
+        <svg width="170" height="96" viewBox="0 0 170 96" aria-label="DP level transmitter LT 119 with high and low connections">
+          <rect x="8" y="6" width="54" height="84" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M12,44 H58" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2"/>
+          <path d="M62,80 H96 V66" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M62,14 H124 V44" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="110" cy="62" r="18" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="110" y="60" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">LT</text>
+          <text x="110" y="72" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">119</text>
+          <text x="90" y="91" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">H</text>
+          <text x="128" y="40" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">L</text>
+        </svg>
+        <p>Tagged <b>LT</b> (a DP cell measuring level). P&amp;IDs often mark the H and L connections and show the wet leg with its fill tee.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic DP level installation. Head values use γ<sub>w</sub> = 9.807 kPa/m; gas weight in a dry leg is ignored; the 1.5 m condensate and drained-leg faults are illustrative.</p>
+</div>

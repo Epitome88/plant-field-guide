@@ -1,0 +1,144 @@
+<body>
+<style>.fr{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:7px 9px;border:1px solid var(--line);border-radius:8px}.fr .seg button{padding:5px 10px}.fr.good{border-color:#2F9E5B;background:color-mix(in srgb,#2F9E5B 10%,transparent)}.fr.bad{border-color:#C8362A;background:color-mix(in srgb,#C8362A 9%,transparent)}.fr small{display:block;opacity:.8}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Shop skills · Page 75</div>
+    <h1>Reading Mechanical Prints and GD&amp;T</h1>
+    <p class="lede">A mechanical drawing says exactly what a good part is, including how far off it's allowed to be. Inspect a machined block against its print: a length with a plus-minus tolerance, a hole with a limit size, a flatness callout, and a true position at maximum material condition (MMC). The position check has a catch: a hole that's bigger than its smallest size gets extra position tolerance.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#views">Views and lines</a><a href="#tol">Tolerances</a><a href="#gdt">GD&amp;T symbols</a><a href="#dat">Datums and MMC</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Inspection setup">
+      <div class="figure">
+        <svg id="rig" viewBox="-64 -42 140 92" role="img" aria-label="Isometric view of a machined block on a granite surface plate with its datum faces A, B and C marked, a bored hole, a height gauge with a dial indicator on the top face, and a pin gauge in the hole."></svg>
+      </div>
+      <div class="controls">
+        <div class="note" id="job" style="font-size:15px"></div>
+        <div class="stack" id="feat"></div>
+        <div class="cfg"><button class="btn pri" type="button" id="bSub">Sign off the inspection</button><button class="btn" type="button" id="bNew">Next part</button></div>
+        <div class="readouts four">
+          <div class="ro"><span>Part</span><b id="ro1">—</b></div>
+          <div class="ro"><span>Calls made</span><b id="ro2">—</b></div>
+          <div class="ro"><span>Last part</span><b id="ro3">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">0 / 0</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="The part drawing: front view with the length dimension, the hole diameter and its feature control frame for position at MMC to datums A, B and C, and the flatness callout on the top face; after sign-off, the position worked out with bonus tolerance."></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="views">
+      <h2>Views and lines</h2>
+      <ul class="tight">
+        <li><b>Orthographic views</b>: front, top and right side, each looking straight on. US drawings use third-angle projection (top view above the front); ISO drawings often use first-angle (top view below). The symbol in the title block tells you which.</li>
+        <li><b>Line types</b>: thick solid for visible edges, dashed for hidden edges, long-short dash for center lines, thin lines with arrows for dimensions.</li>
+        <li><b>Section views</b> show the part cut open; the hatching marks cut material.</li>
+        <li><b>Title block</b>: part number, material, finish, scale, revision, units, and the default tolerances that apply wherever a dimension has none.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="tol">
+      <h2>Tolerances</h2>
+      <ul class="tight">
+        <li><b>Plus-minus</b>: 4.000 ±.010 means anything from 3.990 to 4.010 is good.</li>
+        <li><b>Limit dimensions</b>: Ø.502/.500 gives the largest and smallest sizes directly.</li>
+        <li><b>Title block defaults</b> often go by decimal places: .XX ±.01, .XXX ±.005, angles ±½°.</li>
+        <li><b>Fits</b>: a clearance fit always leaves a gap (bearing housing for a sliding fit); an interference (press) fit is always tight (bearing on a rotating shaft). Check both limits of both parts.</li>
+        <li>Measure at 68 °F (20 °C) where it matters: a 4 in steel part grows about 0.0003 in for every 10 °F.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="gdt">
+      <h2>GD&amp;T symbols</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symbol</th><th>Control</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td>⏥</td><td>Flatness</td><td>Surface lies between two parallel planes this far apart</td></tr>
+          <tr><td>○</td><td>Circularity</td><td>Each cross-section is round within this band</td></tr>
+          <tr><td>⟂</td><td>Perpendicularity</td><td>Square to a datum within this zone</td></tr>
+          <tr><td>∥</td><td>Parallelism</td><td>Parallel to a datum within this zone</td></tr>
+          <tr><td>⌖</td><td>Position</td><td>Axis lies inside a cylinder this wide, centered on the exact (basic) location</td></tr>
+          <tr><td>↗</td><td>Circular runout</td><td>Total dial swing when the part turns on its datum axis</td></tr>
+          <tr><td>Ⓜ</td><td>Maximum material condition</td><td>Tolerance grows as the feature departs from MMC</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="dat">
+      <h2>Datums and MMC</h2>
+      <ul class="tight">
+        <li>Datums A, B, C are the faces the part is measured from, in that order: A is set down first (3 points), then B (2 points), then C (1 point). Usually they're the faces that locate it in the assembly.</li>
+        <li><b>Basic dimensions</b> (in a box) are exact. The feature control frame says how far the real feature may be from them.</li>
+        <li>Position is a diameter: position = 2 × √(Δx² + Δy²).</li>
+        <li><b>MMC</b> is the size with the most metal: the smallest hole, the biggest pin. With Ⓜ, every thousandth the hole is bigger than MMC adds a thousandth of position tolerance (bonus), because a bigger hole still fits its mating bolt.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ASME Y14.5</td><td>Dimensioning and tolerancing (GD&amp;T)</td></tr>
+          <tr><td>ASME Y14.3 / Y14.2</td><td>Orthographic views; line conventions</td></tr>
+          <tr><td>ISO 1101 / ISO 286</td><td>Geometrical tolerancing; limits and fits</td></tr>
+          <tr><td>ANSI B4.1</td><td>Preferred limits and fits (inch)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reading position as Δx and Δy separately</td><td>Accepting parts outside the round zone</td><td>2 × √(Δx² + Δy²)</td></tr>
+          <tr><td class="sym">Forgetting bonus tolerance</td><td>Scrapping good parts</td><td>With Ⓜ, add (actual hole − MMC size)</td></tr>
+          <tr><td class="sym">Measuring from the wrong face</td><td>The numbers don't match the print</td><td>Set up on datums A, B, C in order</td></tr>
+          <tr><td class="sym">Scaling the drawing with a ruler</td><td>Wrong size: prints aren't to scale after copying</td><td>Use the dimensions; ask if one is missing</td></tr>
+          <tr><td class="sym">Old revision at the machine</td><td>Making last year's part</td><td>Check the revision letter against the current print</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">This page simplifies Y14.5. Real inspection follows the full standard and the edition named on the drawing.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#3D6A99"></i>Datum faces A, B, C</li>
+        <li><i style="background:#C9A227"></i>Hole and gauge pin</li>
+        <li><i style="background:#2A3036"></i>Granite surface plate</li>
+        <li><i style="background:#C8362A"></i>Out of tolerance</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model. The drawing and its referenced standard govern.</p>
+</div>

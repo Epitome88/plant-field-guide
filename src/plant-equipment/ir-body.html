@@ -1,0 +1,174 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Electrical fundamentals · Page 45</div>
+    <h1>Insulation Resistance Testing (Megger): IR, PI and What the Numbers Mean</h1>
+    <p class="lede">Before a motor that has sat idle, got wet or tripped goes back into service, you test its insulation. An insulation tester pushes a high DC voltage through the winding insulation to ground and reads the tiny leakage current as megohms. This page cuts a motor open to the winding slot, connects the tester, and runs a real 10-minute test sped up. You pick the test voltage, prepare the motor, read IR and polarization index, correct for temperature and decide: return to service, dry it out, clean it, or send it for rewind.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#prep">Preparing the test</a><a href="#pi">IR and PI</a><a href="#temp">Temperature correction</a><a href="#limits">Acceptance limits</a><a href="#trouble">What the results mean</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Motor and insulation tester drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-66 -56 140 104" role="img" aria-label="Isometric view of a motor with its terminal box open and a cutaway of one stator slot showing copper conductors, slot insulation and the condition of the insulation; an insulation tester connected with a red line lead to the motor leads and a black earth lead to the frame; the VFD and its motor cable; a lockout padlock on the disconnect."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New motor</button>
+          <button class="btn" type="button" id="bLock" aria-pressed="false">Lock out and verify dead</button>
+          <button class="btn" type="button" id="bLift" aria-pressed="false">Lift leads from the VFD</button>
+        </div>
+        <div class="cfg">
+          <span class="note">Test voltage</span>
+          <div class="seg" role="group" aria-label="Test voltage"><button type="button" data-tv="250" aria-pressed="false">250 V</button><button type="button" data-tv="500" aria-pressed="false">500 V</button><button type="button" data-tv="1000" aria-pressed="true">1000 V</button><button type="button" data-tv="2500" aria-pressed="false">2500 V</button></div>
+        </div>
+        <div class="cfg">
+          <span class="note">Connect to</span>
+          <div class="seg" role="group" aria-label="Connection"><button type="button" data-cn="all" aria-pressed="true">T1+T2+T3 to ground</button><button type="button" data-cn="1" aria-pressed="false">T1</button><button type="button" data-cn="2" aria-pressed="false">T2</button><button type="button" data-cn="3" aria-pressed="false">T3</button></div>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="bTest">Start 10-minute test</button>
+          <button class="btn" type="button" id="bStop">Stop and discharge</button>
+          <label for="act">Decision</label>
+          <select id="act"><option value="">— choose —</option><option value="ok">Return to service</option><option value="dry">Dry it out, then retest</option><option value="clean">Clean and dry, then retest</option><option value="rewind">Send for rewind</option></select>
+          <button class="btn" type="button" id="bAct">Do it</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Reading</span><b id="roR">—</b></div>
+          <div class="ro"><span>Test time</span><b id="roT">—</b></div>
+          <div class="ro"><span>PI</span><b id="roP">—</b></div>
+          <div class="ro"><span>Winding temp</span><b id="roW">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Insulation resistance versus time on a log scale with one-minute and ten-minute markers, the IEEE 43 minimum line, results table with temperature-corrected values, and the log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ul class="tight">
+        <li>The tester applies a steady DC voltage between the copper and the grounded frame and measures the current through the insulation.</li>
+        <li>That current has three parts: a <b>charging</b> current that dies away in seconds, an <b>absorption</b> current that dies away over minutes as the insulation polarizes, and a steady <b>leakage</b> current through moisture and dirt.</li>
+        <li>Resistance = test voltage ÷ current. Good insulation keeps rising for ten minutes as absorption dies away; wet or dirty insulation flattens out early because leakage dominates.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="prep">
+      <h2>Preparing the test</h2>
+      <ol class="steps">
+        <li><p>Lock out, and verify dead with a meter (page 44).</p></li>
+        <li><p>Disconnect the motor leads from the drive or starter. Test voltage through a VFD destroys its electronics, and the cable adds its own leakage.</p></li>
+        <li><p>Ground the winding for a minute to bleed off any stored charge.</p></li>
+        <li><p>Record the winding temperature and the humidity.</p></li>
+        <li><p>Afterwards, discharge to ground for at least four times the test duration (or let the tester discharge it) before touching the leads.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="pi">
+      <h2>IR and PI</h2>
+      <ul class="tight">
+        <li><b>IR₁</b>: resistance after 1 minute.</li>
+        <li><b>PI (polarization index)</b> = IR at 10 minutes ÷ IR at 1 minute. It cancels most of the temperature effect and shows whether the insulation is dry and clean.</li>
+        <li><b>DAR</b> = IR at 60 s ÷ IR at 30 s: a quicker, rougher version.</li>
+        <li>Trending matters more than a single reading. Keep each motor's results and compare.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="temp">
+      <h2>Temperature correction</h2>
+      <ul class="tight">
+        <li>Insulation resistance roughly halves for every 10 °C rise in temperature.</li>
+        <li>Correct readings to 40 °C to compare tests: <b>IR₄₀ = IR<sub>T</sub> × 0.5<sup>(40 − T)/10</sup></b>.</li>
+        <li>A motor tested cold on a winter morning reads much higher than the same motor hot.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="limits">
+      <h2>Acceptance limits (IEEE 43, simplified)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Item</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Test voltage, motor rated &lt; 1000 V</td><td>500 V DC</td></tr>
+          <tr><td>Test voltage, 1000–2500 V</td><td>500–1000 V DC</td></tr>
+          <tr><td>Minimum IR₁ at 40 °C, random-wound under 1 kV</td><td>5 MΩ</td></tr>
+          <tr><td>Minimum IR₁ at 40 °C, most windings after 1970</td><td>100 MΩ</td></tr>
+          <tr><td>Minimum PI, class B, F, H insulation</td><td>2.0</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">If IR₁ is above 5,000 MΩ, PI may not mean much (the current is too small to resolve). Follow the motor maker's and your site's limits.</p>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>IEEE 43</td><td>Insulation resistance testing of rotating machinery</td></tr>
+          <tr><td>NETA ATS / MTS</td><td>Acceptance and maintenance test values</td></tr>
+          <tr><td>IEC 60034-27-4</td><td>IR measurement on rotating machines</td></tr>
+          <tr><td>NFPA 70B</td><td>Electrical equipment maintenance programmes</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>What the results mean</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Pattern</th><th>Likely condition</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">High IR, rising steadily, PI ≥ 2</td><td>Clean and dry</td><td>Return to service; record it</td></tr>
+          <tr><td class="sym">Low IR, flat curve, PI ~1.2</td><td>Moisture</td><td>Dry out (heaters, low-voltage current, oven), then retest</td></tr>
+          <tr><td class="sym">Low IR, flat, stays low after drying</td><td>Contamination (oil, carbon, conductive dust)</td><td>Clean, dry, revarnish; retest</td></tr>
+          <tr><td class="sym">Near zero on one phase</td><td>Ground fault in the winding</td><td>Send for rewind or repair</td></tr>
+          <tr><td class="sym">Low reading with the drive connected</td><td>Testing the cable and drive, not the motor (and maybe damaging the drive)</td><td>Lift the leads and retest</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">An insulation tester produces a hazardous voltage, and a winding stores charge like a capacitor after the test. Only qualified people should test. Lock out, verify dead, keep others clear of the motor and cable during the test, and discharge the winding before handling the leads.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#5FBF85"></i>Insulation: good</li>
+        <li><i style="background:#6E9BC9"></i>Moisture</li>
+        <li><i style="background:#8A6B3A"></i>Contamination</li>
+        <li><i style="background:#C8362A"></i>Test voltage / fault</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="60" viewBox="0 0 200 60" aria-label="Motor symbol">
+          <g stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="100" cy="30" r="20"/><line x1="0" y1="30" x2="80" y2="30"/></g>
+          <text x="100" y="35" font-size="14" text-anchor="middle" font-weight="700" fill="currentColor">M</text>
+        </svg>
+        <p>Motor symbol on schematics and one-line diagrams. The test is recorded against the motor's equipment number.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model. Resistance curves are illustrative; real windings vary widely with size, age and insulation system.</p>
+</div>

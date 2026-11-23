@@ -1,0 +1,526 @@
+[
+ {
+  "id": "ldl",
+  "t": "Verify absence of voltage (live-dead-live)",
+  "src": [
+   "m44",
+   "m31"
+  ],
+  "rows": [
+   [
+    "1",
+    "Lock and tag every energy source for the equipment."
+   ],
+   [
+    "2",
+    "Meter: CAT III 600 V or better, red lead in VΩ, function V~ or LoZ."
+   ],
+   [
+    "3",
+    "LIVE: prove the meter on a known live source of similar voltage."
+   ],
+   [
+    "4",
+    "DEAD: test all six: L1-L2, L2-L3, L1-L3, L1-G, L2-G, L3-G."
+   ],
+   [
+    "5",
+    "LIVE: prove the meter again on the known source."
+   ],
+   [
+    "!",
+    "Any reading on the load side with the disconnect off: stop. Find the backfeed."
+   ],
+   [
+    "!",
+    "Odd voltage on a spare or open wire: check with LoZ before believing it."
+   ]
+  ]
+ },
+ {
+  "id": "align",
+  "t": "Shaft alignment: rule-of-thumb tolerances",
+  "src": [
+   "m09",
+   "m08"
+  ],
+  "rows": [
+   [
+    "Rule",
+    "Offset ≤ 7200 / rpm mils; angularity ≤ 900 / rpm mil per inch. Excellent = half."
+   ],
+   [
+    "1200 rpm",
+    "6 mils offset · 0.75 mil/in angle (excellent 3 · 0.38)"
+   ],
+   [
+    "1800 rpm",
+    "4 mils offset · 0.5 mil/in angle (excellent 2 · 0.25)"
+   ],
+   [
+    "3600 rpm",
+    "2 mils offset · 0.25 mil/in angle (excellent 1 · 0.13)"
+   ],
+   [
+    "Check",
+    "Soft foot first (< 2 mils). Validity: 12 + 6 = 3 + 9 on the dials."
+   ],
+   [
+    "Sag",
+    "Measure and correct indicator bracket sag for rim readings."
+   ],
+   [
+    "!",
+    "Use the machine maker's tolerances and thermal growth targets where given."
+   ]
+  ]
+ },
+ {
+  "id": "bolt",
+  "t": "Flange bolting: 8-bolt joint",
+  "src": [
+   "m26"
+  ],
+  "rows": [
+   [
+    "Prep",
+    "Clean faces, check for radial scratches, new gasket, lubricated studs and nuts."
+   ],
+   [
+    "Snug",
+    "Hand-tight, then snug evenly; flanges parallel."
+   ],
+   [
+    "Pass 1",
+    "30 % of target torque in star order: 1-5-3-7-2-6-4-8."
+   ],
+   [
+    "Pass 2",
+    "60 % in star order."
+   ],
+   [
+    "Pass 3",
+    "100 % in star order."
+   ],
+   [
+    "Check",
+    "Circular passes at 100 % until nuts no longer turn."
+   ],
+   [
+    "Torque",
+    "T = K × D × F. Lubricant changes K a lot: use the value for the lube you use."
+   ],
+   [
+    "!",
+    "Never reuse spiral-wound gaskets. Re-torque sheet gaskets only per procedure (and never hot under pressure)."
+   ]
+  ]
+ },
+ {
+  "id": "ma",
+  "t": "4–20 mA quick reference",
+  "src": [
+   "i28",
+   "m38"
+  ],
+  "rows": [
+   [
+    "Scale",
+    "EU = LRV + (mA − 4) / 16 × span"
+   ],
+   [
+    "Points",
+    "4 mA = 0 % · 8 = 25 % · 12 = 50 % · 16 = 75 % · 20 = 100 %"
+   ],
+   [
+    "Fault",
+    "Below about 3.8 mA or above 20.5 mA: treat as a failed signal (NAMUR NE 43)."
+   ],
+   [
+    "Open loop",
+    "0 mA: broken wire, blown fuse, no loop power."
+   ],
+   [
+    "Measure",
+    "In series with mA (break at a test terminal), or with a mA clamp. Tell operations first."
+   ],
+   [
+    "Voltage",
+    "Loop supply 24 V; check transmitter lift-off voltage against loop resistance."
+   ],
+   [
+    "!",
+    "Steady but wrong: check the range in the transmitter vs the scaling in the PLC."
+   ]
+  ]
+ },
+ {
+  "id": "ir",
+  "t": "Insulation resistance (megger) limits",
+  "src": [
+   "m45"
+  ],
+  "rows": [
+   [
+    "Prep",
+    "Lock out, verify dead, lift leads from the drive or starter, ground the winding 1 min."
+   ],
+   [
+    "Voltage",
+    "Windings under 1000 V: 500 V DC. 1000–2500 V: 500–1000 V DC."
+   ],
+   [
+    "IR₁ min",
+    "100 MΩ at 40 °C for most windings since 1970; 5 MΩ for random-wound under 1 kV (IEEE 43)."
+   ],
+   [
+    "PI",
+    "IR at 10 min ÷ IR at 1 min. Minimum 2.0 for class B, F, H."
+   ],
+   [
+    "Temp",
+    "IR roughly halves per 10 °C rise. IR₄₀ = IR_T × 0.5^((40 − T)/10)."
+   ],
+   [
+    "After",
+    "Discharge to ground for at least 4 × the test time."
+   ],
+   [
+    "!",
+    "Trend each motor: a falling trend matters more than one reading."
+   ]
+  ]
+ },
+ {
+  "id": "arc",
+  "t": "Arc flash and shock: 480 V",
+  "src": [
+   "m48"
+  ],
+  "rows": [
+   [
+    "First",
+    "De-energise and lock out. Energised work needs a justification and a permit."
+   ],
+   [
+    "Cat 1",
+    "Arc rating ≥ 4 cal/cm²"
+   ],
+   [
+    "Cat 2",
+    "Arc rating ≥ 8 cal/cm²"
+   ],
+   [
+    "Cat 3",
+    "Arc rating ≥ 25 cal/cm²"
+   ],
+   [
+    "Cat 4",
+    "Arc rating ≥ 40 cal/cm². Above 40: reduce the energy or de-energise."
+   ],
+   [
+    "Limited",
+    "3 ft 6 in (fixed parts): unqualified people only with an escort."
+   ],
+   [
+    "Restricted",
+    "1 ft: shock protection required (rubber gloves, insulated tools)."
+   ],
+   [
+    "!",
+    "Use the equipment label. Maintenance mode / energy-reducing settings lower it."
+   ]
+  ]
+ },
+ {
+  "id": "motor",
+  "t": "Motor quick checks",
+  "src": [
+   "m23",
+   "m24",
+   "m46"
+  ],
+  "rows": [
+   [
+    "Voltage",
+    "Within ±10 % of nameplate at the motor; ±5 % preferred."
+   ],
+   [
+    "Unbalance",
+    "% = max deviation from average ÷ average × 100. Aim ≤ 1 %; derate above that (NEMA MG 1); don't run above 5 %."
+   ],
+   [
+    "Current",
+    "Compare all three phases with FLA. Current unbalance is several times the voltage unbalance."
+   ],
+   [
+    "Single phase",
+    "Hums, won't start, overload trips. Check fuses and contacts upstream on all three lines."
+   ],
+   [
+    "Overload",
+    "Find the cause before resetting twice: amps, load, cooling, voltage."
+   ],
+   [
+    "Insulation",
+    "Megger after a trip, a wet spell or long idle (card above)."
+   ]
+  ]
+ },
+ {
+  "id": "pump",
+  "t": "Pump won't pump: checklist",
+  "src": [
+   "m01",
+   "m02",
+   "m27"
+  ],
+  "rows": [
+   [
+    "1",
+    "Rotation correct? (Bump test with the coupling marks.)"
+   ],
+   [
+    "2",
+    "Suction valve fully open, strainer clean (check dP)."
+   ],
+   [
+    "3",
+    "Primed? Vent the casing; check for air leaks on the suction."
+   ],
+   [
+    "4",
+    "Suction pressure: low or bouncing means NPSH trouble (cavitation)."
+   ],
+   [
+    "5",
+    "Discharge pressure high and flow low: restriction downstream, not the pump."
+   ],
+   [
+    "6",
+    "Discharge pressure low and flow low: wear rings, impeller, speed, air."
+   ],
+   [
+    "7",
+    "Compare the operating point with the pump curve."
+   ]
+  ]
+ },
+ {
+  "id": "trap",
+  "t": "Steam trap testing",
+  "src": [
+   "m13"
+  ],
+  "rows": [
+   [
+    "Tools",
+    "Contact thermometer or IR gun, plus an ultrasonic listener."
+   ],
+   [
+    "Good",
+    "Inlet near steam temperature; outlet hot with flash; ultrasound cycles (IB, TD) or modulates (F&T)."
+   ],
+   [
+    "Failed open",
+    "Continuous roar on ultrasound, live steam at the outlet, no cycling."
+   ],
+   [
+    "Failed closed",
+    "Inlet below steam temperature (backed up), silent, outlet cold."
+   ],
+   [
+    "Air bound",
+    "Slow to heat on start-up; IB traps especially."
+   ],
+   [
+    "Cost",
+    "A failed-open trap can waste thousands of dollars of steam a year."
+   ],
+   [
+    "!",
+    "Isolate and depressurise before opening a trap or strainer."
+   ]
+  ]
+ },
+ {
+  "id": "air",
+  "t": "Compressed air: leaks and costs",
+  "src": [
+   "m12",
+   "m10"
+  ],
+  "rows": [
+   [
+    "Leak",
+    "A 1/16 in leak at 100 psi ≈ 6.5 scfm."
+   ],
+   [
+    "Power",
+    "About 18.5 kW per 100 scfm for a screw compressor at 100 psi."
+   ],
+   [
+    "Cost",
+    "One 1/16 in leak ≈ 1.2 kW ≈ $1,150/yr at 8,000 h and $0.12/kWh."
+   ],
+   [
+    "Pressure",
+    "Each 2 psi of extra header pressure costs about 1 % more power."
+   ],
+   [
+    "Find",
+    "Ultrasonic leak detector during production breaks; tag and fix."
+   ],
+   [
+    "Water",
+    "Drain receivers and drip legs; check dryer dewpoint."
+   ]
+  ]
+ },
+ {
+  "id": "gnd",
+  "t": "Grounding checks",
+  "src": [
+   "m47"
+  ],
+  "rows": [
+   [
+    "Green wire",
+    "Clamp it in normal running: should be near 0 A."
+   ],
+   [
+    "Loop test",
+    "Fault loop impedance low enough that fault current reaches the breaker's instantaneous trip."
+   ],
+   [
+    "Sub-panel",
+    "Neutral bar isolated, ground bar bonded to the can, no green bonding screw."
+   ],
+   [
+    "Source",
+    "One bond between neutral and ground, at the service or transformer."
+   ],
+   [
+    "Rods",
+    "5–25 Ω to earth: for surges and reference, never the fault path."
+   ],
+   [
+    "!",
+    "Treat a frame you suspect of being energised as live until proven otherwise."
+   ]
+  ]
+ },
+ {
+  "id": "plc",
+  "t": "PLC troubleshooting order",
+  "src": [
+   "m41",
+   "m35"
+  ],
+  "rows": [
+   [
+    "1",
+    "Talk to the operator: what changed, what alarms?"
+   ],
+   [
+    "2",
+    "Go online. Find the output's rung and the false instruction."
+   ],
+   [
+    "3",
+    "Check forces (FORCE LED / banner) and aliases (cross-reference)."
+   ],
+   [
+    "4",
+    "Input LED vs terminal voltage: field side or card side?"
+   ],
+   [
+    "5",
+    "Output bit on but no voltage: fuse or card. Voltage present: wiring or device."
+   ],
+   [
+    "6",
+    "Fix the cause, remove any forces, record it."
+   ]
+  ]
+ },
+ {
+  "id": "rig",
+  "t": "Rigging quick math",
+  "src": [
+   "m50"
+  ],
+  "rows": [
+   [
+    "Leg load",
+    "(share of the load) × sling length ÷ hook height above the lug"
+   ],
+   [
+    "Angles",
+    "90° ×1.0 · 60° ×1.155 · 45° ×1.414 · 30° ×2.0 per leg (from horizontal)"
+   ],
+   [
+    "Limit",
+    "Don't rig below 30°; aim for 60° or steeper."
+   ],
+   [
+    "CG",
+    "Leg nearer the CG carries more. Shorten that leg (or move the hook) to lift level."
+   ],
+   [
+    "Hitch",
+    "Choker ≈ 75–80 % of vertical. Basket up to 2× with vertical legs."
+   ],
+   [
+    "Weakest link",
+    "Every sling, shackle, hook and lug must be rated for its own leg load."
+   ],
+   [
+    "!",
+    "No tag, no lift. Use the ratings on the actual gear and the crane chart."
+   ]
+  ]
+ },
+ {
+  "id": "cse",
+  "t": "Confined space entry",
+  "src": [
+   "m54",
+   "m31"
+  ],
+  "rows": [
+   [
+    "1",
+    "Permit, attendant, rescue plan and retrieval set up."
+   ],
+   [
+    "2",
+    "Isolate: blind or disconnect every line; lock out mixers and power."
+   ],
+   [
+    "3",
+    "Bump test the gas meter."
+   ],
+   [
+    "4",
+    "Test from outside: O₂, then LEL, then toxics, at top, middle and bottom."
+   ],
+   [
+    "5",
+    "Ventilate with clean air (intake away from engines and vents); re-test."
+   ],
+   [
+    "Limits",
+    "O₂ 19.5–23.5 % · LEL < 10 % · H₂S < 10 ppm · CO < 35 ppm (typical)"
+   ],
+   [
+    "6",
+    "Monitor continuously while inside. Alarm = everyone out."
+   ],
+   [
+    "!",
+    "Never enter to rescue without protection. Call rescue; use the winch."
+   ]
+  ]
+ }
+]

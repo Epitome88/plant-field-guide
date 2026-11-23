@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar Level Transmitter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Level · Page 17</div>
+    <h1>Non-Contact Radar Level Transmitter</h1>
+    <p class="lede">A radar level transmitter on a tank nozzle, with the tank cut in half. It sends microwaves down to the product surface and times the echo. Change the level, the product and the radar frequency, then switch on the agitator, foam or a false echo from an internal pipe, and watch the live echo curve decide what the transmitter believes.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#tof">Time of flight and FMCW</a><a href="#eps">Dielectric constant</a><a href="#beam">Frequency and beam</a><a href="#config">Configuration</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-118 -176 260 232" role="img" aria-label="Isometric half-section of a tank with a radar level transmitter, 11 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="lv">Actual level (tank 8.0 m, reference point 8.5 m above bottom)</label>
+        <div class="ctl-row"><input id="lv" type="range" min="0" max="8.3" step="0.01" value="4.2"><b class="result" id="lvV">—</b></div>
+        <div class="cfg">
+          <label for="prod">Product <select id="prod">
+            <option value="80" selected>Water (εr ≈ 80)</option>
+            <option value="33">Methanol (εr ≈ 33)</option>
+            <option value="2.1">Diesel / oil (εr ≈ 2.1)</option>
+            <option value="1.6">LPG (εr ≈ 1.6)</option>
+          </select></label>
+          <div class="seg" role="group" aria-label="Radar frequency">
+            <button type="button" data-f="80" aria-pressed="true">80 GHz</button>
+            <button type="button" data-f="26" aria-pressed="false">26 GHz</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <label for="agit"><input id="agit" type="checkbox"> Agitator running</label>
+          <label for="foam"><input id="foam" type="checkbox"> Foam layer</label>
+          <label for="build"><input id="build" type="checkbox"> Antenna buildup</label>
+          <label for="map"><input id="map" type="checkbox"> False echo map</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Measured distance</span><b id="roD">—</b></div>
+          <div class="ro"><span>Indicated level</span><b id="roL">—</b></div>
+          <div class="ro"><span>Selected echo</span><b id="roA">—</b></div>
+          <div class="ro"><span>Output</span><b id="roM">—</b></div>
+        </div>
+        <svg id="echo" viewBox="0 0 560 200" width="100%" role="img" aria-label="Echo curve: amplitude against distance"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 6 of 11</div>
+          <h2 id="dName">Product surface</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Microwaves go down.</b> The antenna <button class="ref" data-p="3" type="button">3</button> sends a narrow beam <button class="ref" data-p="5" type="button">5</button> of microwaves toward the product.</p></li>
+        <li><p><b>The surface reflects.</b> Where the beam meets a material with a different dielectric constant, part of it reflects back. Water reflects strongly; oils and LPG reflect weakly.</p></li>
+        <li><p><b>Everything else reflects too.</b> Internal pipes <button class="ref" data-p="7" type="button">7</button>, agitator blades <button class="ref" data-p="8" type="button">8</button>, welds and nozzle edges all return echoes. The transmitter records them all as an echo curve.</p></li>
+        <li><p><b>It picks the right echo.</b> The transmitter compares the curve to a threshold and chooses the surface echo, ignoring known false echoes it has mapped.</p></li>
+        <li><p><b>Distance becomes level.</b> Level = tank reference height − distance. The reference point is the flange face <button class="ref" data-p="2" type="button">2</button>; the zero is the tank bottom <button class="ref" data-p="10" type="button">10</button>.</p></li>
+      </ol>
+      <p class="note">Nothing touches the product, so radar handles corrosive, sticky, hot and high-pressure liquids, and many solids. Vapor, pressure and temperature barely affect microwave speed.</p>
+    </section>
+
+    <section class="card stack" id="tof">
+      <h2>Time of flight and FMCW</h2>
+      <div class="eq">d = c · t / 2 &nbsp;&nbsp; L = E − d<br>
+      FMCW: Δf = (2 d / c) · (B / T)<br>
+      d = c · Δf · T / (2 B)</div>
+      <ul class="tight">
+        <li>Microwaves travel at about 300 mm per nanosecond, so 1 mm of distance is about 6.7 picoseconds of round trip. Direct timing at that resolution is hard.</li>
+        <li><b>Pulse radar</b> sends short bursts and stretches the received signal in time (equivalent-time sampling) to measure it.</li>
+        <li><b>FMCW radar</b> sweeps its frequency continuously across a bandwidth B in time T. The echo comes back slightly delayed, so at any instant it is at a slightly different frequency. That frequency difference Δf is proportional to distance. Most modern 80 GHz radars are FMCW.</li>
+        <li><b>E</b> is the distance from the reference point (flange face) to the tank zero. Getting E right is the most important configuration step.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="eps">
+      <h2>Dielectric constant and reflection</h2>
+      <div class="eq">Reflected fraction R = ((√εr − 1) / (√εr + 1))²</div>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Product</th><th>εr</th><th>Reflected</th><th>Echo</th></tr></thead>
+        <tbody id="epsBody"></tbody>
+      </table></div>
+      <p class="note">With low dielectric products (below about 1.8–2), most of the energy passes into the product, reflects off the tank bottom and returns late, as an apparent distance longer than the tank. Turbulence and foam weaken any echo further. For difficult low-dielectric or foamy service, use a still pipe or guided wave radar.</p>
+    </section>
+
+    <section class="card stack" id="beam">
+      <h2>Frequency and beam angle</h2>
+      <div class="eq">Beam angle (−3 dB) ≈ 70 · λ / D<br>λ = c / f: 80 GHz → 3.75 mm; 26 GHz → 11.5 mm</div>
+      <ul class="tight">
+        <li>An 80 GHz radar with a 3 in (75 mm) lens has a beam of about 3–4°. A 26 GHz radar with a 4 in horn has about 8–10°.</li>
+        <li>A narrow beam fits through small nozzles and misses internal obstructions and walls, so it has fewer false echoes.</li>
+        <li>Lower frequencies are less affected by condensation, buildup on the antenna and heavy foam or vapor, and can be better in some solids applications.</li>
+        <li>In the drawing, switch frequencies: at 26 GHz the wider beam (exaggerated) clips the internal pipe and a false echo appears on the curve.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="config">
+      <h2>Configuration</h2>
+      <ul class="tight">
+        <li><b>Reference height (E):</b> flange face to tank zero, measured on the tank, not taken from a drawing.</li>
+        <li><b>Blocking distance:</b> a zone just below the antenna where echoes are ignored because of antenna ringing. Level can never be measured inside it, so make sure the maximum level stays below it.</li>
+        <li><b>Range, 4 and 20 mA points</b> in level units.</li>
+        <li><b>False echo mapping:</b> with the tank as empty as practical, the transmitter records the echoes from fixed internals and raises its threshold around them.</li>
+        <li><b>Damping and process conditions:</b> fast or slow level changes, foam, turbulence. These tune the echo tracking.</li>
+        <li><b>Lost-echo behavior:</b> hold last value or go to alarm current after a set time.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Accuracy (liquids)</td><td class="m">±1–3 mm</td></tr>
+          <tr><td>Range</td><td class="m">up to ≈ 30–120 m</td></tr>
+          <tr><td>Frequency</td><td class="m">6, 26 or 80 GHz</td></tr>
+          <tr><td>Min. dielectric constant</td><td class="m">≈ 1.4–1.8 (better in still pipe)</td></tr>
+          <tr><td>Process temperature</td><td class="m">up to ≈ 200–400 °C with suitable antenna</td></tr>
+          <tr><td>Process pressure</td><td class="m">vacuum to ≈ 40–100 bar</td></tr>
+          <tr><td>Blocking distance</td><td class="m">≈ 0.1–0.5 m depending on antenna</td></tr>
+          <tr><td>Outputs</td><td class="m">4–20 mA HART, fieldbus, Bluetooth setup</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Position:</b> about one third to one half of the radius from the wall. Not on the tank centerline of a domed roof (the dome focuses echoes back) and not too close to the wall.</li>
+        <li><b>Clear the beam:</b> keep inlets, filling streams, ladders, heating coils and agitator blades out of the beam cone. Use the beam angle to check footprint at the bottom.</li>
+        <li><b>Nozzle:</b> short and wide; the antenna should protrude below the nozzle end or meet the manufacturer's nozzle rules.</li>
+        <li><b>Still pipe (stilling well):</b> for low dielectric products, foam, or turbulent surfaces, a vented pipe gives a calm surface and a guided beam.</li>
+        <li><b>Plumb the antenna</b> so the beam hits the surface perpendicularly.</li>
+        <li>On tanks with polymerizing or condensing vapors, choose an antenna with purge connection or one rated for buildup.</li>
+      </ul>
+      <p class="warnbox">A level transmitter is not automatically an overfill protection device. High-level shutdowns need an independent, suitably rated system (for example a separate high-level switch) per your site's safety requirements. Never rely on a single transmitter's reading near the blocking distance.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Level stuck at one value while tank changes</td><td>Locked onto a false echo from an internal obstruction</td><td>View the echo curve; redo the false echo map; move or aim the antenna</td></tr>
+          <tr><td class="sym">Lost echo when agitator runs</td><td>Turbulent surface scatters the beam; vortex</td><td>Increase damping/tracking settings; use a still pipe or guided wave radar</td></tr>
+          <tr><td class="sym">Reads empty or below zero</td><td>Low dielectric product: transmitter tracking the tank-bottom echo</td><td>Check product εr; use bottom-echo settings or a still pipe</td></tr>
+          <tr><td class="sym">Reads full when not full</td><td>Antenna buildup or condensation; nozzle ringing inside blocking distance</td><td>Clean the antenna; check blocking distance and nozzle design</td></tr>
+          <tr><td class="sym">Constant offset</td><td>Wrong reference height E or zero</td><td>Measure from flange face to tank zero; compare with a manual dip</td></tr>
+          <tr><td class="sym">Jumps during filling</td><td>Filling stream in the beam</td><td>Move the transmitter or the inlet; extend the inlet below the liquid</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Tank, nozzle, housing</li>
+        <li><i style="background:#3E86C9"></i>Product</li>
+        <li><i style="background:#F07C1B"></i>Antenna</li>
+        <li><i style="background:#FFD27A"></i>Radar beam</li>
+        <li><i style="background:#B4235A"></i>Obstruction / false echo</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+      </ul>
+      <div class="pid">
+        <svg width="140" height="90" viewBox="0 0 140 90" aria-label="Radar level transmitter LT 117">
+          <rect x="10" y="40" width="60" height="46" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M14,64 H66" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2"/>
+          <line x1="40" y1="40" x2="40" y2="30" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M34,46 L40,58 L46,46" fill="none" stroke="currentColor" stroke-width="1"/>
+          <line x1="40" y1="30" x2="90" y2="30" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="110" cy="30" r="20" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="110" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">LT</text>
+          <text x="110" y="41" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">117</text>
+        </svg>
+        <p>Tagged <b>LT</b> or <b>LIT</b> with an integral indicator. Many sites add "RADAR" or a small antenna symbol at the tank nozzle.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic non-contact radar. The beam angle is exaggerated in the drawing; echo amplitudes, losses and thresholds are illustrative.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const U=15,TR=50,TH=120,REF=127.5,AX=-18;
+const xFullAt=(x0,x1,cy,cz,r)=>{const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,20);return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};};
+const cone=(cx,cy,r0,z0,r1,z1)=>{const c0=arc(a=>[cx+r0*Math.cos(a),cy+r0*Math.sin(a),z0],0,360,24),c1=arc(a=>[cx+r1*Math.cos(a),cy+r1*Math.sin(a),z1],0,360,24);return {sil:hull(c0.concat(c1)),top:c1,bot:c0};};
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<pattern id="foamP" patternUnits="userSpaceOnUse" width="4" height="4"><circle cx="2" cy="2" r="1.2" fill="#fff" opacity=".85"/></pattern>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FA7DA"/><stop offset="1" stop-color="#3E86C9"/></linearGradient></defs>`;
+// 9 tank back half and interior
+{const half=z=>arc(a=>[TR*Math.cos(a),TR*Math.sin(a),z],180,360,36);
+ s+=part(9,poly(hull(half(-3).concat(half(123))),`fill="${C.steel}" ${ES}`)+poly(half(123),`fill="${C.steelL}" ${ES}`));
+ s+=part(9,poly([[-TR,0,0],[TR,0,0],[TR,0,TH],[-TR,0,TH]],`fill="#4B545D"`)+(()=>{const a=P(-TR+3,-TR+3,0),b=P(TR-3,-TR+3,0);return '';})());
+ // inner back wall shading line (deepest generatrix)
+ const a=P(0,-TR,0),b=P(0,-TR,TH);s+=`<line class="base" x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="#5E6873" stroke-width="1"/>`;}
+// 7 internal pipe (behind the cut plane)
+{const p=xFullAt(-12,TR-1,-8,70,2.6);s+=part(7,poly(p.sil,`fill="#B4235A" ${ES}`)+poly(p.cap,`fill="#D0457A" ${ES}`)+poly(arc(a=>[-12,-8+2.6*Math.cos(a),70+2.6*Math.sin(a)],0,360,20),`fill="#D0457A" ${ES}`));}
+// product (dynamic) and beam (dynamic)
+s+=`<g id="liq"></g><g id="beam" class="part" data-p="5"></g>`;
+// 8 agitator
+{const sh=xFullAt(0,0,0,0,0);const shaft=cone(15,0,1.4,20,1.4,TH+8);
+ let g=poly(shaft.sil,`fill="#8E98A2" ${ES}`)+box(5,25,-1.2,1.2,18,22,['#B9C1C9','#8E98A2','#9AA4AE'])+box(13.8,16.2,-9,9,18,22,['#B9C1C9','#8E98A2','#9AA4AE']);
+ g+=box(9,21,-6,6,TH+8,TH+20,[C.steelL,C.steel,'#B9C1C9']);
+ s+=part(8,g);}
+// tank cut faces (walls, roof with nozzle and shaft holes, bottom)
+s+=part(9,cut([[-TR-3,0,0],[-TR,0,0],[-TR,0,TH],[-TR-3,0,TH]])+cut([[TR,0,0],[TR+3,0,0],[TR+3,0,TH],[TR,0,TH]])+cut([[-TR-3,0,TH],[AX-7,0,TH],[AX-7,0,TH+3],[-TR-3,0,TH+3]])+cut([[AX+7,0,TH],[13.6,0,TH],[13.6,0,TH+3],[AX+7,0,TH+3]])+cut([[16.4,0,TH],[TR+3,0,TH],[TR+3,0,TH+3],[16.4,0,TH+3]]));
+s+=part(10,cut([[-TR-3,0,-3],[TR+3,0,-3],[TR+3,0,0],[-TR-3,0,0]]));
+// 4 nozzle (sectioned)
+{const n=vHalf(7,TH,REF-2);s+=part(4,`<g transform="translate(${r1(P(AX,0,0)[0])},${r1(P(AX,0,0)[1])})">${poly(n.sil,`fill="${C.steel}" ${ES}`)+cut([[-7,0,TH],[-6,0,TH],[-6,0,REF-2],[-7,0,REF-2]])+cut([[6,0,TH],[7,0,TH],[7,0,REF-2],[6,0,REF-2]])}</g>`);}
+// 3 antenna (horn), 2 flange, 1 housing
+{const h=cone(AX,0,5.5,115.5,2,REF-2.5);s+=part(3,poly(h.sil,`fill="#F07C1B" ${ES}`)+poly(h.bot,`fill="#B85A0F" ${ES}`));
+ const f=cone(AX,0,10,REF-2,10,REF+0.5);s+=part(2,poly(f.sil,`fill="${C.steel}" ${ES}`)+poly(f.top,`fill="${C.steelL}" ${ES}`));
+ const nk=cone(AX,0,3.5,REF+0.5,3.5,REF+6);s+=part(1,poly(nk.sil,`fill="${C.steelD}" ${ES}`)+box(AX-10,AX+10,-8,8,REF+6,REF+20,[C.steelL,C.steel,'#B9C1C9'])+poly([[AX-7,8,REF+9],[AX+7,8,REF+9],[AX+7,8,REF+17],[AX-7,8,REF+17]],`fill="#B7C79C" ${ES}`));
+ const q=P(AX,8,REF+13);s+=`<text id="lcd" x="${r1(q[0])}" y="${r1(q[1])}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="4.6" font-weight="600" fill="#1C2614" transform="rotate(30 ${r1(q[0])} ${r1(q[1])})">0</text>`;}
+// 11 blocking zone marker
+s+=`<g id="block" class="part" data-p="11"></g>`;
+// dimensions
+s+=`<g id="dims" class="base"></g>`;
+
+const PARTS=[
+{n:1,name:'Transmitter housing',c:'#3E9B5C',side:'L',a:[AX-10,0,REF+14],does:'Holds the radar electronics: signal generation, echo processing, display and 4–20 mA/HART output.',fails:'Wrong configuration (reference height, blocking distance, mapping) causes most radar problems.',tip:'Look at the echo curve, not just the reading. It shows exactly what the radar sees.',spec:'Loop-powered 2-wire, HART; display and Bluetooth setup common.'},
+{n:2,name:'Flange (reference point)',c:'#A3ADB7',side:'L',a:[AX-10,0,REF],does:'Mounts the transmitter on the nozzle. Its sealing face is usually the reference point from which distance is measured.',fails:'Tilted mounting aims the beam off vertical.',tip:'Measure E from this face to the tank zero (bottom or datum plate) with a tape or from a reliable tank drawing.',spec:'ANSI/EN flanges or threaded connections.'},
+{n:3,name:'Antenna',c:'#F07C1B',side:'L',a:[AX-5,0,116.5],does:'Forms and aims the microwave beam and receives the echoes. Larger antennas give narrower beams.',fails:'Buildup or condensation on the antenna adds a strong echo near the top, so the radar can read full.',tip:'Use a lens or PTFE-faced antenna and purge on sticky or condensing service.',spec:'Horn, lens, drop or flush PTFE; 80 GHz lenses 3/4–3 in.'},
+{n:4,name:'Nozzle',c:'#A3ADB7',side:'R',a:[AX+7,0,124],does:'Tank opening for the instrument.',fails:'Long, narrow nozzles create strong ringing and false echoes; welds and edges inside reflect.',tip:'Follow the manufacturer’s nozzle length and diameter rules, or let the antenna extend below the nozzle.',spec:'Short and wide is best.'},
+{n:5,name:'Radar beam',c:'#FFD27A',side:'L',a:[AX,0,92],does:'Cone of microwaves going to the surface. Everything inside the cone can make an echo.',fails:'A wide beam hitting walls, pipes or inlets creates false echoes.',tip:'Footprint diameter ≈ 2 × distance × tan(beam angle / 2). Check it at the lowest level.',spec:'≈ 3–4° at 80 GHz, 8–10° at 26 GHz (drawing exaggerated).'},
+{n:6,name:'Product surface',c:'#3E86C9',side:'R',a:[25,-20,63],does:'Reflects part of the beam. The echo time from here is the measurement.',fails:'Turbulence, foam and vortices scatter or absorb the beam; low dielectric products reflect weakly.',tip:'If the surface echo is weak, check the product’s dielectric constant and surface condition before blaming the instrument.',spec:'Reflection depends on εr.'},
+{n:7,name:'Internal pipe',c:'#B4235A',side:'R',a:[30,-8,70],does:'A heating-coil pipe inside the tank. It is not part of the measurement, but it reflects microwaves.',fails:'If it is in the beam, its echo can be mistaken for the surface when the level is below it.',tip:'Map false echoes with the tank as empty as possible, and redo the map after any change to internals.',spec:'Ladders, coils, baffles, agitator blades and inlets all cause similar echoes.'},
+{n:8,name:'Agitator',c:'#8E98A2',side:'R',a:[25,0,20],does:'Mixes the product. Its blades can cause moving false echoes, and its action makes the surface turbulent or forms a vortex.',fails:'Turbulent surface weakens the echo; blades in the beam add false echoes.',tip:'Keep the radar away from the agitator shaft and outside the vortex.',spec:'Top-entry mixer.'},
+{n:9,name:'Tank wall',c:'#A3ADB7',side:'R',a:[35.4,-35.4,25],does:'Contains the product.',fails:'Beam hitting the wall (radar mounted too close) makes multiple-reflection echoes.',tip:'Mount about ⅓–½ of the radius from the wall.',spec:'Steel, plastic or concrete; radar passes through some plastics.'},
+{n:10,name:'Tank bottom (zero)',c:'#A3ADB7',side:'L',a:[-40,0,-1.5],does:'The level zero. Reference height E is measured from the flange face to here.',fails:'Datum unclear on dished bottoms or with sumps.',tip:'Confirm zero with a manual dip or strapping table so level matches inventory.',spec:'Flat, dished or cone bottoms.'},
+{n:11,name:'Blocking distance',c:'#B4235A',side:'L',a:[AX-5,0,111],does:'The zone just below the antenna where the radar ignores echoes, because antenna ringing hides everything there.',fails:'Level rising into this zone cannot be measured; the radar may jump to a wrong echo.',tip:'Set the maximum level, and any high-level alarm, safely below the blocking distance.',spec:'≈ 0.15 m at 80 GHz, ≈ 0.4 m at 26 GHz here (varies by antenna).'}
+];
+const colX={L:-100,R:122};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+20,-168);prev=o.y;});
+  const over=list.length?list[list.length-1].y-46:0;if(over>0)list.forEach(o=>o.y-=over);
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" id="lead${o.p.n}" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}" data-bx="${bx}" data-by="${r1(by)}"/><circle class="dot" id="dot${o.p.n}" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=6;
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// state
+let freq=80,jit=0,lastLevel=null;
+const E=8.5,OBSZ=70/U,DOBS=E-OBSZ;
+const refl=e=>((Math.sqrt(e)-1)/(Math.sqrt(e)+1))**2;
+function echoes(){
+  const L=+$('lv').value,eps=+$('prod').value,ag=$('agit').checked,fo=$('foam').checked,bu=$('build').checked,mp=$('map').checked;
+  const d=E-L,blk=freq===80?0.15:0.4;
+  const list=[];
+  list.push({name:'ringing',d:0.08,a:-4,w:bu?0.32:0.1});
+  if(bu)list.push({name:'buildup',d:0.42,a:-26,w:0.12});
+  list.push({name:'nozzle',d:0.5,a:-57,w:0.06});
+  if(L<OBSZ)list.push({name:'pipe',d:DOBS,a:freq===26?-20:-60,w:0.12});
+  let sa=10*Math.log10(Math.max(1e-6,refl(eps)))-4-0.6*d-(ag?12:0)-(fo?20:0)-(bu?6:0)+(freq===26?-2:0)+(ag?jit*6:0);
+  if(L>0.02)list.push({name:'surface',d,a:sa,w:0.12});
+  if(eps<4&&L>0.05)list.push({name:'bottom',d:d+L*Math.sqrt(eps),a:-28-0.6*E-(fo?6:0),w:0.15});
+  if(L<=0.02)list.push({name:'bottom',d:E,a:-9-0.6*E,w:0.12});
+  const thr=x=>{let t=-50;if(mp){const pa=freq===26?-20:-60;if(Math.abs(x-DOBS)<0.35)t=Math.max(t,pa+6);if(Math.abs(x-0.5)<0.15)t=Math.max(t,-50);}return t;};
+  const cand=list.filter(e=>e.d>blk&&e.a>thr(e.d)).sort((u,v)=>u.d-v.d);
+  return {L,eps,ag,fo,bu,mp,d,blk,list,thr,pick:cand[0]||null};
+}
+function drawProduct(L,ag,fo){
+  const z=L*U;let g='';
+  if(z>0.1){g+=poly([[-TR,0,0],[TR,0,0],[TR,0,z],[-TR,0,z]],`fill="url(#water)" opacity=".85"`);
+    const surf=arc(a=>[TR*Math.cos(a),TR*Math.sin(a),z],180,360,36);g+=poly(surf,`fill="#7FB4E6" opacity=".8" stroke="#E8F2FB" stroke-width=".6"`);
+    if(ag){let d='';for(let i=0;i<=40;i++){const x=-TR+i*2.5;const zz=z+1.2*Math.sin(i*1.3+jit*3);const q=P(x,0,zz);d+=(i?'L':'M')+r1(q[0])+','+r1(q[1]);}g+=`<path d="${d}" fill="none" stroke="#E8F2FB" stroke-width="1.2"/>`;}
+    if(fo)g+=poly([[-TR,0,z],[TR,0,z],[TR,0,z+4],[-TR,0,z+4]],`fill="#F4F6F8" opacity=".85"`)+poly([[-TR,0,z],[TR,0,z],[TR,0,z+4],[-TR,0,z+4]],`fill="url(#foamP)"`);}
+  $("liq").innerHTML=`<g class="part" data-p="6">${g}</g>`;
+}
+function drawBeam(zs){
+  const half=(freq===80?6:15)*D,top=115.5,dz=top-zs,rr=Math.max(0,dz)*Math.tan(half);
+  const pts=[[AX-5.5,0,top],[AX+5.5,0,top],[AX+5.5+rr,0,zs],[AX-5.5-rr,0,zs]];
+  const fp=arc(a=>[AX+(5.5+rr)*Math.cos(a),(5.5+rr)*Math.sin(a),zs+0.3],180,360,30);
+  $('beam').innerHTML=poly(pts,`fill="#FFD27A" opacity=".33" stroke="#E0A100" stroke-width=".6" stroke-dasharray="2 1.5"`)+poly(fp,`fill="#FFD27A" opacity=".25" stroke="#E0A100" stroke-width=".5"`);
+}
+function drawDims(L,dInd){
+  const x=TR+30,a=P(x,0,0),b=P(x,0,L*U),c=P(x,0,REF);
+  const lab=(p,t,dy)=>`<text x="${r1(p[0]+3)}" y="${r1(p[1]+dy)}" class="figlabel" style="font-size:5.5px">${t}</text>`;
+  $('dims').innerHTML=`<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="#3E86C9" stroke-width="1.6"/><line x1="${r1(b[0])}" y1="${r1(b[1])}" x2="${r1(c[0])}" y2="${r1(c[1])}" stroke="#E0A100" stroke-width="1.6"/>
+  ${[a,b,c].map(p=>`<line x1="${r1(p[0]-3)}" y1="${r1(p[1])}" x2="${r1(p[0]+3)}" y2="${r1(p[1])}" stroke="var(--ink)" stroke-width="1"/>`).join('')}
+  ${lab([(a[0]+b[0])/2,(a[1]+b[1])/2],'L',2)}${lab([(b[0]+c[0])/2,(b[1]+c[1])/2],'d',2)}${lab(c,'E = 8.5 m',-2)}`;
+  // move callout 6 anchor to the surface
+  const s6=P(25,-20,Math.max(0.5,L*U)),ld=$('lead6'),dt=$('dot6');if(ld){const bx=+ld.dataset.bx,by=+ld.dataset.by,dx=s6[0]-bx,dy=s6[1]-by,Ln=Math.hypot(dx,dy)||1;ld.setAttribute('x1',r1(bx+dx/Ln*8.5));ld.setAttribute('y1',r1(by+dy/Ln*8.5));ld.setAttribute('x2',r1(s6[0]));ld.setAttribute('y2',r1(s6[1]));dt.setAttribute('cx',r1(s6[0]));dt.setAttribute('cy',r1(s6[1]));}
+}
+function drawBlock(blk){
+  const z0=115.5,z1=z0-blk*U;const pts=[[AX-9,0,z0],[AX+9,0,z0],[AX+9,0,z1],[AX-9,0,z1]];
+  $('block').innerHTML=poly(pts,`fill="#B4235A" opacity=".18" stroke="#B4235A" stroke-width=".6" stroke-dasharray="2 1.5"`);
+}
+function update(){
+  const e=echoes(),st=$('status');
+  $('lvV').textContent=e.L.toFixed(2)+' m ('+(e.L/8*100).toFixed(0)+' %)';
+  drawProduct(e.L,e.ag,e.fo);drawBeam(e.L*U);drawBlock(e.blk);
+  let dInd=null,lost=false;
+  if(e.pick){dInd=e.pick.d;lastLevel=E-dInd;}else lost=true;
+  const Lind=lost?(lastLevel??e.L):E-dInd;
+  drawDims(e.L,dInd);
+  $('roD').textContent=lost?'no echo':dInd.toFixed(3)+' m';
+  $('roL').textContent=Lind.toFixed(2)+' m'+(lost?' (held)':'');
+  $('roA').textContent=lost?'—':e.pick.name+' '+e.pick.a.toFixed(0)+' dB';
+  const mA=Math.max(3.8,Math.min(20.5,4+16*Lind/8));$('roM').textContent=(lost?'hold ':'')+mA.toFixed(2)+' mA';
+  $('lcd').textContent=Lind.toFixed(2)+' m';
+  const surfIn=e.d<=e.blk&&e.L>0;
+  if(surfIn){st.className='status warn';st.textContent=`Level is inside the blocking distance (${e.blk} m below the antenna): the surface echo is ignored, so the radar ${e.pick?'jumps to the wrong echo ('+e.pick.name+')':'loses the echo'}. Keep maximum level below this zone and use an independent high-level switch for overfill.`;}
+  else if(lost){st.className='status warn';st.textContent=`Echo lost: no echo is above the threshold. ${e.fo?'Foam absorbs the signal. ':''}${e.ag?'Turbulence scatters it. ':''}${e.eps<2.5?'Low dielectric product reflects little. ':''}The output holds the last value; after a timeout most radars go to alarm. Consider a still pipe or guided wave radar.`;}
+  else if(e.pick.name==='pipe'){st.className='status warn';st.textContent=`Locked onto the internal pipe at ${DOBS.toFixed(2)} m: the wider 26 GHz beam clips it, and its echo comes before the surface. The reading is stuck at ${(E-DOBS).toFixed(2)} m while the real level is ${e.L.toFixed(2)} m. Turn on the false echo map, or use 80 GHz.`;}
+  else if(e.pick.name==='buildup'){st.className='status warn';st.textContent='Antenna buildup echo just below the blocking distance is picked first: the radar reads nearly full. Clean the antenna or use a purge.';}
+  else if(e.pick.name==='bottom'&&e.L>0.05){st.className='status warn';st.textContent='Surface echo too weak; the radar is tracking the tank-bottom echo, which appears farther away than the tank because microwaves travel slower in the product. Reads empty or below zero.';}
+  else{st.className='status ok';st.textContent=`Surface echo at ${e.d.toFixed(3)} m, ${e.pick.a.toFixed(0)} dB (threshold −50 dB). Level = E − d = 8.5 − ${e.d.toFixed(3)} = ${e.L.toFixed(2)} m.`+(e.eps<4?' Low dielectric product: a bottom echo also appears beyond the tank.':'');
+    const mg=e.pick.a-e.thr(e.d);if(mg<25){st.className='status warn';st.textContent+=` Only ${mg.toFixed(0)} dB above the threshold: the echo is weak and could be lost if conditions get worse.`;}}
+  chart(e);reSel();
+}
+function chart(e){
+  const x0=40,x1=550,y0=22,y1=170,X=d=>x0+d/12*(x1-x0),Y=a=>y0+(-a)/80*(y1-y0);
+  const amp=x=>{let v=-74+1.5*Math.sin(x*37)+1*Math.sin(x*91);for(const k of e.list){v=Math.max(v,k.a-Math.pow((x-k.d)/k.w,2)*20);}return v;};
+  let d='';for(let i=0;i<=480;i++){const x=i/480*12;d+=(i?'L':'M')+X(x).toFixed(1)+','+Y(Math.min(0,Math.max(-80,amp(x)))).toFixed(1);}
+  let t='';for(let i=0;i<=240;i++){const x=i/240*12;t+=(i?'L':'M')+X(x).toFixed(1)+','+Y(e.thr(x)).toFixed(1);}
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">
+  <rect x="${X(0)}" y="${y0}" width="${X(e.blk)-X(0)}" height="${y1-y0}" fill="#B4235A" opacity=".12"/>
+  <line x1="${X(E)}" y1="${y0}" x2="${X(E)}" y2="${y1}" stroke="currentColor" stroke-dasharray="2 3" opacity=".5"/><text x="${X(E)+3}" y="${y0+10}" opacity=".7">tank bottom (E)</text>
+  <path d="${t}" fill="none" stroke="#E0A100" stroke-width="1.4" stroke-dasharray="5 3"/>
+  <path d="${d}" fill="none" stroke="#3E86C9" stroke-width="1.6"/>
+  <line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="currentColor" opacity=".4"/>
+  ${[0,2,4,6,8,10,12].map(v=>`<text x="${X(v)}" y="${y1+12}" text-anchor="middle">${v}</text>`).join('')}
+  <text x="${x1}" y="${y1+24}" text-anchor="end" opacity=".7">distance from flange, m</text>
+  ${[0,-20,-40,-60,-80].map(v=>`<text x="${x0-4}" y="${Y(v)+3}" text-anchor="end">${v}</text>`).join('')}<text x="${x0-4}" y="10" text-anchor="end" opacity=".7">dB</text>`;
+  for(const k of e.list){if(k.a<-70||k.name==='nozzle')continue;g+=`<text x="${k.name==='ringing'?X(k.d)+30:X(k.d)}" y="${Math.max(y0-4,Y(k.a)-5)}" text-anchor="middle" font-size="8" opacity=".85">${k.name}</text>`;}
+  if(e.pick)g+=`<path d="M${X(e.pick.d)},${Y(e.pick.a)-16} l-5,-8 h10 z" fill="#B4235A"/>`;
+  g+=`</g>`;$('echo').innerHTML=g;
+}
+// dielectric table
+$('epsBody').innerHTML=[['Water',80],['Methanol',33],['Ethanol',24],['Acetone',21],['Diesel / oil',2.1],['LPG / propane',1.6],['Plastic pellets',1.5]].map(([n,e])=>{const r=refl(e);return `<tr><td>${n}</td><td class="m">${e}</td><td class="m">${(r*100).toFixed(1)} %</td><td class="m">${(10*Math.log10(r)).toFixed(1)} dB</td></tr>`;}).join('');
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{freq=+b.dataset.f;document.querySelectorAll('[data-f]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));update();}));
+['lv','prod','agit','foam','build','map'].forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update);});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=performance.now(),acc=0;
+function tick(now){const dt=(now-last)/1000;last=now;acc+=dt;if(acc>0.35&&$('agit').checked){acc=0;jit=Math.random()*2-1;update();}requestAnimationFrame(tick);}
+update();if(!reduce)requestAnimationFrame(tick);
+select(6,false);
+})();
+</script>
+</body>
+</html>

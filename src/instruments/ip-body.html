@@ -1,0 +1,211 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Final control elements · Page 27</div>
+    <h1>I/P Converter (Current-to-Pressure Transducer)</h1>
+    <p class="lede">A force-balance I/P transducer with its housing cut in half. A 4–20 mA signal pulls on a beam, the beam moves a flapper over a nozzle, and a booster relay turns the nozzle back-pressure into a 3–15 psig output that feeds back on the beam. Drive the signal, find the faults, and do a five-point calibration with the zero and span screws.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#nf">Nozzle-flapper</a><a href="#fb">Force balance</a><a href="#cal">Calibration</a><a href="#air">Air quality</a><a href="#vsp">I/P vs positioner</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-102 -104 216 142" role="img" aria-label="Isometric half-section of a force-balance I/P transducer, 14 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="ma">Input current</label>
+        <div class="ctl-row"><input id="ma" type="range" min="0" max="21" step="0.02" value="12"><b class="result" id="maV">—</b></div>
+        <div class="cfg">
+          <button class="btn" type="button" data-ma="4">4 mA</button><button class="btn" type="button" data-ma="8">8</button><button class="btn" type="button" data-ma="12">12</button><button class="btn" type="button" data-ma="16">16</button><button class="btn" type="button" data-ma="20">20 mA</button>
+          <label for="drift"><input id="drift" type="checkbox"> Unit drifted (as found)</label>
+        </div>
+        <label for="zr">Zero screw (adjust at 4 mA)</label>
+        <div class="ctl-row"><input id="zr" type="range" min="1.5" max="4.5" step="0.01" value="3"><b class="result" id="zrV">—</b></div>
+        <label for="sp">Span adjustment (adjust at 20 mA)</label>
+        <div class="ctl-row"><input id="sp" type="range" min="0.65" max="0.85" step="0.0005" value="0.75"><b class="result" id="spV">—</b></div>
+        <div class="cfg">
+          <label for="rest"><input id="rest" type="checkbox"> Restriction plugged</label>
+          <label for="noz"><input id="noz" type="checkbox"> Nozzle partly plugged</label>
+          <label for="vib"><input id="vib" type="checkbox"> Vibration</label>
+          <label for="side"><input id="side" type="checkbox"> Mounted on its side</label>
+          <label for="low"><input id="low" type="checkbox"> Supply 16 psig</label>
+          <label for="leak"><input id="leak" type="checkbox"> Output line leak</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Expected output</span><b id="roX">—</b></div>
+          <div class="ro"><span>Actual output</span><b id="roO">—</b></div>
+          <div class="ro"><span>Error (% of span)</span><b id="roE">—</b></div>
+          <div class="ro"><span>Air consumption</span><b id="roA">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 200" width="100%" role="img" aria-label="Output pressure against input current: ideal and actual"></svg>
+        <div class="tblwrap"><table>
+          <thead><tr><th>Input</th><th>Expected</th><th>Actual (as left)</th><th>Error % span</th><th>±0.5 %</th></tr></thead>
+          <tbody id="calBody"></tbody>
+        </table></div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 7 of 14</div>
+          <h2 id="dName">Nozzle</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Current makes force.</b> Loop current through the coil <button class="ref" data-p="4" type="button">4</button> pulls the armature end of the beam <button class="ref" data-p="5" type="button">5</button> toward the magnet.</p></li>
+        <li><p><b>The beam tips on its flexure.</b> The far end of the beam rises toward the nozzle <button class="ref" data-p="7" type="button">7</button>, closing the gap.</p></li>
+        <li><p><b>Gap sets pilot pressure.</b> Supply air feeds the nozzle through a tiny restriction <button class="ref" data-p="8" type="button">8</button>. A smaller gap lets less air escape, so pressure behind the nozzle rises.</p></li>
+        <li><p><b>The relay boosts it.</b> The booster relay <button class="ref" data-p="11" type="button">11</button> copies the pilot pressure at high flow to the output <button class="ref" data-p="13" type="button">13</button>.</p></li>
+        <li><p><b>Output pushes back.</b> Output pressure in the feedback bellows <button class="ref" data-p="9" type="button">9</button> pushes the beam away from the nozzle until forces balance. Output is then proportional to current.</p></li>
+      </ol>
+      <p class="note">The beam barely moves: a few micrometres of gap change swing the pilot pressure across its full range. That high gain is why feedback is needed for accuracy.</p>
+    </section>
+
+    <section class="card stack" id="nf">
+      <h2>Nozzle-flapper</h2>
+      <ul class="tight">
+        <li>The restriction (≈ 0.2–0.3 mm) is smaller than the nozzle (≈ 0.4–0.6 mm), so the nozzle back-pressure depends on how freely air escapes at the gap.</li>
+        <li>Gap closed: back-pressure near supply. Gap wide open: back-pressure near zero. The useful range is a gap change of only ≈ 25–50 µm.</li>
+        <li>The nozzle bleeds air continuously: a steady consumption of ≈ 0.2–0.5 scfm, even with a constant signal.</li>
+        <li>The restriction and nozzle are the smallest air passages in the loop, so they are the first to plug with dirt, oil or water.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="fb">
+      <h2>Force balance</h2>
+      <div class="eq">Coil force × a + zero spring = bellows force × b<br>
+      P<sub>out</sub> = Zero + Span × (I − 4 mA)<br>
+      Nominal: 3 psig + 0.75 psi/mA × (I − 4)</div>
+      <ul class="tight">
+        <li>Because the beam is balanced by output pressure, not by the nozzle gain, the output is accurate even if the nozzle or relay characteristics drift.</li>
+        <li>Zero screw: changes the spring force, shifting the whole line up or down.</li>
+        <li>Span: changes the coil force per mA (or the lever ratio), rotating the line.</li>
+        <li>In many designs the two interact a little: adjusting span moves the zero, so calibration is repeated until both are in.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Calibration procedure</h2>
+      <ol class="tight">
+        <li>Connect a calibrated mA source and a test gauge (better than 4× the I/P accuracy) on the output with a small volume.</li>
+        <li>Set supply to the nameplate value (here 20 psig).</li>
+        <li>As found: record output at 4, 8, 12, 16, 20 mA, rising.</li>
+        <li>Set 4 mA, adjust zero to 3.00 psig. Set 20 mA, adjust span to 15.00 psig.</li>
+        <li>Repeat 4 mA and 20 mA until both are within tolerance without adjustment.</li>
+        <li>As left: record 5 points up and down (hysteresis); sign the calibration record.</li>
+      </ol>
+      <p class="note">Try it: tick "Unit drifted (as found)", read the table, then use the 4 mA and 20 mA buttons with the zero and span sliders. The span adjustment shifts the zero slightly, so expect to go round twice.</p>
+    </section>
+
+    <section class="card stack" id="air">
+      <h2>Air quality</h2>
+      <ul class="tight">
+        <li>ISA-7.0.01 instrument air: dew point at least 10 °C below the lowest ambient, particles ≤ 40 µm (positioners and I/Ps often specify 5 µm), oil ≤ 1 ppm.</li>
+        <li>Water freezes in restrictions in winter; oil gums nozzles; rust plugs filters.</li>
+        <li>Install a filter regulator at each I/P and drain it regularly.</li>
+        <li>A plugged restriction makes the output fall to zero: the valve goes to its fail position just like an air failure.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="vsp">
+      <h2>I/P vs positioner</h2>
+      <ul class="tight">
+        <li>An I/P controls <b>pressure</b>, not valve <b>position</b>. Friction and process forces still offset the valve (see page 25).</li>
+        <li>Standalone I/Ps are used on small, low-friction valves, damper drives, and to feed pneumatic positioners or controllers (3–15 psig signal).</li>
+        <li>Digital positioners (page 26) have an I/P module built in, plus travel feedback.</li>
+        <li>An I/P feeding a large actuator directly can be slow; a volume booster helps.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Input</td><td class="m">4–20 mA (split 4–12, 12–20 options)</td></tr>
+          <tr><td>Output</td><td class="m">3–15 psig (0.2–1.0 bar), 6–30 psig</td></tr>
+          <tr><td>Supply</td><td class="m">20 psig for 3–15 (≥ 3 psi above max output)</td></tr>
+          <tr><td>Accuracy</td><td class="m">±0.25 to ±1 % of span</td></tr>
+          <tr><td>Input impedance</td><td class="m">≈ 170–250 Ω (≈ 4–5 V drop at 20 mA)</td></tr>
+          <tr><td>Air consumption</td><td class="m">≈ 0.2–0.5 scfm steady state</td></tr>
+          <tr><td>Output capacity</td><td class="m">≈ 4–10 scfm with booster relay</td></tr>
+          <tr><td>Position effect</td><td class="m">a few % if not mounted as specified</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Orientation:</b> mount as the manual says (often vertical); otherwise recalibrate in position.</li>
+        <li><b>Vibration:</b> mount on a rigid surface or pipe stand, not on a vibrating valve, unless the model is rated for it.</li>
+        <li><b>Loop budget:</b> include the coil voltage drop (≈ 4–5 V at 20 mA) in the controller output loop.</li>
+        <li><b>Vent:</b> keep the exhaust port clear and pointing down.</li>
+        <li><b>Hazardous areas:</b> explosion-proof or intrinsically safe versions; seal conduit as required.</li>
+      </ul>
+      <p class="warnbox">Changing the I/P output moves the valve. Put the loop in manual and agree with operations before calibrating in place, or isolate the valve. Shut off and vent supply before disconnecting tubing.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Output 0 psig with signal present</td><td>Plugged restriction or filter; no supply; coil open</td><td>Supply gauge; measure coil resistance; clean restriction</td></tr>
+          <tr><td class="sym">Output high, slow to drop</td><td>Partly plugged nozzle; blocked exhaust</td><td>Clean nozzle and exhaust; check air quality</td></tr>
+          <tr><td class="sym">Cannot reach 15 psig</td><td>Supply too low; output leak; restriction partly plugged</td><td>Supply ≥ 18–20 psig; soap test the output line</td></tr>
+          <tr><td class="sym">Zero shifted after installation</td><td>Mounting orientation; vibration</td><td>Recalibrate in its final position</td></tr>
+          <tr><td class="sym">Output noisy</td><td>Vibration; noisy controller output</td><td>Move mounting; check signal with a meter</td></tr>
+          <tr><td class="sym">High air use</td><td>Leak downstream; worn relay</td><td>Soap test; compare consumption with spec</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Housing and frame</li>
+        <li><i style="background:#C87533"></i>Coil and air passages</li>
+        <li><i style="background:#B4235A"></i>Magnet</li>
+        <li><i style="background:#C9A227"></i>Beam, flexure and bellows (moving parts)</li>
+        <li><i style="background:#1B1D1F"></i>Diaphragms and seals</li>
+        <li><i style="background:#F2C230"></i>Signal wiring</li>
+      </ul>
+      <div class="pid">
+        <svg width="180" height="70" viewBox="0 0 180 70" aria-label="I/P transducer FY 127 with electric input and pneumatic output">
+          <path d="M6,35 H60" stroke="currentColor" stroke-width="1.2" stroke-dasharray="6 3"/>
+          <circle cx="80" cy="35" r="20" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="80" y="33" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="currentColor">FY</text>
+          <text x="80" y="45" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">127</text>
+          <text x="110" y="22" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">I/P</text>
+          <path d="M100,35 H174" stroke="currentColor" stroke-width="1.2"/><path d="M128,30 l6,10 M136,30 l6,10" stroke="currentColor"/>
+        </svg>
+        <p>An I/P is a relay or converter, so its tag uses <b>Y</b> with the loop letter: FY, PY, LY. "I/P" is written beside the bubble. Electric signal dashed in, pneumatic (double slash) out.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic force-balance I/P with booster relay. The zero/span interaction, drift and fault magnitudes are illustrative; the beam and gap motion are greatly exaggerated in the drawing.</p>
+</div>

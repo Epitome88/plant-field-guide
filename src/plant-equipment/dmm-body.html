@@ -1,0 +1,180 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Electrical fundamentals · Page 44</div>
+    <h1>Using a Multimeter Safely: Volts, Ohms, Amps and Live-Dead-Live</h1>
+    <p class="lede">The meter is the most-used electrical tool in a plant and the easiest to misuse. This page opens one up: rotary switch, input jacks, fuses and protection. Then it gives you five real jobs on a motor bucket and a control panel. Set the function, plug the red lead into the right jack, pick where the probes go and measure. Mistakes have consequences: blown fuses, an opened 4–20 mA loop, a ghost voltage, or declaring a live circuit dead.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#functions">Functions and jacks</a><a href="#ldl">Live-dead-live</a><a href="#ghost">Ghost voltage</a><a href="#current">Measuring current</a><a href="#cat">CAT ratings</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Multimeter drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-51 -57 132 106" role="img" aria-label="Isometric view of a digital multimeter with its back cut away to show the fuses and protection, a rotary function switch, four input jacks and test leads, beside a motor starter bucket with a disconnect and load terminals, a 24 V DC supply and a 4–20 mA loop terminal."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New shift</button>
+          <button class="btn" type="button" id="bDisc" aria-pressed="true">Disconnect ON</button>
+        </div>
+        <div class="cfg">
+          <span class="note">Function</span>
+          <div class="seg" role="group" aria-label="Meter function">
+            <button type="button" data-fn="VAC" aria-pressed="true">V~</button><button type="button" data-fn="VDC" aria-pressed="false">V⎓</button><button type="button" data-fn="LOZ" aria-pressed="false">LoZ</button><button type="button" data-fn="OHM" aria-pressed="false">Ω</button><button type="button" data-fn="MA" aria-pressed="false">mA</button><button type="button" data-fn="A" aria-pressed="false">A</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <span class="note">Red lead jack</span>
+          <div class="seg" role="group" aria-label="Red lead jack">
+            <button type="button" data-jk="V" aria-pressed="true">VΩ</button><button type="button" data-jk="MA" aria-pressed="false">mA</button><button type="button" data-jk="A" aria-pressed="false">10 A</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <label for="pt">Probes on</label>
+          <select id="pt"></select>
+          <button class="btn" type="button" id="bMeas">Measure</button>
+          <button class="btn" type="button" id="bDead">Declare bucket dead</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Display</span><b id="roD">—</b></div>
+          <div class="ro"><span>Fuses</span><b id="roF">—</b></div>
+          <div class="ro"><span>Jobs done</span><b id="roJ">—</b></div>
+          <div class="ro"><span>Mistakes</span><b id="roM">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 320" width="100%" role="img" aria-label="Job list with completion marks, the live-dead-live checklist for the motor bucket, and your measurement log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="functions">
+      <h2>Functions and jacks</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Job</th><th>Function</th><th>Red lead</th><th>Connected</th></tr></thead>
+        <tbody>
+          <tr><td>AC or DC voltage</td><td>V~ / V⎓</td><td>VΩ</td><td>Across (parallel)</td></tr>
+          <tr><td>Is a circuit really dead?</td><td>LoZ (or V~)</td><td>VΩ</td><td>Across</td></tr>
+          <tr><td>Resistance, continuity</td><td>Ω</td><td>VΩ</td><td>Across, <b>power off</b></td></tr>
+          <tr><td>4–20 mA loop</td><td>mA</td><td>mA</td><td>In series (or a clamp)</td></tr>
+          <tr><td>Motor current</td><td>Clamp</td><td>—</td><td>Around one conductor</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Black lead always in COM. Many meters beep or show "LEAD" when the red lead is in a current jack with a voltage function selected.</p>
+    </section>
+
+    <section class="card stack" id="ldl">
+      <h2>Live-dead-live</h2>
+      <ol class="steps">
+        <li><p><b>Live:</b> prove the meter on a known live source of similar voltage.</p></li>
+        <li><p><b>Dead:</b> test every combination: phase to phase (L1-L2, L2-L3, L1-L3) and phase to ground (L1-G, L2-G, L3-G).</p></li>
+        <li><p><b>Live:</b> prove the meter again, so you know it didn't fail during the test.</p></li>
+      </ol>
+      <p class="note">Only then is the conductor verified de-energised. A backfeed (control transformer, generator, a second supply) can leave one phase live with the disconnect off.</p>
+    </section>
+
+    <section class="card stack" id="ghost">
+      <h2>Ghost voltage</h2>
+      <ul class="tight">
+        <li>A digital meter's input is about 10 MΩ. A disconnected wire running beside live ones picks up voltage by capacitive coupling, and the meter reads it, often 20–90 V.</li>
+        <li>The <b>LoZ</b> function loads the circuit (a few kΩ), so the coupled voltage collapses to near 0 while a real source stays put.</li>
+        <li>Use LoZ to decide "live or not"; use high-impedance V for electronics and signals, where LoZ would load the circuit.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="current">
+      <h2>Measuring current</h2>
+      <ul class="tight">
+        <li>An ammeter has almost no resistance. Connected across a voltage source, it's a dead short through the meter fuse.</li>
+        <li>For a 4–20 mA loop, break the loop at a test terminal or use the transmitter's test diode connections, and put the meter in series.</li>
+        <li>For motor current, use a clamp around one conductor. Never break a power circuit to insert a meter.</li>
+        <li>Opening a loop to insert a meter drives the PLC input to 0 mA: tell operations first.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="cat">
+      <h2>CAT ratings (IEC 61010)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Category</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>CAT IV</td><td>Utility service, meters, the service entrance</td></tr>
+          <tr><td>CAT III</td><td>Distribution: MCCs, panels, motors, disconnects</td></tr>
+          <tr><td>CAT II</td><td>Plug-in loads, outlets</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Use a meter and leads rated at least CAT III 600 V for plant panels. The rating is about surviving transients without an internal arc, not just the steady voltage.</p>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>IEC 61010-1, -2-033</td><td>Meter safety and measurement categories</td></tr>
+          <tr><td>NFPA 70E 120.6</td><td>Verifying absence of voltage</td></tr>
+          <tr><td>OSHA 1910.333</td><td>Test before touch after lockout</td></tr>
+          <tr><td>UL 1436</td><td>Outlet circuit testers and similar</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes and what happens</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Do this instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Red lead in mA or 10 A, probes across voltage</td><td>Short through the meter: fuse blows. On 480 V with a cheap fuse, an arc flash in your hand.</td><td>Move the lead to VΩ before measuring voltage, every time.</td></tr>
+          <tr><td class="sym">Ohms on a live circuit</td><td>Meaningless reading, possible meter damage</td><td>Lock out and prove dead first</td></tr>
+          <tr><td class="sym">V~ on a DC supply</td><td>Reads near 0: "no voltage" when there is</td><td>Pick DC, or use an auto AC/DC function</td></tr>
+          <tr><td class="sym">High-Z volts on an open spare wire</td><td>Ghost voltage: you chase a non-existent fault</td><td>Use LoZ to confirm</td></tr>
+          <tr><td class="sym">Volts function across an opened mA loop</td><td>Reads loop supply, but the PLC sees 0 mA and alarms</td><td>mA in series, briefly, with operations aware</td></tr>
+          <tr><td class="sym">Skipping a phase-to-ground test</td><td>Miss a backfed phase</td><td>All six combinations, live-dead-live</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Testing for absence of voltage is energised work until it's proved dead: use the PPE and approach boundaries on the arc flash label (page 48), a CAT-rated meter with guarded probes, and your site's lockout procedure. This page is a training model, not a substitute for qualified-person training.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#C8362A"></i>Red lead / live</li>
+        <li><i style="background:#2A3036"></i>Black lead (COM)</li>
+        <li><i style="background:#E2C25A"></i>Meter body</li>
+        <li><i style="background:#E0533A"></i>Blown fuse</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="60" viewBox="0 0 200 60" aria-label="Voltmeter and ammeter symbols">
+          <g stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="50" cy="30" r="16"/><circle cx="150" cy="30" r="16"/><line x1="0" y1="30" x2="34" y2="30"/><line x1="66" y1="30" x2="90" y2="30"/><line x1="110" y1="30" x2="134" y2="30"/><line x1="166" y1="30" x2="200" y2="30"/></g>
+          <g font-size="14" text-anchor="middle" fill="currentColor" font-weight="700"><text x="50" y="35">V</text><text x="150" y="35">A</text></g>
+        </svg>
+        <p>On schematics a voltmeter (V) is drawn across a component, an ammeter (A) in series with it.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model. Meter behaviour is typical of a modern true-RMS CAT III/IV meter; check the manual for yours.</p>
+</div>

@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pump and System Curves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Pumps · Page 02</div>
+    <h1>Pump and System Curves</h1>
+    <p class="lede">A pump never chooses its own flow: it runs where its curve crosses the system curve. This page is a whole pumping system in isometric: a suction tank, two identical pumps with check and isolation valves, a flow meter, a control valve, a VFD and a raised delivery tank. Set the flow you want and compare throttling with speed control, run one pump, two in parallel or two in series, and see what a worn pump, a stuck check valve, extra static head and fouled pipe do to the operating point and the power bill.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#sys">System curve</a><a href="#ctrl">Flow control and energy</a><a href="#par">Parallel</a><a href="#ser">Series</a><a href="#size">Sizing</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Pumping system drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-98 -48 220 118" role="img" aria-label="Isometric pumping system: suction tank, suction header and isolation valves, pump A, pump B, check valves, discharge isolation valves, gauges, flow meter, control valve, variable frequency drive, delivery tank and series crossover piping"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Pump arrangement">
+            <button type="button" data-cf="one" aria-pressed="true">One pump</button>
+            <button type="button" data-cf="par" aria-pressed="false">Two in parallel</button>
+            <button type="button" data-cf="ser" aria-pressed="false">Two in series</button>
+          </div>
+          <div class="seg" role="group" aria-label="Flow control">
+            <button type="button" data-md="thr" aria-pressed="true">Throttle valve</button>
+            <button type="button" data-md="vfd" aria-pressed="false">VFD speed</button>
+          </div>
+        </div>
+        <label for="qsp">Flow wanted</label>
+        <div class="ctl-row"><input id="qsp" type="range" min="50" max="500" step="10" value="250"><b class="result" id="qspV">—</b></div>
+        <label for="hs">Static head (delivery tank level above suction tank level)</label>
+        <div class="ctl-row"><input id="hs" type="range" min="0" max="130" step="5" value="40"><b class="result" id="hsV">—</b></div>
+        <div class="cfg">
+          <label for="wornB"><input id="wornB" type="checkbox"> Pump B worn</label>
+          <label for="chk"><input id="chk" type="checkbox"> Pump B tripped, check valve stuck open</label>
+          <label for="foul"><input id="foul" type="checkbox"> Pipe fouled (scale)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Flow (total · A · B)</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Head · speed</span><b id="roH">—</b></div>
+          <div class="ro"><span>Control valve · lost across it</span><b id="roV">—</b></div>
+          <div class="ro"><span>Power · yearly cost</span><b id="roE">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 320" width="100%" role="img" aria-label="Head against flow: each pump curve, the combined curve, the system curve at the current valve opening and fully open, and the operating point; below it, electrical power against flow for throttling and for speed control"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Two curves.</b> The pumps <button class="ref" data-p="3" type="button">3</button> <button class="ref" data-p="4" type="button">4</button> offer head that falls with flow; the system needs head that rises with flow. The flow settles where they cross.</p></li>
+        <li><p><b>Change the system:</b> closing the control valve <button class="ref" data-p="9" type="button">9</button> adds resistance, so the system curve gets steeper and flow drops. The pump makes more head, and the valve burns it off.</p></li>
+        <li><p><b>Change the pump:</b> the VFD <button class="ref" data-p="10" type="button">10</button> slows the motors, which lowers the whole pump curve. Less head is made in the first place.</p></li>
+        <li><p><b>Change the arrangement:</b> pumps in parallel add flow at the same head; in series they add head at the same flow, through the crossover <button class="ref" data-p="12" type="button">12</button>.</p></li>
+        <li><p><b>Check valves</b> <button class="ref" data-p="5" type="button">5</button> stop a running pump pushing liquid backwards through an idle one.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="sys">
+      <h2>The system curve</h2>
+      <ul class="tight">
+        <li><b>Static head:</b> the height the liquid must be lifted (plus any pressure difference between the tanks). It's there even at zero flow.</li>
+        <li><b>Friction head:</b> pipe, fittings, valves, strainers and equipment; it rises roughly with flow squared.</li>
+        <li>System head = static + k × Q². Double the flow, four times the friction.</li>
+        <li>A <b>high-static</b> system has a flat system curve: small speed changes cause big flow changes, and slowing too far gives zero flow.</li>
+        <li>A <b>friction-dominated</b> system (circulating loops) has a steep curve through the origin: VFDs save the most here.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ctrl">
+      <h2>Flow control and energy</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Method</th><th>How</th><th>Energy</th></tr></thead>
+        <tbody>
+          <tr><td>Throttling</td><td>Close a valve on the discharge</td><td>Poor: pump makes full head, valve wastes the excess</td></tr>
+          <tr><td>Bypass</td><td>Recirculate part of the flow</td><td>Worst: pump runs at full flow regardless</td></tr>
+          <tr><td>Variable speed (VFD)</td><td>Slow the pump</td><td>Best for varying duty; power falls with about speed cubed on friction systems</td></tr>
+          <tr><td>Impeller trim</td><td>Machine the impeller smaller</td><td>Good for a permanently oversized pump</td></tr>
+          <tr><td>On/off with storage</td><td>Run at BEP, store in a tank</td><td>Good where storage exists</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Electrical kW ≈ gpm × ft × SG ÷ (5,308 × pump η × motor η × drive η). Pumps use roughly a quarter of all industrial motor energy.</p>
+    </section>
+
+    <section class="card stack" id="par">
+      <h2>Pumps in parallel</h2>
+      <ul class="tight">
+        <li>At any head, the flows add. Two pumps don't give twice the flow, because the system needs more head at the higher flow.</li>
+        <li>Use <b>identical pumps</b> with stable (rising-to-shutoff) curves. A weaker pump gets pushed back on its curve and can be dead-headed behind its own check valve.</li>
+        <li>Each pump needs its own check valve; a failed check lets the running pump drive flow backwards through the idle one, which can spin it backwards.</li>
+        <li>When both run, each pump moves to the left of its single-pump point; check it stays above minimum flow.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ser">
+      <h2>Pumps in series</h2>
+      <ul class="tight">
+        <li>The heads add at the same flow: used for high static lift, long pipelines and booster stations.</li>
+        <li>The second pump's casing and seal see the first pump's discharge pressure: check their pressure rating.</li>
+        <li>If one pump stops, the other must push through it: flow drops sharply.</li>
+        <li>Multistage pumps are series pumps in one casing.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="size">
+      <h2>Sizing</h2>
+      <ul class="tight">
+        <li>Calculate the system curve honestly. Margins piled on margins lead to oversized pumps that run throttled forever.</li>
+        <li>Pick a pump whose BEP sits at or slightly right of the normal duty point.</li>
+        <li>Check the minimum and maximum duty points too: they must fall inside the allowable operating region.</li>
+        <li>Allow for fouling and future demand with a VFD or a larger impeller later, rather than oversizing now.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards and tools</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ANSI/HI 9.6.3</td><td>Allowable and preferred operating regions</td></tr>
+          <tr><td>ANSI/HI 40.6</td><td>Methods for rotodynamic pump efficiency testing</td></tr>
+          <tr><td>ASME EA-2 / ISO 14414</td><td>Pumping system energy assessment</td></tr>
+          <tr><td>HI Pump Systems Optimization</td><td>Guide to system curves and control</td></tr>
+          <tr><td>US DOE pump energy tools</td><td>Estimating savings from speed control</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Less flow than design</td><td>System friction higher than calculated (fouling, partly closed valve, plugged strainer); pump worn; static head higher</td><td>Suction and discharge gauges vs the pump curve</td></tr>
+          <tr><td class="sym">Second pump adds little flow</td><td>Steep system curve; weaker second pump; air-bound or isolated</td><td>Each pump's discharge pressure and amps</td></tr>
+          <tr><td class="sym">One parallel pump runs hot or noisy</td><td>Dead-headed behind its check valve by a stronger pump</td><td>Its flow (amps near shutoff power)</td></tr>
+          <tr><td class="sym">Flow drops and the idle pump turns backwards</td><td>Check valve on the idle pump stuck open</td><td>Reverse rotation; never start a pump spinning backwards</td></tr>
+          <tr><td class="sym">VFD at low speed gives no flow</td><td>Pump head below the static head</td><td>Minimum speed setting</td></tr>
+          <tr><td class="sym">Control valve nearly closed all the time</td><td>Pump oversized</td><td>Trim the impeller or add a VFD</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Isolate both suction and discharge and lock out the motor before work on a pump in a parallel set: the other pump can backfeed through a leaking check valve. Never start a pump that is spinning backwards.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#3E86C9"></i>Water (dark = higher pressure)</li>
+        <li><i style="background:#2F9E5B"></i>Valve open</li>
+        <li><i style="background:#D64545"></i>Valve closed</li>
+        <li><i style="background:#4E7DB0"></i>Motors</li>
+        <li><i style="background:#A3ADB7"></i>Pumps, tanks</li>
+      </ul>
+      <div class="pid">
+        <svg width="260" height="110" viewBox="0 0 260 110" aria-label="Two parallel pumps with check valves symbol">
+          <line x1="10" y1="30" x2="40" y2="30" stroke="currentColor" stroke-width="2"/><line x1="10" y1="80" x2="40" y2="80" stroke="currentColor" stroke-width="2"/><line x1="10" y1="30" x2="10" y2="80" stroke="currentColor" stroke-width="2"/>
+          <circle cx="56" cy="30" r="16" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="56" cy="80" r="16" fill="none" stroke="currentColor" stroke-width="2"/>
+          <line x1="56" y1="14" x2="110" y2="14" stroke="currentColor" stroke-width="2"/><line x1="56" y1="64" x2="110" y2="64" stroke="currentColor" stroke-width="2"/>
+          <path d="M110,6 L110,22 L130,14 Z M130,6 L130,22" fill="currentColor" stroke="currentColor" stroke-width="1.5"/><path d="M110,56 L110,72 L130,64 Z M130,56 L130,72" fill="currentColor" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="130" y1="14" x2="170" y2="14" stroke="currentColor" stroke-width="2"/><line x1="130" y1="64" x2="170" y2="64" stroke="currentColor" stroke-width="2"/><line x1="170" y1="14" x2="170" y2="64" stroke="currentColor" stroke-width="2"/><line x1="170" y1="40" x2="250" y2="40" stroke="currentColor" stroke-width="2"/>
+          <text x="56" y="35" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">A</text><text x="56" y="85" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">B</text>
+        </svg>
+        <p>Parallel pumps drawn side by side with a check valve on each discharge, tagged P-101A and P-101B. A VFD is shown as a box marked SC or VFD on the motor signal.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Each pump is the page 01 pump: 300 gpm at 100 ft BEP, 125 ft shutoff, 15 hp. Pipe and fittings friction gives about 38 ft at 300 gpm (double when fouled). Power assumes 93% motor and 97% drive efficiency, 8,000 h/yr at $0.12/kWh. Numbers are illustrative.</p>
+</div><script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=1.75,sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${-K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,18).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,18)));
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const pc=p=>lerpC('#BFD8EE','#1F548F',Math.min(1,Math.max(0,p)/110));
+const MOT='#4E7DB0',OPEN='#2F9E5B',SHUT='#D64545';
+const svg=$('rig');
+let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+st+=polyS([[-44,-14,-20],[38,-14,-20],[38,16,-20],[-44,16,-20]],`fill="currentColor" opacity=".04"`);
+st+=`<g id="dyn"></g><g id="co"></g>`;
+svg.innerHTML=st;
+
+const S={cf:'one',md:'thr',Q:0,Qa:0,Qb:0,H:0,s:1,o:1,ph:0,t:0,kW:0,dirty:true,Ha:0,Hb:0,vdp:0,back:0};
+const PARTS=[
+{n:1,name:'Suction tank',c:'#A3ADB7',a:()=>[-40,-1,-8],does:'Supplies the pumps; its level is one end of the static head.',fails:'Low level: vortexing and air into the pumps.',tip:'Keep enough submergence over the outlet to stop vortices.',spec:'—'},
+{n:2,name:'Suction header and valves',c:'#A3ADB7',a:()=>[-20,-1,-12.6],does:'Feeds both pumps; isolation valves let one pump be removed.',fails:'Valves left partly closed starve a pump.',tip:'Suction isolation valves are fully open or fully shut, never throttled.',spec:'—'},
+{n:3,name:'Pump A',c:'#A3ADB7',a:()=>[-12,-6,-10.5],does:'Duty pump.',fails:'See page 01.',tip:'Read its discharge gauge against the curve to find its flow.',spec:'300 gpm at 100 ft.'},
+{n:4,name:'Pump B',c:'#A3ADB7',a:()=>[-12,4,-10.5],does:'Second pump: standby, parallel duty or series booster.',fails:'A weaker pump gets dead-headed in parallel.',tip:'Rotate duty and standby to even out wear.',spec:'Identical to A.'},
+{n:5,name:'Check valves',c:'#5B6670',a:()=>[-10.5,4,-5.4],does:'Stop backflow through an idle pump.',fails:'Stuck open: flow recirculates through the idle pump.',tip:'Page 12 covers non-slam check valves for pump discharges.',spec:'Dual-plate or swing.'},
+{n:6,name:'Discharge isolation valves',c:'#5B6670',a:()=>[-10.5,-6,-1.4],does:'Isolate each pump for maintenance.',fails:'Used to throttle: wear and waste.',tip:'Close only after the pump has stopped.',spec:'Gate or butterfly.'},
+{n:7,name:'Pressure gauges',c:'#F4F1EA',a:()=>[-8.6,-6,-6.6],does:'Discharge pressure on each pump.',fails:'Plugged snubber: reading frozen.',tip:'Discharge minus suction pressure × 2.31 = head; find it on the curve.',spec:'0–100 psi.'},
+{n:8,name:'Flow meter',c:'#2F9E5B',a:()=>[4,-1,4],does:'Measures the total flow for control.',fails:'See the Instrumentation guide (magnetic flowmeter).',tip:'Straight pipe before it for accuracy.',spec:'Magmeter.'},
+{n:9,name:'Control valve',c:'#5B6670',a:()=>[12,-1,4.4],does:'Throttles flow by adding resistance.',fails:'Wastes energy when the pump is oversized.',tip:'If it lives below 30% open, the pump is too big.',spec:'Globe or V-ball.'},
+{n:10,name:'VFD',c:'#3A4148',a:()=>[5,11,-9],does:'Changes motor speed so the pump makes only the head needed.',fails:'Minimum speed set too low: no flow against the static head.',tip:'On high-static systems the savings are smaller than the cube law suggests.',spec:'Variable frequency drive, 15 hp each.'},
+{n:11,name:'Delivery tank',c:'#A3ADB7',a:()=>[35,-1,16],does:'Raised tank; its level sets the static head.',fails:'Higher level = more static head = less flow.',tip:'Static head is level difference, not pipe length.',spec:'—'},
+{n:12,name:'Series crossover',c:'#D9731F',a:()=>[-16,-1,-4],does:'Pipes pump A\'s discharge into pump B\'s suction to run them in series.',fails:'Valves set wrong: one pump dead-heads the other.',tip:'Pump B\'s seal now sees A\'s discharge pressure.',spec:'—'}
+];
+const leg=$('legend');const nm=p=>p.name;const tx=v=>typeof v==='function'?v():v;let sel=1;
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:-88,R:112};let co='';const top=-42,bot=62;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+17,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=n;svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));showDetail();}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+const setSeg=(attr,v)=>document.querySelectorAll(`[data-${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o.dataset[attr]===v?'true':'false'));
+document.querySelectorAll('[data-cf]').forEach(b=>b.addEventListener('click',()=>{S.cf=b.dataset.cf;setSeg('cf',S.cf);syncFaults();}));
+document.querySelectorAll('[data-md]').forEach(b=>b.addEventListener('click',()=>{S.md=b.dataset.md;setSeg('md',S.md);}));
+function syncFaults(){const par=S.cf==='par';$('chk').disabled=!par;$('chk').parentElement.style.opacity=par?1:.5;const two=S.cf!=='one';$('wornB').disabled=!two;$('wornB').parentElement.style.opacity=two?1:.5;}
+
+// ---------- model ----------
+const H0=125,A0=25/90000,KF=2.5e-4,KV0=1.67e-4,KBK=2.2e-3;
+const cfg=()=>({qsp:+$('qsp').value,hs:+$('hs').value,wornB:$('wornB').checked&&S.cf!=='one',chk:$('chk').checked&&S.cf==='par',foul:$('foul').checked});
+const pa=()=>({h0:H0,a:A0}),pb=c=>c.wornB?{h0:H0*0.86,a:A0*1.15}:{h0:H0,a:A0};
+const qAt=(p,s,H)=>{const v=(s*s*p.h0-H)/p.a;return v>0?Math.sqrt(v):0;};
+const kv=o=>o>=0.999?0:KV0/(o*o)-KV0;
+const ksys=(c,o)=>KF*(c.foul?2:1)+KV0+kv(o);
+// solve for operating point for given speed s and valve o
+function op(c,s,o){const k=ksys(c,o),A=pa(),B=pb(c);
+  if(S.cf==='ser'){const a=A.a+B.a+k,h=s*s*(A.h0+B.h0)-c.hs;const Q=h>0?Math.sqrt(h/a):0;const Ha=Math.max(0,s*s*A.h0-A.a*Q*Q),Hb=Math.max(0,s*s*B.h0-B.a*Q*Q);return {Q,Qa:Q,Qb:Q,H:Ha+Hb,Ha,Hb,back:0};}
+  let lo=c.hs,hi=s*s*Math.max(A.h0,B.h0)*1.0001;if(hi<=lo){return {Q:0,Qa:0,Qb:0,H:s*s*A.h0,Ha:s*s*A.h0,Hb:s*s*B.h0,back:0};}
+  const f=H=>{let q=qAt(A,s,H);if(S.cf==='par'){if(c.chk)q-=Math.sqrt(Math.max(0,H)/KBK);else q+=qAt(B,s,H);}return q-Math.sqrt(Math.max(0,(H-c.hs)/k));};
+  if(f(lo)<0){return {Q:0,Qa:qAt(A,s,lo),Qb:0,H:lo,Ha:lo,Hb:lo,back:0};}
+  for(let i=0;i<50;i++){const m=(lo+hi)/2;if(f(m)>0)lo=m;else hi=m;}
+  const H=(lo+hi)/2,Qa=qAt(A,s,H),back=S.cf==='par'&&c.chk?Math.sqrt(H/KBK):0,Qb=S.cf==='par'&&!c.chk?qAt(B,s,H):0;
+  return {Q:Math.max(0,Qa+Qb-back),Qa,Qb:back>0?-back:Qb,H,Ha:H,Hb:H,back};}
+function control(c,md){let s=1,o=1,r;
+  if(md==='thr'){r=op(c,1,1);if(r.Q>c.qsp){let lo=0.02,hi=1;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(op(c,1,m).Q>c.qsp)hi=m;else lo=m;}o=(lo+hi)/2;r=op(c,1,o);}}
+  else{r=op(c,1,1);if(r.Q>c.qsp){let lo=0.3,hi=1;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(op(c,m,1).Q>c.qsp)hi=m;else lo=m;}s=(lo+hi)/2;r=op(c,s,1);}}
+  return {s,o,r};}
+function bhp1(s,Q,H,worn){return Q<=0?4.4*s*s*s*(worn?1.05:1):(4.4*s*s*s+Q*H/3960*0.7)*(worn?1.12:1);}
+function power(c,md,k){const r=k.r,s=k.s;let b=0;
+  if(S.cf==='one')b=bhp1(s,r.Qa,r.Ha);
+  else if(S.cf==='ser')b=bhp1(s,r.Q,r.Ha)+bhp1(s,r.Q,r.Hb,c.wornB);
+  else b=bhp1(s,r.Qa,r.H)+(c.chk?0:bhp1(s,Math.max(0,r.Qb),r.H,c.wornB));
+  return b*0.746/0.93/(md==='vfd'?0.97:1);}
+function step(dt,c){S.t+=dt;const k=control(c,S.md);
+  S.s+=(k.s-S.s)*Math.min(1,dt/0.6);S.o+=(k.o-S.o)*Math.min(1,dt/0.6);
+  const r=op(c,S.s,S.o);const f=Math.min(1,dt/0.5);
+  S.Q+=(r.Q-S.Q)*f;S.Qa+=(r.Qa-S.Qa)*f;S.Qb+=(r.Qb-S.Qb)*f;S.H+=(r.H-S.H)*f;S.Ha=r.Ha;S.Hb=r.Hb;S.back=r.back;
+  S.vdp=kv(S.o)*S.Q*S.Q;S.kW=power(c,S.md,{s:S.s,r});
+  S.kWthr=power(c,'thr',control(c,'thr'));S.kWvfd=power(c,'vfd',control(c,'vfd'));
+  if(!RM)S.ph=(S.ph+dt*0.9)%1;}
+function chart(c){const x0=56,x1=470,QM=700,X=q=>x0+q/QM*(x1-x0);
+  const t0=12,t1=190,HM=Math.max(150,c.hs+60,S.cf==='ser'?260:0),Y=h=>t1-Math.max(0,Math.min(h,HM))/HM*(t1-t0);
+  const b0=216,b1=290,KM=40,YK=k=>b1-Math.max(0,Math.min(k,KM))/KM*(b1-b0);
+  const s=S.s,A=pa(),B=pb(c);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let q=0;q<=QM;q+=100)g+=`<line x1="${X(q)}" y1="${t0}" x2="${X(q)}" y2="${b1}" stroke="currentColor" opacity=".07"/><text x="${X(q)}" y="${b1+12}" text-anchor="middle">${q}</text>`;
+  const hstep=HM>200?100:50;for(let h=0;h<=HM;h+=hstep)g+=`<text x="${x0-4}" y="${Y(h)+3}" text-anchor="end">${h}</text>`;
+  for(let k=0;k<=KM;k+=20)g+=`<text x="${x0-4}" y="${YK(k)+3}" text-anchor="end">${k}</text>`;
+  g+=`<text x="${x0-4}" y="${t0-2}" text-anchor="end">ft</text><text x="${x0}" y="${b0-6}" font-weight="600">electrical kW</text><text x="${x1}" y="${b1+24}" text-anchor="end" opacity=".7">flow, gpm</text>`;
+  const L=(f,col,w,da,yy,step)=>{let d='',on=false;for(let q=0;q<=QM;q+=step||5){const v=f(q);if(v===null){on=false;continue;}d+=(on?'L':'M')+X(q).toFixed(1)+','+yy(v).toFixed(1);on=true;}return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:''}/>`;};
+  const hA=q=>{const h=s*s*A.h0-A.a*q*q;return h>0?h:null;},hB=q=>{const h=s*s*B.h0-B.a*q*q;return h>0?h:null;};
+  g+=`<line x1="${x0}" y1="${Y(c.hs)}" x2="${x1}" y2="${Y(c.hs)}" stroke="currentColor" stroke-dasharray="2 3" opacity=".5"/><text x="${x0+4}" y="${Y(c.hs)-3}" opacity=".7">static ${c.hs} ft</text>`;
+  g+=L(hA,'#C9A227',1.6,S.cf==='one'?null:'4 3',Y);
+  if(S.cf!=='one')g+=L(hB,c.wornB?'#B4235A':'#C9A227',1.4,'4 3',Y);
+  if(S.cf==='par'&&!c.chk){g+=L(q=>{let lo=0,hi=s*s*H0;if(q===0)return hi;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(qAt(A,s,m)+qAt(B,s,m)>q)lo=m;else hi=m;}const h=(lo+hi)/2;return h>1?h:null;},'#C9A227',2.6,null,Y,10);}
+  if(S.cf==='ser')g+=L(q=>{const h=(hA(q)||0)+(hB(q)||0);return h>0?h:null;},'#C9A227',2.6,null,Y);
+  if(S.cf==='one')g+=L(hA,'#C9A227',2.6,null,Y);
+  const k1=ksys(c,1),k2=ksys(c,S.o);
+  g+=L(q=>{const h=c.hs+k1*q*q;return h<=HM?h:null;},'#3E86C9',1.4,'5 3',Y)+L(q=>{const h=c.hs+k2*q*q;return h<=HM?h:null;},'#3E86C9',2.4,null,Y);
+  g+=`<circle cx="${X(Math.max(0,S.Q))}" cy="${Y(S.H)}" r="5" fill="#E0533A" stroke="#fff" stroke-width="1.5"/>`;
+  if(S.vdp>1)g+=`<line x1="${X(S.Q)}" y1="${Y(S.H)}" x2="${X(S.Q)}" y2="${Y(S.H-S.vdp)}" stroke="#E0533A" stroke-width="2" stroke-dasharray="3 2"/><text x="${X(S.Q)+6}" y="${(Y(S.H)+Y(S.H-S.vdp))/2+3}" fill="#E0533A">burned in valve</text>`;
+  // power curves
+  const md0=S.md;const PK=(md)=>q=>{const cc=Object.assign({},c,{qsp:q});const k=control(cc,md);if(k.r.Q<q*0.98)return null;return power(cc,md,k);};
+  g+=L(PK('thr'),'#B4235A',2,null,YK,25)+L(PK('vfd'),'#2F9E5B',2,null,YK,25);
+  g+=`<circle cx="${X(S.Q)}" cy="${YK(S.kW)}" r="4" fill="#E0533A" stroke="#fff" stroke-width="1.2"/>`;
+  g+=`<text x="${x1+6}" y="30" fill="#C9A227">pump${S.cf==='one'?'':'s'}</text><text x="${x1+6}" y="42" fill="#3E86C9">system</text><text x="${x1+6}" y="${b0+14}" fill="#B4235A">throttle</text><text x="${x1+6}" y="${b0+26}" fill="#2F9E5B">VFD</text>`;
+  g+='</g>';$('chart').innerHTML=g;}
+let last=performance.now(),uiT=0,chT=0,coDone=false;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ts){const c=cfg();let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;
+  step(dt,c);draw(c);if(!coDone){coDone=true;callouts();}
+  if(ts-chT>200){chT=ts;chart(c);}
+  if(ts-uiT>250){uiT=ts;ui(c);}
+  requestAnimationFrame(frame);}
+// ---------- drawing ----------
+function pipe(pts,col,q,w){const d=path3(pts);w=w||3;let s=`<path d="${d}" fill="none" stroke="#3A4148" stroke-width="${w+1.3}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(Math.abs(q)>3){const off=(q>0?-1:1)*S.ph*24;s+=`<path d="${d}" fill="none" stroke="#fff" stroke-width="${(w*0.35).toFixed(2)}" stroke-dasharray="1.2 4.8" stroke-dashoffset="${off.toFixed(2)}" stroke-linecap="round" opacity=".9"/>`;}return s;}
+function valve(x,y,z,ax,open,lab){// bowtie in plane perpendicular to y (pipe along ax: 'x' or 'z')
+  const c=open?OPEN:SHUT,r=1.2;let pts;if(ax==='x')pts=[[x-r,y,z-r],[x+r,y,z+r],[x+r,y,z-r],[x-r,y,z+r]];else pts=[[x-r,y,z-r],[x+r,y,z+r],[x-r,y,z+r],[x+r,y,z-r]];
+  return polyS(pts,`fill="${c}" stroke="#2a2f35" stroke-width=".4"`)+`<path d="${path3([[x,y,z],[x,y,z+2.2]])}" stroke="#2a2f35" stroke-width=".8"/>`+polyS([[x-0.8,y,z+2.2],[x+0.8,y,z+2.2],[x+0.8,y,z+2.6],[x-0.8,y,z+2.6]],`fill="#2a2f35"`);}
+function check(x,y,z,state){const c=state==='stuck'?'#D9731F':state?'#2F9E5B':'#7E8893';return polyS([[x-1.2,y,z-1.3],[x-1.2,y,z+1.3],[x+1.2,y,z]].map(p=>[p[0],p[1],p[2]]).map(p=>[x+(p[2]-z),y,z-(p[0]-x)]),`fill="${c}" stroke="#2a2f35" stroke-width=".4"`)+`<path d="${path3([[x-1.3,y,z+1.3],[x+1.3,y,z+1.3]])}" stroke="#2a2f35" stroke-width="1"/>`;}
+function gauge(x,y,z,v,hi){let g=`<path d="${path3([[x,y,z],[x+1.6,y,z]])}" stroke="#3A4148" stroke-width="1"/>`;const cx=x+3;g+=polyS(arc(a=>[cx+1.6*Math.cos(a),y,z+1.6*Math.sin(a)],0,360,20),`fill="#F4F1EA" stroke="#2a2f35" stroke-width=".5"`);
+  const f=Math.max(0,Math.min(1,v/hi)),a=(225-270*f)*D;g+=`<path d="${path3([[cx,y,z],[cx+1.3*Math.cos(a),y,z+1.3*Math.sin(a)]])}" stroke="#B4235A" stroke-width=".9"/>`;return g;}
+function pumpG(y,run,label,worn,back){let g=poly(sc(xCyl(-13.5,-10.5,y,-14,3.4)),`fill="${worn?'#C79AA8':C.steel}" ${ES}`);
+  g+=polyS(arc(a=>[-10.5,y+3.4*Math.cos(a),-14+3.4*Math.sin(a)],0,360,22),`fill="${C.steelL}" ${ES}`);
+  const a0=S.ph*(back?-1:1)*6.28*(run?1:0);for(let k=0;k<3;k++){const a=a0+k*2.09;g+=`<path d="${path3([[-10.5,y,-14],[-10.5,y+2.6*Math.cos(a),-14+2.6*Math.sin(a)]])}" stroke="#2a2f35" stroke-width=".6"/>`;}
+  g+=boxS(-10.5,-9.5,y-1.6,y+1.6,-15.6,-12.4,[C.steelL,C.steel,'#B9C1C9'])+boxS(-9.5,-1,y-2.6,y+2.6,-16.6,-11.4,[run?'#6E9CCB':'#8FA3B8',run?'#3D6A9A':'#5D6E80',run?'#4E7DB0':'#6E7F90']);
+  g+=boxS(-14,-1,y-3.4,y+3.4,-18.6,-17.4,[C.steelL,C.steel,'#B9C1C9']);
+  g+=tYp(-5,y+2.62,-15,label,2.2,'#fff');
+  if(back)g+=tYp(-5,y+2.62,-12.9,'↺ BACKWARDS',1.3,'#FFD27A');
+  return g;}
+function tankBox(x0,x1,y0,y1,z0,z1,lvl,col){let g='';
+  g+=polyS([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],`fill="#C8CFD6" ${ES}`)+polyS([[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1]],`fill="#B9C1C9" ${ES}`)+polyS([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],`fill="#AEB7C0" ${ES}`);
+  g+=polyS([[x0,y0,lvl],[x1,y0,lvl],[x1,y1,lvl],[x0,y1,lvl]],`fill="${col}" opacity=".9"`)+polyS([[x0,y1,z0],[x1,y1,z0],[x1,y1,lvl],[x0,y1,lvl]],`fill="${col}" opacity=".8"`)+polyS([[x1,y0,z0],[x1,y1,z0],[x1,y1,lvl],[x1,y0,lvl]],`fill="${lerpC(col,'#000000',0.15)}" opacity=".85"`);
+  g+=`<path d="${path3([[x0,y1,z1],[x1,y1,z1],[x1,y0,z1]])}" fill="none" stroke="#7E8893" stroke-width="1.2"/><path d="${path3([[x0,y1,z0],[x0,y1,z1]])}" stroke="#7E8893" stroke-width="1.2"/><path d="${path3([[x1,y1,z0],[x1,y1,z1]])}" stroke="#7E8893" stroke-width="1.2"/>`;
+  return g;}
+function draw(c){
+  const par=S.cf==='par',ser=S.cf==='ser',one=S.cf==='one';
+  const runB=!one&&!(par&&c.chk);
+  const Ps=0.433*3,PdA=Ps+0.433*S.Ha,PdB=ser?PdA+0.433*S.Hb:Ps+0.433*(runB?S.Hb:S.H),Pm=par||one?Ps+0.433*S.H:PdB;
+  const cs=pc(Ps),ca=pc(PdA),cb=pc(PdB),cm=pc(Pm-0.433*S.vdp),cv=pc(Pm);
+  let g='';
+  const lvlD=Math.min(22,5+c.hs/130*16);
+  g+=part(11,tankBox(27,35,-5,3,4,24,lvlD,'#4F8CC9')+tYp(31,3.05,23,'DELIVERY',1.5,'#2a2f35'));
+  g+=part(1,tankBox(-40,-32,-5,3,-20,-3,-6,'#8DB8E0')+tYp(-36,3.05,-4,'SUCTION',1.5,'#2a2f35'));
+  // static head dimension
+  g+=`<path d="${path3([[37,-1,-6],[37,-1,lvlD]])}" stroke="#B4235A" stroke-width="1" stroke-dasharray="2 2"/>`+tYp(38,-1,(lvlD-6)/2-6,'Hs '+c.hs+' ft',2,'#B4235A','start');
+  // pump A suction and pump A
+  const qA=S.Qa,qB=S.Qb;
+  g+=part(2,pipe([[-32,-1,-14],[-20,-1,-14],[-20,-6,-14],[-13.5,-6,-14]],cs,qA+(ser?0:Math.max(0,qB))));
+  g+=part(2,valve(-17,-6,-14,'x',true));
+  g+=part(3,pumpG(-6,true,'A',false,false));
+  // A discharge riser
+  g+=part(6,pipe([[-10.5,-6,-10.6],[-10.5,-6,2]],ca,qA)+valve(-10.5,-6,-1.4,'z',!ser));
+  g+=part(5,check(-10.5,-6,-5.4,qA>3));
+  g+=part(7,gauge(-10.5,-6,-8.4,PdA,110));
+  // crossover (series)
+  g+=part(12,pipe([[-10.5,-6,-3.6],[-16,-6,-3.6],[-16,4,-3.6],[-16,4,-14]],ser?ca:'#C9CFD5',ser?qA:0,1.8)+valve(-16,-1,-3.6,'x',ser));
+  // B suction
+  g+=part(2,pipe([[-20,-1,-14],[-20,4,-14],[-13.5,4,-14]],ser?ca:cs,ser?0:qB)+valve(-18,4,-14,'x',!ser&&!one));
+  g+=part(4,pumpG(4,runB,'B',c.wornB,par&&c.chk));
+  g+=part(6,pipe([[-10.5,4,-10.6],[-10.5,4,2]],cb,ser?qA:qB)+valve(-10.5,4,-1.4,'z',!one));
+  g+=part(5,check(-10.5,4,-5.4,par&&c.chk?'stuck':(ser?qA:qB)>3));
+  g+=part(7,gauge(-10.5,4,-8.4,PdB,110));
+  // discharge header and main line
+  const qm=S.Q;
+  g+=pipe([[-10.5,-6,2],[-10.5,4,2]],cv,0);
+  g+=part(8,pipe([[-10.5,-1,2],[2,-1,2]],cv,qm)+boxS(2,6,-2.4,0.4,0.4,3.6,['#5FA36F','#3E9B5C','#4E8E5E'])+tYp(4,0.42,1.4,'FT',1.6,'#fff'));
+  g+=pipe([[6,-1,2],[10,-1,2]],cv,qm);
+  // control valve
+  const o=S.o;g+=part(9,pipe([[10,-1,2],[14,-1,2]],cv,qm)+polyS([[10.6,-1,0.6],[13.4,-1,3.4],[13.4,-1,0.6],[10.6,-1,3.4]],`fill="${o<0.98?'#E07B39':OPEN}" stroke="#2a2f35" stroke-width=".4"`)+boxS(11.2,12.8,-2,0,3.6,6.4,['#C8CFD6','#7E8893','#A3ADB7'])+tYp(12,0.02,4.4,Math.round(o*100)+'%',1.5,'#2a2f35'));
+  g+=pipe([[14,-1,2],[24,-1,2],[24,-1,22],[27,-1,22]],cm,qm);
+  // VFD
+  const hz=Math.round(S.s*60);let vf=boxS(2,8,10,12,-18,-9,['#4B545C','#3A4148','#5B6670'])+polyS([[2.6,12.02,-12],[7.4,12.02,-12],[7.4,12.02,-10],[2.6,12.02,-10]],`fill="#0E1A12"`)+tYp(5,12.04,-11.6,S.md==='vfd'?hz+' Hz':'60 Hz',1.4,'#3BE07A');
+  vf+=`<path d="${path3([[2,11.5,-16],[-1,4,-15]])}" stroke="#2a2f35" stroke-width=".7" fill="none"/><path d="${path3([[2,10.5,-17],[-1,-6,-15]])}" stroke="#2a2f35" stroke-width=".7" fill="none"/>`;
+  g+=part(10,vf);
+  $('dyn').innerHTML=g;}
+function ui(c){
+  $('qspV').textContent=c.qsp+' gpm';$('hsV').textContent=c.hs+' ft';
+  $('roQ').textContent=S.Q.toFixed(0)+' · '+S.Qa.toFixed(0)+' · '+(S.cf==='one'?'—':S.Qb.toFixed(0))+' gpm';
+  $('roH').textContent=S.H.toFixed(0)+' ft · '+Math.round(S.s*1780)+' rpm';
+  $('roV').textContent=Math.round(S.o*100)+'% · '+S.vdp.toFixed(0)+' ft';
+  $('roE').textContent=S.kW.toFixed(1)+' kW · $'+Math.round(S.kW*8000*0.12).toLocaleString();
+  const n=[];let cls='ok';const short=S.Q<c.qsp*0.97;
+  if(short){cls='warn';n.push(`Can't reach ${c.qsp} gpm: the most this arrangement can push against ${c.hs} ft of static head${c.foul?' and fouled pipe':''} is ${S.Q.toFixed(0)} gpm${S.Q<5?' (the pumps can\'t even lift it)':''}. ${S.cf==='one'?'Try two pumps.':S.cf==='par'&&c.hs<60?'Two pumps in parallel don\'t double the flow: friction rises with flow squared, so the extra pump mostly adds head.':S.cf==='par'?'With high static head, series may do better.':''}`);}
+  else{const save=S.kWthr-S.kWvfd;
+    if(S.md==='thr')n.push(`Throttling: the pump${S.cf==='one'?'':'s'} make${S.cf==='one'?'s':''} ${S.H.toFixed(0)} ft but the system only needs ${(S.H-S.vdp).toFixed(0)}; the valve burns off ${S.vdp.toFixed(0)} ft. A VFD would need ${S.kWvfd.toFixed(1)} kW instead of ${S.kWthr.toFixed(1)}, saving about $${Math.round(Math.max(0,save)*8000*0.12).toLocaleString()} a year.`);
+    else n.push(`Speed control: running at ${Math.round(S.s*100)}% speed (${Math.round(S.s*60)} Hz), valve wide open. ${S.kWvfd.toFixed(1)} kW vs ${S.kWthr.toFixed(1)} kW throttled${c.hs>=80?'; with this much static head the savings shrink, because the pump must still make the lift':''}.`);}
+  if(S.cf==='par'&&!c.chk){if(S.Qb<5&&S.Qa>5){cls='warn';n.push(`Pump B is dead-headed: ${c.wornB?'it is worn, and ':''}its shutoff head is below the ${S.H.toFixed(0)} ft pump A is making, so its check valve stays shut and it just churns and heats.`);}
+    else if(!short&&S.Qa/300<0.6&&S.Q>20){n.push(`Each pump is only at ${Math.round(S.Qa/3)}% of its BEP flow; at this low demand one pump would be better.`);}
+    else if(c.wornB){cls='warn';n.push(`Worn pump B is only giving ${S.Qb.toFixed(0)} gpm against A's ${S.Qa.toFixed(0)}: in parallel the weaker pump gets pushed back on its curve.`);}}
+  if(S.cf==='par'&&c.chk){cls='warn';n.push(`Pump B has tripped and its check valve is stuck open: ${S.back.toFixed(0)} gpm of pump A's ${S.Qa.toFixed(0)} gpm goes straight back through B to the suction, spinning B backwards. Isolate B's discharge valve, and never restart a pump that is turning backwards.`);}
+  if(S.cf==='ser'){n.push(`Series: same flow through both, heads add (${S.Ha.toFixed(0)} + ${S.Hb.toFixed(0)} ft). Pump B's casing sees ${(0.433*(3+S.Ha)).toFixed(0)} psi on its suction.`);if(c.hs<40)n.push('With this little static head, parallel would usually suit better.');}
+  if(c.foul){if(cls==='ok')cls='warn';n.push('Fouled pipe doubles the friction: the system curve is steeper, so the same flow needs more head.');}
+  if(S.md==='vfd'&&S.s<0.55&&!short)n.push('Low speed: keep above the minimum speed the pump maker allows, and check you stay above the static head.');
+  $('status').className='status '+cls;$('status').textContent=n.join(' ');}
+syncFaults();
+requestAnimationFrame(frame);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

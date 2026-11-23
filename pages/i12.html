@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vortex Flowmeter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Flow · Page 12</div>
+    <h1>Vortex Flowmeter</h1>
+    <p class="lede">A flanged vortex meter cut in half, with a horizontal slice through the flow to show the vortex street. A bluff bar across the pipe sheds vortices from alternate sides, at a frequency proportional to velocity. A sensor counts them. Change the fluid and velocity to find where the meter works, and where it stops.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#k">Strouhal and K-factor</a><a href="#signal">Sensor signal</a><a href="#limits">Limits</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-112 -122 250 210" role="img" aria-label="Isometric half-section of a vortex flowmeter with 11 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <label for="fluid">Fluid <select id="fluid">
+            <option value="w" selected>Water, 20 °C</option>
+            <option value="lo">Light oil (30 cP)</option>
+            <option value="vo">Viscous oil (300 cP)</option>
+            <option value="st">Saturated steam, 150 psig</option>
+            <option value="air">Air, 100 psig</option>
+          </select></label>
+          <label for="pipe">Size <select id="pipe"><option value="2.067">2 in</option><option value="3.068">3 in</option><option value="4.026" selected>4 in</option><option value="6.065">6 in</option></select></label>
+        </div>
+        <label for="v">Velocity in the meter</label>
+        <div class="ctl-row"><input id="v" type="range" min="0" max="30" step="0.1" value="8"><b class="result" id="vV">—</b></div>
+        <div class="cfg">
+          <label for="fault">Condition <select id="fault">
+            <option value="ok" selected>Correct installation</option>
+            <option value="vib">Pipe vibration (pump at 30 Hz)</option>
+            <option value="gask">Gasket protruding into the bore</option>
+            <option value="puls">Pulsating flow</option>
+          </select></label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Shedding frequency</span><b id="roF">—</b></div>
+          <div class="ro"><span>Reynolds number</span><b id="roRe">—</b></div>
+          <div class="ro"><span>Actual flow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Indicated flow</span><b id="roI">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 5 of 11</div>
+          <h2 id="dName">Shedder bar</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A bluff body blocks part of the flow.</b> The shedder bar <button class="ref" data-p="5" type="button">5</button> spans the pipe. Its sharp upstream edges make the flow separate cleanly.</p></li>
+        <li><p><b>Vortices peel off, side to side.</b> Above a minimum Reynolds number, vortices form behind the bar alternately on each side: the vortex street <button class="ref" data-p="9" type="button">9</button>, the same thing that makes flags flutter.</p></li>
+        <li><p><b>Frequency follows velocity.</b> Each vortex creates a small alternating pressure. The number of vortices per second is directly proportional to velocity.</p></li>
+        <li><p><b>A sensor counts them.</b> The pressure swings push a sensor wing <button class="ref" data-p="4" type="button">4</button> back and forth. A piezoelectric sensor <button class="ref" data-p="3" type="button">3</button> turns that into an AC signal.</p></li>
+        <li><p><b>Pulses become flow.</b> The transmitter <button class="ref" data-p="1" type="button">1</button> filters the signal, counts the frequency and divides by the K-factor to get volumetric flow.</p></li>
+      </ol>
+      <p class="note">No moving parts and no impulse lines. Vortex meters are widely used on steam, gases and clean liquids. Multivariable models add a temperature sensor <button class="ref" data-p="11" type="button">11</button> to calculate steam mass flow.</p>
+    </section>
+
+    <section class="card stack" id="k">
+      <h2>Strouhal number and K-factor</h2>
+      <div class="eq">f = St · v / d<br>Q = v · A<br>K = f / Q = St / (d · A) &nbsp;(pulses per unit volume)<br>Re = ρ v D / μ</div>
+      <svg id="stChart" viewBox="0 0 320 130" width="100%" style="max-width:420px" role="img" aria-label="Strouhal number versus Reynolds number"></svg>
+      <ul class="tight">
+        <li><b>d</b> is the shedder width (about a quarter of the bore), <b>A</b> the bore area.</li>
+        <li>The Strouhal number St is nearly constant (about 0.2–0.27, depending on shape) above a Reynolds number of roughly 20,000. That is the linear range, where K is a constant.</li>
+        <li>The factory measures K on a flow rig and stamps it on the tag. It does not change with density, viscosity or temperature in the linear range, which makes vortex meters stable over years.</li>
+        <li>This page uses St = 0.21 and d = 0.26 D, so the K-factors are typical but not any specific meter's.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="signal">
+      <h2>Sensor signal</h2>
+      <svg id="wave" viewBox="0 0 560 150" width="100%" role="img" aria-label="Sensor signal with trigger level"></svg>
+      <p class="note">The sensor sees a near-sine wave at the shedding frequency. Its amplitude grows with ρv² (dynamic pressure), so it is tiny for low-density gases at low velocity. The transmitter only counts cycles that cross its trigger level, and band-pass filters around the expected frequency. Pipe vibration at a similar frequency, with no flow, can be counted as flow if the trigger level is set too low.</p>
+    </section>
+
+    <section class="card stack" id="limits">
+      <h2>Operating limits</h2>
+      <ul class="tight">
+        <li><b>Minimum Reynolds number:</b> below about 10,000–20,000 shedding becomes irregular, and below about 5,000 it stops. Viscous liquids often never reach it.</li>
+        <li><b>Minimum velocity:</b> the signal must be strong enough, roughly ρv² above a threshold. Liquids need about 1 ft/s; steam and gas need roughly 10–20 ft/s or more.</li>
+        <li><b>Maximum velocity:</b> liquids about 25 ft/s (cavitation, erosion); gases about 250 ft/s.</li>
+        <li><b>Cavitation:</b> liquids need enough back pressure. A common rule is P<sub>downstream</sub> ≥ 2.9·ΔP + 1.3·P<sub>vapor</sub>.</li>
+        <li><b>Low-flow cutoff:</b> below the minimum, the transmitter forces the reading to zero. Turndown is typically 10:1 to 30:1 depending on fluid.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Accuracy, liquids</td><td class="m">±0.65–1 % of rate</td></tr>
+          <tr><td>Accuracy, gas/steam</td><td class="m">±1–1.35 % of rate</td></tr>
+          <tr><td>Repeatability</td><td class="m">±0.1–0.2 %</td></tr>
+          <tr><td>Turndown</td><td class="m">≈ 10:1 to 30:1</td></tr>
+          <tr><td>Process temperature</td><td class="m">up to ≈ 400 °C</td></tr>
+          <tr><td>Body styles</td><td class="m">wafer, flanged, dual-sensor, reducer</td></tr>
+          <tr><td>Outputs</td><td class="m">4–20 mA, pulse, HART, fieldbus</td></tr>
+          <tr><td>Pressure loss</td><td class="m">≈ 2 velocity heads</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Calibration and verification</h2>
+      <ul class="tight">
+        <li>The K-factor comes from the factory flow calibration. Enter it, the mating pipe ID and the process fluid exactly as on the tag and datasheet.</li>
+        <li>Field verification uses an internal or external signal generator to inject a known frequency and confirm the transmitter output.</li>
+        <li>The sensor can often be replaced without breaking the process seal; the K-factor stays with the meter body.</li>
+        <li>Check the low-flow cutoff and trigger (filter) settings after installation, with the line full and no flow, to make sure vibration is not being counted.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Straight run:</b> typically 10–35 diameters upstream depending on what is upstream, and 5 downstream. Put control valves downstream.</li>
+        <li><b>Size by velocity, not line size.</b> Vortex meters are often one or two sizes smaller than the line, with reducers, to stay above the minimum velocity.</li>
+        <li><b>Gaskets and alignment:</b> center the meter and keep gaskets out of the bore. Anything upstream that disturbs the flow shifts K.</li>
+        <li><b>Liquids:</b> keep the pipe full; mount so air does not collect at the sensor.</li>
+        <li><b>Steam and gas:</b> orient as the manufacturer recommends so condensate drains and the electronics stay cool.</li>
+        <li><b>Vibration:</b> support the pipe on both sides of the meter; avoid mounting right next to pumps and compressors.</li>
+      </ul>
+      <p class="warnbox">Vortex meters are common on steam. Never remove one, or its sensor if the design does not allow it under pressure, without isolating, venting and cooling the line.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reads flow with no flow</td><td>Pipe vibration or pump noise counted as vortices</td><td>Raise the trigger level or filter; add pipe supports; check with the line isolated</td></tr>
+          <tr><td class="sym">Drops to zero at low flow</td><td>Below minimum velocity or Reynolds number; low-flow cutoff</td><td>Compare actual velocity to the meter's minimum; consider a smaller meter</td></tr>
+          <tr><td class="sym">Reads high or low by a fixed percent</td><td>Wrong K-factor, wrong mating pipe ID, protruding gasket, upstream disturbance</td><td>Check configuration against the tag; inspect gaskets and straight run</td></tr>
+          <tr><td class="sym">Erratic on liquids at high flow</td><td>Cavitation from low back pressure</td><td>Check downstream pressure against the cavitation rule; move the meter upstream of valves</td></tr>
+          <tr><td class="sym">Steam mass flow wrong</td><td>Density not compensated, wet steam</td><td>Use a multivariable meter or pressure/temperature compensation; check steam quality</td></tr>
+          <tr><td class="sym">No signal</td><td>Failed sensor, cable, or coated shedder</td><td>Run the signal simulator test; inspect the sensor</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, pipe, shedder</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+        <li><i style="background:#F07C1B"></i>Sensor</li>
+        <li><i style="background:#E8F2FB;border-color:#3E86C9"></i>Vortices</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="180" height="90" viewBox="0 0 180 90" aria-label="Vortex flowmeter FT 112">
+          <line x1="0" y1="72" x2="66" y2="72" stroke="currentColor" stroke-width="2"/><line x1="114" y1="72" x2="180" y2="72" stroke="currentColor" stroke-width="2"/>
+          <rect x="66" y="60" width="48" height="24" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M80,66 q5,6 0,12 M90,66 q-5,6 0,12 M100,66 q5,6 0,12" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <line x1="90" y1="60" x2="90" y2="50" stroke="currentColor" stroke-width="1.3"/>
+          <circle cx="90" cy="28" r="22" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="90" y="26" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="currentColor">FT</text>
+          <text x="90" y="40" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">112</text>
+        </svg>
+        <p>Tagged <b>FE/FT</b> like other flowmeters. Symbols for the element vary by drawing standard; many sites simply annotate "VORTEX".</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic flanged vortex meter. Strouhal number, shedder ratio, signal threshold and fault effects are illustrative; check the manufacturer's data.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const xHalf=(x0,x1,r)=>{const c=x=>arc(a=>[x,r*Math.cos(a),r*Math.sin(a)],90,270,24);return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};};
+const xFullAt=(x0,x1,cy,cz,r)=>{const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};};
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FA7DA"/><stop offset="1" stop-color="#3E86C9"/></linearGradient>
+<marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker></defs>`;
+const R=26,PX=80,dW=13.5;
+// back halves
+{const up=xHalf(-PX,-30,30),fu=xHalf(-30,-22,52),bd=xHalf(-22,22,38),fd=xHalf(22,30,52),dn=xHalf(30,PX,30);
+ s+=part(8,poly(up.sil,`fill="${C.steel}" ${ES}`));
+ s+=part(7,poly(fu.sil,`fill="${C.steel}" ${ES}`)+poly(fu.cap,`fill="${C.steelL}" ${ES}`));
+ s+=part(6,poly(bd.sil,`fill="${C.steel}" ${ES}`)+poly(arc(a=>[-22,38*Math.cos(a),38*Math.sin(a)],90,135,8).concat(arc(a=>[22,38*Math.cos(a),38*Math.sin(a)],135,90,8)),`fill="${C.steelL}" ${ES}`));
+ s+=part(7,poly(fd.sil,`fill="${C.steel}" ${ES}`)+poly(fd.cap,`fill="${C.steelL}" ${ES}`));
+ s+=part(8,poly(dn.sil,`fill="${C.steel}" ${ES}`));
+ const o=arc(a=>[PX,30*Math.cos(a),30*Math.sin(a)],90,270,24),i=arc(a=>[PX,R*Math.cos(a),R*Math.sin(a)],270,90,24);
+ s+=part(8,poly(o.concat(i),`fill="${C.steelL}" ${ES}`));}
+// 2 neck and 1 transmitter (behind the cut plane)
+{const n2=arc(a=>[6*Math.cos(a),-12+6*Math.sin(a),38],0,360,20).concat(arc(a=>[6*Math.cos(a),-12+6*Math.sin(a),62],0,360,20));
+ s+=part(2,poly(hull(n2),`fill="${C.steelD}" ${ES}`));
+ const h=xFullAt(-22,22,-12,74,12),win=arc(a=>[22,-12+8*Math.cos(a),74+8*Math.sin(a)],0,360,24);
+ s+=part(1,poly(h.sil,`fill="${C.steel}" ${ES}`)+poly(h.cap,`fill="${C.steelL}" ${ES}`)+poly(win,`fill="#B7C79C" ${ES}`));
+ const q=P(22,-12,74);s+=`<text id="lcd" x="${r1(q[0])}" y="${r1(q[1]+1.6)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="4.4" font-weight="600" fill="#1C2614">0</text>`;}
+// interior back wall
+s+=part(10,poly([[-PX,0,-R],[PX,0,-R],[PX,0,R],[-PX,0,R]],`fill="#56606A"`));
+// shedder back half (behind cut plane) and horizontal street plane at z=0
+{const bk=[[-4,-dW/2,-R],[4,-dW/4,-R],[4,-dW/4,R],[-4,-dW/2,R]];
+ s+=part(5,poly([[-4,-dW/2,R],[4,-dW/4,R],[4,0,R],[-4,0,R]],`fill="${C.steelL}" ${ES}`)+poly([[4,-dW/4,-R],[4,0,-R],[4,0,R],[4,-dW/4,R]],`fill="${C.steel}" ${ES}`));}
+// fluid translucent on the cut plane
+s+=part(10,poly([[-PX,0,-R],[PX,0,-R],[PX,0,R],[-PX,0,R]],`fill="url(#water)" opacity=".55"`));
+// 9 vortex street on the z=0 plane (animated) + shedder section there
+s+=part(9,gZ(0,`<rect x="-80" y="-26" width="160" height="52" fill="#E8F2FB" opacity=".12"/><g id="street"></g>`));
+s+=part(5,gZ(0,`<polygon points="-4,${-dW/2} -4,${dW/2} 4,${dW/4} 4,${-dW/4}" fill="#8E98A2" stroke="#2a2f35" stroke-width=".5"/>`));
+// cut faces: pipe walls, flanges, body; shedder cut; sensor wing; sensor capsule; temperature sensor
+const rr=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+for(const sg of [1,-1]){const z=(a,b)=>sg>0?[a,b]:[-b,-a];const R2=(x0,x1,a,b)=>{const [p,q]=z(a,b);return rr(x0,x1,p,q);};
+  s+=part(8,cut(R2(-PX,-30,R,30))+cut(R2(30,PX,R,30)));
+  s+=part(7,cut(R2(-30,-22,R,52))+cut(R2(22,30,R,52)));
+  s+=part(6,cut(sg>0?[[-22,0,R],[-6,0,R],[-6,0,38],[-22,0,38]]:R2(-22,22,R,38))+(sg>0?cut([[16,0,R],[22,0,R],[22,0,38],[16,0,38]]):''));}
+// sensor pocket region (top of body) — interior
+s+=part(3,poly(rr(-6,16,R,38),`fill="#343B42" ${ES}`)+gY(`<rect x="7" y="29" width="5" height="7" fill="#F07C1B" stroke="#2a2f35" stroke-width=".3"/><rect x="7.8" y="30" width="3.4" height="1.2" fill="#FFD27A"/><rect x="7.8" y="33" width="3.4" height="1.2" fill="#FFD27A"/><path d="M9.5,36 V38" stroke="#F2C230" stroke-width=".8"/>`));
+s+=part(5,cut(rr(-4,4,-R,R+2)));
+s+=part(11,gY(`<rect x="-1" y="-14" width="2" height="9" fill="#F07C1B" stroke="#2a2f35" stroke-width=".3"/>`));
+s+=part(4,gY(`<g id="wing"><rect x="8.6" y="2" width="1.8" height="${R+1}" fill="#C8D0D7" stroke="#2a2f35" stroke-width=".4"/></g>`));
+// gaskets
+s+=gY(`<g class="base"><rect x="-22.6" y="${R}" width=".6" height="8" fill="#1B1D1F"/><rect x="22" y="${R}" width=".6" height="8" fill="#1B1D1F"/><rect x="-22.6" y="${-R-8}" width=".6" height="8" fill="#1B1D1F"/><rect x="22" y="${-R-8}" width=".6" height="8" fill="#1B1D1F"/><rect id="gask" x="-22.8" y="${R-3.5}" width="1.4" height="3.5" fill="#1B1D1F" opacity="0"/></g>`);
+// flow arrow
+{const a=P(-74,0,36),b=P(-56,0,36);s+=`<g class="base"><line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#fa)"/><text x="${r1(a[0])}" y="${r1(a[1]-4)}" class="figlabel" style="font-size:6px">FLOW</text></g>`;}
+
+const PARTS=[
+{n:1,name:'Transmitter',c:'#3E9B5C',side:'R',a:[22,-12,82],does:'Amplifies and filters the sensor signal, counts the frequency, divides by the K-factor and outputs flow as 4–20 mA, pulses and digital data.',fails:'Filter and trigger settings that count vibration as flow, or drop real low flows.',tip:'Set the process fluid and density in the transmitter so its filters track the expected frequency range.',spec:'Integral or remote; HART, fieldbus, pulse output.'},
+{n:2,name:'Neck',c:'#7E8893',side:'L',a:[-6,-12,52],does:'Spaces the electronics away from hot process and carries the sensor cable.',fails:'Heat soak on steam lines.',tip:'On high-temperature service, use the extended-neck or remote-mount version.',spec:'Standard or extended.'},
+{n:3,name:'Piezoelectric sensor',c:'#F07C1B',side:'R',a:[9.5,0,33],does:'Piezo crystals generate a small charge each time the wing is pushed by a vortex, producing an AC signal at the shedding frequency.',fails:'Damage from overtemperature or water hammer; cable faults.',tip:'On many designs the sensor can be replaced without opening the process. Check the manual first.',spec:'Piezoelectric crystal stack, isolated from the process by the body or wing.'},
+{n:4,name:'Sensor wing',c:'#C8D0D7',side:'R',a:[9.5,0,12],does:'A thin paddle behind the shedder that is pushed side to side by the alternating vortex pressure and passes that force to the sensor.',fails:'Coating or erosion, which weakens the signal.',tip:'A coated wing gives a weak, noisy signal; check the signal-strength diagnostic.',spec:'Stainless or nickel alloy; welded, so the sensor is not wetted.'},
+{n:5,name:'Shedder bar',c:'#A3ADB7',side:'L',a:[-4,0,8],does:'Trapezoidal bar across the bore that forces the flow to separate and shed vortices alternately from its two edges.',fails:'Edge erosion or deposits change the Strouhal number and shift K.',tip:'The sharp upstream edges matter most. Inspect them if the meter has drifted.',spec:'Width about ¼ of the bore; trapezoid or T-shaped.'},
+{n:6,name:'Meter body',c:'#A3ADB7',side:'L',a:[-16,-30,30],does:'The pressure-retaining body that holds the shedder, wing and sensor.',fails:'Corrosion, cracked welds on steam service after thermal cycling.',tip:'Body bore may be smaller than the pipe; reducer styles are made for low-velocity lines.',spec:'316 SS or nickel alloy; flanged or wafer.'},
+{n:7,name:'Flanges',c:'#A3ADB7',side:'R',a:[30,-24,40],does:'Connect the meter to the line.',fails:'Misalignment, protruding gaskets.',tip:'Use centering rings or the flange bolts to center a wafer body before tightening.',spec:'ASME, EN or JIS ratings.'},
+{n:8,name:'Pipe',c:'#A3ADB7',side:'R',a:[60,-20,30],does:'The straight run before and after the meter.',fails:'Elbows, tees or valves too close upstream distort the profile and shift K.',tip:'Count diameters; add a flow conditioner if the run is short.',spec:'10–35 D upstream, 5 D downstream typical.'},
+{n:9,name:'Vortex street',c:'#7FB4E6',side:'R',a:[40,-6,0],does:'Alternating vortices shed from each side of the bar, shown on a horizontal slice through the center of the pipe.',fails:'Weak or irregular shedding at low Reynolds number or low velocity.',tip:'Vortex frequency is directly proportional to velocity in the linear range.',spec:'Strouhal number about 0.2–0.27.'},
+{n:10,name:'Process fluid',c:'#3E86C9',side:'L',a:[-60,0,-10],does:'Liquid, gas or steam flowing through the meter.',fails:'Viscous liquids that never reach the minimum Reynolds number; two-phase flow.',tip:'Check minimum Reynolds number and minimum velocity for the actual fluid before choosing a vortex meter.',spec:'Clean liquids, gases and steam.'},
+{n:11,name:'Temperature sensor',c:'#F07C1B',side:'L',a:[0,0,-10],does:'On multivariable models, a sensor in the shedder bar measures process temperature so the transmitter can compute steam mass flow.',fails:'Sensor failure falls back to a fixed density.',tip:'For saturated steam, temperature alone gives density. For superheated steam, pressure is needed too.',spec:'Thermocouple or RTD in the shedder bar.'}
+];
+const colX={L:-96,R:118};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+21,-114);prev=o.y;});
+  const over=list.length?list[list.length-1].y-80:0;if(over>0)list.forEach(o=>o.y-=over);
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=5;
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);
+  svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',+g.dataset.p===n));
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// fluids: density kg/m3, viscosity Pa·s, liquid?
+const FL={w:{rho:998,mu:0.001,liq:true,vmax:30},lo:{rho:870,mu:0.03,liq:true,vmax:30},vo:{rho:900,mu:0.3,liq:true,vmax:30},st:{rho:3.6,mu:0.000015,liq:false,vmax:250},air:{rho:8.2,mu:0.000018,liq:false,vmax:250}};
+const ST=0.21,SIGMIN=90,RE_MIN=10000,RE_LIN=20000;
+let state={f:0,sig:0,locked:false,vibF:0};
+function compute(){
+  const fk=$('fluid').value,F=FL[fk],v=+$('v').value,D=+$('pipe').value,fault=$('fault').value;
+  const Dm=D*0.0254,vm=v*0.3048,d=0.26*Dm,A=Math.PI*Dm*Dm/4;
+  const f=ST*vm/d,Re=F.rho*vm*Dm/F.mu,dyn=F.rho*vm*vm;
+  const K=ST/(d*A)/264.172; // pulses per US gallon
+  const qAct=v*Math.PI*(D/12)**2/4*448.83;
+  let kShift=fault==='gask'?1.03:1;
+  let ok=dyn>=SIGMIN&&Re>=RE_MIN;
+  let ind=ok?qAct*kShift*(Re<RE_LIN?1+0.04*(RE_LIN-Re)/RE_LIN:1):0;
+  let vib=fault==='vib',locked=false;
+  if(vib&&!ok){locked=true;ind=30/K*60;} // 30 Hz counted as flow
+  if(fault==='puls'&&ok)ind*=1+0.05*Math.sin(performance.now()/300);
+  return {fk,F,v,D,f,Re,dyn,K,qAct,ind,ok,locked,fault};
+}
+function update(){
+  const r=compute(),st=$('status');
+  $('vV').textContent=r.v.toFixed(1)+' ft/s ('+(r.v*0.3048).toFixed(2)+' m/s)';
+  $('roF').textContent=r.f.toFixed(1)+' Hz';
+  $('roRe').textContent=r.Re>=1e6?(r.Re/1e6).toFixed(2)+' M':r.Re.toFixed(0);
+  $('roQ').textContent=r.qAct.toFixed(0)+' gpm';
+  $('roI').textContent=r.ind.toFixed(0)+' gpm';
+  $('lcd').textContent=r.ind.toFixed(0);
+  $('gask').setAttribute('opacity',r.fault==='gask'?1:0);
+  state={f:r.f,sig:r.ok?Math.min(1,Math.log10(r.dyn/SIGMIN+1)/2.5+0.2):Math.min(0.3,r.dyn/SIGMIN*0.3),locked:r.locked,vib:r.fault==='vib',ok:r.ok,Re:r.Re};
+  const kTxt=`K ≈ ${r.K.toFixed(2)} pulses/gal for this size.`;
+  if(r.locked){st.className='status warn';st.textContent=`Flow is below the meter's minimum, but 30 Hz pump vibration crosses the trigger level and is counted as ${r.ind.toFixed(0)} gpm of flow that is not there. Raise the trigger/filter level or support the pipe.`;}
+  else if(r.v===0){st.className='status ok';st.textContent='No flow: no vortices, no signal. '+kTxt;}
+  else if(r.Re<RE_MIN){st.className='status warn';st.textContent=`Re = ${r.Re.toFixed(0)}: below the minimum (≈ 10,000), shedding is irregular, so the meter cuts off to zero. ${r.fk==='vo'?'This viscous oil will never reach it in a vortex meter. Use Coriolis or PD.':''}`;}
+  else if(r.dyn<SIGMIN){st.className='status warn';st.textContent=`Signal too weak (ρv² ≈ ${r.dyn.toFixed(0)} Pa): below the minimum velocity for this fluid. ${r.F.liq?'':'Gas and steam need much higher velocity than liquids because their density is so low.'} The reading is cut off to zero.`;}
+  else if(r.Re<RE_LIN){st.className='status warn';st.textContent=`Re = ${r.Re.toFixed(0)}: measuring, but below the linear range (≈ 20,000), where K starts to shift (illustrative).`;}
+  else if(r.F.liq&&r.v>25){st.className='status warn';st.textContent='Above about 25 ft/s on liquids: watch for cavitation and erosion. Check the back pressure rule.';}
+  else if(r.fault==='gask'){st.className='status warn';st.textContent='Protruding gasket upstream disturbs the flow profile and shifts K by a few percent (illustrative).';}
+  else if(r.fault==='puls'){st.className='status warn';st.textContent='Pulsating flow modulates the shedding and adds error and noise (illustrative). Move away from reciprocating pumps or add a pulsation dampener.';}
+  else{st.className='status ok';st.textContent=`f = St·v/d = ${r.f.toFixed(1)} Hz. ${kTxt} Flow = f / K = ${(r.f/r.K*60).toFixed(0)} gpm.`;}
+  wave();chart(r.Re);
+}
+function wave(){
+  const W=560,x0=30,x1=550,mid=70,trig=22;
+  const sig=state.sig*42,T=0.25;let d='';
+  for(let i=0;i<=400;i++){const t=i/400*T,x=x0+(x1-x0)*i/400;let y=state.ok?sig*Math.sin(2*Math.PI*state.f*t):0;if(state.vib)y+=12*Math.sin(2*Math.PI*30*t);y+= (Math.random()*2-1)*1.5;d+=(i?'L':'M')+x.toFixed(1)+','+(mid-y).toFixed(1);}
+  $('wave').innerHTML=`<g font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor"><line x1="${x0}" y1="${mid}" x2="${x1}" y2="${mid}" stroke="currentColor" opacity=".25"/>
+  <rect x="${x0}" y="${mid-trig}" width="${x1-x0}" height="${2*trig}" fill="#E0A100" opacity=".1"/><line x1="${x0}" y1="${mid-trig}" x2="${x1}" y2="${mid-trig}" stroke="#E0A100" stroke-dasharray="4 3"/><line x1="${x0}" y1="${mid+trig}" x2="${x1}" y2="${mid+trig}" stroke="#E0A100" stroke-dasharray="4 3"/>
+  <path d="${d}" fill="none" stroke="#F07C1B" stroke-width="1.6"/>
+  <text x="${x0+4}" y="${mid+trig+13}" fill="#B37E00">trigger level ±</text><text x="${x0}" y="144">0</text><text x="${x1}" y="144" text-anchor="end">0.25 s</text></g>`;
+}
+function chart(Re){
+  const x0=36,x1=310,y0=16,y1=100,X=r=>x0+(Math.log10(r)-3)/(7-3)*(x1-x0),Y=st=>y1-(st-0.1)/(0.3-0.1)*(y1-y0);
+  let d='';for(let i=0;i<=80;i++){const lr=3+4*i/80,r=10**lr;const st=r<1e4?0.12+0.09*(lr-3):r<2e4?0.21+0.02*Math.sin((lr-4)*12):0.21;d+=(i?'L':'M')+X(r).toFixed(1)+','+Y(st).toFixed(1);}
+  const rr=Math.max(1e3,Math.min(1e7,Re||1e3));
+  $('stChart').innerHTML=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor"><rect x="${X(2e4)}" y="${y0}" width="${x1-X(2e4)}" height="${y1-y0}" fill="#3E9B5C" opacity=".12"/>
+  <path d="${d}" fill="none" stroke="#3E86C9" stroke-width="2"/><line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="currentColor" opacity=".4"/>
+  ${[3,4,5,6,7].map(e=>`<text x="${X(10**e)}" y="${y1+14}" text-anchor="middle">10${['³','⁴','⁵','⁶','⁷'][e-3]}</text>`).join('')}
+  <text x="${x1}" y="${y1+26}" text-anchor="end" opacity=".7">Reynolds number</text><text x="${X(1e6)}" y="${y0+12}" text-anchor="middle" fill="#2E7D47">linear range, K constant</text>
+  <text x="${x0-4}" y="${Y(0.21)+3}" text-anchor="end">St</text>
+  <circle cx="${X(rr)}" cy="${Y(rr<1e4?0.12+0.09*(Math.log10(rr)-3):0.21)}" r="5" fill="#B4235A"/></g>`;
+}
+// street animation
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let ph=0,last=performance.now(),acc=0,wingT=0;
+function street(phase){
+  if(!state.ok){$('street').innerHTML='';return;}
+  let g='';const n=6,sp=12;
+  for(let i=0;i<n;i++){const x=12+((i*sp+phase*sp)%(n*sp)),side=i%2?1:-1,y=side*dW*0.45,rr=2+x/25,op=Math.max(0,0.95-x/90);
+    g+=`<path d="M${(x+rr).toFixed(1)},${y.toFixed(1)} a${rr.toFixed(1)},${rr.toFixed(1)} 0 1,${side>0?1:0} ${(-rr*1.7).toFixed(1)},${(-side*rr*0.5).toFixed(1)} a${(rr*0.6).toFixed(1)},${(rr*0.6).toFixed(1)} 0 1,${side>0?1:0} ${(rr).toFixed(1)},${(side*rr*0.3).toFixed(1)}" fill="none" stroke="#E8F2FB" stroke-width="1.3" opacity="${op.toFixed(2)}"/>`;}
+  $('street').innerHTML=g;
+}
+function tick(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
+  const vis=Math.min(state.f,6); // visible shedding rate, capped
+  ph=(ph+dt*vis)%6;street(ph);wingT+=dt;
+  
+  acc+=dt;if(acc>0.25){acc=0;update();}
+  requestAnimationFrame(tick);}
+function fluidChange(){const F=FL[$('fluid').value];$('v').max=F.vmax;if(+$('v').value>F.vmax)$('v').value=F.vmax;if(!F.liq&&+$('v').value<40)$('v').value=60;if(F.liq&&+$('v').value>30)$('v').value=8;update();}
+$('fluid').addEventListener('change',fluidChange);
+['v','pipe','fault'].forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update);});
+update();if(!reduce)requestAnimationFrame(tick);else street(0);
+select(5,false);
+})();
+</script>
+</body>
+</html>

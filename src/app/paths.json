@@ -1,0 +1,281 @@
+[
+ [
+  "New starter",
+  "The basics of measurement, signals and valves.",
+  [
+   "i28",
+   "i01",
+   "i06",
+   "i11",
+   "v01",
+   "v03",
+   "v04",
+   "i23",
+   "i31"
+  ]
+ ],
+ [
+  "Valve and actuator tech",
+  "Valves, operators and actuators end to end.",
+  [
+   "v01",
+   "v02",
+   "v03",
+   "v04",
+   "v05",
+   "v17",
+   "v18",
+   "v19",
+   "i25",
+   "i26",
+   "i27"
+  ]
+ ],
+ [
+  "Safety systems",
+  "Relief, shutdown valves and protective instruments.",
+  [
+   "v13",
+   "v19",
+   "v18",
+   "i03",
+   "i35",
+   "i31"
+  ]
+ ],
+ [
+  "Pumps and water hammer",
+  "Check valves, surge and flow.",
+  [
+   "m01",
+   "m02",
+   "m06",
+   "v10",
+   "v11",
+   "v12",
+   "v04",
+   "i10",
+   "i11"
+  ]
+ ],
+ [
+  "Control valve loop",
+  "From transmitter to control valve and back.",
+  [
+   "i28",
+   "i01",
+   "i31",
+   "i23",
+   "i24",
+   "i25",
+   "i26",
+   "i27",
+   "v16"
+  ]
+ ],
+ [
+  "Dirty and difficult service",
+  "Slurries, corrosives and hygienic duty.",
+  [
+   "v06",
+   "v09",
+   "v05",
+   "v08",
+   "i11",
+   "i32",
+   "m04",
+   "m05",
+   "m06"
+  ]
+ ],
+ [
+  "Rotating equipment reliability",
+  "Seals, bearings, couplings and alignment: why machines fail early.",
+  [
+   "m06",
+   "m07",
+   "m08",
+   "m09"
+  ]
+ ],
+ [
+  "Compressed air systems",
+  "From the compressor to the point of use: generating, treating and distributing air.",
+  [
+   "m10",
+   "m11",
+   "m12"
+  ]
+ ],
+ [
+  "Steam and heat transfer",
+  "Generating steam, moving heat and getting the condensate back.",
+  [
+   "m13",
+   "m14",
+   "m15",
+   "m16"
+  ]
+ ],
+ [
+  "Hydraulics",
+  "Power units, valves, cylinders and accumulators.",
+  [
+   "m17",
+   "m18",
+   "m19"
+  ]
+ ],
+ [
+  "Power transmission",
+  "Gearboxes, belts, chains and conveyors.",
+  [
+   "m20",
+   "m21",
+   "m22"
+  ]
+ ],
+ [
+  "Motors and drives",
+  "Motors, starters and variable frequency drives: how they make torque, how they start, and how they fail.",
+  [
+   "m23",
+   "m24",
+   "m25"
+  ]
+ ],
+ [
+  "Piping components",
+  "Flanges, gaskets, strainers, expansion joints and supports: the parts that hold a piping system together.",
+  [
+   "m26",
+   "m27",
+   "m28"
+  ]
+ ],
+ [
+  "Safety devices",
+  "Rupture discs, flame arresters, breathers and lockout points: the last lines of defence.",
+  [
+   "m29",
+   "m30",
+   "m31"
+  ]
+ ],
+ [
+  "Fans and HVAC",
+  "Fans, refrigeration and cooling towers: moving and cooling air and water.",
+  [
+   "m32",
+   "m33",
+   "m34"
+  ]
+ ],
+ [
+  "PLC programming and operations",
+  "From PLC hardware and ladder logic through HMIs, networks and troubleshooting online.",
+  [
+   "m35",
+   "m36",
+   "m37",
+   "m38",
+   "m39",
+   "m40",
+   "m41"
+  ]
+ ],
+ [
+  "Troubleshooting practice",
+  "Fault-finding exercises across the guides, ending with the whole-plant scenario.",
+  [
+   "i28",
+   "m09",
+   "m41",
+   "m42",
+   "m63",
+   "m64",
+   "m65"
+  ]
+ ],
+ [
+  "Electrical fundamentals",
+  "Schematics, meters, insulation testing, three-phase power, grounding and arc flash.",
+  [
+   "m43",
+   "m44",
+   "m45",
+   "m46",
+   "m47",
+   "m48"
+  ]
+ ],
+ [
+  "Reading drawings",
+  "P&IDs, piping isometrics, loop sheets and schematics.",
+  [
+   "i36",
+   "m49",
+   "m43"
+  ]
+ ],
+ [
+  "Millwright skills",
+  "Rigging, precision measurement, pneumatics, dust collection and confined space.",
+  [
+   "m50",
+   "m51",
+   "m52",
+   "m53",
+   "m54"
+  ]
+ ],
+ [
+  "Hands-on procedures",
+  "Make the calls a tech makes on the job, one step at a time, and see the consequence of each wrong one.",
+  [
+   "m55",
+   "m56",
+   "m57",
+   "m58"
+  ]
+ ],
+ [
+  "Maintenance strategy",
+  "Vibration and oil analysis, root cause, and choosing between run-to-failure, PM and condition monitoring.",
+  [
+   "m59",
+   "m60",
+   "m61",
+   "m62"
+  ]
+ ],
+ [
+  "Welding and fabrication",
+  "Arc welding processes and settings, weld symbols, and inspection, preheat and distortion.",
+  [
+   "m66",
+   "m67",
+   "m68",
+   "m69"
+  ]
+ ],
+ [
+  "Working safely",
+  "Fall protection, cranes and forklifts, and work permits.",
+  [
+   "m70",
+   "m71",
+   "m72"
+  ]
+ ],
+ [
+  "Shop skills",
+  "Fasteners and fittings, machining, print reading and shop math.",
+  [
+   "m73",
+   "m74",
+   "m75",
+   "m76"
+  ]
+ ]
+]

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magnetic Flowmeter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Flow · Page 11</div>
+    <h1>Magnetic Flowmeter</h1>
+    <p class="lede">A flanged electromagnetic flowmeter ("magmeter") with an integral transmitter, cut in half along the pipe. Coils above and below the tube make a magnetic field; a conductive liquid moving through it generates a voltage at the electrodes on the pipe wall. Change the velocity and the fluid, then try the installation problems that cause most magmeter complaints.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#faraday">Faraday's law</a><a href="#pulse">Pulsed DC</a><a href="#ground">Conductivity and grounding</a><a href="#size">Sizing</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-116 -124 256 226" role="img" aria-label="Isometric half-section of a magnetic flowmeter with 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="v">Flow velocity (negative = reverse flow)</label>
+        <div class="ctl-row"><input id="v" type="range" min="-10" max="33" step="0.1" value="8"><b class="result" id="vV">—</b></div>
+        <div class="cfg">
+          <label for="pipe">Size <select id="pipe"><option value="2.067">2 in</option><option value="3.068">3 in</option><option value="4.026" selected>4 in</option><option value="6.065">6 in</option><option value="7.981">8 in</option></select></label>
+          <label for="urv">URV <input id="urv" type="number" value="500" step="10" min="1"> gpm</label>
+          <label for="fluid">Fluid <select id="fluid">
+            <option value="500" selected>Tap water (≈ 500 µS/cm)</option>
+            <option value="2000">Wastewater (≈ 2,000 µS/cm)</option>
+            <option value="50000">Seawater (≈ 50,000 µS/cm)</option>
+            <option value="3">Condensate (≈ 3 µS/cm)</option>
+            <option value="0.1">Demineralized water (≈ 0.1 µS/cm)</option>
+            <option value="0">Hydrocarbon oil (non-conductive)</option>
+          </select></label>
+        </div>
+        <div class="cfg">
+          <label for="fault">Condition <select id="fault">
+            <option value="ok" selected>Correct installation</option>
+            <option value="part">Pipe partly full</option>
+            <option value="empty">Empty pipe</option>
+            <option value="gnd">No grounding rings on plastic pipe</option>
+            <option value="coat">Insulating coating on electrodes</option>
+            <option value="air">Entrained air</option>
+          </select></label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Electrode signal</span><b id="roE">—</b></div>
+          <div class="ro"><span>Actual flow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Indicated flow</span><b id="roI">—</b></div>
+          <div class="ro"><span>Output</span><b id="roM">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 7 of 12</div>
+          <h2 id="dName">Measuring electrodes</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A magnetic field crosses the pipe.</b> Coils <button class="ref" data-p="3" type="button">3</button> above and below the meter tube create a field <button class="ref" data-p="11" type="button">11</button> straight across the flow. The core <button class="ref" data-p="4" type="button">4</button> guides it around the outside.</p></li>
+        <li><p><b>The liquid is the conductor.</b> A conductive liquid <button class="ref" data-p="12" type="button">12</button> moving through the field is like a wire moving past a magnet: a voltage is generated across it.</p></li>
+        <li><p><b>Electrodes pick it up.</b> Two electrodes <button class="ref" data-p="7" type="button">7</button>, at the sides of the pipe and at right angles to both the field and the flow, touch the liquid and read that voltage. It is only microvolts to millivolts.</p></li>
+        <li><p><b>Voltage is proportional to velocity.</b> With the field and the pipe diameter fixed, the voltage depends only on average velocity. Multiply by the pipe area and you have volumetric flow.</p></li>
+        <li><p><b>The liner insulates.</b> The non-conductive liner <button class="ref" data-p="6" type="button">6</button> keeps the signal from shorting through the metal tube <button class="ref" data-p="5" type="button">5</button>. Grounding rings <button class="ref" data-p="9" type="button">9</button> tie the liquid to the meter's reference.</p></li>
+      </ol>
+      <p class="note">There is nothing in the flow path: no restriction, no moving parts, almost no pressure loss. A magmeter handles slurries, sludge and corrosive liquids, as long as they conduct electricity.</p>
+    </section>
+
+    <section class="card stack" id="faraday">
+      <h2>Faraday's law</h2>
+      <div class="eq">E = k · B · D · v<br>
+      Q = v · A = v · π D² / 4<br>
+      E ∝ Q / D</div>
+      <ul class="tight">
+        <li><b>E</b> is the electrode voltage, <b>B</b> the field strength, <b>D</b> the inside diameter between the electrodes, <b>v</b> the average velocity, and <b>k</b> a factory calibration constant.</li>
+        <li>The result does not depend on density, viscosity, temperature or pressure. Only conductivity has to be above a minimum.</li>
+        <li>The factory wet-calibrates each sensor and stamps its calibration number on the tag. The transmitter must be programmed with that number.</li>
+        <li>The flow profile matters much less than for an orifice, so straight-run needs are short, but a badly distorted profile still causes a few tenths of a percent of error.</li>
+      </ul>
+      <p class="note">Signal size here is computed with an illustrative field of 5 mT; real meters vary. The point is the scale: tens to hundreds of microvolts per ft/s, which is why grounding and noise matter so much.</p>
+    </section>
+
+    <section class="card stack full" id="pulse">
+      <h2>Pulsed DC excitation</h2>
+      <svg id="wave" viewBox="0 0 560 170" width="100%" role="img" aria-label="Coil current and electrode signal waveforms"></svg>
+      <p class="note">Most meters drive the coils with DC that reverses direction several times a second (for example 5 or 37 Hz). The transmitter samples the electrode voltage at the end of each half-cycle, after the switching spike has settled, and subtracts the two halves. That cancels the electrode polarization voltage and stray DC offsets, which can be thousands of times larger than the flow signal. Higher frequencies give faster response and better noise rejection on slurries; lower frequencies give a more stable zero.</p>
+    </section>
+
+    <section class="card stack" id="ground">
+      <h2>Conductivity and grounding</h2>
+      <ul class="tight">
+        <li><b>Minimum conductivity:</b> typically 5 µS/cm for standard meters; some reach 0.1–2 µS/cm with special electronics. Hydrocarbons, oils, gases and pure demineralized water cannot be measured.</li>
+        <li><b>Grounding:</b> the liquid must be at the same potential as the meter's signal reference. On bare metal pipe, the pipe does this through bonding straps across the flanges. On plastic or lined pipe, grounding rings (or a ground electrode) contact the liquid directly.</li>
+        <li><b>Cathodic protection or stray currents</b> on the pipe need isolated installation with special grounding. Follow the manufacturer's method.</li>
+        <li><b>Shielded cable</b> between remote sensor and transmitter, kept away from VFD and power cables. Coil drive and electrode cables are often separate.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="size">
+      <h2>Sizing</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Size</th><th>1 ft/s</th><th>3 ft/s</th><th>10 ft/s</th><th>33 ft/s</th></tr></thead>
+        <tbody id="sizeBody"></tbody>
+      </table></div>
+      <p class="note">Values in gpm for Sch 40 ID. Aim for about 3–15 ft/s (1–5 m/s) at normal flow: high enough for good accuracy and to keep electrodes clean, low enough to avoid liner wear on abrasive slurries. It is common to use a meter one size smaller than the line, with reducers, to raise velocity.</p>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Accuracy</td><td class="m">±0.2–0.5 % of rate (above ≈ 1 ft/s)</td></tr>
+          <tr><td>Turndown</td><td class="m">often 100:1 or more</td></tr>
+          <tr><td>Velocity range</td><td class="m">≈ 0.1–33 ft/s (0.03–10 m/s)</td></tr>
+          <tr><td>Min. conductivity</td><td class="m">5 µS/cm typical</td></tr>
+          <tr><td>Liners</td><td class="m">PTFE, PFA, hard/soft rubber, polyurethane, ceramic</td></tr>
+          <tr><td>Electrodes</td><td class="m">316L, Hastelloy C, titanium, tantalum, platinum</td></tr>
+          <tr><td>Bidirectional</td><td class="m">yes, with separate totalizers</td></tr>
+          <tr><td>Straight run</td><td class="m">≈ 5 D upstream, 2 D downstream</td></tr>
+          <tr><td>Pressure loss</td><td class="m">same as a pipe of equal length</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Calibration and verification</h2>
+      <ul class="tight">
+        <li>The sensor is <b>wet-calibrated at the factory</b> on a flow rig. In the field you verify, not recalibrate.</li>
+        <li><b>Built-in verification</b> checks coil resistance and inductance, electrode resistance, and the transmitter's internal reference against the factory baseline, without removing the meter.</li>
+        <li><b>Zero check:</b> with the pipe full and the flow stopped (valves closed), the reading should be zero. Never zero a magmeter with flow present or a partly empty pipe.</li>
+        <li><b>Transmitter check:</b> a magmeter simulator replaces the sensor and injects a known signal.</li>
+        <li>For custody or critical applications, compare in place against a portable clamp-on or a prover.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Keep it full.</b> Install in a vertical line with flow upward, or in a low point of a horizontal line. Never at a high point, on a downhill line to an open outlet, or right after a pump suction where air collects.</li>
+        <li><b>Electrode axis horizontal</b> in horizontal pipe, so air bubbles at the top and sediment at the bottom do not cover the electrodes.</li>
+        <li><b>Straight run:</b> about 5 diameters upstream and 2 downstream of elbows and valves. Keep control valves downstream of the meter.</li>
+        <li><b>Grounding:</b> grounding rings or electrodes on plastic and lined pipe; bonding straps across flanges on metal pipe.</li>
+        <li><b>Gaskets</b> must not protrude into the bore, and the liner faces must not be damaged when bolting up.</li>
+        <li>Keep away from large motors, transformers and VFD cables.</li>
+      </ul>
+      <p class="warnbox">Many magmeters sit on wastewater and chemical lines. Isolate, drain and decontaminate before removing a meter, and never pry flanges apart against the liner faces.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reads flow with pumps off</td><td>Pipe not full, electrodes uncovered, zero set with flow present</td><td>Check empty-pipe diagnostic; redo zero with a full, still pipe</td></tr>
+          <tr><td class="sym">Noisy, unstable reading</td><td>Poor grounding, entrained air, low conductivity, slurry noise</td><td>Check grounding rings and straps; check conductivity; try a higher coil frequency</td></tr>
+          <tr><td class="sym">Reads high</td><td>Partly full pipe, entrained air or gas, wrong calibration number</td><td>Confirm the pipe stays full; check the cal number against the sensor tag</td></tr>
+          <tr><td class="sym">Reads low or drifts down</td><td>Electrode coating (grease, scale), liner swelling, wrong pipe size configured</td><td>Electrode resistance diagnostic; inspect and clean</td></tr>
+          <tr><td class="sym">"Coil open" or "electrode" alarm</td><td>Damaged cable, water in the junction box, failed coil</td><td>Run verification; measure coil resistance</td></tr>
+          <tr><td class="sym">Reads negative</td><td>Meter installed backwards, or flow direction configured wrong</td><td>Check the arrow on the body; change the direction setting</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, tube, flanges</li>
+        <li><i style="background:#3E86C9"></i>Process liquid</li>
+        <li><i style="background:#EDE6D6"></i>Liner</li>
+        <li><i style="background:#C87533"></i>Coils</li>
+        <li><i style="background:#F07C1B"></i>Electrodes</li>
+        <li><i style="background:#B4235A"></i>Magnetic field</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="180" height="90" viewBox="0 0 180 90" aria-label="Magnetic flowmeter symbol FE/FT 111">
+          <line x1="0" y1="72" x2="60" y2="72" stroke="currentColor" stroke-width="2"/><line x1="120" y1="72" x2="180" y2="72" stroke="currentColor" stroke-width="2"/>
+          <rect x="60" y="60" width="60" height="24" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="90" y="76" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">M</text>
+          <line x1="90" y1="60" x2="90" y2="50" stroke="currentColor" stroke-width="1.3"/>
+          <circle cx="90" cy="28" r="22" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="90" y="26" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="currentColor">FT</text>
+          <text x="90" y="40" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">111</text>
+        </svg>
+        <p>The meter body is the flow element (<b>FE</b>), often drawn as an in-line box marked M or MAG; the transmitter is the <b>FT</b>. With an integral transmitter they share one tag.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic flanged magmeter. Signal magnitudes and fault effects are illustrative; check the manufacturer's data for the exact meter.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const xHalf=(x0,x1,r)=>{const c=x=>arc(a=>[x,r*Math.cos(a),r*Math.sin(a)],90,270,24);return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};};
+const xFullAt=(x0,x1,cy,cz,r)=>{const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};};
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<pattern id="wind" patternUnits="userSpaceOnUse" width="2.4" height="2.4"><circle cx="1.2" cy="1.2" r=".85" fill="#A85E22"/></pattern>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FA7DA"/><stop offset="1" stop-color="#3E86C9"/></linearGradient>
+<marker id="bm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#E0457B"/></marker></defs>`;
+const R=26,PX=80;
+const LIN='#EDE6D6',COP='#C87533';
+// back halves: pipes, flanges, housing
+{const up=xHalf(-PX,-49.5,30),dn=xHalf(49.5,PX,30),fu=xHalf(-48,-40,58),fd=xHalf(40,48,58),hs=xHalf(-40,40,49);
+ s+=`<g id="pipesBack">`+part(12,'')+`<g class="part" data-p="10">${poly(up.sil,`fill="${C.steel}" ${ES}`)}</g></g>`;
+ s+=part(10,poly(fu.sil,`fill="${C.steel}" ${ES}`)+poly(fu.cap,`fill="${C.steelL}" ${ES}`));
+ s+=part(2,poly(hs.sil,`fill="${C.steel}" ${ES}`)+poly(arc(a=>[-40,49*Math.cos(a),49*Math.sin(a)],90,135,8).concat(arc(a=>[40,49*Math.cos(a),49*Math.sin(a)],135,90,8)),`fill="${C.steelL}" ${ES}`));
+ s+=part(10,poly(fd.sil,`fill="${C.steel}" ${ES}`)+poly(fd.cap,`fill="${C.steelL}" ${ES}`)+poly(dn.sil,`fill="${C.steel}" ${ES}`));
+ const o=arc(a=>[PX,30*Math.cos(a),30*Math.sin(a)],90,270,24),i=arc(a=>[PX,R*Math.cos(a),R*Math.sin(a)],270,90,24);
+ s+=part(10,poly(o.concat(i),`fill="${C.steelL}" ${ES}`));}
+// transmitter neck and head (behind the cut plane)
+{const nk=vHalf(6,49,66);const n2=arc(a=>[6*Math.cos(a),-12+6*Math.sin(a),49],0,360,20).concat(arc(a=>[6*Math.cos(a),-12+6*Math.sin(a),66],0,360,20));
+ const h=xFullAt(-22,22,-12,78,12),win=arc(a=>[22,-12+8*Math.cos(a),78+8*Math.sin(a)],0,360,24);
+ s+=part(1,poly(hull(n2),`fill="${C.steelD}" ${ES}`)+poly(h.sil,`fill="${C.steel}" ${ES}`)+poly(h.cap,`fill="${C.steelL}" ${ES}`)+poly(win,`fill="#B7C79C" ${ES}`));
+ const q=P(22,-12,78);s+=`<text id="lcd" x="${r1(q[0])}" y="${r1(q[1]+1.6)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="4.4" font-weight="600" fill="#1C2614">0</text>`;}
+// interior back wall (liner and pipe bore), electrode on the back wall
+s+=part(12,poly([[-PX,0,-R],[-49.5,0,-R],[-49.5,0,R],[-PX,0,R]],`fill="#56606A"`)+poly([[49.5,0,-R],[PX,0,-R],[PX,0,R],[49.5,0,R]],`fill="#56606A"`));
+s+=part(6,poly([[-49.5,0,-R],[49.5,0,-R],[49.5,0,R],[-49.5,0,R]],`fill="${LIN}"`)+(()=>{const a=P(-49.5,-R,0),b=P(49.5,-R,0);return `<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="#C9BFA8" stroke-width="1"/>`;})());
+s+=part(7,`<g transform="matrix(${K},0.5,0,-1,${r1(K*R)},${r1(-0.5*R)})"><circle cx="0" cy="0" r="3.4" fill="#F07C1B" stroke="#2a2f35" stroke-width=".5"/><circle id="coat" cx="0" cy="0" r="3.4" fill="#3b2f22" opacity="0"/><circle cx="0" cy="0" r="1.2" fill="#FFD27A"/></g>`);
+// fluid (translucent), field lines, particles, bubbles
+s+=part(12,`<g id="fluid"></g>`);
+s+=part(11,gY(`<g id="field">${[-20,-12,-4,4,12,20].map(x=>`<line x1="${x}" y1="${R-2}" x2="${x}" y2="${-R+2}" stroke="#E0457B" stroke-width=".9" stroke-dasharray="3 2" marker-end="url(#bm)"/>`).join('')}</g>`));
+s+=gY(`<g id="parts" class="base"></g>`);
+// cut faces: top and bottom (mirror)
+const strips=sg=>{const z=(a,b)=>sg>0?[a,b]:[-b,-a];const rr=(x0,x1,z0,z1)=>{const [a,b]=z(z0,z1);return [[x0,0,a],[x1,0,a],[x1,0,b],[x0,0,b]];};
+  let g='';
+  g+=part(2,poly(rr(-40,40,31,46),`fill="#343B42" ${ES}`)+cut(rr(-40,40,46,49)));
+  g+=part(4,poly(rr(-34,34,41,44),`fill="#6E7882"`)+poly(rr(-34,34,41,44),`fill="url(#hatch)" ${ES}`)+poly(rr(-34,-31,31,41),`fill="#6E7882"`)+poly(rr(-34,-31,31,41),`fill="url(#hatch)" ${ES}`)+poly(rr(31,34,31,41),`fill="#6E7882"`)+poly(rr(31,34,31,41),`fill="url(#hatch)" ${ES}`));
+  g+=part(3,poly(rr(-26,26,32,40),`fill="${COP}" ${ES}`)+poly(rr(-26,26,32,40),`fill="url(#wind)"`));
+  g+=part(5,cut(rr(-46.5,46.5,29,31)));
+  g+=part(10,cut(rr(-46.5,-40,31,58))+cut(rr(40,46.5,31,58)));
+  g+=part(6,poly(rr(-48,48,26,29),`fill="${LIN}" ${ES}`)+poly(rr(-48,-46.5,29,46),`fill="${LIN}" ${ES}`)+poly(rr(46.5,48,29,46),`fill="${LIN}" ${ES}`));
+  g+=`<g class="part gr" data-p="9">${cut(rr(-49.5,-48,26,44))+cut(rr(48,49.5,26,44))}</g>`;
+  g+=`<g class="part pp" data-p="10">${cut(rr(-PX,-49.5,26,30))+cut(rr(49.5,PX,26,30))}</g>`;
+  return g;};
+s+=strips(1)+strips(-1);
+// 8 empty-pipe electrode (top, in section)
+s+=part(8,gY(`<rect x="-1.1" y="${R-0.5}" width="2.2" height="6" fill="#F07C1B" stroke="#2a2f35" stroke-width=".3"/>`));
+// flow arrow
+{const a=P(-74,0,38),b=P(-56,0,38);s=s.replace('</defs>','<marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker></defs>');
+ s+=`<g class="base"><line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#fa)"/><text x="${r1(a[0])}" y="${r1(a[1]-4)}" class="figlabel" style="font-size:6px">FLOW</text></g>`;}
+
+const PARTS=[
+{n:1,name:'Transmitter',c:'#3E9B5C',side:'R',a:[22,-12,86],does:'Drives the coils, measures the electrode voltage, converts it to flow and sends 4–20 mA, pulses and HART. Runs the empty-pipe and coating diagnostics.',fails:'Wrong calibration number or size configured; electronics damage from surges.',tip:'The sensor’s calibration number from its tag must be entered in the transmitter. Swapping transmitters without it gives a wrong reading.',spec:'Integral or remote mount; 4–20 mA, pulse, HART or fieldbus; AC or DC powered (4-wire).'},
+{n:2,name:'Meter body',c:'#A3ADB7',side:'L',a:[-30,-30,40],does:'Steel housing that encloses the coils and core and protects them from the environment.',fails:'Water ingress into the coil housing, especially on buried or submerged meters.',tip:'For submerged or buried service, order the meter rated for it (IP68) and seal the conduit.',spec:'Carbon steel painted, or stainless; fully welded on IP68 models.'},
+{n:3,name:'Magnetic coils',c:COP,side:'L',a:[-20,0,36],does:'Saddle coils above and below the tube create the magnetic field across the flow when the transmitter drives current through them.',fails:'Open or shorted windings, moisture lowering insulation.',tip:'Coil resistance is checked by the verification routine; a manual check is with an ohmmeter at the coil terminals against the manufacturer’s value.',spec:'Copper windings; tens to a few hundred ohms.'},
+{n:4,name:'Magnetic core',c:'#6E7882',side:'L',a:[-32,0,43],does:'Steel return path that concentrates the field and makes it uniform across the bore.',fails:'Rarely fails.',tip:'Keep strong magnets and magnetic tools away from the meter body.',spec:'Laminated or solid magnetic steel.'},
+{n:5,name:'Meter tube',c:'#A3ADB7',side:'R',a:[40,0,30],does:'The pressure-holding pipe through the meter. It is non-magnetic stainless so the field can pass through it.',fails:'Corrosion if the liner fails.',tip:'If process ever reaches the tube, the liner has failed and the meter usually goes back to the factory.',spec:'304 or 316 stainless.'},
+{n:6,name:'Liner',c:LIN,side:'L',a:[-45,0,27.5],does:'Insulating layer that lines the tube and flange faces, so the signal is not shorted by the metal tube. It is also the wetted surface.',fails:'Abrasion from slurries, chemical attack, collapse under vacuum (some liners), damage from over-tight flange bolts.',tip:'Choose the liner for the process: PTFE/PFA for chemicals and heat, rubber for water and wastewater, polyurethane or ceramic for abrasives.',spec:'PTFE, PFA, ETFE, hard or soft rubber, polyurethane, ceramic.'},
+{n:7,name:'Measuring electrodes',c:'#F07C1B',side:'R',a:[0,-R,0],does:'Two electrodes, at 3 and 9 o’clock, touch the liquid and pick up the voltage generated by the flow. The front electrode is removed by the cut.',fails:'Coating with grease, scale or deposits; corrosion; leaks around the electrode seal.',tip:'Keep the electrode axis horizontal so air at the top and sediment at the bottom do not cover them.',spec:'316L, Hastelloy C, titanium, tantalum or platinum; bullet-nose shapes resist coating.'},
+{n:8,name:'Empty-pipe electrode',c:'#F07C1B',side:'R',a:[0,0,R+4],does:'An extra electrode at the top of the pipe that detects when the pipe is not full.',fails:'Coating can make it read "full" when it is not.',tip:'When the empty-pipe alarm comes in, the meter drives its output to zero flow rather than reporting random noise.',spec:'Same material as the measuring electrodes.'},
+{n:9,name:'Grounding rings',c:'#A3ADB7',side:'R',a:[49,0,40],does:'Metal rings between the meter and the pipe flanges that contact the liquid and tie it to the meter’s signal reference.',fails:'Left out on plastic or lined pipe, or made of a metal the process attacks.',tip:'Use grounding rings on any non-conductive or lined pipe. They also protect the liner edge.',spec:'Same material as electrodes or better; one on each side.'},
+{n:10,name:'Flanges and pipe',c:'#A3ADB7',side:'R',a:[60,-20,30],does:'Connect the meter into the line.',fails:'Misalignment and over-tightening that crush the liner.',tip:'Use the bolt torque the manufacturer gives for the liner material, often lower than piping standard.',spec:'ASME, EN or JIS flanges; also wafer and sanitary styles.'},
+{n:11,name:'Magnetic field',c:'#B4235A',side:'L',a:[-12,0,10],does:'Crosses the flow at right angles. Its polarity reverses several times a second (pulsed DC).',fails:'Weakened by coil faults; distorted by nearby magnetic objects.',tip:'Never put a magmeter right next to a large motor, transformer or another magmeter’s coils.',spec:'Pulsed DC, a few to tens of hertz.'},
+{n:12,name:'Process liquid',c:'#3E86C9',side:'L',a:[-60,0,-10],does:'The moving conductor. Its velocity times the field times the electrode spacing gives the signal.',fails:'Too low conductivity, entrained air, solids or a partly full pipe.',tip:'Check conductivity before choosing a magmeter. Most need at least 5 µS/cm.',spec:'Any conductive liquid or slurry.'}
+];
+const colX={L:-98,R:120};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+20,-114);prev=o.y;});
+  const over=list.length?list[list.length-1].y-92:0;if(over>0)list.forEach(o=>o.y-=over);
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=7;
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);
+  svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',+g.dataset.p===n));
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// state and physics
+const B=0.005;let noise=0,level=R,polarity=1;
+function fluidLevel(f){return f==='part'?6:f==='empty'?-21:R;}
+function drawFluid(f){
+  const top=fluidLevel(f);
+  $('fluid').innerHTML=poly([[-PX,0,-R],[PX,0,-R],[PX,0,top],[-PX,0,top]],`fill="url(#water)" opacity=".62"`)+(top<R?(()=>{const a=P(-PX,0,top),b=P(PX,0,top);return `<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="#E8F2FB" stroke-width="1"/>`;})():'');
+  $('coat').setAttribute('opacity',f==='coat'?'.85':'0');
+  svg.querySelectorAll('.gr').forEach(g=>g.style.opacity=f==='gnd'?'.12':'');
+  svg.querySelectorAll('.pp polygon').forEach(p=>p.setAttribute('fill',f==='gnd'&&!p.getAttribute('fill').startsWith('url')?'#D9E2EA':p.getAttribute('fill').startsWith('url')?p.getAttribute('fill'):'#BCC3CA'));
+  level=top;
+}
+function compute(){
+  const vft=+$('v').value,D=+$('pipe').value,urv=Math.max(1,parseFloat($('urv').value)||500),cond=+$('fluid').value,f=$('fault').value;
+  const A=Math.PI*(D/12)**2/4;
+  const fill=f==='part'?0.62:1;
+  const qAct=vft*A*448.83*fill;
+  const vms=vft*0.3048,E=B*(D*0.0254)*vms*1e6; // µV
+  let fac=1,nz=0,alarm='';
+  if(f==='part')fac=1/fill;
+  if(f==='coat')fac=0.9;
+  if(f==='air')fac=1.08;
+  if(f==='gnd')nz=0.08;
+  if(f==='coat')nz=0.02;
+  if(f==='air')nz=0.04;
+  if(cond===0)alarm='nocond';else if(cond<5)nz=Math.max(nz,0.15);
+  if(f==='empty')alarm='empty';
+  const indV=alarm?0:vft*fac*(1+nz*noise)+(f==='gnd'?0.3*noise:0);
+  let qInd=indV*A*448.83;
+  const out=qInd>0?Math.max(3.8,Math.min(20.5,4+16*qInd/urv)):4;
+  return {vft,D,urv,cond,f,qAct,E,qInd,out,alarm,nz};
+}
+function update(){
+  const r=compute(),st=$('status');
+  $('vV').textContent=r.vft.toFixed(1)+' ft/s ('+(r.vft*0.3048).toFixed(2)+' m/s)';
+  $('roE').textContent=r.alarm==='nocond'?'none':(r.f==='empty'?'—':(r.E>=0?'':'−')+Math.abs(r.E).toFixed(0)+' µV');
+  $('roQ').textContent=r.qAct.toFixed(0)+' gpm';
+  $('roI').textContent=r.alarm?'0 gpm':r.qInd.toFixed(0)+' gpm';
+  $('roM').textContent=r.out.toFixed(2)+' mA';
+  $('lcd').textContent=r.alarm?'EMPTY':r.qInd.toFixed(0);
+  drawFluid(r.f);
+  const err=r.qAct!==0?((r.qInd-r.qAct)/Math.abs(r.qAct)*100):0;
+  if(r.alarm==='nocond'){st.className='status warn';st.textContent='Non-conductive liquid: no signal is generated. The meter reports empty pipe or an electrode fault. Use a Coriolis, ultrasonic or other meter for oils.';}
+  else if(r.f==='empty'){st.className='status warn';st.textContent='Empty pipe: the empty-pipe electrode is dry, so the meter forces its output to zero flow and raises an alarm instead of reporting random noise.';}
+  else if(r.f==='part'){st.className='status warn';st.textContent=`Partly full: the meter assumes the whole bore is moving liquid, so it reads about ${err.toFixed(0)} % high here (illustrative). Install at a low point or in vertical upflow.`;}
+  else if(r.f==='gnd'){st.className='status warn';st.textContent='No grounding on plastic pipe: the liquid floats at an unknown voltage and noise swamps the microvolt signal. The reading jumps around, even at zero flow (illustrative). Install grounding rings.';}
+  else if(r.f==='coat'){st.className='status warn';st.textContent='Coated electrodes: an insulating film weakens and destabilizes the signal; the meter reads low and noisy (illustrative). The electrode-coating diagnostic should flag this.';}
+  else if(r.f==='air'){st.className='status warn';st.textContent='Entrained air: bubbles take up volume and interrupt electrode contact, so the reading is high and noisy (illustrative). Remove the air source or move the meter.';}
+  else if(r.cond<5){st.className='status warn';st.textContent=`Conductivity ${r.cond} µS/cm is below the usual 5 µS/cm minimum: the signal is noisy or unusable on a standard meter.`;}
+  else if(r.vft<0){st.className='status ok';st.textContent='Reverse flow: the electrode voltage flips sign. The 4–20 mA output shows 4 mA (forward-only), while the reverse totalizer counts the flow if configured.';}
+  else if(Math.abs(r.vft)<1&&r.vft!==0){st.className='status warn';st.textContent='Below about 1 ft/s, accuracy degrades and solids can settle on the electrodes. Consider a smaller meter.';}
+  else if(r.vft>15){st.className='status warn';st.textContent='Above about 15 ft/s: fine for clean liquids, but expect liner and electrode wear on abrasive slurries.';}
+  else{st.className='status ok';st.textContent=`E = B·D·v ≈ ${Math.abs(r.E).toFixed(0)} µV. Signal is proportional to velocity; × ${(Math.PI*(r.D/12)**2/4).toFixed(4)} ft² of bore = ${r.qAct.toFixed(0)} gpm.`;}
+  wave(r);
+}
+function wave(r){
+  const W=560,x0=40,x1=550,mid1=48,mid2=126,amp=26;
+  const per=(x1-x0)/4;let c='',e='',shade='';
+  const sig=r.alarm?0:Math.max(-1,Math.min(1,r.vft/20))*(r.f==='coat'?0.85:1);
+  for(let k=0;k<4;k++){const xa=x0+k*per,xb=xa+per,pol=k%2?-1:1;
+    c+=`${k?'L':'M'}${xa},${mid1-pol*16} L${xb},${mid1-pol*16} `;
+    const lvl=mid2-pol*amp*sig;
+    e+=`${k?'L':'M'}${xa},${mid2-pol*amp*0.9*(k?1:0)+(k?0:-0)} L${xa+3},${mid2-pol*36} Q${xa+18},${lvl} ${xa+36},${lvl} `;
+    for(let x=xa+36;x<=xb;x+=6){const n=(r.nz?(Math.random()*2-1)*r.nz*amp*1.6:0);e+=`L${x.toFixed(1)},${(lvl+n).toFixed(1)} `;}
+    shade+=`<rect x="${xb-per*0.3}" y="${mid2-40}" width="${per*0.3}" height="80" fill="#3E9B5C" opacity=".14"/>`;}
+  $('wave').innerHTML=`<g font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">${shade}
+  <text x="4" y="${mid1+4}">coil</text><path d="${c}" fill="none" stroke="${COP}" stroke-width="2"/>
+  <line x1="${x0}" y1="${mid2}" x2="${x1}" y2="${mid2}" stroke="currentColor" opacity=".25"/>
+  <text x="4" y="${mid2+4}">elec.</text><path d="${e}" fill="none" stroke="#F07C1B" stroke-width="1.8"/>
+  <text x="${x1}" y="${mid2+52}" text-anchor="end" opacity=".75">green: sample windows after the switching spike settles</text></g>`;
+}
+// size table
+$('sizeBody').innerHTML=[['2 in',2.067],['3 in',3.068],['4 in',4.026],['6 in',6.065],['8 in',7.981]].map(([n,d])=>{const A=Math.PI*(d/12)**2/4;return `<tr><td>${n}</td>${[1,3,10,33].map(v=>`<td class="m">${(v*A*448.83).toFixed(0)}</td>`).join('')}</tr>`;}).join('');
+// animation: particles drift, field reverses, noise updates
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pts=Array.from({length:36},()=>({x:-PX+Math.random()*2*PX,z:(Math.random()*2-1)*(R-3)}));
+let last=performance.now(),acc=0,flip=0;
+function tick(now){const dt=Math.min(0.1,(now-last)/1000);last=now;const v=+$('v').value,f=$('fault').value;
+  let g='';for(const p of pts){p.x+=v*dt*5;if(p.x>PX)p.x-=2*PX;if(p.x<-PX)p.x+=2*PX;if(p.z<=level-1)g+=`<circle cx="${p.x.toFixed(1)}" cy="${p.z.toFixed(1)}" r="${f==='air'&&p.z>8?1.8:0.7}" fill="${f==='air'&&p.z>8?'#fff':'#E8F2FB'}" opacity=".85"/>`;}
+  $('parts').innerHTML=g;
+  flip+=dt;if(flip>0.4){flip=0;polarity*=-1;$('field').setAttribute('transform',polarity>0?'':`translate(0,0) scale(1,-1)`);}
+  acc+=dt;if(acc>0.3){acc=0;noise=Math.random()*2-1;update();}
+  requestAnimationFrame(tick);}
+['v','pipe','urv','fluid','fault'].forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update);});
+update();if(!reduce)requestAnimationFrame(tick);
+select(7,false);
+})();
+</script>
+</body>
+</html>

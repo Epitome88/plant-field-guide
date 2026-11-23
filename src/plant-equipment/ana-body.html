@@ -1,0 +1,180 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · PLC programming and operations · Page 38</div>
+    <h1>Analog Scaling and Alarms</h1>
+    <p class="lede">A level transmitter sends 4–20 mA. The analog card turns that into raw counts, the program scales the counts into inches of level, and alarm logic compares the result against high and low limits. Each link can be set up wrong, and the error looks believable. Fill and drain the tank and watch the signal go from milliamps to counts to engineering units to alarms. Then mis-set the card or the scaling, use integer math, add noise without a filter, set the deadband to zero, and break the wire.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#chain">The signal chain</a><a href="#scale">Scaling math</a><a href="#bad">Bad quality</a><a href="#alm">Alarm settings</a><a href="#filt">Filtering</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Analog loop drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -60 192 120" role="img" aria-label="Isometric view of a tank cut to show its level, a differential pressure level transmitter at the bottom nozzle, loop wiring through a junction box to a 24 V loop supply and an analog input card showing raw counts, the PLC CPU, and an HMI with a level bar and alarm banner. A fill pump and a drain valve change the level."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Process">
+            <button type="button" data-pr="fill" aria-pressed="false">Fill</button>
+            <button type="button" data-pr="hold" aria-pressed="true">Hold</button>
+            <button type="button" data-pr="drain" aria-pressed="false">Drain</button>
+          </div>
+          <button class="btn" type="button" id="bAck">Acknowledge alarms</button>
+        </div>
+        <label for="eu">Program scaling: EU at 20 mA</label>
+        <div class="ctl-row"><input id="eu" type="range" min="100" max="300" step="10" value="200"><b class="result" id="euV">—</b></div>
+        <label for="nz">Signal noise</label>
+        <div class="ctl-row"><input id="nz" type="range" min="0" max="8" step="0.5" value="0"><b class="result" id="nzV">—</b></div>
+        <label for="ft">Input filter time constant</label>
+        <div class="ctl-row"><input id="ft" type="range" min="0" max="5" step="0.5" value="0"><b class="result" id="ftV">—</b></div>
+        <label for="db">Alarm deadband</label>
+        <div class="ctl-row"><input id="db" type="range" min="0" max="10" step="1" value="4"><b class="result" id="dbV">—</b></div>
+        <label for="dl">Alarm on-delay</label>
+        <div class="ctl-row"><input id="dl" type="range" min="0" max="5" step="0.5" value="1"><b class="result" id="dlV">—</b></div>
+        <div class="cfg">
+          <label for="c020"><input id="c020" type="checkbox"> Card set to 0–20 mA (not 4–20)</label>
+          <label for="int"><input id="int" type="checkbox"> Scaling done in integer math</label>
+          <label for="wb"><input id="wb" type="checkbox"> Loop wire broken</label>
+          <label for="fh"><input id="fh" type="checkbox"> Transmitter failed high</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Actual level</span><b id="roA">—</b></div>
+          <div class="ro"><span>Loop current</span><b id="roI">—</b></div>
+          <div class="ro"><span>Raw counts</span><b id="roC">—</b></div>
+          <div class="ro"><span>PLC level · alarm</span><b id="roE">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 260" width="100%" role="img" aria-label="Scaling chart from milliamps to inches with the correct and configured lines and the operating point, and a trend of actual and PLC level with HH, H, L and LL limits, alarm bands and alarm counts"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="chain">
+      <h2>The signal chain</h2>
+      <ol class="steps">
+        <li><p><b>Transmitter:</b> ranged 0–200 in WC (LRV–URV), sending 4–20 mA (page i28).</p></li>
+        <li><p><b>Analog card:</b> converts current to raw counts, here 4–20 mA → 0–32,000.</p></li>
+        <li><p><b>Scaling:</b> counts → engineering units (inches), in the card configuration or a SCP/SCALE block in the program.</p></li>
+        <li><p><b>Alarms:</b> compare the scaled value with limits, using deadband and delay to stop chattering.</p></li>
+        <li><p><b>HMI:</b> shows the value, the quality and the alarm.</p></li>
+      </ol>
+      <p>The transmitter range, the card range and the program scaling must all agree. Check them together.</p>
+    </section>
+
+    <section class="card stack" id="scale">
+      <h2>Scaling math</h2>
+      <ul class="tight">
+        <li>EU = (raw − raw<sub>min</sub>) ÷ (raw<sub>max</sub> − raw<sub>min</sub>) × (EU<sub>max</sub> − EU<sub>min</sub>) + EU<sub>min</sub>.</li>
+        <li>At 12 mA (half scale): 16,000 counts → 100 in.</li>
+        <li>Use REAL (floating point) math. In integer math, 16,000 ÷ 32,000 = 0, so the answer is 0 until the input reaches full scale. Multiply first, or convert to REAL.</li>
+        <li>A card set to 0–20 mA while the program assumes 4–20 mA reads 20% of span high at the bottom of the range.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="bad">
+      <h2>Bad quality (NAMUR NE 43)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Current</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td>3.8–20.5 mA</td><td>Valid measurement (with saturation at the ends)</td></tr>
+          <tr><td>Under 3.6 mA</td><td>Fault: open wire, no power, transmitter failed low</td></tr>
+          <tr><td>Over 21 mA</td><td>Fault: transmitter failed high, short</td></tr>
+        </tbody>
+      </table></div>
+      <p>Treat out-of-range as <b>bad quality</b>: alarm it separately and don't let a failed transmitter look like "tank empty" or drive control.</p>
+    </section>
+
+    <section class="card stack" id="alm">
+      <h2>Alarm settings</h2>
+      <ul class="tight">
+        <li><b>Limits:</b> HH and LL are for action now (often safety-related); H and L are early warnings.</li>
+        <li><b>Deadband:</b> the alarm clears only when the value comes back past the limit by this much.</li>
+        <li><b>On-delay:</b> the value must stay past the limit this long before the alarm activates.</li>
+        <li>Without them, noise around a limit gives dozens of alarms a minute ("chattering"), which floods operators (page 39).</li>
+        <li>Every alarm should have a defined operator response; if there isn't one, it shouldn't be an alarm.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="filt">
+      <h2>Filtering</h2>
+      <ul class="tight">
+        <li>A first-order filter (time constant τ) smooths noise but delays the signal: after one τ it shows 63% of a step change.</li>
+        <li>Use only as much as you need; too much hides real changes and slows control loops.</li>
+        <li>Find and fix noise at the source first: shield grounding, cable routing away from VFD cables, loose terminals.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ISA-50.00.01 / IEC 60381</td><td>4–20 mA analog signals</td></tr>
+          <tr><td>NAMUR NE 43</td><td>Failure signal levels for transmitters</td></tr>
+          <tr><td>ISA-18.2 / IEC 62682</td><td>Alarm management: deadband, delays, rationalisation</td></tr>
+          <tr><td>IEC 61131-3</td><td>Data types (INT, REAL) and math</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">HMI reads high or low by a fixed amount</td><td>Card 0–20 vs 4–20; zero offset; EU range wrong</td><td>Read mA at the card and compare to the expected value</td></tr>
+          <tr><td class="sym">Reads high by a percentage</td><td>Transmitter URV and program EU max disagree</td><td>Transmitter range (HART) vs scaling</td></tr>
+          <tr><td class="sym">Value jumps in big steps</td><td>Integer math; wrong data type</td><td>Tag data types in the scaling rung</td></tr>
+          <tr><td class="sym">Shows 0 (or −25%)</td><td>Open loop, no loop power</td><td>Loop current; bad-quality flag</td></tr>
+          <tr><td class="sym">Alarm chattering</td><td>Noise; no deadband or delay</td><td>Alarm settings; trend at fast sample rate</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Before disconnecting a loop or simulating a signal, put the related control loop in manual and inhibit or notify on any interlocks and safety functions that use it: a dropping signal can trip a pump or open a valve. Tell the operator before you make alarms go off.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#3E86C9"></i>Actual level</li>
+        <li><i style="background:#E08A2A"></i>PLC level</li>
+        <li><i style="background:#B4235A"></i>HH / LL</li>
+        <li><i style="background:#E2C25A"></i>H / L</li>
+        <li><i style="background:#8E99A4"></i>Bad quality</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="80" viewBox="0 0 200 80" aria-label="LT, LI and LAH bubbles">
+          <g stroke="currentColor" stroke-width="2" fill="none"><circle cx="30" cy="40" r="20"/><line x1="50" y1="40" x2="80" y2="40" stroke-dasharray="6 4"/><rect x="80" y="20" width="40" height="40"/><circle cx="100" cy="40" r="20"/><line x1="120" y1="40" x2="150" y2="40" stroke-dasharray="6 4"/><circle cx="170" cy="40" r="20"/></g>
+          <g font-size="10" fill="currentColor" text-anchor="middle"><text x="30" y="44">LT</text><text x="100" y="44">LI</text><text x="170" y="38">LAH</text><text x="170" y="50">LAL</text></g>
+        </svg>
+        <p>LT 101 (transmitter) feeds LI 101 in the control system (a bubble in a square), with alarms LAHH, LAH, LAL and LALL. Dashed lines are electrical signals.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Transmitter 0–200 in WC; card 4–20 mA = 0–32,000 counts; alarms HH 180, H 160, L 40, LL 20 in. Figures are illustrative.</p>
+</div>

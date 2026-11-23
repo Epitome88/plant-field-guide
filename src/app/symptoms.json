@@ -1,0 +1,1334 @@
+[
+ [
+  "Pump runs but won't make pressure or flow",
+  "Pumps",
+  "Check rotation, suction valve fully open, suction gauge reading, and that the discharge valve isn't the problem. Compare against the pump curve.",
+  [
+   [
+    "Running backwards",
+    "m01",
+    "Fault: running backwards"
+   ],
+   [
+    "Worn wear rings or impeller",
+    "m01",
+    "Fault: worn wear rings"
+   ],
+   [
+    "Air leak on the suction side",
+    "m01",
+    "Fault: air leak on suction"
+   ],
+   [
+    "Plugged suction strainer",
+    "m27",
+    "Run the debris rate up and watch dP"
+   ],
+   [
+    "Pump not primed / air-bound",
+    "m01",
+    "Fault: air leak on suction"
+   ],
+   [
+    "System head higher than the pump can make",
+    "m02",
+    "Raise static head, watch the operating point"
+   ]
+  ]
+ ],
+ [
+  "Pump is noisy, sounds like gravel (cavitation)",
+  "Pumps",
+  "Read the suction gauge, check tank level and liquid temperature, look at the strainer dP.",
+  [
+   [
+    "NPSH available below required",
+    "m01",
+    "Drop tank level or raise temperature"
+   ],
+   [
+    "Clogged suction strainer",
+    "m27",
+    "Let the basket load up"
+   ],
+   [
+    "Running far right of BEP",
+    "m02",
+    "Open the valve wide, watch runout"
+   ],
+   [
+    "Hydraulic pump: clogged strainer or cold oil",
+    "m17",
+    "Fault: clogged strainer"
+   ]
+  ]
+ ],
+ [
+  "Pump runs hot or overheats with low flow",
+  "Pumps",
+  "Is the discharge closed or nearly closed? Check minimum-flow line and recirculation.",
+  [
+   [
+    "Dead-heading or running below minimum flow",
+    "m01",
+    "Close the discharge valve"
+   ],
+   [
+    "Gear pump relief stuck shut",
+    "m03",
+    "Fault: relief stuck shut"
+   ],
+   [
+    "PC pump discharge closed",
+    "m05",
+    "Fault: closed discharge"
+   ],
+   [
+    "PC pump running dry",
+    "m05",
+    "Fault: dry running"
+   ]
+  ]
+ ],
+ [
+  "Mechanical seal or packing leaking",
+  "Seals and bearings",
+  "Leak rate, flush flow, and whether it started after a dry start, alignment change or process change.",
+  [
+   [
+    "Packing too loose or burned",
+    "m06",
+    "Packing mode: loosen or overtighten the gland"
+   ],
+   [
+    "Seal faces flashing (wrong flush plan)",
+    "m06",
+    "Mechanical mode: hot water with Plan 11"
+   ],
+   [
+    "Misalignment or bent shaft",
+    "m08",
+    "Raise offset/angle, watch bearing force"
+   ],
+   [
+    "Dry start or plugged flush",
+    "m06",
+    "Fault: plugged flush / dry start"
+   ]
+  ]
+ ],
+ [
+  "Bearing running hot or noisy",
+  "Seals and bearings",
+  "Temperature, grease history, vibration spectrum, alignment and belt tension.",
+  [
+   [
+    "Over-greased or under-lubricated",
+    "m07",
+    "Grease it repeatedly, or let it run dry"
+   ],
+   [
+    "Contamination or wrong grease",
+    "m07",
+    "Fault: incompatible grease / contamination"
+   ],
+   [
+    "Misalignment",
+    "m09",
+    "New job: soft foot and offset"
+   ],
+   [
+    "Belt overtensioned",
+    "m21",
+    "Raise tension, watch bearing life"
+   ],
+   [
+    "Coupling forces",
+    "m08",
+    "Gear coupling: fault dry grease"
+   ]
+  ]
+ ],
+ [
+  "High vibration on a rotating machine",
+  "Seals and bearings",
+  "Take a spectrum: 1× (unbalance), 2× (misalignment), harmonics (looseness), bearing frequencies.",
+  [
+   [
+    "Misalignment",
+    "m09",
+    "Shaft alignment job"
+   ],
+   [
+    "Bearing defect",
+    "m07",
+    "Watch BPFO/BPFI peaks"
+   ],
+   [
+    "Gear tooth damage",
+    "m20",
+    "Shock load to break a tooth"
+   ],
+   [
+    "Fan build-up",
+    "m32",
+    "Fault: build-up on blades"
+   ],
+   [
+    "Cooling tower gearbox low oil",
+    "m34",
+    "Fault: low gearbox oil"
+   ]
+  ]
+ ],
+ [
+  "Motor trips on overload",
+  "Motors and drives",
+  "Measure amps on all three phases, check voltage balance, load, and the overload setting.",
+  [
+   [
+    "Single phasing (lost phase)",
+    "m23",
+    "Fault: single phasing"
+   ],
+   [
+    "Voltage unbalance",
+    "m23",
+    "Fault: unbalance"
+   ],
+   [
+    "Overloaded by the driven equipment",
+    "m22",
+    "Raise belt load / seized idler"
+   ],
+   [
+    "Clogged fan cover",
+    "m23",
+    "Fault: clogged cover"
+   ],
+   [
+    "Overload set wrong",
+    "m24",
+    "Turn the dial down"
+   ]
+  ]
+ ],
+ [
+  "Motor won't start, hums",
+  "Motors and drives",
+  "Check all three phases at the motor, the starter contacts, and whether the load is locked.",
+  [
+   [
+    "Single phasing",
+    "m23",
+    "Fault: single phasing"
+   ],
+   [
+    "Welded or burned starter contacts",
+    "m24",
+    "Fault: welded or pitted pole"
+   ],
+   [
+    "Low voltage, contactor chattering",
+    "m24",
+    "Fault: weak bus"
+   ],
+   [
+    "Soft starter too gentle for a loaded conveyor",
+    "m24",
+    "Soft start with conveyor load"
+   ]
+  ]
+ ],
+ [
+  "VFD trips (overvoltage, overcurrent, overheat)",
+  "Motors and drives",
+  "Read the fault code and fault history. Note when it trips: accelerating, decelerating or steady.",
+  [
+   [
+    "Decel too fast (DC bus overvoltage)",
+    "m25",
+    "Shorten decel on the fan load"
+   ],
+   [
+    "Heat-sink fan failed",
+    "m25",
+    "Fault: fan failed"
+   ],
+   [
+    "Input phase loss",
+    "m25",
+    "Fault: phase loss"
+   ],
+   [
+    "Long motor cable reflected wave",
+    "m25",
+    "Lengthen the cable, add a dV/dt filter"
+   ]
+  ]
+ ],
+ [
+  "Compressor won't keep up / low air pressure",
+  "Compressed air",
+  "Walk the system for leaks, check dryer and filter dP, and compare demand with capacity.",
+  [
+   [
+    "Leaks",
+    "m12",
+    "Add leaks, watch where the air goes"
+   ],
+   [
+    "Clogged filters or dryer",
+    "m12",
+    "Let the filters load up"
+   ],
+   [
+    "Screw compressor inlet filter clogged",
+    "m10",
+    "Fault: clogged inlet filter"
+   ],
+   [
+    "Recip: worn rings or leaking valves",
+    "m11",
+    "Fault: LP discharge leak / worn rings"
+   ]
+  ]
+ ],
+ [
+  "Water in the compressed air lines",
+  "Compressed air",
+  "Check dryer dewpoint, drains, and whether lines run outdoors or through cold areas.",
+  [
+   [
+    "Dryer overloaded or condenser dirty",
+    "m12",
+    "Raise demand, dirty condenser"
+   ],
+   [
+    "Drain stuck",
+    "m10",
+    "Fault: stuck drain"
+   ],
+   [
+    "Receiver never drained",
+    "m11",
+    "Fault: undrained tank"
+   ],
+   [
+    "Desiccant dryer not switching",
+    "m12",
+    "Desiccant mode fault"
+   ]
+  ]
+ ],
+ [
+  "Compressor running hot or tripping on temperature",
+  "Compressed air",
+  "Oil level, cooler fins, thermostatic valve, ambient temperature.",
+  [
+   [
+    "Fouled cooler",
+    "m10",
+    "Fault: fouled cooler"
+   ],
+   [
+    "Low oil",
+    "m10",
+    "Fault: low oil"
+   ],
+   [
+    "Recip intercooler clogged",
+    "m11",
+    "Fault: clogged intercooler"
+   ]
+  ]
+ ],
+ [
+  "Water hammer in steam or condensate lines",
+  "Steam and heat",
+  "Is condensate being drained ahead of valves and at low points? Are traps working? Is a line flooding on start-up?",
+  [
+   [
+    "Trap failed closed or backed up",
+    "m13",
+    "Fault: failed closed / outlet valve shut"
+   ],
+   [
+    "Strainer before the trap clogged",
+    "m13",
+    "Fault: clogged strainer"
+   ],
+   [
+    "Check valves slamming on pump trip",
+    "v10",
+    "Pump trip, watch surge"
+   ]
+  ]
+ ],
+ [
+  "Steam blowing through to the condensate return",
+  "Steam and heat",
+  "Ultrasonic and temperature test each trap; look for live steam at vents and receivers.",
+  [
+   [
+    "Trap failed open",
+    "m13",
+    "Fault: failed open"
+   ],
+   [
+    "TD trap with high back pressure",
+    "m13",
+    "TD type, raise back pressure"
+   ]
+  ]
+ ],
+ [
+  "Heat exchanger not reaching temperature",
+  "Steam and heat",
+  "Compare inlet and outlet temperatures on both sides, flows and dP against clean values.",
+  [
+   [
+    "Tube scaling or fouling",
+    "m14",
+    "Let scale build up"
+   ],
+   [
+    "Air pocket (vent shut)",
+    "m14",
+    "Fault: vent shut"
+   ],
+   [
+    "Damaged baffle bypassing",
+    "m14",
+    "Fault: baffle damaged"
+   ],
+   [
+    "Plate pack fouled or crushed",
+    "m15",
+    "Fault: fouling / over-tightened"
+   ],
+   [
+    "Steam trap backing up condensate",
+    "m13",
+    "Fault: failed closed"
+   ]
+  ]
+ ],
+ [
+  "Boiler low water trip or pressure swings",
+  "Steam and heat",
+  "Blow down the gauge glass and LWCO, check feed pump and level control.",
+  [
+   [
+    "Feed pump or level control fault",
+    "m16",
+    "Watch level vs feed pump"
+   ],
+   [
+    "Stuck LWCO float",
+    "m16",
+    "Fault: float stuck"
+   ],
+   [
+    "High TDS, foaming and carryover",
+    "m16",
+    "Stop blowdown, watch TDS"
+   ]
+  ]
+ ],
+ [
+  "Hydraulic system running hot",
+  "Hydraulics",
+  "Is the relief valve dumping? Check cooler, oil level, pump case drain and set pressures.",
+  [
+   [
+    "Relief set below load or pump oversized",
+    "m17",
+    "Gear pump, lower the relief"
+   ],
+   [
+    "Cooler off or fouled",
+    "m17",
+    "Fault: cooler off"
+   ],
+   [
+    "Low oil level",
+    "m17",
+    "Fault: low level"
+   ]
+  ]
+ ],
+ [
+  "Cylinder drifts down or creeps",
+  "Hydraulics",
+  "Block the circuit to isolate: valve spool leakage or cylinder piston seal bypass.",
+  [
+   [
+    "Piston seal bypass",
+    "m18",
+    "Fault: piston seals"
+   ],
+   [
+    "Spool leakage with no holding valve",
+    "m18",
+    "Fault: worn spool, holding valve none"
+   ],
+   [
+    "Float centre spool",
+    "m18",
+    "Fault: float centre"
+   ]
+  ]
+ ],
+ [
+  "Hydraulic pump noisy (whining)",
+  "Hydraulics",
+  "Suction strainer, oil level, oil temperature and viscosity, air leaks on suction.",
+  [
+   [
+    "Cavitation from a clogged strainer or cold oil",
+    "m17",
+    "Fault: clogged strainer"
+   ],
+   [
+    "Aeration from low oil level",
+    "m17",
+    "Fault: low level"
+   ]
+  ]
+ ],
+ [
+  "Belt squeals or slips",
+  "Power transmission",
+  "Check tension, groove wear, alignment and start-up load.",
+  [
+   [
+    "Under-tensioned",
+    "m21",
+    "Lower tension, start the motor"
+   ],
+   [
+    "Worn sheave grooves or glazed belt",
+    "m21",
+    "Fault: worn grooves"
+   ],
+   [
+    "Conveyor head pulley slipping",
+    "m22",
+    "Fault: wet belt / low take-up weight"
+   ]
+  ]
+ ],
+ [
+  "Conveyor belt tracking off",
+  "Power transmission",
+  "Watch where it walks: under load or empty, at one idler or the whole length.",
+  [
+   [
+    "Loading off centre",
+    "m22",
+    "Off-centre loading"
+   ],
+   [
+    "Idler out of square",
+    "m22",
+    "Fault: idler out of square"
+   ],
+   [
+    "Carryback build-up",
+    "m22",
+    "Fault: carryback"
+   ]
+  ]
+ ],
+ [
+  "Gearbox running hot or leaking oil",
+  "Power transmission",
+  "Oil level and grade, breather, load, and seal condition.",
+  [
+   [
+    "Overfilled (churning)",
+    "m20",
+    "Overfill the oil"
+   ],
+   [
+    "Wrong oil or worm gear losses",
+    "m20",
+    "Worm mode, wrong oil"
+   ],
+   [
+    "Breather plugged (pressurises and pushes seals)",
+    "m20",
+    "Fault: plugged breather"
+   ]
+  ]
+ ],
+ [
+  "Control valve won't close or leaks through",
+  "Valves",
+  "Is the signal there? Is air reaching the actuator? Stroke it and watch the stem.",
+  [
+   [
+    "Bench set or spring wrong",
+    "i25",
+    "Change bench set"
+   ],
+   [
+    "Seat damage or trim erosion",
+    "i23",
+    "Fault: seat damage"
+   ],
+   [
+    "Positioner linkage or supply problem",
+    "i26",
+    "Fault: linkage / low supply"
+   ],
+   [
+    "Not enough actuator thrust for the ΔP",
+    "i25",
+    "Raise ΔP"
+   ]
+  ]
+ ],
+ [
+  "Control valve sticks, jumps or oscillates",
+  "Valves",
+  "Do a small step test and watch the stem; check packing tightness and positioner tuning.",
+  [
+   [
+    "Packing friction (stiction)",
+    "i26",
+    "Raise friction"
+   ],
+   [
+    "Stiction cycling the loop",
+    "i31",
+    "Fault: stiction"
+   ],
+   [
+    "Oversized valve",
+    "i31",
+    "Fault: oversized valve"
+   ]
+  ]
+ ],
+ [
+  "Manual valve hard to turn or won't seal",
+  "Valves",
+  "Check packing, stem lubrication, debris on seat, and whether the right valve type is used.",
+  [
+   [
+    "Gate valve wedged by thermal binding or debris",
+    "v01",
+    "Raise line pressure"
+   ],
+   [
+    "Plug valve needs sealant",
+    "v05",
+    "Inject sealant"
+   ],
+   [
+    "Ball valve cavity pressure",
+    "v03",
+    "Cavity bleed"
+   ]
+  ]
+ ],
+ [
+  "Relief or safety valve chattering or leaking",
+  "Valves",
+  "Compare set pressure to operating pressure; look at inlet piping losses and discharge back pressure.",
+  [
+   [
+    "Operating too close to set",
+    "v13",
+    "Raise operating pressure"
+   ],
+   [
+    "Oversized or high inlet loss",
+    "v13",
+    "Watch chatter"
+   ],
+   [
+    "Rupture disc fatigue or pinhole under a PSV",
+    "m29",
+    "Combination mode, pinhole"
+   ]
+  ]
+ ],
+ [
+  "Check valve slams or chatters",
+  "Valves",
+  "Is the check sized for flow? Is there an elbow right upstream? What happens at pump trip?",
+  [
+   [
+    "Slam on pump trip",
+    "v10",
+    "Pump trip"
+   ],
+   [
+    "Chatter from low flow",
+    "v11",
+    "Lower the flow"
+   ],
+   [
+    "Turbulence from an upstream elbow",
+    "v12",
+    "Add the elbow"
+   ]
+  ]
+ ],
+ [
+  "Reading stuck at 0 %, or below 4 mA",
+  "Instruments and loops",
+  "Measure loop current at the card and at the transmitter. Check loop power.",
+  [
+   [
+    "Open loop wire",
+    "i28",
+    "Fault: open"
+   ],
+   [
+    "Reversed polarity",
+    "i28",
+    "Fault: reversed"
+   ],
+   [
+    "Broken wire on the AI",
+    "m38",
+    "Fault: broken loop wire"
+   ]
+  ]
+ ],
+ [
+  "Reading stuck high or over-range",
+  "Instruments and loops",
+  "Is the transmitter driving above 20.5 mA (failure alarm)? Check impulse lines and sensor.",
+  [
+   [
+    "Transmitter failed high / burnout",
+    "m38",
+    "Fault: failed high"
+   ],
+   [
+    "Thermocouple open (upscale burnout)",
+    "i08",
+    "Fault: sensor open"
+   ],
+   [
+    "Plugged impulse line",
+    "i19",
+    "Fault: plugged leg"
+   ]
+  ]
+ ],
+ [
+  "Reading noisy or jumping",
+  "Instruments and loops",
+  "Look for ground loops, shield grounding at one end, VFD cables nearby, and process turbulence.",
+  [
+   [
+    "Ground loop",
+    "i28",
+    "Fault: ground loop"
+   ],
+   [
+    "Temperature transmitter ground loop",
+    "i08",
+    "Fault: ground loop"
+   ],
+   [
+    "Vibration on a vortex meter",
+    "i12",
+    "Raise vibration"
+   ],
+   [
+    "Entrained gas on a Coriolis",
+    "i13",
+    "Add gas"
+   ]
+  ]
+ ],
+ [
+  "Reading is steady but wrong",
+  "Instruments and loops",
+  "Compare against a reference. Check range in the transmitter vs range in the PLC, and installation.",
+  [
+   [
+    "Range mismatch transmitter vs PLC",
+    "i29",
+    "Range mismatch"
+   ],
+   [
+    "Wrong scaling in the PLC",
+    "m38",
+    "Fault: wrong card range"
+   ],
+   [
+    "Wrong extension wire on a thermocouple",
+    "i05",
+    "Fault: wrong extension wire"
+   ],
+   [
+    "Wrong SG or tank pressure on DP level",
+    "i19",
+    "Change SG"
+   ],
+   [
+    "Flow meter installation (straight run, empty pipe)",
+    "i11",
+    "Installation faults"
+   ]
+  ]
+ ],
+ [
+  "Level reading wrong",
+  "Instruments and loops",
+  "Check the measurement against a sight glass or tape; note foam, build-up and SG changes.",
+  [
+   [
+    "False echoes on radar",
+    "i17",
+    "False echoes"
+   ],
+   [
+    "Displacer build-up",
+    "i20",
+    "Fault: build-up"
+   ],
+   [
+    "Ultrasonic without temperature compensation",
+    "i22",
+    "Turn compensation off"
+   ],
+   [
+    "Diaphragm seal temperature effect",
+    "i04",
+    "Change temperature"
+   ]
+  ]
+ ],
+ [
+  "Control loop cycles or won't hold setpoint",
+  "Instruments and loops",
+  "Put it in manual: if it stops cycling, it's tuning or the loop; if it keeps cycling, it's the process or the valve.",
+  [
+   [
+    "Tuning too aggressive",
+    "i31",
+    "Raise gain"
+   ],
+   [
+    "Valve stiction",
+    "i31",
+    "Fault: stiction"
+   ],
+   [
+    "Wrong action",
+    "i31",
+    "Fault: wrong action"
+   ],
+   [
+    "Slow or noisy transmitter",
+    "i31",
+    "Fault: slow transmitter"
+   ]
+  ]
+ ],
+ [
+  "Machine won't start (PLC control)",
+  "PLC and controls",
+  "Go online, find the output's rung and the false instruction, then follow it to the I/O point.",
+  [
+   [
+    "Interlock or permissive open in the field",
+    "m41",
+    "New job: practise the method"
+   ],
+   [
+    "Input forced or wrong alias",
+    "m41",
+    "New job until you get a force or alias fault"
+   ],
+   [
+    "Stop wired NO instead of NC",
+    "m36",
+    "Stop wiring NO"
+   ],
+   [
+    "Overload tripped",
+    "m41",
+    "New job"
+   ]
+  ]
+ ],
+ [
+  "Output LED on but the device doesn't run",
+  "PLC and controls",
+  "Measure voltage at the output terminal: none means fuse or card; voltage present means wiring or the device.",
+  [
+   [
+    "Blown output fuse",
+    "m35",
+    "Fault: blown fuse"
+   ],
+   [
+    "Blown output fuse on the terminal",
+    "m41",
+    "New job until fuse fault"
+   ],
+   [
+    "Contactor or coil problem",
+    "m24",
+    "Fault: weak bus / chatter"
+   ]
+  ]
+ ],
+ [
+  "PLC misses fast inputs or counts wrong",
+  "PLC and controls",
+  "Compare pulse width with scan time plus input filter.",
+  [
+   [
+    "Scan time longer than the pulse",
+    "m35",
+    "Shorten the pulse, raise the filter"
+   ],
+   [
+    "Counter without one-shot",
+    "m37",
+    "ADD without ONS"
+   ],
+   [
+    "Missed pulses vs scan time",
+    "i30",
+    "Missed pulses"
+   ]
+  ]
+ ],
+ [
+  "Remote I/O or comms drops out",
+  "PLC and controls",
+  "Check link LEDs, switch port counters, IP conflicts and network load.",
+  [
+   [
+    "Cut cable on a star network",
+    "m40",
+    "Cut the link"
+   ],
+   [
+    "Duplicate IP",
+    "m40",
+    "Fault: duplicate IP"
+   ],
+   [
+    "Broadcast storm",
+    "m40",
+    "Turn the firewall off"
+   ],
+   [
+    "Modbus termination missing",
+    "m40",
+    "Remove the terminator"
+   ]
+  ]
+ ],
+ [
+  "Alarm floods or nuisance alarms",
+  "PLC and controls",
+  "Count alarms per 10 minutes, find standing and chattering alarms.",
+  [
+   [
+    "Unrationalised alarm system",
+    "m39",
+    "Raw vs rationalised"
+   ],
+   [
+    "No deadband or on-delay",
+    "m38",
+    "Set deadband to zero"
+   ]
+  ]
+ ],
+ [
+  "Fan short on airflow",
+  "Fans and HVAC",
+  "Check rotation, belt slip, damper position and filters.",
+  [
+   [
+    "Running backwards",
+    "m32",
+    "Fault: reverse rotation"
+   ],
+   [
+    "Belt slipping",
+    "m32",
+    "Fault: belt slip"
+   ],
+   [
+    "Damper linkage broken",
+    "m32",
+    "Fault: broken linkage"
+   ],
+   [
+    "Inlet elbow (system effect)",
+    "m32",
+    "Fault: inlet elbow"
+   ]
+  ]
+ ],
+ [
+  "Refrigeration unit not cooling",
+  "Fans and HVAC",
+  "Read suction and discharge pressures, superheat and subcooling, then compare.",
+  [
+   [
+    "Low refrigerant charge",
+    "m33",
+    "Lower the charge"
+   ],
+   [
+    "Dirty condenser or fan failed",
+    "m33",
+    "Fault: dirty condenser / fan failed"
+   ],
+   [
+    "Restricted filter-drier",
+    "m33",
+    "Fault: restricted drier"
+   ],
+   [
+    "TXV bulb lost charge",
+    "m33",
+    "Fault: dead bulb"
+   ]
+  ]
+ ],
+ [
+  "Cooling tower water too warm",
+  "Fans and HVAC",
+  "Approach to wet bulb, fan running, nozzles and fill condition.",
+  [
+   [
+    "Plugged spray nozzles",
+    "m34",
+    "Fault: plugged nozzles"
+   ],
+   [
+    "Scaled or fouled fill",
+    "m34",
+    "Fault: scale / biofilm"
+   ],
+   [
+    "Fan tripped on vibration",
+    "m34",
+    "Fault: low gearbox oil"
+   ]
+  ]
+ ],
+ [
+  "Flange leaking",
+  "Piping",
+  "Check bolt loads, gasket type and condition, flange alignment and face damage.",
+  [
+   [
+    "Uneven or low bolt load",
+    "m26",
+    "Circular pattern, low torque"
+   ],
+   [
+    "Scratched face",
+    "m26",
+    "Fault: scratched face"
+   ],
+   [
+    "Misaligned flanges",
+    "m26",
+    "Fault: misalignment"
+   ],
+   [
+    "Reused gasket",
+    "m26",
+    "Fault: reused gasket"
+   ]
+  ]
+ ],
+ [
+  "Pump or nozzle overloaded by piping",
+  "Piping",
+  "Check spring hanger settings, anchors, expansion joint tie rods and shipping bars.",
+  [
+   [
+    "Shipping bars left on the expansion joint",
+    "m27",
+    "Fault: shipping bars"
+   ],
+   [
+    "Missing anchor",
+    "m27",
+    "Fault: no anchor"
+   ],
+   [
+    "Hanger pinned or set wrong",
+    "m28",
+    "Leave the travel stop in"
+   ]
+  ]
+ ],
+ [
+  "Tank collapsed or bulged",
+  "Safety",
+  "Check breather valve, flame arrester and vacuum relief before pumping out or filling.",
+  [
+   [
+    "Plugged arrester or stuck vacuum pallet",
+    "m30",
+    "Fault: plugged element / ice"
+   ],
+   [
+    "Pumping out with no vent",
+    "m30",
+    "Raise the pump-out rate"
+   ]
+  ]
+ ],
+ [
+  "Equipment started while being worked on",
+  "Safety",
+  "Stop. Verify every energy source is isolated, locked, released and tested.",
+  [
+   [
+    "Wrong breaker locked (mislabelled bucket)",
+    "m31",
+    "Fault: swapped labels"
+   ],
+   [
+    "Stored pressure or second power source",
+    "m31",
+    "Open the casing early"
+   ]
+  ]
+ ],
+ [
+  "Breaker didn't trip on a ground fault / tingle off a frame",
+  "Electrical",
+  "Treat the frame as live. Check the equipment grounding conductor, conduit couplings and the bond at the source.",
+  [
+   [
+    "Equipment ground missing or open",
+    "m47",
+    "Job: EGC missing"
+   ],
+   [
+    "Loose or corroded ground",
+    "m47",
+    "Job: loose EGC"
+   ],
+   [
+    "Main bonding jumper missing",
+    "m47",
+    "Job: MBJ missing"
+   ]
+  ]
+ ],
+ [
+  "Lights bright on some circuits, dim on others",
+  "Electrical",
+  "Measure every phase to neutral and line to line at the panel, under load.",
+  [
+   [
+    "Open neutral",
+    "m46",
+    "Job: open neutral"
+   ],
+   [
+    "Lost primary phase",
+    "m46",
+    "Job: primary fuse blown"
+   ],
+   [
+    "Loose connection on one phase",
+    "m46",
+    "Job: loose phase B"
+   ]
+  ]
+ ],
+ [
+  "Current on the ground wire / noisy instrument signals",
+  "Electrical",
+  "Clamp the green wires in normal running; look for a second neutral-ground bond.",
+  [
+   [
+    "Neutral bonded to ground in a sub-panel",
+    "m47",
+    "Job: second bond"
+   ],
+   [
+    "Ground loop on the 4–20 mA loop",
+    "i28",
+    "Fault: ground loop"
+   ]
+  ]
+ ],
+ [
+  "Motor tripped on ground fault or was wet",
+  "Electrical",
+  "Lock out, lift the leads from the drive and megger the winding.",
+  [
+   [
+    "Moisture in the winding",
+    "m45",
+    "Job: damp motor"
+   ],
+   [
+    "Ground fault in one phase",
+    "m45",
+    "Job: grounded phase"
+   ],
+   [
+    "Contamination",
+    "m45",
+    "Job: dirty motor"
+   ]
+  ]
+ ],
+ [
+  "Control circuit dead or won't seal in",
+  "Electrical",
+  "Follow the voltage along the rung with the black lead on X2.",
+  [
+   [
+    "Control fuse blown",
+    "m43",
+    "Job: FU1"
+   ],
+   [
+    "Seal-in contact not closing",
+    "m43",
+    "Job: seal-in aux"
+   ],
+   [
+    "Overload contact open (reads 120 V through the coil)",
+    "m43",
+    "Job: OL tripped"
+   ]
+  ]
+ ],
+ [
+  "Meter reads voltage on a wire that should be dead",
+  "Electrical",
+  "Re-test with LoZ, and test all six combinations live-dead-live.",
+  [
+   [
+    "Ghost voltage",
+    "m44",
+    "Job: spare wire W17"
+   ],
+   [
+    "Backfeed from another source",
+    "m44",
+    "Job: live-dead-live"
+   ]
+  ]
+ ],
+ [
+  "Air cylinder slow, jerky or weak",
+  "Pneumatics",
+  "Watch the gauge during the stroke, listen at the mufflers at rest, check the flow control arrows.",
+  [
+   [
+    "Piston seal leaking",
+    "m52",
+    "Job: seal bypass"
+   ],
+   [
+    "Flow control backwards (meter-in)",
+    "m52",
+    "Job: meter-in"
+   ],
+   [
+    "Muffler plugged",
+    "m52",
+    "Job: plugged muffler"
+   ],
+   [
+    "Filter element clogged",
+    "m52",
+    "Job: clogged filter"
+   ]
+  ]
+ ],
+ [
+  "Machine waits after the cylinder moves",
+  "Pneumatics",
+  "Watch the reed switch LEDs at each end of stroke.",
+  [
+   [
+    "Reed switch slipped",
+    "m52",
+    "Job: reed switch"
+   ],
+   [
+    "Valve sticking from water",
+    "m52",
+    "Job: water in the air"
+   ]
+  ]
+ ],
+ [
+  "Dust escaping at the hoods",
+  "Dust collection",
+  "Read bag dP and airflow; check fan speed.",
+  [
+   [
+    "Bags not cleaning (diaphragm or air)",
+    "m53",
+    "Job: failed diaphragm / low pulse air"
+   ],
+   [
+    "Hopper plugged",
+    "m53",
+    "Job: hopper plugged"
+   ],
+   [
+    "Fan belts slipping",
+    "m53",
+    "Job: belt slip"
+   ],
+   [
+    "Bags blinded",
+    "m53",
+    "Job: blinded bags"
+   ]
+  ]
+ ],
+ [
+  "Dust from the collector stack",
+  "Dust collection",
+  "Check the stack detector and the clean side of the tubesheet.",
+  [
+   [
+    "Broken bag",
+    "m53",
+    "Job: broken bag"
+   ]
+  ]
+ ],
+ [
+  "Load tilts or a sling is overloaded on a lift",
+  "Rigging",
+  "Find the CG, check sling angles and every component's rating.",
+  [
+   [
+    "CG off centre",
+    "m50",
+    "Job: pump skid"
+   ],
+   [
+    "Slings too short (flat angle)",
+    "m50",
+    "Shorten the slings and watch"
+   ]
+  ]
+ ]
+]

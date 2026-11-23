@@ -1,0 +1,183 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · PLC programming and operations · Page 39</div>
+    <h1>HMI Screens and Alarm Management (ISA-101, ISA-18.2)</h1>
+    <p class="lede">The operator console is where the control system meets a person. A good screen shows what's abnormal at a glance, and a good alarm system tells the operator what needs doing, one alarm at a time. Trip the cooling-water pump on this reactor and watch the alarms arrive, first on a bright conventional screen with every alarm marked urgent, then on a high-performance grey screen with rationalised, prioritised, suppressed alarms. The fix is to start the standby pump before the reactor trips on high temperature.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#hp">High-performance HMI</a><a href="#lc">Alarm lifecycle</a><a href="#pri">Priorities</a><a href="#kpi">Alarm KPIs</a><a href="#tech">Suppression techniques</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Control room console drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -74 192 114" role="img" aria-label="Isometric view of a control room console: desk with keyboard and alarm acknowledge keypad, three monitors showing the process graphic, the alarm summary and trends, a large overview display on the wall, an alarm beacon and horn, and a server cabinet with the historian and alarm server."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Display style">
+            <button type="button" data-ds="conv" aria-pressed="true">Conventional screen</button>
+            <button type="button" data-ds="hp" aria-pressed="false">High-performance (ISA-101)</button>
+          </div>
+          <div class="seg" role="group" aria-label="Alarm system">
+            <button type="button" data-as="raw" aria-pressed="true">Unrationalised alarms</button>
+            <button type="button" data-as="rat" aria-pressed="false">Rationalised (ISA-18.2)</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="bUp">Trip cooling-water pump P-201</button>
+          <button class="btn" type="button" id="bStart">Start standby pump P-202</button>
+          <button class="btn" type="button" id="bAck">Acknowledge all</button>
+          <button class="btn" type="button" id="bSil">Silence horn</button>
+          <button class="btn" type="button" id="bRst">Reset scenario</button>
+        </div>
+        <div class="cfg">
+          <label for="st"><input id="st" type="checkbox" checked> Standing alarms from bad instruments</label>
+          <label for="ch"><input id="ch" type="checkbox" checked> One chattering alarm</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Reactor temperature</span><b id="roT">—</b></div>
+          <div class="ro"><span>Alarms active · unacked</span><b id="roA">—</b></div>
+          <div class="ro"><span>Alarms in last 10 min</span><b id="roR">—</b></div>
+          <div class="ro"><span>Time to correct action</span><b id="roK">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 340" width="100%" role="img" aria-label="Operator screen: a process graphic of the reactor, jacket and cooling-water pumps drawn in the selected style, and the alarm summary list with time, tag, message and priority"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="hp">
+      <h2>High-performance HMI (ISA-101)</h2>
+      <ul class="tight">
+        <li><b>Grey backgrounds</b>, muted equipment. Colour is saved for abnormal conditions and alarms, so they stand out.</li>
+        <li><b>Analog indicators</b> show the value against its normal range, not just a number.</li>
+        <li>Alarm colours are used only for alarms, with redundant <b>shapes</b> (priority icons) for colour-blind users.</li>
+        <li>A display hierarchy: level 1 overview, level 2 unit, level 3 detail, level 4 diagnostics.</li>
+        <li>Trends of key variables are always on screen.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="lc">
+      <h2>Alarm lifecycle (ISA-18.2)</h2>
+      <ol class="tight">
+        <li><b>Philosophy:</b> what is an alarm, how priorities are set, KPIs.</li>
+        <li><b>Identification</b> of candidate alarms (HAZOP, P&amp;IDs).</li>
+        <li><b>Rationalisation:</b> each alarm gets a cause, consequence, operator action, time to respond and priority, or is deleted.</li>
+        <li><b>Detailed design:</b> limits, deadbands, delays, suppression.</li>
+        <li><b>Implementation, operation, maintenance</b> (shelving, out of service).</li>
+        <li><b>Monitoring</b> against KPIs, management of change, audit.</li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="pri">
+      <h2>Priorities</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Priority</th><th>Share of alarms</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td>High (urgent)</td><td>About 5%</td><td>Act now: severe consequence, little time</td></tr>
+          <tr><td>Medium</td><td>About 15%</td><td>Act soon</td></tr>
+          <tr><td>Low</td><td>About 80%</td><td>Act when able</td></tr>
+        </tbody>
+      </table></div>
+      <p>Priority comes from the consequence of not acting and the time available, not from how important the instrument seems.</p>
+    </section>
+
+    <section class="card stack" id="kpi">
+      <h2>Alarm KPIs (ISA-18.2 / EEMUA 191)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Measure</th><th>Target</th></tr></thead>
+        <tbody>
+          <tr><td>Average alarm rate</td><td>About 1 per 10 minutes per operator (6 per hour)</td></tr>
+          <tr><td>Peak (flood)</td><td>Over 10 in 10 minutes is a flood; keep floods under 1% of the time</td></tr>
+          <tr><td>Standing alarms</td><td>Under 5, each with a plan</td></tr>
+          <tr><td>Chattering</td><td>Zero</td></tr>
+          <tr><td>Top 10 alarms</td><td>Under 1–5% of all alarms</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="tech">
+      <h2>Suppression techniques</h2>
+      <ul class="tight">
+        <li><b>State-based:</b> when P-201 is known to be tripped, its consequential low-flow and low-pressure alarms are suppressed. The trip alarm already tells the story.</li>
+        <li><b>First-out:</b> show which alarm in a group came first.</li>
+        <li><b>Shelving:</b> an operator temporarily removes a nuisance alarm, with a time limit and a record.</li>
+        <li><b>Out of service:</b> maintenance removes an alarm on a failed instrument, under a work order.</li>
+        <li><b>Deadband and delay</b> stop chattering (page 38).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ANSI/ISA-101.01</td><td>HMIs for process automation</td></tr>
+          <tr><td>ANSI/ISA-18.2 / IEC 62682</td><td>Alarm management lifecycle</td></tr>
+          <tr><td>EEMUA 191</td><td>Alarm system guide and KPIs</td></tr>
+          <tr><td>ISO 11064</td><td>Control centre ergonomics</td></tr>
+          <tr><td>API RP 1165 / 1167</td><td>Pipeline SCADA displays and alarms</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting alarm systems</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Operators ack everything without reading</td><td>Flood; everything high priority</td><td>Rationalise; set priorities by consequence</td></tr>
+          <tr><td class="sym">Dozens of standing alarms</td><td>Failed instruments; wrong limits for the operating state</td><td>Fix or take out of service; state-based limits</td></tr>
+          <tr><td class="sym">Same alarm hundreds of times a day</td><td>Chattering: noise, no deadband or delay</td><td>Deadband, on/off delay, fix the instrument</td></tr>
+          <tr><td class="sym">Key alarm missed in an upset</td><td>Consequential alarms bury the root cause</td><td>State-based suppression; first-out</td></tr>
+          <tr><td class="sym">Horn permanently silenced</td><td>Nuisance alarms</td><td>Fix the nuisance; never defeat the horn</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Alarm floods have contributed to major accidents (Texaco Milford Haven 1994, Buncefield 2005). Alarm changes are safety-relevant: change limits, priorities and suppression only through management of change. Safety-instrumented trips must never depend on an operator responding to an alarm.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and priority icons</h2>
+      <ul class="keys">
+        <li><i style="background:#D24A3C"></i>High priority (red, triangle)</li>
+        <li><i style="background:#E2C25A"></i>Medium priority (yellow, diamond)</li>
+        <li><i style="background:#8E6FC1"></i>Low priority (magenta or blue, square)</li>
+        <li><i style="background:#C8CDD2"></i>Normal: grey</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="70" viewBox="0 0 200 70" aria-label="Priority icons">
+          <g stroke="currentColor" stroke-width="1.5"><path d="M30 12 L48 44 L12 44 Z" fill="#D24A3C"/><path d="M100 10 L118 30 L100 50 L82 30 Z" fill="#E2C25A"/><rect x="152" y="14" width="32" height="32" fill="#8E6FC1"/></g>
+          <g font-size="10" fill="currentColor" text-anchor="middle"><text x="30" y="64">High</text><text x="100" y="64">Medium</text><text x="168" y="64">Low</text></g>
+        </svg>
+        <p>Each priority has its own colour and its own shape, so it can be read without colour vision. The number in the icon is often the priority.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A jacketed reactor normally at 150 °F; it trips its feed at 210 °F. Times are compressed: one second here is about 10 seconds in a real upset.</p>
+</div>

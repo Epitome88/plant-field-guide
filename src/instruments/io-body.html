@@ -1,0 +1,219 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Signals and loops · Page 30</div>
+    <h1>PLC and DCS I/O</h1>
+    <p class="lede">A controller rack with power supply, CPU and the four basic I/O card types, each wired to a field device. Follow a pressure from transmitter to raw counts to engineering units on the operator display, drive a control valve from an analog output, match sourcing and sinking digital wiring, and see how scan time can miss a short pulse.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#ai">Analog input and scaling</a><a href="#ao">Analog output</a><a href="#di">Digital input</a><a href="#do">Digital output</a><a href="#scan">Scan cycle</a><a href="#plcdcs">PLC vs DCS</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="I/O drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-112 -96 224 150" role="img" aria-label="Isometric view of a controller rack with AI, AO, DI and DO cards wired to field devices, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <h3 style="margin:0">Analog input</h3>
+        <label for="pv">Pressure at PT-130 (transmitter 0–10 bar)</label>
+        <div class="ctl-row"><input id="pv" type="range" min="-1" max="11" step="0.05" value="6.5"><b class="result" id="pvV">—</b></div>
+        <div class="cfg">
+          <label for="plat">Card raw format <select id="plat">
+            <option value="s7" selected>0–27 648 counts (S7 style)</option>
+            <option value="gen">6 400–32 000 counts (0 mA = 0)</option>
+          </select></label>
+          <label for="aiF">AI fault <select id="aiF">
+            <option value="none" selected>None</option>
+            <option value="brk">Wire break</option>
+            <option value="rng">PLC scaled 0–16 bar (transmitter 0–10)</option>
+          </select></label>
+        </div>
+        <h3 style="margin:0">Analog output</h3>
+        <label for="co">Controller output to FV-130</label>
+        <div class="ctl-row"><input id="co" type="range" min="0" max="100" step="0.5" value="40"><b class="result" id="coV">—</b></div>
+        <div class="cfg"><label for="aoF"><input id="aoF" type="checkbox"> AO wire disconnected at positioner</label></div>
+        <h3 style="margin:0">Digital input and output</h3>
+        <div class="cfg">
+          <label for="sen">ZS-130 sensor <select id="sen"><option value="pnp" selected>PNP (sourcing)</option><option value="npn">NPN (sinking)</option></select></label>
+          <label for="card">DI card <select id="card"><option value="sink" selected>Sinking input</option><option value="src">Sourcing input</option></select></label>
+          <label for="tgt"><input id="tgt" type="checkbox"> Target in front of sensor</label>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="pulse">Short pulse (20 ms)</button>
+          <label for="latch"><input id="latch" type="checkbox"> Pulse-catch input</label>
+        </div>
+        <label for="scan">Controller scan time</label>
+        <div class="ctl-row"><input id="scan" type="range" min="5" max="200" step="5" value="80"><b class="result" id="scanV">—</b></div>
+        <div class="cfg">
+          <label for="docmd"><input id="docmd" type="checkbox"> Command XV-130 solenoid ON</label>
+          <label for="fuse"><input id="fuse" type="checkbox"> DO channel fuse blown</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>AI: mA → raw counts</span><b id="roAI">—</b></div>
+          <div class="ro"><span>AI in engineering units</span><b id="roEU">—</b></div>
+          <div class="ro"><span>AO: counts → mA → valve</span><b id="roAO">—</b></div>
+          <div class="ro"><span>DI seen · DO field</span><b id="roD">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 210" width="100%" role="img" aria-label="Scan timeline: scans, field digital input and the controller's input image"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 3 of 12</div>
+          <h2 id="dName">Analog input card</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Field signals land on cards.</b> Each I/O card <button class="ref" data-p="3" type="button">3</button>–<button class="ref" data-p="6" type="button">6</button> converts one kind of field signal: analog in, analog out, digital in, digital out.</p></li>
+        <li><p><b>The backplane carries data.</b> Cards talk to the CPU <button class="ref" data-p="2" type="button">2</button> over the backplane <button class="ref" data-p="7" type="button">7</button> (or a remote I/O network).</p></li>
+        <li><p><b>The CPU scans.</b> Read all inputs into an input image, run the program, write the output image to the cards. Repeat.</p></li>
+        <li><p><b>Raw becomes engineering units.</b> Analog inputs arrive as counts; the program or the card scales them to bar, °C, %.</p></li>
+        <li><p><b>Operators see the result.</b> The display <button class="ref" data-p="12" type="button">12</button> shows values with quality (good, bad, uncertain) and alarms.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="ai">
+      <h2>Analog input and scaling</h2>
+      <div class="eq">EU = EU<sub>min</sub> + (raw − raw<sub>4mA</sub>) / (raw<sub>20mA</sub> − raw<sub>4mA</sub>) × (EU<sub>max</sub> − EU<sub>min</sub>)</div>
+      <ul class="tight">
+        <li>Cards measure the voltage across an internal resistor (page 28) and digitize it, typically 12–16 bits.</li>
+        <li>Raw formats differ by platform: e.g. 0–27 648 for 4–20 mA with headroom for over- and under-range; or proportional counts where 0 mA = 0.</li>
+        <li>The range in the controller must match the transmitter range. A mismatch is a constant percentage error that looks "almost right".</li>
+        <li>Under-range below ≈ 3.6 mA and over-range above ≈ 21 mA should be flagged BAD (NAMUR NE43) and alarmed, not used for control.</li>
+        <li>Filtering, square-root extraction (DP flow) and clamping are configured per channel; know where they are applied, once.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ao">
+      <h2>Analog output</h2>
+      <ul class="tight">
+        <li>The AO card sources 4–20 mA into the load: positioner, I/P or drive (pages 26–27).</li>
+        <li>It has a compliance voltage (≈ 18–24 V): total load must be within it.</li>
+        <li>Many AO cards detect an open loop because they cannot push the current; the channel goes BAD and the controller can alarm or switch to manual.</li>
+        <li>On loss of signal, the valve goes to its air-failure position (page 25), not to "0 % output" in the controller.</li>
+        <li>Readback: some cards report the actual current, which lets you compare demand and delivered signal.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="di">
+      <h2>Digital input: sourcing and sinking</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Field device</th><th>Switches</th><th>Needs card</th></tr></thead>
+        <tbody>
+          <tr><td>PNP (sourcing) sensor</td><td>+24 V onto the signal wire</td><td>Sinking input (common to 0 V)</td></tr>
+          <tr><td>NPN (sinking) sensor</td><td>Signal wire to 0 V</td><td>Sourcing input (common to +24 V)</td></tr>
+          <tr><td>Dry contact (switch, relay)</td><td>Either</td><td>Either, with the common wired to match</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li>Current must flow through the input: a sourcing device needs a sinking input, and vice versa.</li>
+        <li>Mismatched, the sensor's own LED may light but the card never sees it.</li>
+        <li>IEC 61131-2 Type 1/3 inputs: ON above ≈ 11–15 V, OFF below ≈ 5 V. Leakage from 2-wire sensors can hold an input ON.</li>
+        <li>NAMUR (EN 60947-5-6) sensors use 8.2 V and current levels so the card can also detect a broken wire or short.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="do">
+      <h2>Digital output</h2>
+      <ul class="tight">
+        <li><b>Transistor (sourcing):</b> switches +24 VDC to the load. Fast, no wear; load current ≈ 0.5–2 A per channel.</li>
+        <li><b>Relay:</b> dry contact for AC or different voltages; slower and wears out.</li>
+        <li>Inductive loads (solenoids, relay coils) need suppression: a diode on DC, an RC or varistor on AC.</li>
+        <li>The channel LED shows the controller's command, not the field. A blown fuse or open wire leaves the LED ON with the solenoid off, unless the card has output diagnostics.</li>
+        <li>Large loads (motors, heaters) go through interposing relays or contactors.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="scan">
+      <h2>The scan cycle</h2>
+      <ul class="tight">
+        <li>Inputs are copied into memory at the start of each scan; the program never sees changes during the scan.</li>
+        <li>A digital pulse shorter than the scan (plus input filter time) can be missed completely.</li>
+        <li>Fixes: pulse-catch (latching) inputs, high-speed counter cards, interrupt inputs, or a faster task for that logic.</li>
+        <li>Total response = input filter + up to 2 scans + output delay. A 80 ms scan can take ≈ 170 ms from field change to output.</li>
+        <li>DCS controllers run function blocks at fixed periods (e.g. 100 ms, 1 s) instead of as-fast-as-possible scans.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="plcdcs">
+      <h2>PLC vs DCS</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>PLC</th><th>DCS</th></tr></thead>
+        <tbody>
+          <tr><td>Typical use</td><td>Machines, packaging, discrete and sequence control</td><td>Continuous process plants</td></tr>
+          <tr><td>Programming</td><td>Ladder, structured text, function blocks (IEC 61131-3)</td><td>Function-block libraries, configured more than programmed</td></tr>
+          <tr><td>Database</td><td>Separate PLC and HMI tags</td><td>One plant-wide database for control, HMI, alarms, history</td></tr>
+          <tr><td>Redundancy</td><td>Optional</td><td>Standard: controllers, networks, power, often I/O</td></tr>
+          <tr><td>I/O</td><td>Rack and remote I/O</td><td>Marshalled or configurable (CHARMS, universal I/O)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">The lines have blurred: modern PLCs run process loops and modern DCSs run sequences. Safety instrumented systems (SIS) use separate, certified controllers and I/O.</p>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Segregate wiring:</b> analog, discrete DC, AC and IS circuits in separate ducts or with spacing.</li>
+        <li><b>Commons and returns:</b> check whether channels are isolated or share a common; don't mix field supplies on a shared common.</li>
+        <li><b>Fusing:</b> fuse each field circuit or group so one short doesn't take down a card.</li>
+        <li><b>Labeling:</b> every wire and terminal matches the loop drawing and I/O list (tag, card, channel).</li>
+        <li><b>Spare capacity:</b> leave ≈ 10–20 % spare channels and rack space.</li>
+        <li><b>Hot swap:</b> know whether cards can be removed under power, and what the outputs do when they are.</li>
+      </ul>
+      <p class="warnbox">Forcing inputs or outputs, removing cards or downloading programs can move equipment. Follow the site's management-of-change and lockout procedures, and confirm with operations before forcing or disabling anything.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Analog value constant % wrong</td><td>Scaling range ≠ transmitter range</td><td>Compare raw counts, mA and the configured EU range</td></tr>
+          <tr><td class="sym">Analog BAD / under-range</td><td>Open wire, blown fuse, transmitter alarm low</td><td>Measure mA at the card terminals (page 28)</td></tr>
+          <tr><td class="sym">Sensor LED on, input off</td><td>Sourcing/sinking mismatch; common not wired</td><td>Measure voltage from input terminal to card common</td></tr>
+          <tr><td class="sym">Input flickers or stays on</td><td>Leakage current from 2-wire sensor; induced voltage on long runs</td><td>Add a load (bleeder) resistor; check filter time</td></tr>
+          <tr><td class="sym">Short events missed</td><td>Pulse shorter than scan plus filter</td><td>Use pulse-catch or counter input; shorten task period</td></tr>
+          <tr><td class="sym">DO LED on, device off</td><td>Blown fuse, open wire, wrong supply</td><td>Measure voltage at the output terminal and at the device</td></tr>
+          <tr><td class="sym">Valve not following AO</td><td>Open AO loop, positioner fault, air supply</td><td>Check AO readback/diagnostics, then mA at the positioner</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code</h2>
+      <ul class="keys">
+        <li><i style="background:#3E9B5C"></i>Electronics and cards</li>
+        <li><i style="background:#D23B3B"></i>+24 V</li>
+        <li><i style="background:#2F6EA8"></i>0 V / common</li>
+        <li><i style="background:#F2C230"></i>Signal wiring and lit LEDs</li>
+        <li><i style="background:#B4235A"></i>Fault</li>
+        <li><i style="background:#A3ADB7"></i>Rack and enclosures</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">Shown is a generic modular controller. Raw count formats are examples of common schemes, not a specific product; the scan is simplified to one read-execute-write cycle.</p>
+</div>

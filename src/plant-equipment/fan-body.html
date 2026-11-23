@@ -1,0 +1,174 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Fans and HVAC · Page 32</div>
+    <h1>Centrifugal Fan and Dampers</h1>
+    <p class="lede">A belt-driven, backward-inclined centrifugal fan pushing air through a duct system. The fan makes static pressure, the system uses it up, and they meet at the operating point. Cut flow back with an outlet damper, inlet vanes or a VFD and compare the power each one takes. Then add build-up on the wheel, run it backwards, put an elbow right at the inlet, let the belts slip and break the damper linkage.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#curve">Fan and system curves</a><a href="#ctl">Flow control</a><a href="#wheel">Wheel types</a><a href="#se">System effect</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Centrifugal fan drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -60 192 120" role="img" aria-label="Isometric cutaway of a centrifugal fan cut through the middle of its housing: scroll housing and cutoff, backward-inclined wheel turning inside, a ghosted inlet cone with variable inlet vanes in front, the outlet duct with an opposed-blade damper and its actuator, the shaft on two bearings with a belt drive to the motor, and a vibration sensor."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Flow control method">
+            <button type="button" data-cm="dmp" aria-pressed="true">Outlet damper</button>
+            <button type="button" data-cm="viv" aria-pressed="false">Inlet vanes</button>
+            <button type="button" data-cm="vfd" aria-pressed="false">VFD</button>
+          </div>
+        </div>
+        <label for="fw">Airflow wanted</label>
+        <div class="ctl-row"><input id="fw" type="range" min="30" max="100" step="1" value="80"><b class="result" id="fwV">—</b></div>
+        <label for="sr">System resistance (filters, coils)</label>
+        <div class="ctl-row"><input id="sr" type="range" min="60" max="160" step="5" value="100"><b class="result" id="srV">—</b></div>
+        <div class="cfg">
+          <label for="bu"><input id="bu" type="checkbox"> Dirt build-up on the wheel</label>
+          <label for="bw"><input id="bw" type="checkbox"> Running backwards</label>
+          <label for="el"><input id="el" type="checkbox"> Elbow right at the inlet</label>
+          <label for="bs"><input id="bs" type="checkbox"> Belts slipping</label>
+          <label for="lk"><input id="lk" type="checkbox"> Damper linkage broken</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Airflow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Fan static pressure</span><b id="roP">—</b></div>
+          <div class="ro"><span>Shaft power · efficiency</span><b id="roW">—</b></div>
+          <div class="ro"><span>Vibration</span><b id="roV">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Fan static pressure curve and system curve with the operating point, and power against airflow for outlet damper, inlet vane and VFD control"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Inlet.</b> Air enters the <button class="ref" data-p="3" type="button">inlet cone</button> along the shaft.</p></li>
+        <li><p><b>Wheel.</b> The <button class="ref" data-p="2" type="button">blades</button> throw it outward, adding velocity and pressure.</p></li>
+        <li><p><b>Scroll.</b> The <button class="ref" data-p="1" type="button">housing</button> widens around the wheel, slowing the air and turning velocity into static pressure. The <button class="ref" data-p="5" type="button">cutoff</button> separates the outlet from the recirculating air.</p></li>
+        <li><p><b>System.</b> Ducts, coils, filters and dampers resist flow. Their pressure drop rises with the square of airflow.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="curve">
+      <h2>Fan laws</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Change speed by</th><th>Flow</th><th>Pressure</th><th>Power</th></tr></thead>
+        <tbody>
+          <tr><td>× 0.9</td><td>× 0.9</td><td>× 0.81</td><td>× 0.73</td></tr>
+          <tr><td>× 0.8</td><td>× 0.8</td><td>× 0.64</td><td>× 0.51</td></tr>
+          <tr><td>× 0.5</td><td>× 0.5</td><td>× 0.25</td><td>× 0.125</td></tr>
+        </tbody>
+      </table></div>
+      <p>Flow ∝ speed, pressure ∝ speed², power ∝ speed³. Air density matters too: hot or high-altitude air gives less pressure and power at the same speed.</p>
+    </section>
+
+    <section class="card stack" id="ctl">
+      <h2>Flow control compared</h2>
+      <ul class="tight">
+        <li><b>Outlet damper:</b> adds resistance; the fan rides back up its curve. Cheapest to buy, most power wasted.</li>
+        <li><b>Inlet vanes (VIV):</b> pre-swirl the air in the direction of rotation, so the fan does less work. Better than a damper at moderate turndown.</li>
+        <li><b>VFD:</b> slows the fan; power falls with speed cubed. Best efficiency over a wide range, with soft starting.</li>
+        <li><b>Opposed-blade dampers</b> control better (more linear) than parallel-blade ones, which are best for open/close isolation.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="wheel">
+      <h2>Wheel types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Wheel</th><th>Peak efficiency</th><th>Power curve</th><th>Use it for</th></tr></thead>
+        <tbody>
+          <tr><td>Backward-inclined / airfoil</td><td>80–90%</td><td>Non-overloading (peaks, then falls)</td><td>Clean air, HVAC, process air</td></tr>
+          <tr><td>Forward-curved (squirrel cage)</td><td>60–70%</td><td>Overloading: rises with flow</td><td>Small HVAC units, low pressure</td></tr>
+          <tr><td>Radial (paddle)</td><td>55–70%</td><td>Rises with flow</td><td>Dusty or material-handling air, self-cleaning</td></tr>
+          <tr><td>Radial-tip</td><td>65–75%</td><td>Rises with flow</td><td>Moderate dust, high pressure</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="se">
+      <h2>System effect</h2>
+      <ul class="tight">
+        <li>Catalog curves are tested with straight, uniform inlet and outlet ducts (AMCA 210).</li>
+        <li>An elbow right at the inlet makes the air spin and pile up on one side of the wheel, cutting pressure and flow by 10–30%. That's not shown on any curve.</li>
+        <li>Allow 2.5 to 3 diameters of straight duct at the outlet, or use turning vanes and inlet boxes designed for it (AMCA 201).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>AMCA 210 / ASHRAE 51</td><td>Fan performance testing</td></tr>
+          <tr><td>AMCA 201</td><td>Fans and systems (system effect)</td></tr>
+          <tr><td>AMCA 204 / ISO 21940</td><td>Balance quality and vibration</td></tr>
+          <tr><td>AMCA 500-D</td><td>Damper testing</td></tr>
+          <tr><td>ISO 10816-3 / 20816</td><td>Vibration severity</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Low airflow</td><td>Wrong rotation; belts slipping; dirty filters or coils; inlet system effect; damper stuck</td><td>Rotation arrow; rpm vs nameplate; static pressure profile</td></tr>
+          <tr><td class="sym">Rising vibration at 1×</td><td>Dirt build-up (unbalance); loose wheel; bent shaft</td><td>Clean and re-balance; check setscrews</td></tr>
+          <tr><td class="sym">Squeal on start</td><td>Belts loose or glazed</td><td>Tension and sheave grooves (page 21)</td></tr>
+          <tr><td class="sym">Flow won't change with the damper</td><td>Linkage slipped or broken; actuator stroke</td><td>Blade position vs indicator</td></tr>
+          <tr><td class="sym">Motor overloads (FC wheel)</td><td>Running with too little resistance (doors open, filters out)</td><td>System resistance</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">A fan can windmill from draft even when it's stopped, so lock out the motor and block the wheel before entering the housing. Belt guards and inlet screens must be in place before starting. Never open an access door on a running fan: the pressure can slam it, and the suction can pull in loose objects or hands. Wheels can shed build-up chunks or blades at speed.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#6E9BC9"></i>Housing</li>
+        <li><i style="background:#C8D0D7"></i>Wheel</li>
+        <li><i style="background:#8A6A3A"></i>Build-up</li>
+        <li><i style="background:#9FC7E8"></i>Airflow</li>
+        <li><i style="background:#E2C25A"></i>Damper</li>
+      </ul>
+      <div class="pid">
+        <svg width="140" height="90" viewBox="0 0 140 90" aria-label="Fan symbol">
+          <g stroke="currentColor" stroke-width="2" fill="none"><circle cx="60" cy="50" r="24"/><path d="M60 26 h50 v14 h-26"/><path d="M60 50 l14 -10 M60 50 l-14 -10 M60 50 l0 16"/></g>
+        </svg>
+        <p>A fan is a circle with its discharge tangent drawn on, tagged with its number (e.g. F-201). Dampers are drawn as a line across the duct with an actuator symbol.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A backward-inclined fan rated 20,000 cfm at about 3 in WG, 1,200 rpm, belt-driven by a 20 hp motor. Figures are illustrative.</p>
+</div>

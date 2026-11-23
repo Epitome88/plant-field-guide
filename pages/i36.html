@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P&amp;ID Symbol Crosswalk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · System view · Page 36</div>
+    <h1>P&amp;ID Symbol Crosswalk</h1>
+    <p class="lede">One small process unit drawn two ways: as a P&amp;ID and as an isometric plant view, with the same numbers on both. Tap a number or a bubble to see how its tag decodes, what the symbol means, where the device is, and which guide pages explain it. A tag decoder and full symbol tables are below, plus a crosswalk from every page in the guide to its usual tags.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#read">Reading a P&amp;ID</a><a href="#decoder">Tag decoder</a><a href="#letters">Identification letters</a><a href="#bubbles">Bubbles</a><a href="#lines">Lines</a><a href="#valves">Valves and elements</a><a href="#cross">Guide crosswalk</a><a href="#mistakes">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="P&amp;ID and isometric views">
+      <div class="cfg">
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" data-v="both" aria-pressed="true">Both views</button>
+          <button type="button" data-v="pid" aria-pressed="false">P&amp;ID only</button>
+          <button type="button" data-v="iso" aria-pressed="false">Isometric only</button>
+        </div>
+        <label for="sig"><input id="sig" type="checkbox" checked> Colour signal lines by type</label>
+      </div>
+      <div class="figure" id="pidFig" style="overflow-x:auto">
+        <svg id="pid" viewBox="0 0 660 370" style="min-width:600px" role="img" aria-label="P&amp;ID of feed tank T-101, pump P-101 and heater E-101 with 14 numbered instruments"></svg>
+      </div>
+      <div class="figure" id="isoFig">
+        <svg id="rig" viewBox="-78 -106 226 140" role="img" aria-label="Isometric plant view of the same unit with the same 14 numbered instruments"></svg>
+      </div>
+      <p class="note" id="pidHint">On a narrow screen, swipe the P&amp;ID sideways to see all of it.</p>
+      <div class="status ok" id="status" role="status">Tap any number or bubble.</div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Item 1 of 14</div>
+          <h2 id="dName">LT-101</h2>
+        </div>
+        <dl>
+          <div><dt>Tag decoded</dt><dd id="dDoes"></dd></div>
+          <div><dt>Symbol on the P&amp;ID</dt><dd id="dFails"></dd></div>
+          <div><dt>In the plant</dt><dd id="dTip"></dd></div>
+          <div><dt>Guide pages</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous</button>
+          <button class="btn" id="next" type="button">Next →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Items</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="read">
+      <h2>Reading a P&amp;ID</h2>
+      <ol class="steps">
+        <li><p><b>Follow the process.</b> Thick solid lines are process piping. Start at the feed and follow it through equipment (tank, pump, exchanger) to the outlet.</p></li>
+        <li><p><b>Find the bubbles.</b> Each circle is an instrument or function. The letters say what is measured and what the device does; the number is the loop.</p></li>
+        <li><p><b>Check the bubble type.</b> A plain circle is in the field; a circle in a square is a function in the DCS; a diamond in a square is PLC or safety logic. A line across the middle means the operator can see it.</p></li>
+        <li><p><b>Trace the signal lines.</b> Dashed is electric (4–20 mA), hatched is pneumatic, small circles are software or data links. They show which transmitter feeds which controller and which valve it moves.</p></li>
+        <li><p><b>Read the notes.</b> Fail positions (FC, FO), set points, line sizes and specifications are written beside the symbols or in the notes block.</p></li>
+      </ol>
+      <p class="note">Symbols here follow ANSI/ISA-5.1. Many companies have their own legend sheet; always check the legend for the drawing you're using.</p>
+    </section>
+
+    <section class="card stack" id="decoder">
+      <h2>Tag decoder</h2>
+      <label for="tagIn">Type a tag (for example PDIT-210, LSHH-102, FY-105, TW-7, PSV-12)</label>
+      <div class="ctl-row"><input id="tagIn" type="text" value="PDIT-210" style="font:600 16px 'IBM Plex Mono',monospace;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;width:100%" autocomplete="off" spellcheck="false"></div>
+      <div class="eq" id="tagOut">—</div>
+      <ul class="tight" id="tagParts"></ul>
+      <p class="note">First letter = measured or initiating variable. An optional modifier (D, F, Q, K, J, or S for safety) can follow it. Then the function letters, then the loop number.</p>
+    </section>
+
+    <section class="card stack full" id="letters">
+      <h2>Identification letters (ISA-5.1)</h2>
+      <div class="tblwrap"><table id="letterTable"></table></div>
+      <p class="note">"User's choice" letters must be defined on the drawing legend. Common site uses: C = conductivity, D = density, M = moisture.</p>
+    </section>
+
+    <section class="card stack" id="bubbles">
+      <h2>Bubbles: where the function lives</h2>
+      <svg id="bubbleSvg" viewBox="0 0 520 250" width="100%" role="img" aria-label="Table of ISA bubble shapes for field, panel and behind-panel locations"></svg>
+      <ul class="tight">
+        <li>Solid horizontal line: accessible to the operator (front of panel or on the HMI). No line: field mounted. Dashed line: not normally accessible (behind the panel, or a hidden DCS function).</li>
+        <li>Double line: in a local panel or auxiliary location.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="lines">
+      <h2>Lines</h2>
+      <svg id="lineSvg" viewBox="0 0 520 250" width="100%" role="img" aria-label="ISA signal line types"></svg>
+    </section>
+
+    <section class="card stack full" id="valves">
+      <h2>Valves, actuators and primary elements</h2>
+      <svg id="valveSvg" viewBox="0 0 1040 200" width="100%" role="img" aria-label="Common valve, actuator and primary element symbols"></svg>
+    </section>
+
+    <section class="card stack full" id="cross">
+      <h2>Guide crosswalk: every page and its usual tags</h2>
+      <div class="tblwrap"><table id="crossTable"></table></div>
+    </section>
+
+    <section class="card stack full" id="mistakes">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Why it matters</th><th>Do instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reading the second letter as the measured variable</td><td>"FIC" is a flow controller, not an "indicating flow"; "PSV" is a pressure safety valve, not a "switch-valve"</td><td>Decode the first letter (plus modifier) first, then the function letters</td></tr>
+          <tr><td class="sym">Ignoring the bubble type</td><td>A circle-in-square is in the DCS, not a box on the pipe</td><td>Check bubble shape before going to the field</td></tr>
+          <tr><td class="sym">Assuming the P&amp;ID matches the field</td><td>Undocumented changes are common</td><td>Field-verify and red-line; work from the current revision</td></tr>
+          <tr><td class="sym">Missing the fail position</td><td>A valve marked FC closes on air or signal loss; the process must accept that</td><td>Read FC / FO / FL notes before isolating air or power</td></tr>
+          <tr><td class="sym">Confusing loop number with equipment number</td><td>FV-105 belongs to flow loop 105, not to pump P-105</td><td>Follow the signal lines, not just the numbers</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">A P&amp;ID is a controlled document. Use the latest revision for permits, isolations and loop checks, and confirm tags on the device nameplate before working on it.</p>
+    </section>
+  </div>
+  <p class="note">The unit shown (feed tank, pump, flow control, steam heater) is a generic teaching example. Symbol shapes are simplified from ANSI/ISA-5.1; your site legend takes precedence.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const $=id=>document.getElementById(id);
+const PG={1:['DP Pressure Transmitter','FaQZhaVbeYoT9SUu7z3Lb8'],2:['Bourdon Tube Gauge','FwLsQ9YgyMbYqw7gLCxCpp'],3:['Pressure Switch','99RmkKDAxtcgD3Meig9Tb2'],4:['Diaphragm Seal','C8jCaPYAXrmLWyKdvL7Fp7'],5:['Thermocouple','LzLWZbRh5WeA6yTWVtFM4B'],6:['RTD','Pu72tyL8JV4PT9ynpi9aem'],7:['Thermowell','FSn9XeZdLDT1eepkrsJ4Nx'],8:['Temperature Transmitter','YVZBuR7u7WgDSPMKBpHe5v'],9:['Bimetal Thermometer','WaJMqcqiC6dKhD4JpjQuKQ'],10:['Orifice Plate','5cJodXA4ya44Ch2qXTef9x'],11:['Magnetic Flowmeter','MXQjqTW4VKzREGSyQBUaUG'],12:['Vortex Flowmeter','EjSLy6SHHs68LggzeuVwFT'],13:['Coriolis Flowmeter','4EWuHzA4GaiQ6VFpDS5K6Q'],14:['Ultrasonic Flowmeter','28jqepNRa2kWqZivy3ncCG'],15:['Turbine Flowmeter','BvLJrpGZnLJLLPmnt9ndhE'],16:['Rotameter','Q4qga3Fyv3Ag4FDTBbVXQz'],17:['Non-Contact Radar','XrENn2DBHZFpYFn4uWw6GM'],18:['Guided Wave Radar','41Cc3fo2QK5U3qhVSqpCdG'],19:['DP Level','7NVGp11NgikdiSQ54vvKwu'],20:['Displacer','5PP492Uq38DELgyhGa4KVX'],21:['Magnetic Float Level','JUHtRktzigXVBQ4MhygQm3'],22:['Ultrasonic Level','J8ffX1Nt1pBjp8eqkMR8mw'],23:['Globe Control Valve','NfrGM97JjrTT2HnMLwbPMf'],24:['Butterfly and Ball Valves','HeWNTWq2ZaReGDejvBeuEu'],25:['Pneumatic Actuator','TNSzRtoYpNrSTD4ETMCpo9'],26:['Valve Positioner','RNisCayzZyu2F5CCiGArWo'],27:['I/P Converter','WE3vr4r72qvSYkaTgGhsqB'],28:['The 4–20 mA Loop','JExeUx8HB5YmKgSQBULDQr'],29:['HART Communication','BRRQhDXxxNViHokgNeLMqN'],30:['PLC and DCS I/O','YTnPdeinEMHBF75PSsSuPU'],31:['Full Control Loop (PID)','M9qkW1n6gAQrQ743JtDfQM'],32:['pH Measurement','4kWFnKVbZXBSi2Q1D9eAwN'],33:['Conductivity','5DXFRL4iVtqg76iEMzrAkE'],34:['Dissolved Oxygen','KFtS4m3ZQwwiAPtr2uZyGs'],35:['Fixed Gas Detectors','14xwuFejEhxarDQDJr7f6K']};
+const link=n=>`<a href="https://claude.ai/artifact/${PG[n][1]}" target="_blank" rel="noopener">${String(n).padStart(2,'0')} ${PG[n][0]}</a>`;
+// ---------- tag decoder ----------
+const FIRST={A:'Analysis',B:'Burner, combustion',C:"User's choice (often conductivity)",D:"User's choice (often density)",E:'Voltage',F:'Flow',G:"User's choice (often gauging, position)",H:'Hand (manual)',I:'Current',J:'Power',K:'Time, schedule',L:'Level',M:"User's choice (often moisture)",N:"User's choice",O:"User's choice",P:'Pressure',Q:'Quantity',R:'Radiation',S:'Speed, frequency',T:'Temperature',U:'Multivariable',V:'Vibration, machinery analysis',W:'Weight, force',X:'Unclassified',Y:'Event, state, presence',Z:'Position, dimension'};
+const MOD={D:'differential',F:'ratio',Q:'integrated / totalized',K:'rate of change',J:'scan',S:'safety'};
+const SUCC={A:'alarm',B:"user's choice",C:'controller',E:'primary element (sensor)',G:'gauge glass / viewing device',H:'high',I:'indicating',K:'control station',L:'light, or low after S/A',M:'middle, intermediate',N:"user's choice",O:'orifice, restriction',P:'point (test connection)',Q:'integrate, totalize',R:'recording',S:'switch',T:'transmitter',U:'multifunction',V:'valve, damper, louver',W:'well (thermowell)',X:'unclassified',Y:'relay, compute, convert (e.g. I/P)',Z:'driver, actuator, final element'};
+const SW={A:'alarm',C:'controller',E:'element',G:'gauge glass',I:'indicating',K:'control station',O:'orifice',P:'test point',Q:'totalizer',R:'recorder',S:'switch',T:'transmitter',U:'multifunction device',V:'valve',W:'well',X:'unclassified device',Y:'relay / converter',Z:'actuator / driver',B:"(user's choice)",N:"(user's choice)",M:'middle'};
+function decode(raw){
+  const m=(raw||'').toUpperCase().replace(/\s+/g,'').match(/^([A-Z]+)-?([0-9A-Z]*)$/);
+  if(!m)return {ok:false};
+  const L=m[1],num=m[2];const parts=[];let i=1,phrase=[];
+  if(!FIRST[L[0]])return {ok:false};
+  parts.push([L[0],'first letter: '+FIRST[L[0]]]);phrase.push(FIRST[L[0]].split(/[ ,(]/)[0]);
+  if(L.length>2&&'DFQKJ'.includes(L[1])){parts.push([L[1],'modifier: '+MOD[L[1]]]);phrase.push(MOD[L[1]].split(' /')[0]);i=2;}
+  else if(L[1]==='S'&&(L[2]==='V'||L[2]==='E')){parts.push(['S','modifier: safety']);phrase.push('safety');i=2;}
+  let prev='';const fn=[];
+  if(L[0]==='Z'&&/S[OC]$/.test(L)){const oc=L.endsWith('O')?'open':'closed';parts.push(['S','function: switch'],[L.slice(-1),'by common practice: valve '+oc+' (limit switch)']);return {ok:true,txt:`Position switch, valve ${oc}`+(num?`, loop ${num}`:''),parts};}
+  for(;i<L.length;i++){const ch=L[i];
+    if((ch==='H'||ch==='L')&&(prev==='S'||prev==='A'||prev==='H'||prev==='L')){const w=ch==='H'?'high':'low';parts.push([ch,'qualifier: '+w]);fn.push(w);prev=ch;continue;}
+    if(!SUCC[ch]){parts.push([ch,'not a standard letter here']);continue;}
+    parts.push([ch,'function: '+SUCC[ch]]);fn.push(SW[ch]||SUCC[ch]);prev=ch;}
+  // order: indicating before controller etc. as written; join with qualifiers after switch/alarm
+  let txt=phrase.join(' ')+' '+fn.join(' ').replace(/(switch|alarm) (high|low)( high| low)?/g,(a,b,c,d)=>`${b} ${c}${d?'-'+d.trim():''}`);
+  txt=txt.replace(/\s+/g,' ').trim();txt=txt[0].toUpperCase()+txt.slice(1);
+  return {ok:true,txt:txt+(num?`, loop ${num}`:''),parts};
+}
+function runDecoder(){const d=decode($('tagIn').value);
+  if(!d.ok){$('tagOut').textContent='Not a recognisable tag';$('tagParts').innerHTML='';return;}
+  $('tagOut').textContent=d.txt;$('tagParts').innerHTML=d.parts.map(p=>`<li><b>${p[0]}</b> — ${p[1]}</li>`).join('');}
+$('tagIn').addEventListener('input',runDecoder);runDecoder();
+// letters table
+$('letterTable').innerHTML='<thead><tr><th>Letter</th><th>First letter (measured / initiating)</th><th>Modifier</th><th>Succeeding letters (function)</th></tr></thead><tbody>'+Object.keys(FIRST).map(k=>`<tr><td class="m"><b>${k}</b></td><td>${FIRST[k]}</td><td>${MOD[k]||''}</td><td>${SUCC[k]||''}</td></tr>`).join('')+'</tbody>';
+
+// ---------- items ----------
+const ITEMS=[
+{n:1,tag:'LT-101',dec:'L = level, T = transmitter, loop 101.',sym:'Plain circle (field mounted) on the tank roof, with a dashed electric line to LIC-101.',loc:'Non-contact radar on the tank roof nozzle.',pages:[17,18,19,22,28],pid:[130,60],iso:[-44,-16,50],side:'L'},
+{n:2,tag:'LIC-101',dec:'L = level, I = indicating, C = controller.',sym:'Circle in a square with a line: a DCS function the operator can see. Its output is a software link (small circles) to FIC-105 as a remote setpoint: a cascade.',loc:'Software block in the DCS, seen on the operator console.',pages:[31,30],pid:[230,60],iso:[84,-56,24],side:'R'},
+{n:3,tag:'LSHH-102',dec:'L = level, S = switch, HH = high-high.',sym:'Field circle on the tank; dashed line to the shutdown valve XV-102 (through the safety system).',loc:'Magnetic float switch in a side chamber near the top of the tank.',pages:[21,3],pid:[190,150],iso:[-28,-16,46],side:'L'},
+{n:4,tag:'XV-102',dec:'X = unclassified (by convention, on/off shutdown), V = valve.',sym:'Bow-tie valve with a diaphragm actuator and an S box (solenoid). Fails closed (FC).',loc:'Automated ball valve on the feed line into the tank, tripped by LSHH-102.',pages:[24,25],pid:[45,40],iso:[-64,-16,56],side:'L'},
+{n:5,tag:'PSL-103',dec:'P = pressure, S = switch, L = low.',sym:'Field circle tapped off the pump suction line.',loc:'Pressure switch on the pump suction protecting against running dry.',pages:[3],pid:[150,345],iso:[-24,-16,9],side:'L'},
+{n:6,tag:'PI-104',dec:'P = pressure, I = indicating (local gauge).',sym:'Field circle on the discharge line, no signal line: a local indicator.',loc:'Bourdon gauge on the pump discharge.',pages:[2,4],pid:[215,175],iso:[-4,-16,26],side:'L'},
+{n:7,tag:'FT-105',dec:'F = flow, T = transmitter.',sym:'Inline element marked M (magnetic) with a field circle; dashed line to FIC-105.',loc:'Magnetic flowmeter in the discharge line.',pages:[11,10,12,13,14,15],pid:[275,170],iso:[8,-16,27],side:'R'},
+{n:8,tag:'FIC-105',dec:'F = flow, I = indicating, C = controller.',sym:'Circle in a square (DCS). Gets its setpoint from LIC-101 (cascade) and sends 4–20 mA to FV-105.',loc:'Software block in the DCS.',pages:[31,30],pid:[330,110],iso:[84,-56,24],side:'R'},
+{n:9,tag:'FV-105',dec:'F = flow, V = valve (the final element of flow loop 105).',sym:'Bow-tie globe valve with a dome (spring-diaphragm actuator); dashed line from FIC-105 to its positioner.',loc:'Globe control valve with positioner after the flowmeter.',pages:[23,25,26],pid:[330,215],iso:[22,-16,40],side:'R'},
+{n:10,tag:'TV-106 / TY-106',dec:'T = temperature, V = valve; Y = relay / converter (here the I/P).',sym:'Valve on the steam line with a dome actuator; TY-106 bubble with a pneumatic line (hatched) to the actuator.',loc:'Steam control valve with I/P converter on the heater steam supply.',pages:[23,25,27],pid:[430,130],iso:[52,-36,44],side:'R'},
+{n:11,tag:'TT-106 (TE, TW)',dec:'T = temperature, T = transmitter; TE = element, TW = well.',sym:'Field circle on the heater outlet; thermowell implied at the connection.',loc:'RTD in a thermowell with a head-mounted transmitter on the heater outlet.',pages:[6,7,8,5],pid:[565,170],iso:[72,-16,32],side:'R'},
+{n:12,tag:'TIC-106',dec:'T = temperature, I = indicating, C = controller.',sym:'Circle in a square (DCS); dashed from TT-106 and to TY-106.',loc:'Software block in the DCS.',pages:[31],pid:[565,60],iso:[84,-56,24],side:'R'},
+{n:13,tag:'AIT-107 (pH)',dec:'A = analysis, I = indicating, T = transmitter. The property is written beside the bubble.',sym:'Field circle on the outlet with "pH" beside it.',loc:'pH sensor in an insertion fitting with its transmitter.',pages:[32,33,34],pid:[615,170],iso:[82,-16,30],side:'R'},
+{n:14,tag:'AIT-108 (LEL)',dec:'A = analysis, I = indicating, T = transmitter; "LEL" beside it.',sym:'Field circle with no process connection, dashed to the fire and gas system.',loc:'Fixed combustible gas detector on a post near the pump.',pages:[35],pid:[255,320],iso:[-2,4,30],side:'L'}
+];
+// ---------- P&ID drawing ----------
+const SIGC={e:'#C9A227',p:'#3E86C9',s:'#8E6CC9'};
+function sigLine(pts,type){const col=$('sig').checked?SIGC[type]:'currentColor';const d='M'+pts.map(p=>p.join(',')).join(' L');
+  if(type==='e')return `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.3" stroke-dasharray="6 3"/>`;
+  let s=`<path d="${d}" fill="none" stroke="${col}" stroke-width="1.3"/>`;
+  for(let i=0;i<pts.length-1;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1],L=Math.hypot(x1-x0,y1-y0),ux=(x1-x0)/L,uy=(y1-y0)/L;
+    for(let t=14;t<L-8;t+=18){const cx=x0+ux*t,cy=y0+uy*t;
+      if(type==='p'){for(const o of [-2.5,2.5]){const px=cx+ux*o,py=cy+uy*o;s+=`<line x1="${(px-uy*4+ux*2).toFixed(1)}" y1="${(py+ux*4+uy*2).toFixed(1)}" x2="${(px+uy*4-ux*2).toFixed(1)}" y2="${(py-ux*4-uy*2).toFixed(1)}" stroke="${col}" stroke-width="1.2"/>`;}}
+      else s+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.2" fill="none" stroke="${col}" stroke-width="1.1"/>`;}}
+  return s;}
+const T=(x,y,t,sz,w,anc)=>`<text x="${x}" y="${y}" text-anchor="${anc||'middle'}" font-family="IBM Plex Mono, monospace" font-size="${sz||8}" font-weight="${w||600}" fill="currentColor">${t}</text>`;
+function bub(x,y,a,b,kind){let s='';
+  if(kind==='dcs')s+=`<rect x="${x-17}" y="${y-17}" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.3"/>`;
+  s+=`<circle cx="${x}" cy="${y}" r="16" fill="var(--card, #fff)" stroke="currentColor" stroke-width="1.5"/>`;
+  if(kind==='dcs')s+=`<line x1="${x-16}" y1="${y}" x2="${x+16}" y2="${y}" stroke="currentColor" stroke-width="1"/>`;
+  s+=T(x,y-(kind==='dcs'?3:1),a,a.length>3?7:8.5)+T(x,y+(kind==='dcs'?11:10),b,8,400);return s;}
+const badge=(n,x,y)=>`<g class="pbadge"><circle cx="${x}" cy="${y}" r="7.5" fill="#1B1D1F"/><text x="${x}" y="${y+3}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700" fill="#fff">${n}</text></g>`;
+const valveH=(x,y,w)=>`<path d="M${x-w},${y-8} L${x-w},${y+8} L${x+w},${y-8} L${x+w},${y+8} Z" fill="var(--card,#fff)" stroke="currentColor" stroke-width="1.5"/>`;
+const valveV=(x,y,w)=>`<path d="M${x-8},${y-w} L${x+8},${y-w} L${x-8},${y+w} L${x+8},${y+w} Z" fill="var(--card,#fff)" stroke="currentColor" stroke-width="1.5"/>`;
+function drawPID(){
+  const P0='stroke="currentColor" stroke-width="2.4" fill="none"';
+  let s=`<style>#pid .pp{cursor:pointer;pointer-events:bounding-box}#pid .pp.sel circle,#pid .pp.sel rect,#pid .pp.sel path,#pid .pp.sel line{stroke:#B4235A}#pid .pp.sel .pbadge circle{fill:#B4235A}#pid .pp:focus{outline:none}</style>`;
+  // process lines
+  s+=`<path d="M8,95 H110 V120" ${P0}/><path d="M110,270 V310 H167" ${P0}/><path d="M185,292 V220 H652" ${P0}/><path d="M490,30 V205" ${P0}/><path d="M510,235 V268" ${P0}/>`;
+  s+=T(10,88,'FEED',7,600,'start')+T(652,212,'TO PROCESS →',7,600,'end')+T(496,28,'LP STEAM',7,600,'start')+T(516,268,'CONDENSATE',7,600,'start');
+  // equipment
+  s+=`<path d="M70,270 V135 Q70,120 110,120 Q150,120 150,135 V270 Z" fill="none" stroke="currentColor" stroke-width="1.8"/>`+T(110,205,'T-101',9)+T(110,217,'FEED TANK',6.5,400);
+  s+=`<circle cx="185" cy="310" r="18" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M174,301 L198,310 L174,319 Z" fill="none" stroke="currentColor" stroke-width="1.2"/>`+T(185,342,'P-101',8);
+  s+=`<rect x="420" y="205" width="110" height="30" rx="15" fill="var(--card,#fff)" stroke="currentColor" stroke-width="1.8"/><path d="M432,220 L444,210 L456,230 L468,210 L480,230 L492,210 L504,230 L516,220" fill="none" stroke="currentColor" stroke-width="1"/>`+T(475,250,'E-101 HEATER',7.5);
+  // item groups
+  const g=(n,inner)=>`<g class="pp" data-p="${n}" tabindex="0" role="button" aria-label="${ITEMS[n-1].tag}">${inner}</g>`;
+  s+=g(1,`<line x1="130" y1="120" x2="130" y2="76" stroke="currentColor" stroke-width="1"/>`+bub(130,60,'LT','101')+badge(1,150,40));
+  s+=g(2,bub(230,60,'LIC','101','dcs')+badge(2,252,38));
+  s+=sigLine([[146,60],[213,60]],'e')+sigLine([[247,60],[330,60],[330,93]],'s')+T(290,54,'SP (cascade)',6.5,400);
+  s+=g(3,`<line x1="150" y1="150" x2="174" y2="150" stroke="currentColor" stroke-width="1"/>`+bub(190,150,'LSHH','102')+badge(3,210,130));
+  s+=sigLine([[190,134],[190,104],[60,104],[60,72]],'e')+T(125,100,'SIS trip',6.5,400);
+  s+=g(4,valveH(45,95,10)+`<line x1="45" y1="87" x2="45" y2="74" stroke="currentColor" stroke-width="1.2"/><rect x="38" y="64" width="14" height="10" fill="var(--card,#fff)" stroke="currentColor" stroke-width="1.2"/>`+T(45,72,'S',7)+bub(45,40,'XV','102')+`<line x1="45" y1="56" x2="45" y2="64" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2"/>`+T(70,115,'FC',7,400)+badge(4,25,22));
+  s+=g(5,`<line x1="150" y1="310" x2="150" y2="328" stroke="currentColor" stroke-width="1"/>`+bub(150,345,'PSL','103')+badge(5,128,330));
+  s+=g(6,`<line x1="215" y1="220" x2="215" y2="191" stroke="currentColor" stroke-width="1"/>`+bub(215,175,'PI','104')+badge(6,235,157));
+  s+=g(7,`<rect x="263" y="210" width="24" height="20" fill="var(--card,#fff)" stroke="currentColor" stroke-width="1.5"/>`+T(275,224,'M',9)+`<line x1="275" y1="210" x2="275" y2="186" stroke="currentColor" stroke-width="1"/>`+bub(275,170,'FT','105')+badge(7,255,152));
+  s+=sigLine([[275,154],[275,110],[313,110]],'e');
+  s+=g(8,bub(330,110,'FIC','105','dcs')+badge(8,352,88));
+  s+=sigLine([[330,127],[330,188]],'e');
+  s+=g(9,valveH(330,220,12)+`<line x1="330" y1="212" x2="330" y2="196" stroke="currentColor" stroke-width="1.2"/><path d="M316,196 A14,10 0 0 1 344,196 Z" fill="var(--card,#fff)" stroke="currentColor" stroke-width="1.5"/>`+T(350,240,'FC',7,400)+badge(9,312,244));
+  s+=g(10,valveV(490,130,12)+`<line x1="482" y1="130" x2="470" y2="130" stroke="currentColor" stroke-width="1.2"/><path d="M470,116 A10,14 0 0 0 470,144 Z" fill="var(--card,#fff)" stroke="currentColor" stroke-width="1.5"/>`+bub(430,130,'TY','106')+badge(10,410,150)+T(505,150,'FC',7,400,'start'));
+  s+=sigLine([[446,130],[460,130]],'p');
+  s+=g(11,`<line x1="565" y1="220" x2="565" y2="186" stroke="currentColor" stroke-width="1"/><circle cx="565" cy="220" r="3" fill="currentColor"/>`+bub(565,170,'TT','106')+badge(11,585,152));
+  s+=g(12,bub(565,60,'TIC','106','dcs')+badge(12,587,38));
+  s+=sigLine([[565,154],[565,77]],'e')+sigLine([[548,60],[430,60],[430,114]],'e');
+  s+=g(13,`<line x1="615" y1="220" x2="615" y2="186" stroke="currentColor" stroke-width="1"/>`+bub(615,170,'AIT','107')+T(636,160,'pH',8,600,'start')+badge(13,640,184));
+  s+=g(14,bub(255,320,'AIT','108')+T(276,307,'LEL',8,600,'start')+badge(14,236,302));
+  s+=sigLine([[271,320],[330,320]],'e')+T(334,323,'to F&G',6.5,400,'start');
+  // legend chips
+  s+=`<g transform="translate(400,300)">`+sigLine([[0,0],[40,0]],'e')+T(46,3,'electric',7,400,'start')+sigLine([[0,18],[40,18]],'p')+T(46,21,'pneumatic',7,400,'start')+sigLine([[120,0],[160,0]],'s')+T(166,3,'software link',7,400,'start')+`<line x1="120" y1="18" x2="160" y2="18" stroke="currentColor" stroke-width="2.4"/>`+T(166,21,'process',7,400,'start')+`</g>`;
+  $('pid').innerHTML=s;
+}
+// ---------- isometric view ----------
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x,y,z);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="600" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const cylZ=(cx,cy,r,z0,z1)=>{const c=z=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,24);return {sil:hull(c(z0).concat(c(z1))),top:c(z1)};};
+const cylY=(cx,cz,r,y0,y1)=>{const c=y=>arc(a=>[cx+r*Math.cos(a),y,cz+r*Math.sin(a)],0,360,24);return {sil:hull(c(y0).concat(c(y1))),cap:c(y1)};};
+const pX=(x0,x1,y,z,r)=>{const p=xFull(x0,x1,y,z,r||1.6);return poly(p.sil,`fill="${C.steelL}" ${ES}`);};
+const pZ=(x,y,z0,z1,r)=>{const p=cylZ(x,y,r||1.6,z0,z1);return poly(p.sil,`fill="${C.steelL}" ${ES}`)+poly(p.top,`fill="#E2E7EB" ${ES}`);};
+const pY=(x,z,y0,y1,r)=>{const p=cylY(x,z,r||1.6,y0,y1);return poly(p.sil,`fill="${C.steelL}" ${ES}`)+poly(p.cap,`fill="#E2E7EB" ${ES}`);};
+function drawISO(){
+  let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  s+=poly([[-80,-70,0],[100,-70,0],[100,10,0],[-80,10,0]],`fill="currentColor" opacity=".04"`);
+  // console (behind)
+  s+=part(2,box(72,96,-66,-54,0,16,['#5B6670','#2A2F35','#3A4148'])+box(76,92,-62,-58,16,30,['#3A4148','#1B1D1F','#2A2F35'])+poly([[77,-57.9,18],[91,-57.9,18],[91,-57.9,29],[77,-57.9,29]],`fill="#0E1A24"`)+tYp(84,-57.8,25,'LIC 101',1.7,'#7CFC9A')+tYp(84,-57.8,22,'FIC 105',1.7,'#7CFC9A')+tYp(84,-57.8,19,'TIC 106',1.7,'#7CFC9A')+tYp(84,-53.9,5,'DCS',2.6,'#C8D0D7'));
+  // steam line (comes from back)
+  s+=pY(52,40,-60,-16,1.4)+pZ(52,-16,27,40,1.4);
+  s+=part(10,box(49,55,-39,-33,37,43,[C.steelL,C.steel,'#B9C1C9'])+poly(cylZ(52,-36,4,47,50).sil,`fill="${C.steelL}" ${ES}`)+pZ(52,-36,43,47,0.5)+box(56,59,-38,-34,44,48,['#5DB57A','#2E7A47','#3E9B5C']));
+  // tank
+  {const t=cylZ(-44,-16,13,0,42);s+=part(1,'')+poly(t.sil,`fill="${C.steel}" ${ES}`)+poly(t.top,`fill="${C.steelL}" ${ES}`)+tYp(-44,-3,22,'T-101',3.4,'#2a2f35');}
+  // inlet + XV
+  s+=pX(-78,-50,-16,50,1.8)+pZ(-50,-16,42,50,1.8);
+  s+=part(4,poly(xFull(-67,-61,-16,50,3).sil,`fill="${C.steelD}" ${ES}`)+pZ(-64,-16,52,56,0.5)+poly(cylZ(-64,-16,3.5,56,59).sil,`fill="${C.steelL}" ${ES}`)+box(-61,-58,-17,-14,55,58,['#F2C230','#B8901A','#D9A920']));
+  // radar
+  s+=part(1,pZ(-38,-16,42,45,2)+box(-41,-35,-19,-13,45,50,['#5DB57A','#2E7A47','#3E9B5C']));
+  // LSHH chamber
+  s+=part(3,pX(-31,-27,-16,38,0.8)+pZ(-27,-16,30,41,1.6)+box(-29,-25,-18,-14,41,45,['#D3D8DD','#9DA6AF','#B9C0C7']));
+  // suction + pump
+  s+=pX(-31,-14,-16,5,1.8);
+  s+=part(5,pZ(-24,-16,7,9,0.5)+box(-26,-22,-18,-14,9,12,['#D3D8DD','#9DA6AF','#B9C0C7']));
+  s+=box(-15,-5,-21,-11,0,2,['#7E8893','#5B6670','#6E7882'])+poly(cylY(-10,7,5,-14,-11).sil,`fill="#3E86C9" ${ES}`)+poly(cylY(-10,7,4,-30,-14).sil,`fill="#2F6EA8" ${ES}`)+poly(cylY(-10,7,4,-30,-14).cap,`fill="#3E86C9" ${ES}`)+tYp(-10,-10.9,3,'P-101',2.2,'#2a2f35');
+  // discharge
+  s+=pZ(-10,-16,11,20,1.8)+pX(-10,34,-16,20,1.8);
+  s+=part(6,pZ(-4,-16,21,23,0.5)+poly(cylY(-4,26,2.6,-16.5,-15).sil,`fill="${C.steelL}" ${ES}`)+poly(cylY(-4,26,2.2,-16.5,-15).cap,`fill="#F4F4F2" ${ES}`));
+  s+=part(7,poly(xFull(4,12,-16,20,4).sil,`fill="${C.steel}" ${ES}`)+pZ(8,-16,24,26,0.8)+box(5,11,-19,-13,26,30,['#5DB57A','#2E7A47','#3E9B5C']));
+  s+=part(9,box(18,26,-20,-12,16,24,[C.steelL,C.steel,'#B9C1C9'])+pZ(22,-16,24,34,0.6)+poly(cylZ(22,-16,5,34,39).sil,`fill="${C.steelL}" ${ES}`)+poly(cylZ(22,-16,5,34,39).top,`fill="#E2E7EB" ${ES}`)+box(26,29,-17,-13,28,32,['#5DB57A','#2E7A47','#3E9B5C']));
+  // exchanger
+  s+=poly(xFull(34,64,-16,20,7).sil,`fill="${C.steel}" ${ES}`)+poly(xFull(34,64,-16,20,7).cap,`fill="${C.steelL}" ${ES}`)+tYp(49,-8.9,14,'E-101',2.6,'#2a2f35')+pZ(60,-16,6,13,1.2);
+  // outlet
+  s+=pX(64,96,-16,20,1.8);
+  s+=part(11,pZ(72,-16,22,27,0.7)+poly(cylZ(72,-16,2.6,27,32).sil,`fill="${C.steelL}" ${ES}`)+poly(cylZ(72,-16,2.6,27,32).top,`fill="#5DB57A" ${ES}`));
+  s+=part(13,pZ(82,-16,22,25,1)+box(79,85,-19,-13,25,30,['#5DB57A','#2E7A47','#3E9B5C']));
+  // gas detector post
+  s+=part(14,pZ(-2,4,0,26,0.7)+box(-5,1,1,7,24,30,['#D3D8DD','#9DA6AF','#B9C0C7'])+pZ(-2,4,21,24,1.2));
+  // callouts
+  const colX={L:-66,R:136};let co='';
+  const IT=ITEMS.filter((v,i)=>!(v.n===8||v.n===12));
+  for(const side of ['L','R']){
+    const list=IT.filter(p=>p.side===side).map(p=>({p,A:P(...p.iso)})).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+21,-96);prev=o.y;});
+    const over=list.length?list[list.length-1].y-24:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length&&list[0].y<-96){const n=list.length;list.forEach((o,i)=>o.y=-96+i*(120/(n-1)));}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      const lab=o.p.n===2?'2·8·12':o.p.n;const r=o.p.n===2?11:8.4;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Item ${o.p.n}: ${o.p.tag}"><line class="lead" x1="${r1(bx+dx/L*(r+0.2))}" y1="${r1(by+dy/L*(r+0.2))}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="${r}"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:${o.p.n===2?5.6:8.2}px">${lab}</text></g>`;}
+  }
+  $('rig').innerHTML=s+co;
+}
+const svg=$('rig'),pid=$('pid'),leg=$('legend');let sel=1;
+leg.innerHTML=ITEMS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.tag}</span></button></li>`).join('');
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>{const n=+g.dataset.p;g.classList.toggle('sel',svg.classList.contains('focus')&&(n===sel||((sel===8||sel===12)&&n===2)));});
+  pid.querySelectorAll('.pp').forEach(g=>g.classList.toggle('sel',+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=ITEMS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Item ${n} of ${ITEMS.length}`;$('dName').textContent=p.tag;$('dDoes').textContent=p.dec;$('dFails').textContent=p.sym;$('dTip').textContent=p.loc;
+  $('dSpec').innerHTML=p.pages.map(link).join('<br>');
+  $('status').textContent=`${p.tag}: ${decode(p.tag.split(/[ /(]/)[0]).txt||''}.`;}
+const pick=e=>{const g=e.target.closest('.callout,.part,.pp');if(g){select(+g.dataset.p);return true;}return false;};
+svg.addEventListener('click',e=>{if(!pick(e)){svg.classList.remove('focus');reSel();}});
+pid.addEventListener('click',pick);
+for(const el of [svg,pid])el.addEventListener('keydown',e=>{const g=e.target.closest('.callout,.pp');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:ITEMS.length));
+$('next').addEventListener('click',()=>select(sel<ITEMS.length?sel+1:1));
+$('sig').addEventListener('change',()=>{drawPID();reSel();});
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-v]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));const v=b.dataset.v;$('pidFig').style.display=v==='iso'?'none':'';$('isoFig').style.display=v==='pid'?'none':'';}));
+// ---------- reference graphics ----------
+(function(){
+  const cols=['Field mounted','Operator accessible','Not accessible'],rows=['Discrete instrument','Shared display / control (DCS)','Computer function','PLC / logic'];
+  let s='';cols.forEach((c,i)=>s+=T(190+i*120,16,c,8.5));
+  rows.forEach((r,j)=>{const y=52+j*52;s+=T(8,y+3,r,8,400,'start');
+    cols.forEach((c,i)=>{const x=190+i*120;
+      const ln=i===0?'':i===1?`<line x1="${x-15}" y1="${y}" x2="${x+15}" y2="${y}" stroke="currentColor" stroke-width="1.2"/>`:`<line x1="${x-15}" y1="${y}" x2="${x+15}" y2="${y}" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+      let sh='';
+      if(j===0)sh=`<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="currentColor" stroke-width="1.4"/>`;
+      if(j===1)sh=`<rect x="${x-16}" y="${y-16}" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="${x}" cy="${y}" r="15" fill="none" stroke="currentColor" stroke-width="1.3"/>`;
+      if(j===2)sh=`<path d="M${x-16},${y} L${x-8},${y-15} L${x+8},${y-15} L${x+16},${y} L${x+8},${y+15} L${x-8},${y+15} Z" fill="none" stroke="currentColor" stroke-width="1.4"/>`;
+      if(j===3)sh=`<rect x="${x-16}" y="${y-16}" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M${x},${y-16} L${x+16},${y} L${x},${y+16} L${x-16},${y} Z" fill="none" stroke="currentColor" stroke-width="1.3"/>`;
+      s+=sh+ln;});});
+  $('bubbleSvg').innerHTML=s;
+  const L=[['Process piping',`<line x1="200" x2="470" stroke="currentColor" stroke-width="3"/>`],['Instrument connection to process',`<line x1="200" x2="470" stroke="currentColor" stroke-width="1"/>`],['Electric signal (4–20 mA)',null,'e'],['Pneumatic signal',null,'p'],['Software or data link',null,'s'],['Hydraulic signal','L'],['Capillary tube','X'],['Wireless / electromagnetic','~']];
+  let l='';L.forEach((r,j)=>{const y=20+j*29;l+=T(8,y+3,r[0],8,400,'start');
+    if(r[2])l+=sigLine([[200,y],[470,y]],r[2]);
+    else if(r[1]==='L'||r[1]==='X'){l+=`<line x1="200" y1="${y}" x2="470" y2="${y}" stroke="currentColor" stroke-width="1.2"/>`;for(let x=218;x<460;x+=24)l+=r[1]==='L'?`<path d="M${x},${y-5} V${y+5} H${x+5}" fill="none" stroke="currentColor" stroke-width="1.1"/>`:`<path d="M${x-4},${y-4} L${x+4},${y+4} M${x-4},${y+4} L${x+4},${y-4}" stroke="currentColor" stroke-width="1.1"/>`;}
+    else if(r[1]==='~'){let d=`M200,${y}`;for(let x=200;x<470;x+=12)d+=` q3,-6 6,0 q3,6 6,0`;l+=`<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.2"/>`;}
+    else l+=r[1].replace('<line ',`<line y1="${y}" y2="${y}" `);});
+  $('lineSvg').innerHTML=l;
+  const V=[['Gate / generic valve',x=>valveH(x,70,14)],['Globe valve',x=>valveH(x,70,14)+`<circle cx="${x}" cy="70" r="3.5" fill="currentColor"/>`],['Ball valve',x=>valveH(x,70,14)+`<circle cx="${x}" cy="70" r="5" fill="var(--card,#fff)" stroke="currentColor" stroke-width="1.2"/>`],['Butterfly valve',x=>`<line x1="${x-14}" y1="56" x2="${x-14}" y2="84" stroke="currentColor" stroke-width="1.5"/><line x1="${x+14}" y1="56" x2="${x+14}" y2="84" stroke="currentColor" stroke-width="1.5"/><line x1="${x-8}" y1="80" x2="${x+8}" y2="60" stroke="currentColor" stroke-width="1.6"/><circle cx="${x}" cy="70" r="2" fill="currentColor"/>`],['Diaphragm actuator (control valve)',x=>valveH(x,80,14)+`<line x1="${x}" y1="72" x2="${x}" y2="52" stroke="currentColor" stroke-width="1.2"/><path d="M${x-16},52 A16,12 0 0 1 ${x+16},52 Z" fill="none" stroke="currentColor" stroke-width="1.5"/>`],['Piston actuator',x=>valveH(x,80,14)+`<line x1="${x}" y1="72" x2="${x}" y2="56" stroke="currentColor" stroke-width="1.2"/><rect x="${x-12}" y="40" width="24" height="16" fill="none" stroke="currentColor" stroke-width="1.5"/>`],['Motor (electric) actuator',x=>valveH(x,80,14)+`<line x1="${x}" y1="72" x2="${x}" y2="58" stroke="currentColor" stroke-width="1.2"/><circle cx="${x}" cy="48" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/>`+T(x,51,'M',9)],['Solenoid',x=>valveH(x,80,14)+`<line x1="${x}" y1="72" x2="${x}" y2="58" stroke="currentColor" stroke-width="1.2"/><rect x="${x-10}" y="40" width="20" height="18" fill="none" stroke="currentColor" stroke-width="1.5"/>`+T(x,53,'S',9)],['Pressure relief (PSV)',x=>`<path d="M${x-14},90 L${x+14},90 L${x},74 Z M${x},74 L${x-14},60 L${x+14},60 Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M${x},60 l-6,-4 l12,-4 l-12,-4 l12,-4 l-6,-4" fill="none" stroke="currentColor" stroke-width="1.2"/>`],['Orifice plate (FE)',x=>`<line x1="${x-40}" y1="70" x2="${x+40}" y2="70" stroke="currentColor" stroke-width="2.4"/><line x1="${x-3}" y1="54" x2="${x-3}" y2="86" stroke="currentColor" stroke-width="2"/><line x1="${x+3}" y1="54" x2="${x+3}" y2="86" stroke="currentColor" stroke-width="2"/>`]];
+  let v='';V.forEach((r,i)=>{const x=52+i*104;v+=`<line x1="${x-46}" y1="${i>=9?70:i>=4&&i<=7?80:i===8?90:70}" x2="${x-16}" y2="${i>=9?70:i>=4&&i<=7?80:i===8?90:70}" stroke="currentColor" stroke-width="2" opacity="${i>=9?0:1}"/><line x1="${x+16}" y1="${i>=4&&i<=7?80:70}" x2="${x+46}" y2="${i>=4&&i<=7?80:70}" stroke="currentColor" stroke-width="2" opacity="${i>=8?0:1}"/>`+r[1](x);
+    const words=r[0].split(' ');let a='',b='';words.forEach(w=>{(a.length+w.length<14?(a+=(a?' ':'')+w):(b+=(b?' ':'')+w));});v+=T(x,128,a,8,400)+T(x,140,b,8,400);});
+  $('valveSvg').innerHTML=v;
+  const CW=[[1,'PT, PDT, PIT','Field circle; DP cell symbol on impulse lines'],[2,'PI, PG','Local field circle, no signal line'],[3,'PSH, PSL, PSHH','Field circle; alarm or trip via dashed line'],[4,'PT with seal, "S" or seal note','Seal drawn at the process connection, capillary line (X marks)'],[5,'TE, TT, TW','Thermocouple noted TC/TE; TW at the connection'],[6,'TE, TT, TW','RTD noted RTD; 3- or 4-wire in the loop diagram'],[7,'TW','Well at the pipe connection'],[8,'TT, TIT','Field circle, dashed to DCS'],[9,'TI, TG','Local field circle'],[10,'FE, FT (DP), FO','Orifice symbol (two bars) with flange taps'],[11,'FE, FT, FIT (M)','Inline element marked M'],[12,'FE, FT','Inline element, vortex noted'],[13,'FT, FIT, DT','Inline element marked "Coriolis" or CM'],[14,'FT, FE (clamp-on)','Element outside the pipe, noted US'],[15,'FE, FT, FQI','Inline turbine symbol; totalizer FQ'],[16,'FI, FG','Rotameter symbol (tapered tube)'],[17,'LT, LIT','Field circle on a roof nozzle, noted radar'],[18,'LT, LIT','Probe drawn into the vessel'],[19,'LT, LDT','DP cell to two vessel taps'],[20,'LT, LG','External cage on two nozzles'],[21,'LG, LSH, LSL, LT','Chamber with gauge and switches'],[22,'LT','Field circle on a roof nozzle, noted US'],[23,'FV, LV, PV, TV','Globe valve with actuator; fail position FC/FO'],[24,'FV, XV, HV','Butterfly or ball symbol'],[25,'(part of the valve)','Dome on the stem; FC/FO/FL'],[26,'ZT, ZIC, positioner','Box on the actuator, or by note'],[27,'FY, TY, PY','Bubble with "I/P"; pneumatic line to actuator'],[28,'(any loop)','Dashed electric lines; loop sheet shows wiring'],[29,'(any HART device)','Dashed line, sometimes HART noted'],[30,'(I/O)','Bubble types show DCS (circle in square) or PLC (diamond in square)'],[31,'LIC, FIC, TIC, PIC','Circle in square; cascades via software link'],[32,'AE, AIT (pH)','Analysis bubble with "pH"'],[33,'AE, AIT (COND)','Analysis bubble with "COND"; CE/CIT at some sites'],[34,'AE, AIT (DO)','Analysis bubble with "DO" or "O₂"'],[35,'AIT/AT (LEL, H₂S), AAH','Analysis bubble with the gas; alarms to SIS / F&G']];
+  $('crossTable').innerHTML='<thead><tr><th>Guide page</th><th>Usual tags</th><th>How it shows on a P&amp;ID</th></tr></thead><tbody>'+CW.map(r=>`<tr><td>${link(r[0])}</td><td class="m">${r[1]}</td><td>${r[2]}</td></tr>`).join('')+'</tbody>';
+})();
+drawPID();drawISO();
+select(1,false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Piping components · Page 28</div>
+    <h1>Pipe Supports and Hangers</h1>
+    <p class="lede">A hot line moves. The vessel grows, the riser grows and the rack run slides on its shoes, and the supports have to carry the weight through all of it without pushing that weight onto the equipment nozzle. Heat this insulated 6 in line from 70 °F to 800 °F and swap the hanger near the vessel between a rigid rod, a variable spring and a constant spring. Then try the common mistakes: travel stops left in, wrong spring setting, a water-filled hydrotest, a missing slide plate and a shoe set off centre.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#types">Support types</a><a href="#spring">Spring hangers</a><a href="#span">Spacing</a><a href="#walk">Walkdowns</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Pipe supports drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -70 192 122" role="img" aria-label="Isometric view of an insulated hot line: a vessel nozzle, an overhead steel beam with a hanger rod, spring can with load scale and travel stop, pipe clamp, a riser down to a pipe rack, a shoe on a slide plate, a guide and an anchor. The pipe moves with temperature, the spring indicator travels, and arrows show the load on the vessel nozzle."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Hanger type near the vessel">
+            <button type="button" data-ht="rig" aria-pressed="false">Rigid rod</button>
+            <button type="button" data-ht="var" aria-pressed="true">Variable spring</button>
+            <button type="button" data-ht="con" aria-pressed="false">Constant spring</button>
+          </div>
+        </div>
+        <label for="tp">Line temperature</label>
+        <div class="ctl-row"><input id="tp" type="range" min="70" max="800" step="10" value="70"><b class="result" id="tpV">—</b></div>
+        <label for="cl">Hanger load setting (cold)</label>
+        <div class="ctl-row"><input id="cl" type="range" min="1000" max="3500" step="50" value="2500"><b class="result" id="clV">—</b></div>
+        <label for="so">Shoe position on beam when cold</label>
+        <div class="ctl-row"><input id="so" type="range" min="-6" max="6" step="0.5" value="0"><b class="result" id="soV">—</b></div>
+        <div class="cfg">
+          <label for="pin"><input id="pin" type="checkbox"> Travel stop (pin) left in</label>
+          <label for="hyd"><input id="hyd" type="checkbox"> Hydrotest (line full of water)</label>
+          <label for="ptfe"><input id="ptfe" type="checkbox" checked> PTFE slide plate</label>
+          <label for="ss"><input id="ss" type="checkbox"> Short shoe (8 in)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Hanger load · travel</span><b id="roH">—</b></div>
+          <div class="ro"><span>Vessel nozzle load / allowed</span><b id="roN">—</b></div>
+          <div class="ro"><span>Shoe on beam</span><b id="roS">—</b></div>
+          <div class="ro"><span>Anchor friction load</span><b id="roA">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Hanger load against pipe temperature for the selected hanger type, with the design load and the 25% variability band, and a top view of the shoe sliding on the rack beam flange"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Carry the weight.</b> Pipe, insulation and contents hang from <button class="ref" data-p="3" type="button">rods</button> or sit on <button class="ref" data-p="9" type="button">shoes</button> at set spacings.</p></li>
+        <li><p><b>Allow movement.</b> Where the line grows vertically, a <button class="ref" data-p="4" type="button">spring hanger</button> follows it while still carrying (most of) the load.</p></li>
+        <li><p><b>Direct movement.</b> <button class="ref" data-p="13" type="button">Anchors</button> fix points, <button class="ref" data-p="12" type="button">guides</button> stop sideways movement, and <button class="ref" data-p="10" type="button">slide plates</button> let the pipe slide.</p></li>
+        <li><p><b>Protect equipment.</b> Whatever the supports don't carry ends up on the <button class="ref" data-p="1" type="button">nozzle</button>.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Support types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Restrains</th></tr></thead>
+        <tbody>
+          <tr><td>Rigid rod hanger</td><td>Down only (can't push up)</td></tr>
+          <tr><td>Shoe / resting support</td><td>Down; slides in other directions</td></tr>
+          <tr><td>Guide</td><td>Sideways (and sometimes up)</td></tr>
+          <tr><td>Line stop</td><td>Axial movement at one point</td></tr>
+          <tr><td>Anchor</td><td>Everything: all directions and rotations</td></tr>
+          <tr><td>Variable spring</td><td>Carries load that changes with travel</td></tr>
+          <tr><td>Constant spring</td><td>Carries constant load over long travel</td></tr>
+          <tr><td>Snubber / sway brace</td><td>Sudden or dynamic movement only</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="spring">
+      <h2>Spring hangers</h2>
+      <ul class="tight">
+        <li><b>Variable spring:</b> load changes by spring rate × travel. Variability = (rate × travel) ÷ hot load, usually kept under 25%.</li>
+        <li>The <b>cold load</b> is set so that, once the pipe moves to its hot position, the spring carries the <b>hot (design) load</b>.</li>
+        <li><b>Constant spring:</b> a spring and bell-crank lever keep the load within about 6% over long travel (several inches). Use it near sensitive nozzles or where movement is big.</li>
+        <li><b>Travel stops</b> lock the spring for erection and hydrotest. Remove them before startup, or the hanger acts as a rigid support.</li>
+        <li>The load scale shows a <b>C</b> (cold) and an <b>H</b> (hot) mark. In service the pointer should sit on the right mark.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="span">
+      <h2>Suggested maximum spans (ASME B31.1)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>NPS</th><th>Water service</th><th>Steam, gas, air</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>7 ft</td><td>9 ft</td></tr>
+          <tr><td>2</td><td>10 ft</td><td>13 ft</td></tr>
+          <tr><td>4</td><td>14 ft</td><td>17 ft</td></tr>
+          <tr><td>6</td><td>17 ft</td><td>21 ft</td></tr>
+          <tr><td>12</td><td>23 ft</td><td>30 ft</td></tr>
+        </tbody>
+      </table></div>
+      <p>Reduce spans at concentrated loads (valves, flanges) and at changes of direction. The table limits sag so lines drain and stresses stay low.</p>
+    </section>
+
+    <section class="card stack" id="walk">
+      <h2>Hot and cold walkdowns</h2>
+      <ul class="tight">
+        <li>Record each spring's pointer position cold and again at operating temperature.</li>
+        <li>Look for bottomed-out or topped-out springs, slack or bent rods, shoes off their beams, guides jammed, and insulation crushed at supports.</li>
+        <li>A slack rod on a hot line means the pipe has lifted off it; that load has gone somewhere else, often to a nozzle.</li>
+        <li>Check that pipe slides freely: scrape marks show where it has been.</li>
+        <li>Hanger adjustments need a stress engineer's numbers. Never "just tighten the turnbuckle".</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>MSS SP-58</td><td>Pipe hangers and supports: materials, design, types</td></tr>
+          <tr><td>ASME B31.1 (Ch. II, Part 5)</td><td>Power piping supports and spans</td></tr>
+          <tr><td>ASME B31.3</td><td>Process piping supports and flexibility</td></tr>
+          <tr><td>API 610 / NEMA SM23 / vessel spec</td><td>Allowable nozzle loads</td></tr>
+          <tr><td>ASME B31.1 Ch. VII</td><td>Hanger inspection and walkdowns (covered piping systems)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Rod hanger slack when hot</td><td>Rigid hanger where the line grows upward</td><td>Replace with a spring hanger designed for the travel</td></tr>
+          <tr><td class="sym">Spring pointer off the scale</td><td>Wrong setting; bigger movement than designed; travel stop in</td><td>Hot and cold readings vs the hanger tag</td></tr>
+          <tr><td class="sym">Nozzle flange leaks when hot</td><td>Pipe weight or thermal load on the nozzle</td><td>Supports near the nozzle</td></tr>
+          <tr><td class="sym">Shoe off the beam</td><td>Short shoe; not cold-set; guide missing</td><td>Measure growth and shoe position</td></tr>
+          <tr><td class="sym">Banging on heat-up</td><td>Stick-slip on steel-to-steel supports</td><td>Add PTFE or graphite slide plates</td></tr>
+          <tr><td class="sym">Line sagging after a hydrotest</td><td>Springs not pinned during the test</td><td>Re-set the springs; inspect for overstress</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">A spring hanger stores a lot of energy: a can holding 2,500 lb can release it when you remove the rod nut or travel stop. Never disconnect a hanger without a stress engineer's plan and temporary support for the pipe. Insulated hot lines burn through gloves at bare spots and supports. Don't use pipe or hangers as anchor points for rigging or fall protection.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and isometric symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#C8CDD2"></i>Aluminium insulation jacket</li>
+        <li><i style="background:#3E86C9"></i>Spring hanger</li>
+        <li><i style="background:#E2C25A"></i>Travel stop (pin)</li>
+        <li><i style="background:#F2F0EA"></i>PTFE slide plate</li>
+        <li><i style="background:#E0533A"></i>Overloaded or slack</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="80" viewBox="0 0 220 80" aria-label="Isometric support symbols">
+          <g stroke="currentColor" stroke-width="2" fill="none"><line x1="5" y1="40" x2="215" y2="40"/><line x1="30" y1="40" x2="30" y2="10"/><path d="M80 40 l-8 14 h16 z"/><path d="M130 30 v20 M140 30 v20"/><path d="M178 30 l14 20 M192 30 l-14 20"/></g>
+          <g font-size="10" fill="currentColor" text-anchor="middle"><text x="30" y="70">hanger</text><text x="80" y="70">shoe</text><text x="135" y="70">guide</text><text x="185" y="70">anchor</text></g>
+        </svg>
+        <p>Piping isometrics mark each support with a symbol and a support tag (e.g. SH-12 for a spring hanger). The hanger schedule gives its type, size, cold and hot loads, and travel.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">An insulated 6 in carbon steel line: about 2,000 lb on the hanger near the vessel, a 20 ft vessel and a 10 ft riser. Movements are exaggerated in the drawing. Figures are illustrative.</p>
+</div>

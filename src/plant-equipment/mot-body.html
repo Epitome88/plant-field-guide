@@ -1,0 +1,176 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Motors and drives · Page 23</div>
+    <h1>Three-Phase Induction Motor</h1>
+    <p class="lede">The squirrel-cage induction motor drives most of the pumps, fans and conveyors in a plant. Three-phase current in the stator windings makes a rotating magnetic field; the field drags the rotor round slightly slower than itself, and that slip is what makes torque. Start it across the line, load it, unbalance or drop a phase, block the fan cover or break a rotor bar, and follow the speed-torque curve, current and winding temperature.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#curve">Speed-torque curve</a><a href="#np">Nameplate</a><a href="#power">Power quality</a><a href="#test">Testing</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Induction motor drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -60 192 120" role="img" aria-label="Isometric half-section of a TEFC squirrel-cage induction motor: finned frame, stator laminations, windings and end turns, rotor core with skewed bars and end rings, air gap, shaft and key, drive-end and opposite-end bearings, cooling fan and fan cover, terminal box and feet"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Start (across the line)</button>
+          <button class="btn" type="button" id="bRst">Reset overload</button>
+          <div class="seg" role="group" aria-label="Load type">
+            <button type="button" data-lt="ct" aria-pressed="true">Conveyor (constant torque)</button>
+            <button type="button" data-lt="vt" aria-pressed="false">Fan (variable torque)</button>
+          </div>
+        </div>
+        <label for="ld">Load</label>
+        <div class="ctl-row"><input id="ld" type="range" min="0" max="140" step="5" value="80"><b class="result" id="ldV">—</b></div>
+        <label for="vo">Supply voltage</label>
+        <div class="ctl-row"><input id="vo" type="range" min="80" max="110" step="1" value="100"><b class="result" id="voV">—</b></div>
+        <label for="ub">Voltage unbalance</label>
+        <div class="ctl-row"><input id="ub" type="range" min="0" max="5" step="0.5" value="0"><b class="result" id="ubV">—</b></div>
+        <div class="cfg">
+          <label for="sp"><input id="sp" type="checkbox"> Lose one phase (blown fuse)</label>
+          <label for="bc"><input id="bc" type="checkbox"> Fan cover clogged with dust</label>
+          <label for="rb"><input id="rb" type="checkbox"> Broken rotor bars</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Speed · slip</span><b id="roS">—</b></div>
+          <div class="ro"><span>Current (A, B, C)</span><b id="roI">—</b></div>
+          <div class="ro"><span>Torque · PF · efficiency</span><b id="roT">—</b></div>
+          <div class="ro"><span>Winding temperature</span><b id="roW">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Motor speed-torque and speed-current curves with the load curve and operating point, and a winding temperature trend against the insulation class limit"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Rotating field.</b> Three windings 120° apart, fed by three currents 120° apart in time, make a magnetic field that spins at synchronous speed: 120 × f ÷ poles (1,800 rpm for 4 poles at 60 Hz).</p></li>
+        <li><p><b>Induced current.</b> The field sweeps across the rotor bars and induces current in them (that's the "induction").</p></li>
+        <li><p><b>Torque from slip.</b> The rotor runs a little slower than the field; the difference (slip) is what induces the current. More load → more slip → more torque.</p></li>
+        <li><p><b>Squirrel cage.</b> Aluminium or copper bars shorted by end rings; no brushes, no connections to the rotor.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="curve">
+      <h2>The speed-torque curve</h2>
+      <ul class="tight">
+        <li><b>Locked-rotor torque</b> at standstill (here about 190%), then <b>pull-up</b>, <b>breakdown torque</b> (about 250%) near 90% speed, and the steep running region near synchronous speed.</li>
+        <li>Starting current is 6–7× full-load current until it gets up to speed.</li>
+        <li>Torque varies with the <b>square of voltage</b>: at 90% voltage you lose 19% of torque.</li>
+        <li>The motor runs where its curve crosses the load curve.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="np">
+      <h2>Nameplate</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>HP / kW</td><td>50 hp</td></tr>
+          <tr><td>Volts / amps</td><td>460 V, 60 A full load</td></tr>
+          <tr><td>RPM</td><td>1,775 (slip 1.4%)</td></tr>
+          <tr><td>Service factor</td><td>1.15 (can run 15% over, hotter)</td></tr>
+          <tr><td>Insulation class</td><td>F (155 °C)</td></tr>
+          <tr><td>NEMA design / code</td><td>B / G (locked-rotor kVA)</td></tr>
+          <tr><td>Enclosure / frame</td><td>TEFC, 326T</td></tr>
+          <tr><td>Efficiency</td><td>NEMA Premium 94.5%</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="power">
+      <h2>Power quality</h2>
+      <ul class="tight">
+        <li><b>Unbalance:</b> 1% voltage unbalance causes 6–10% current unbalance; derate above 1% (NEMA MG 1).</li>
+        <li><b>Single phasing:</b> a running motor keeps turning on two phases but draws about 1.7× current and overheats fast; a stopped motor can't start and just hums.</li>
+        <li><b>Low voltage:</b> more current for the same load, less torque, more heat.</li>
+        <li>Every 10 °C over the insulation rating halves winding life.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="test">
+      <h2>Testing</h2>
+      <ul class="tight">
+        <li><b>Insulation resistance</b> (megger) at 500–1,000 V DC to ground; polarisation index for trends.</li>
+        <li><b>Winding resistance</b> balance between phases with a low-ohm meter.</li>
+        <li><b>Running:</b> voltage and current on all three phases; compare with nameplate.</li>
+        <li><b>Motor current signature analysis</b>: sidebands at line frequency ± 2 × slip frequency point to broken rotor bars.</li>
+        <li>Vibration and bearing temperature for the mechanical side.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>NEMA MG 1</td><td>Motor ratings, designs, unbalance derating</td></tr>
+          <tr><td>IEC 60034</td><td>Rotating machines, efficiency classes (IE3, IE4)</td></tr>
+          <tr><td>IEEE 43</td><td>Insulation resistance testing</td></tr>
+          <tr><td>NEC Article 430</td><td>Motor circuits, conductors and overload protection</td></tr>
+          <tr><td>EASA AR100</td><td>Motor repair</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Hums, won't start</td><td>Single phasing; locked load; low voltage</td><td>Voltage on all three phases at the motor</td></tr>
+          <tr><td class="sym">Trips on overload</td><td>Overload; unbalance; low voltage; wrong relay setting</td><td>Amps vs nameplate on each phase</td></tr>
+          <tr><td class="sym">Runs hot</td><td>Blocked fan cover; overload; unbalance; high ambient</td><td>Clean it; measure amps</td></tr>
+          <tr><td class="sym">Current swings rhythmically</td><td>Broken rotor bars</td><td>Current signature</td></tr>
+          <tr><td class="sym">Low megger reading</td><td>Moisture; contamination; insulation breakdown</td><td>Dry it out and retest</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out at the disconnect and test for absence of voltage before opening a terminal box. Large motors have capacitors and space heaters with separate supplies. A motor can be turned by its load (pump back-flow, fan windmilling) and generate voltage. Megger only isolated, locked-out motors and discharge the winding afterwards.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#C98A4A"></i>Copper windings (redder = hotter)</li>
+        <li><i style="background:#8E99A4"></i>Laminated steel cores</li>
+        <li><i style="background:#C8D0D7"></i>Aluminium rotor bars</li>
+        <li><i style="background:#4E7DB0"></i>Frame</li>
+      </ul>
+      <div class="pid">
+        <svg width="120" height="90" viewBox="0 0 120 90" aria-label="Motor symbol">
+          <circle cx="60" cy="45" r="28" fill="none" stroke="currentColor" stroke-width="2"/><text x="60" y="51" font-size="18" text-anchor="middle" fill="currentColor">M</text><text x="60" y="88" font-size="10" text-anchor="middle" fill="currentColor">3~</text>
+        </svg>
+        <p>A circle with M (and 3~ for three-phase) on one-lines and P&amp;IDs, tagged with the driven equipment number.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 50 hp, 4-pole, 460 V TEFC motor: 60 A full load, 360 A locked rotor. Heating is sped up. Figures are illustrative.</p>
+</div>

@@ -1,0 +1,131 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Plant scenarios · Page 64</div>
+    <h1>Whole-Plant Troubleshooting: The Boiler House</h1>
+    <p class="lede">A firetube boiler with its deaerator, feed pumps, chemical feed, blowdown, water column and burner. Steam problems show up a long way from the boiler house: wet steam at a process, a jump in the gas bill, pitting found by the lab, a low-water alarm. Take each call, read the boiler panel and walk the room, and fix the cause. One of these faults is a safety problem: treat it that way.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How to approach it</a><a href="#map">Symptom map</a><a href="#numbers">Normal numbers</a><a href="#trouble">Common traps</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Boiler house">
+      <div class="figure">
+        <svg id="rig" viewBox="-78 -76 156 116" role="img" aria-label="Isometric view of a boiler house: firetube boiler with burner, stack with O2 analyzer and temperature, water column with gauge glass and low-water cutoff, steam header, deaerator tank with its pressure control valve, two feed pumps, chemical feed tank and pump, blowdown valve and tank, and the boiler control panel."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New shift (new fault)</button>
+          <span class="note" id="call"></span>
+        </div>
+        <div class="cfg" id="checks"></div>
+        <div class="cfg">
+          <label for="dg">Repair</label>
+          <select id="dg"></select>
+          <button class="btn" type="button" id="bFix">Do it</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Steam</span><b id="roP">—</b></div>
+          <div class="ro"><span>Stack O₂</span><b id="roO">—</b></div>
+          <div class="ro"><span>Checks</span><b id="roC">—</b></div>
+          <div class="ro"><span>Off-spec time</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 400" width="100%" role="img" aria-label="Boiler HMI: trends of steam pressure, drum level on screen, stack temperature, flue O2, boiler water conductivity and firing rate, active alarms, and your field log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How to approach it</h2>
+      <ol class="steps">
+        <li><p><b>Safety first</b>: if the level indication is in doubt, prove it with the gauge glass and a water column blowdown before anything else. Low water in a fired boiler can destroy it.</p></li>
+        <li><p><b>Water side or fire side?</b> Carryover, level, pitting and scale are water side; gas use, stack temperature and O₂ are fire side.</p></li>
+        <li><p><b>Stack temperature vs O₂</b>: high stack temperature with normal O₂ points to dirty heat transfer surfaces; high O₂ points to too much air.</p></li>
+        <li><p><b>Follow the water</b>: deaerator, feed pumps, boiler, blowdown. Lab results (TDS, dissolved oxygen) are evidence.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="map">
+      <h2>Symptom map</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Look at</th></tr></thead>
+        <tbody>
+          <tr><td>Wet steam, bouncing level</td><td>Conductivity (TDS), blowdown, foaming</td></tr>
+          <tr><td>Low-water alarms on load swings</td><td>Feed pump pressure, check valves, feed valve</td></tr>
+          <tr><td>Gas use up, stack temperature up</td><td>Fireside soot, waterside scale</td></tr>
+          <tr><td>Gas use up, O₂ high</td><td>Burner linkage, air damper, combustion tune</td></tr>
+          <tr><td>Pitting, oxygen scavenger use up</td><td>Deaerator pressure and temperature, vent</td></tr>
+          <tr><td>Level trend dead flat</td><td>Water column and probes: blow down and test</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="numbers">
+      <h2>Normal numbers in this boiler house</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Point</th><th>Normal</th></tr></thead>
+        <tbody>
+          <tr><td>Steam pressure</td><td>125 psig</td></tr>
+          <tr><td>Stack temperature</td><td>About 380 °F (steam temperature + 75–100 °F)</td></tr>
+          <tr><td>Flue O₂</td><td>2.5–3.5 %</td></tr>
+          <tr><td>Boiler water conductivity</td><td>About 3,000 µS/cm (limit 5,000)</td></tr>
+          <tr><td>Deaerator</td><td>5 psig, 227 °F</td></tr>
+          <tr><td>Feedwater dissolved O₂</td><td>Below 7 ppb</td></tr>
+          <tr><td>Feed pump discharge</td><td>About 175 psig</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">More on the boiler itself: page 16. On steam traps and condensate: page 13.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common traps</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Trap</th><th>Why it fails</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Trusting the level screen without the glass</td><td>A fouled column can show normal level while the boiler runs low</td></tr>
+          <tr><td class="sym">Adding more chemical for pitting</td><td>Treats the symptom; the deaerator is the cure for oxygen</td></tr>
+          <tr><td class="sym">Raising steam pressure for wet steam</td><td>Doesn't stop carryover; costs fuel</td></tr>
+          <tr><td class="sym">Tuning the burner when the tubes are sooted</td><td>Fixes nothing: the heat isn't getting through the tubes</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Boilers are pressure vessels with automatic fuel firing. Follow the plant's boiler safety procedures and local codes; only qualified people adjust burners and safety controls. Test the low-water cutoffs as required.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#B9C1C9"></i>Boiler shell</li>
+        <li><i style="background:#3E86C9"></i>Water and feedwater</li>
+        <li><i style="background:#E08A2A"></i>Burner and flue gas</li>
+        <li><i style="background:#C8362A"></i>Fault indication</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model with simplified behavior. One fault per shift.</p>
+</div>

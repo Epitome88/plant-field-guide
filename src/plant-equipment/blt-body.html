@@ -1,0 +1,174 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Power transmission · Page 21</div>
+    <h1>Belt and Chain Drives</h1>
+    <p class="lede">Belts grip by friction and wedging; chains grip by teeth. A V-belt that's too loose slips, squeals and glazes; one that's too tight eats bearings and shafts. A chain that isn't lubricated stretches until it rides up the sprocket teeth and jumps. Set the tension, load it, start the motor, misalign the sheaves and let the chain run dry.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How they work</a><a href="#ten">Tensioning</a><a href="#align">Alignment</a><a href="#chain">Chains</a><a href="#sel">Choosing</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Belt and chain drive drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -64 192 128" role="img" aria-label="Isometric view of a motor on a slide base driving a larger sheave or sprocket through V-belts or a roller chain, with tight and slack sides, pillow block bearings on the driven shaft, a guard, and a tensioner or oiler"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Start motor</button>
+          <div class="seg" role="group" aria-label="Drive">
+            <button type="button" data-ty="belt" aria-pressed="true">V-belts</button>
+            <button type="button" data-ty="chain" aria-pressed="false">Roller chain</button>
+          </div>
+        </div>
+        <label for="tn">Installed tension</label>
+        <div class="ctl-row"><input id="tn" type="range" min="20" max="500" step="5" value="200"><b class="result" id="tnV">—</b></div>
+        <label for="ld">Load (% of motor rating)</label>
+        <div class="ctl-row"><input id="ld" type="range" min="0" max="150" step="5" value="80"><b class="result" id="ldV">—</b></div>
+        <label for="ms">Sheave / sprocket misalignment</label>
+        <div class="ctl-row"><input id="ms" type="range" min="0" max="2" step="0.1" value="0"><b class="result" id="msV">—</b></div>
+        <div class="cfg">
+          <label for="gr" class="g-belt"><input id="gr" type="checkbox"> Sheave grooves worn</label>
+          <label for="dry" class="g-chain" hidden><input id="dry" type="checkbox"> Chain not lubricated</label>
+          <label for="old" class="g-chain" hidden><input id="old" type="checkbox"> Old chain (2.5% stretched)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span id="roSl">Belt slip · output</span><b id="roS">—</b></div>
+          <div class="ro"><span>Tight · slack side</span><b id="roT">—</b></div>
+          <div class="ro"><span id="roHl">Belt temperature</span><b id="roH">—</b></div>
+          <div class="ro"><span>Shaft load · bearing life</span><b id="roB">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 230" width="100%" role="img" aria-label="For belts, the load the drive can carry without slipping against installed tension, with the operating point and recommended band; for chains, chain stretch and sag over time"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How they work</h2>
+      <ul class="tight">
+        <li><b>Ratio</b> = driven diameter ÷ driver diameter (or teeth). Here a 5 in sheave drives a 12 in sheave: 2.4:1.</li>
+        <li>The belt transmits the difference between the <b>tight side</b> and <b>slack side</b> tensions: effective pull Te = T1 − T2.</li>
+        <li>Friction limits how big T1/T2 can get (about 5 for a V-belt, thanks to the wedge). Once Te asks for more, the belt slips.</li>
+        <li>So the installed (static) tension decides the most the belt can carry. More tension also means more load on the shafts and bearings.</li>
+        <li>V-belts always creep about 1%; synchronous (toothed) belts and chains don't.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ten">
+      <h2>Tensioning</h2>
+      <ul class="tight">
+        <li>Use the force-deflection method: deflect the span 1/64 in per inch of span with a tension gauge and compare the force with the maker's table.</li>
+        <li>Or measure the span's natural frequency with a sonic tension meter.</li>
+        <li>Retension new V-belts after 24 hours of running: they seat into the grooves.</li>
+        <li>Never roll belts over the sheave edge; move the motor in on its slide base.</li>
+        <li>Replace matched sets together.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="align">
+      <h2>Alignment</h2>
+      <ul class="tight">
+        <li>Shafts parallel and sheave faces in line: within about ½° for V-belts and ¼° for synchronous belts and chains.</li>
+        <li>Check with a straightedge, string or laser sheave alignment tool across both faces.</li>
+        <li>Misalignment wears one side of the belt or chain, makes noise and can roll belts off.</li>
+        <li>Groove wear: belts ride low and bottom out; check with a groove gauge.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="chain">
+      <h2>Chains</h2>
+      <ul class="tight">
+        <li>Roller chain: pins, bushings, rollers and link plates; "stretch" is really pin and bushing wear lengthening the pitch.</li>
+        <li>Replace at about 3% elongation (1.5% on precision drives): the chain rides up the teeth and jumps.</li>
+        <li>Slack side sag about 2% of the span; use an idler on long or vertical drives.</li>
+        <li>Lubricate into the pin/bushing joints on the slack side; dry chains wear many times faster.</li>
+        <li>Replace sprockets when teeth are hooked; never run a new chain on worn sprockets.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="sel">
+      <h2>Choosing</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Drive</th><th>Strengths</th><th>Weak points</th></tr></thead>
+        <tbody>
+          <tr><td>V-belt</td><td>Cheap, quiet, absorbs shock, no lube</td><td>Slip and creep, tension upkeep, about 93–96% efficient</td></tr>
+          <tr><td>Synchronous belt</td><td>No slip, 98% efficient, no lube</td><td>Needs precise alignment, noise, intolerant of shock</td></tr>
+          <tr><td>Roller chain</td><td>High torque at low speed, hot or dirty places</td><td>Lubrication, wear, noise</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>RMA/MPTA IP-20, IP-22</td><td>V-belt and sheave dimensions</td></tr>
+          <tr><td>ISO 4184</td><td>Classical and narrow V-belts</td></tr>
+          <tr><td>ANSI B29.1 / ISO 606</td><td>Roller chains and sprockets</td></tr>
+          <tr><td>OSHA 1910.219</td><td>Guarding of belts, chains and sprockets</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Squeal at start-up</td><td>Belts loose; glazed; worn grooves</td><td>Tension</td></tr>
+          <tr><td class="sym">Belts hot, glazed, cracked</td><td>Slip; undersized drive; heat</td><td>Tension and drive rating</td></tr>
+          <tr><td class="sym">Bearing failures on motor or fan</td><td>Over-tensioned belts; sheave mounted far out on the shaft</td><td>Tension; sheave position</td></tr>
+          <tr><td class="sym">Belts turning over or jumping off</td><td>Misalignment; worn grooves; mismatched set</td><td>Alignment</td></tr>
+          <tr><td class="sym">Chain jumping teeth, clanking</td><td>Stretched chain; hooked teeth; loose</td><td>Wear gauge; sprockets</td></tr>
+          <tr><td class="sym">Rusty, stiff chain links</td><td>No lubrication; washdown</td><td>Lube schedule</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out before removing a guard; belts and chains pull hands into nip points faster than anyone can react. Never check tension or alignment with the drive running. Watch for stored energy: a released tensioner or a load that can back-drive.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul keys class="keys">
+        <li><i style="background:#2A2D30"></i>V-belts</li>
+        <li><i style="background:#E0533A"></i>Tight side</li>
+        <li><i style="background:#3E86C9"></i>Slack side</li>
+        <li><i style="background:#8E99A4"></i>Sheaves and sprockets</li>
+        <li><i style="background:#F2A33A"></i>Guard</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="80" viewBox="0 0 200 80" aria-label="Belt drive symbol">
+          <circle cx="50" cy="45" r="12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="140" cy="40" r="25" fill="none" stroke="currentColor" stroke-width="2"/><line x1="50" y1="33" x2="140" y2="15" stroke="currentColor" stroke-width="1.6"/><line x1="50" y1="57" x2="140" y2="65" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <p>Belt and chain drives show on equipment drawings rather than P&amp;IDs: two circles joined by tangent lines, with sizes, ratio and belt designation noted.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 10 hp, 1,750 rpm motor; 5 in driver and 12 in driven sheave with two B-section belts, or a #60 chain on 15T and 36T sprockets. Wear is sped up. Figures are illustrative.</p>
+</div>

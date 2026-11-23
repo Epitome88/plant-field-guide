@@ -1,0 +1,181 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Flow · Page 10</div>
+    <h1>Orifice Plate Flow Meter</h1>
+    <p class="lede">A concentric square-edged orifice plate clamped between flanges, with flange taps feeding a 3-valve manifold and DP transmitter. The pipe and plate are cut in half to show the flow squeezing through the bore. Change the flow, pipe size and beta ratio, then try the installation mistakes that cause most orifice errors.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#eq">Flow equation</a><a href="#profile">Pressure profile</a><a href="#turn">Turndown</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-128 -128 266 196" role="img" aria-label="Isometric half-section of an orifice meter run with 14 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="q">Flow (water)</label>
+        <div class="ctl-row"><input id="q" type="range" min="0" max="100" step="0.5" value="70"><b class="result" id="qV">—</b></div>
+        <div class="cfg">
+          <label for="pipe">Pipe <select id="pipe"><option value="2.067">2 in Sch 40</option><option value="3.068">3 in Sch 40</option><option value="4.026" selected>4 in Sch 40</option><option value="6.065">6 in Sch 40</option></select></label>
+          <label for="qmax">Max flow <input id="qmax" type="number" value="300" step="10" min="1"> gpm</label>
+          <label for="beta">β <input id="beta" type="number" value="0.60" step="0.05" min="0.2" max="0.75"></label>
+        </div>
+        <div class="cfg">
+          <label for="fault">Installation <select id="fault">
+            <option value="ok" selected>Correct</option>
+            <option value="rev">Plate installed backwards</option>
+            <option value="worn">Bore edge worn round</option>
+            <option value="run">Too little straight pipe upstream</option>
+            <option value="hl">H and L lines swapped</option>
+          </select></label>
+          <label for="cut"><input id="cut" type="checkbox" checked> Low-flow cutoff (2 %)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Differential pressure</span><b id="roDP">—</b></div>
+          <div class="ro"><span>Transmitter output</span><b id="roMA">—</b></div>
+          <div class="ro"><span>Indicated flow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Permanent loss</span><b id="roL">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 8 of 14</div>
+          <h2 id="dName">Bore</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>A restriction.</b> The orifice plate <button class="ref" data-p="7" type="button">7</button> is a flat disc with a precise round hole, the bore <button class="ref" data-p="8" type="button">8</button>, clamped between two flanges.</p></li>
+        <li><p><b>Fluid speeds up.</b> To get the same flow through a smaller hole, the fluid must go faster. It keeps narrowing just past the plate, to the vena contracta <button class="ref" data-p="13" type="button">13</button>.</p></li>
+        <li><p><b>Pressure drops.</b> Faster fluid means lower pressure (Bernoulli). Upstream pressure is higher than downstream, and the difference is measured at the flange taps <button class="ref" data-p="4" type="button">4</button>.</p></li>
+        <li><p><b>DP is measured.</b> Impulse lines <button class="ref" data-p="3" type="button">3</button> carry both pressures through the manifold <button class="ref" data-p="2" type="button">2</button> to the DP transmitter <button class="ref" data-p="1" type="button">1</button>.</p></li>
+        <li><p><b>Square root gives flow.</b> Differential pressure rises with the square of flow. The transmitter or the control system takes the square root to get a reading that is linear with flow.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="eq">
+      <h2>Flow equation (ISO 5167)</h2>
+      <div class="eq">q<sub>v</sub> = C · ε · (π/4) d² · √(2 ΔP / ρ) / √(1 − β⁴)<br>
+      β = d / D<br>
+      q ∝ √ΔP &nbsp;⇔&nbsp; ΔP ∝ q²</div>
+      <ul class="tight">
+        <li><b>C</b>, the discharge coefficient, is about 0.60 for a sharp-edged plate with flange taps. It depends slightly on β and Reynolds number (Reader-Harris/Gallagher equation in ISO 5167-2).</li>
+        <li><b>ε</b>, the expansibility factor, is 1 for liquids and a little under 1 for gas and steam.</li>
+        <li><b>ρ</b>, density at flowing conditions. If density changes (temperature, pressure, composition), the flow reading is wrong unless it is compensated.</li>
+        <li>This page uses C = 0.605, ε = 1 and water at 998 kg/m³. Real sizing uses the full ISO 5167 or AGA 3 calculation.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="profile">
+      <h2>Pressure profile along the pipe</h2>
+      <svg id="prof" viewBox="0 0 560 190" width="100%" role="img" aria-label="Pressure along the pipe through the orifice"></svg>
+      <p class="note">Pressure falls sharply through the plate to a minimum at the vena contracta, then partly recovers over about 4–8 pipe diameters. The part that never comes back is the permanent pressure loss, roughly (1 − β<sup>1.9</sup>) × ΔP. That loss is energy the pump has to supply forever, which is why low-loss meters (venturi, magnetic, ultrasonic) are chosen for large lines.</p>
+    </section>
+
+    <section class="card stack" id="turn">
+      <h2>Turndown</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Flow</th><th>DP</th><th>Flow error from ±0.1 % DP span</th></tr></thead>
+        <tbody id="turnBody"></tbody>
+      </table></div>
+      <p class="note">Because ΔP ∝ q², at 10 % flow the DP is only 1 % of span. A small DP error becomes a large flow error, so a single orifice and transmitter is usually good for about <b>3:1 to 4:1</b> turndown. Wider ranges need stacked transmitters (two ranges) or a different meter.</p>
+      <p class="note"><b>Low-flow cutoff:</b> near zero, the square root of a small noisy DP swings wildly (the slope of √x is infinite at zero). A cutoff forces the reading to zero below a few percent of flow.</p>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Uncertainty (of C, calculated)</td><td class="m">≈ ±0.5–0.7 % of rate</td></tr>
+          <tr><td>Practical system accuracy</td><td class="m">≈ ±1–2 % of rate in range</td></tr>
+          <tr><td>β ratio</td><td class="m">0.2–0.75 (0.4–0.6 common)</td></tr>
+          <tr><td>Turndown</td><td class="m">≈ 3:1 to 4:1 per transmitter</td></tr>
+          <tr><td>Design DP at max flow</td><td class="m">often 100–200 inH₂O</td></tr>
+          <tr><td>Permanent loss</td><td class="m">≈ 40–90 % of ΔP</td></tr>
+          <tr><td>Plate thickness</td><td class="m">⅛–½ in, by size and DP</td></tr>
+          <tr><td>Materials</td><td class="m">316 SS standard; Hastelloy, Monel</td></tr>
+          <tr><td>Taps</td><td class="m">flange (1 in), corner, D and D/2</td></tr>
+          <tr><td>Standards</td><td class="m">ISO 5167, AGA 3, ASME MFC-3M</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Direction:</b> the sharp, square edge of the bore faces upstream; the bevel faces downstream. The tab is usually stamped with size, β and "INLET" or an arrow.</li>
+        <li><b>Straight run:</b> typically 10–40 pipe diameters upstream and about 5 downstream, depending on β and what is upstream (elbows, valves, reducers). A flow conditioner can shorten it.</li>
+        <li><b>Centering and gaskets:</b> the bore must be concentric with the pipe, and gaskets must not protrude into the bore. A protruding gasket acts as a second restriction.</li>
+        <li><b>Tap orientation:</b> for liquids, taps at the side (up to 45° below horizontal) so gas does not collect; for gas, on top; for steam, at the side with condensate pots.</li>
+        <li><b>Transmitter position:</b> below the taps for liquid and steam, above for gas. Slope impulse lines at least 1 in per foot.</li>
+        <li><b>Drain and vent holes:</b> some plates have a small hole at the bottom (gas, to drain liquid) or top (liquid, to vent gas). These must be included in the sizing.</li>
+      </ul>
+      <p class="warnbox">Changing a plate means breaking flanges on a live process line. Isolate, depressurize, drain and follow lockout before loosening any studs, or use a dual-chamber fitting that allows plate removal under pressure.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Reads low, steadily</td><td>Plate backwards, worn or rounded edge, gasket protrusion, leaking H line</td><td>Pull and inspect the plate and gaskets; leak-check impulse lines</td></tr>
+          <tr><td class="sym">Reads high</td><td>Bore dirty or coated (smaller hole), leaking L line, partially plugged bore</td><td>Inspect the plate; check the L side</td></tr>
+          <tr><td class="sym">Reads zero or negative with flow</td><td>H and L swapped, closed block valve, open equalizer</td><td>Check tap labels and the manifold valve positions</td></tr>
+          <tr><td class="sym">Noisy, jumping reading</td><td>Gas in liquid lines, liquid in gas lines, pulsation, too little straight run</td><td>Vent or drain; check line slopes; check upstream fittings</td></tr>
+          <tr><td class="sym">Erratic near zero</td><td>Square root of noise; no low-flow cutoff</td><td>Set a cutoff; check zero with the manifold equalized</td></tr>
+          <tr><td class="sym">Drifts with process temperature</td><td>Density change not compensated</td><td>Add temperature and pressure compensation in the DCS or a multivariable transmitter</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Pipe, flanges, plate</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+        <li><i style="background:#1B1D1F"></i>Gaskets</li>
+        <li><i style="background:#3E9B5C"></i>Transmitter</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="90" viewBox="0 0 200 90" aria-label="Orifice FE with FT">
+          <line x1="0" y1="76" x2="200" y2="76" stroke="currentColor" stroke-width="2"/>
+          <line x1="100" y1="66" x2="100" y2="86" stroke="currentColor" stroke-width="2"/>
+          <line x1="94" y1="66" x2="94" y2="86" stroke="currentColor" stroke-width="1.2"/><line x1="106" y1="66" x2="106" y2="86" stroke="currentColor" stroke-width="1.2"/>
+          <line x1="86" y1="76" x2="78" y2="50" stroke="currentColor" stroke-width="1.2"/><line x1="114" y1="76" x2="122" y2="50" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="100" cy="30" r="22" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="100" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="currentColor">FT</text>
+          <text x="100" y="42" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">110</text>
+          <text x="128" y="70" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">FE 110</text>
+        </svg>
+        <p>The plate is the flow element <b>FE</b>, drawn as a short bar across the line between flanges. Its DP transmitter is tagged <b>FT</b> (some sites use FDT or PDT).</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic flanged orifice run. Values are typical; real sizing follows ISO 5167, AGA 3 or ASME MFC-3M. Fault effects shown are illustrative magnitudes.</p>
+</div>

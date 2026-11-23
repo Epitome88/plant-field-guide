@@ -1,0 +1,189 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Safety devices · Page 31</div>
+    <h1>Lockout/Tagout on Real Equipment</h1>
+    <p class="lede">Lockout is about finding every source of energy on a job, not just the obvious one. This is a hot-water pump due for a seal change. It has motor power at the MCC, a space heater on a separate panel, suction head from a tank, discharge pressure from a live header, hot liquid trapped in the casing, and a shaft that coasts after stopping. Work through the isolation, lock it, release the stored energy and verify, then press "Open the casing" to see whether it's really safe. Turn on the hidden faults that catch people out every year.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#steps">The steps</a><a href="#energy">Energy types</a><a href="#iso">Isolation points</a><a href="#verify">Verify</a><a href="#group">Group lockout</a><a href="#std">Standards</a><a href="#trouble">Common failures</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Pump isolation drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-101 -82 202 120" role="img" aria-label="Isometric view of a pump and motor with an MCC bucket, a lighting panel for the motor space heater, a local start/stop station, suction valve from a tank, discharge check valve and gate valve to a header, casing drain and vent valves, a pressure gauge and a coupling guard. Locks and tags appear on each isolation point as they're applied, pipes are coloured by pressure, and the drain shows flow."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="aStop">1 · Stop the pump</button>
+          <button class="btn" type="button" id="aBk">2 · Open breaker "P-101"</button>
+          <button class="btn" type="button" id="aBk2">Open breaker P-102</button>
+          <button class="btn" type="button" id="aHt">3 · Open heater breaker LP-2/14</button>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="aSv">4 · Close suction valve V-1</button>
+          <button class="btn" type="button" id="aDv">5 · Close discharge valve V-2</button>
+          <button class="btn" type="button" id="aLk">6 · Lock and tag all points</button>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="aVt">7 · Open vent V-4</button>
+          <button class="btn" type="button" id="aDr">8 · Open drain V-3</button>
+          <button class="btn" type="button" id="aTry">9 · Try to start</button>
+          <button class="btn" type="button" id="aTv">10 · Test for absence of voltage</button>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="aWork">Open the casing</button>
+          <button class="btn" type="button" id="aReset">Restore and start over</button>
+        </div>
+        <div class="cfg">
+          <label for="fl"><input id="fl" type="checkbox"> Breaker labels swapped (P-101 is really P-102)</label>
+          <label for="fp"><input id="fp" type="checkbox"> Suction valve passing</label>
+          <label for="fc"><input id="fc" type="checkbox"> Discharge check valve leaking back</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Motor</span><b id="roM">—</b></div>
+          <div class="ro"><span>Casing pressure · level</span><b id="roP">—</b></div>
+          <div class="ro"><span>Liquid temperature</span><b id="roT">—</b></div>
+          <div class="ro"><span>Locks on</span><b id="roL">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 270" width="100%" role="img" aria-label="Energy source checklist showing for each source whether it is isolated, locked, released and verified, plus a casing pressure trend"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="steps">
+      <h2>The steps (OSHA 1910.147)</h2>
+      <ol class="steps">
+        <li><p><b>Prepare.</b> Read the equipment-specific procedure; identify every energy source and isolation point.</p></li>
+        <li><p><b>Notify</b> operators and anyone affected.</p></li>
+        <li><p><b>Shut down</b> by the normal stop, so nothing is interrupted under load.</p></li>
+        <li><p><b>Isolate</b> each source at an energy-isolating device: breakers, disconnects, valves, blinds. Not at a pushbutton, a control valve or a PLC.</p></li>
+        <li><p><b>Lock and tag</b> each one with your own lock and tag.</p></li>
+        <li><p><b>Release stored energy:</b> bleed pressure, drain, vent, discharge capacitors, block or lower suspended parts, let things stop and cool.</p></li>
+        <li><p><b>Verify:</b> try to start it, test for absence of voltage, and read gauges at zero.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="energy">
+      <h2>Energy types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Energy</th><th>On this pump</th></tr></thead>
+        <tbody>
+          <tr><td>Electrical</td><td>Motor (MCC), space heater (separate panel)</td></tr>
+          <tr><td>Hydraulic / process</td><td>Suction head, discharge header pressure</td></tr>
+          <tr><td>Stored pressure</td><td>Liquid trapped in the casing</td></tr>
+          <tr><td>Thermal</td><td>180 °F water</td></tr>
+          <tr><td>Mechanical (kinetic)</td><td>Shaft coasting after stop; backflow can spin the impeller</td></tr>
+          <tr><td>Others to consider</td><td>Pneumatic, gravity, springs, chemical, radiation</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="iso">
+      <h2>Good isolation points</h2>
+      <ul class="tight">
+        <li><b>Electrical:</b> a lockable breaker or disconnect that physically opens all ungrounded conductors. A stop button, interlock or VFD "disable" does not count.</li>
+        <li><b>Valves:</b> manual block valves with chain locks or valve-lock covers. Control valves and check valves don't count.</li>
+        <li><b>Double block and bleed:</b> two valves closed with a bleed open between them, for hazardous or high-energy fluids or passing valves.</li>
+        <li><b>Positive isolation:</b> blinds, spades or removing a spool, for confined-space entry or toxic service.</li>
+        <li>Label each point and keep the procedure with the equipment.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="verify">
+      <h2>Verify, every time</h2>
+      <ul class="tight">
+        <li><b>Try-start:</b> clear people from the equipment, press Start locally, then return the switch to Off.</li>
+        <li><b>Test for absence of voltage</b> with a rated meter. Live-dead-live: check the meter on a known source before and after.</li>
+        <li>Test phase to phase and phase to ground, including heater and control leads in the terminal box.</li>
+        <li>Read the pressure gauge, then crack the vent and drain to confirm. A gauge can be broken or isolated.</li>
+        <li>Watch the drain: liquid that keeps coming means a valve is passing.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="group">
+      <h2>Group lockout and shift change</h2>
+      <ul class="tight">
+        <li>Use a <b>lockbox</b>: the isolation keys go in the box, and every worker puts their own lock on the box.</li>
+        <li>The authorised employee in charge verifies; each worker can see the verification.</li>
+        <li>At shift change, the oncoming worker's lock goes on before the offgoing one comes off.</li>
+        <li>Only the person who applied a lock removes it. Removing someone else's lock needs a formal procedure (contact attempts, supervisor).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>OSHA 29 CFR 1910.147</td><td>Control of hazardous energy</td></tr>
+          <tr><td>ANSI/ASSP Z244.1</td><td>Lockout, tagout and alternative methods</td></tr>
+          <tr><td>NFPA 70E (Art. 120)</td><td>Electrically safe work condition</td></tr>
+          <tr><td>OSHA 1910.269 / 1910.333</td><td>Electrical work practices</td></tr>
+          <tr><td>CSA Z460</td><td>Control of hazardous energy (Canada)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common LOTO failures</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Failure</th><th>How to catch it</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Wrong breaker (bad label, look-alike equipment)</td><td>Try-start and test for absence of voltage at the equipment</td></tr>
+          <tr><td class="sym">Second power source (heater, control power, UPS, VFD bus)</td><td>Equipment-specific procedure; test every lead in the terminal box</td></tr>
+          <tr><td class="sym">Passing valve</td><td>Open the drain and watch it; use double block and bleed or a blind</td></tr>
+          <tr><td class="sym">Backflow through a check valve</td><td>Isolate the discharge with a block valve, never a check valve</td></tr>
+          <tr><td class="sym">Trapped pressure between valves</td><td>Bleed every isolated section; check gauges and vents</td></tr>
+          <tr><td class="sym">Someone else's work re-energises it</td><td>Personal locks only; group lockbox</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">This page is a training aid, not a procedure. Always follow your site's written, equipment-specific energy control procedure and permit system, and use your own lock and tag. Only qualified persons with proper PPE may test for absence of voltage. If anything doesn't match the procedure (a label, a reading, an extra pipe or wire), stop and ask.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#D2342A"></i>Personal lock</li>
+        <li><i style="background:#E2C25A"></i>Danger tag</li>
+        <li><i style="background:#E0533A"></i>Pipe under pressure</li>
+        <li><i style="background:#9FC7E8"></i>Pipe at zero pressure</li>
+        <li><i style="background:#2F9E5B"></i>Verified</li>
+      </ul>
+      <div class="pid">
+        <svg width="140" height="90" viewBox="0 0 140 90" aria-label="Padlock and tag">
+          <g stroke="currentColor" stroke-width="2" fill="none"><path d="M40 40 v-10 a12 12 0 0 1 24 0 v10"/><rect x="34" y="40" width="36" height="30" rx="4"/><line x1="70" y1="55" x2="90" y2="55"/><rect x="90" y="40" width="34" height="44"/></g>
+          <text x="107" y="66" font-size="9" text-anchor="middle" fill="currentColor">DANGER</text>
+        </svg>
+        <p>Lockout points are numbered on the equipment and in the procedure (E-1, V-1 …). A danger tag names the person, the date and the job, and never replaces a lock where a lock can be applied.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A hot-water pump: 180 °F, 15 psig suction head, 85 psig discharge header. Times are compressed. A training illustration; follow your site's procedure.</p>
+</div>

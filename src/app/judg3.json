@@ -1,0 +1,674 @@
+{
+"i01": [
+[
+"A DP flow transmitter reads high and drifts on a steam line after start-up. The impulse lines were just drained. What's likely?",
+"The wet legs haven't refilled evenly with condensate yet",
+[
+"The transmitter is broken",
+"Flow really is high",
+"The 4–20 mA loop is open"
+],
+"Steam DP measurements depend on equal condensate legs. Wait for them to refill, or fill them, before trusting the reading."
+]
+],
+"i02": [
+[
+"A pressure gauge on a reciprocating pump's discharge has a needle that vibrates constantly and is now stuck. What helps?",
+"A liquid-filled gauge or a snubber",
+[
+"A bigger dial",
+"Mount it upside down",
+"Tap it with a wrench"
+],
+"Pulsation wears out the gauge movement. Damping protects it and makes it readable."
+]
+],
+"i03": [
+[
+"A pressure switch chatters on and off around its setpoint. What fixes it?",
+"Widen the deadband (or use an adjustable-deadband switch)",
+[
+"Lower the setpoint",
+"Add another switch",
+"Tighten the mounting bolts"
+],
+"Chatter means the process sits inside a too-narrow deadband."
+]
+],
+"i04": [
+[
+"A transmitter with a diaphragm seal and long capillary reads differently in the afternoon sun. Why?",
+"Temperature changes the fill fluid volume in the capillary",
+[
+"The diaphragm is torn",
+"The power supply drifts",
+"The process changed"
+],
+"Shade and support the capillary, keep it short, and match lengths on DP seals."
+]
+],
+"i05": [
+[
+"A thermocouple reading jumps 30 °F when someone touches the extension wire. What's wrong?",
+"Wrong or damaged extension wire, or a loose junction",
+[
+"Normal",
+"The process changed",
+"The transmitter is too accurate"
+],
+"Use matching thermocouple extension wire, polarity correct, with tight connections."
+]
+],
+"i06": [
+[
+"An RTD reads a few degrees high and it's a 2-wire connection over a long run. Why?",
+"Lead wire resistance adds to the reading",
+[
+"The RTD is damaged",
+"The process is hot",
+"The thermowell is too thin"
+],
+"Use 3- or 4-wire connections to cancel lead resistance."
+]
+],
+"i07": [
+[
+"A new thermowell in high-velocity steam is cracked at the root after a week. What's the likely cause?",
+"Vortex-induced vibration: the well's length and frequency weren't checked",
+[
+"Corrosion",
+"Over-torqued threads",
+"Too short"
+],
+"Wake frequency calculations (ASME PTC 19.3 TW) size wells for flow."
+]
+],
+"i08": [
+[
+"A temperature transmitter's output sits at 21 mA. What does that usually mean?",
+"Upscale burnout: the sensor is open",
+[
+"Very hot process",
+"Power supply high",
+"Normal"
+],
+"Transmitters drive out of range on sensor failure, so the loop knows."
+]
+],
+"i09": [
+[
+"A bimetal thermometer reads 20 °F lower than the transmitter beside it. Which do you trust first?",
+"Check both against a reference; bimetals drift and get knocked",
+[
+"The bimetal always",
+"The transmitter always",
+"Average them"
+],
+"Verify against a calibrated reference, not against each other."
+]
+],
+"i10": [
+[
+"An orifice meter has read 10% low since a pipe repair. What do you check?",
+"The plate orientation: the bevel should face downstream",
+[
+"The pump speed",
+"The transmitter's color",
+"The flange paint"
+],
+"A reversed or damaged plate changes the flow coefficient."
+]
+],
+"i11": [
+[
+"A magmeter reads erratically on a partly full pipe. What's the fix?",
+"Install it where the pipe stays full (vertical upflow or a low point)",
+[
+"Increase the gain",
+"Ground it less",
+"Use a smaller meter"
+],
+"Magmeters need full pipes and good grounding."
+]
+],
+"i12": [
+[
+"A vortex meter reads zero at low flow even though product is moving. Why?",
+"Below the minimum Reynolds number, vortices don't shed",
+[
+"The meter is backwards",
+"It's broken",
+"Too much flow"
+],
+"Vortex meters have a low-flow cutoff; size them for the real range."
+]
+],
+"i13": [
+[
+"A Coriolis meter's zero drifts after installation. What's a common cause?",
+"Pipe stress or vibration on the meter; zero it at process conditions with no flow",
+[
+"Wrong density",
+"Wrong fluid color",
+"Power off"
+],
+"Support the pipe, not the meter, and zero under process conditions."
+]
+],
+"i14": [
+[
+"A clamp-on ultrasonic meter gives a weak signal. What do you check?",
+"Couplant, pipe condition, and the transducer spacing for the wall thickness",
+[
+"The flow direction label",
+"Its paint",
+"Increase flow"
+],
+"Clamp-on meters depend on good acoustic contact and correct setup."
+]
+],
+"i15": [
+[
+"A turbine meter reads high after a pump repair. What's likely?",
+"Debris or swirl upstream: check the strainer and straight run",
+[
+"The rotor got heavier",
+"Fluid is thinner",
+"Normal"
+],
+"Turbine meters need clean, swirl-free flow."
+]
+],
+"i16": [
+[
+"A rotameter float bounces and reads unsteadily. What's likely?",
+"Pulsating flow or a bubble: dampen or vent",
+[
+"The tube is dirty",
+"Too accurate",
+"Correct"
+],
+"Rotameters need steady flow."
+]
+],
+"i17": [
+[
+"A radar level reads full on an almost empty tank. What's likely?",
+"A false echo from an internal structure or buildup on the antenna",
+[
+"The tank is full",
+"Too much power",
+"The tank is metal"
+],
+"Map false echoes and clean the antenna."
+]
+],
+"i18": [
+[
+"A guided wave radar reads wrong in a tank with foam. What do you check?",
+"The configured dielectric and the foam layer",
+[
+"The fence",
+"The color",
+"Power"
+],
+"GWR depends on dielectric; foam can confuse it."
+]
+],
+"i19": [
+[
+"A DP level on a closed tank reads high. The low side is a dry leg. What's likely?",
+"Condensate has filled the dry leg",
+[
+"The tank is full",
+"Normal",
+"The transmitter's backwards"
+],
+"Drain dry legs or use a wet leg or seals."
+]
+],
+"i20": [
+[
+"A displacer level reads low after the fluid changed to a lighter product. Why?",
+"The displacer's buoyancy depends on density; recalibrate for the new SG",
+[
+"It's broken",
+"Normal",
+"The tank leaks"
+],
+"Displacers are density-dependent."
+]
+],
+"i21": [
+[
+"A magnetic float level gauge's flags stopped flipping at mid-range. What's likely?",
+"The float is stuck or waterlogged",
+[
+"Normal",
+"Too full",
+"Wrong flags"
+],
+"Check the float."
+]
+],
+"i22": [
+[
+"An ultrasonic level transmitter loses echo on a steamy day. Why?",
+"Vapor and condensation absorb the sound",
+[
+"Too loud",
+"Tank too big",
+"Bad power"
+],
+"Ultrasonic struggles with vapor; consider radar."
+]
+],
+"i23": [
+[
+"A globe control valve hunts at low flow. What's a likely cause?",
+"The valve is oversized and operating near its seat",
+[
+"Too small",
+"Too fast",
+"Too cold"
+],
+"Oversized valves control poorly at low lift."
+]
+],
+"i24": [
+[
+"A butterfly valve won't shut tight against high dP. What's likely?",
+"The actuator lacks torque or the seat is worn",
+[
+"Too much torque",
+"Normal",
+"Wrong color"
+],
+"Check actuator sizing and seat condition."
+]
+],
+"i25": [
+[
+"A spring-return actuator fails to close when air is cut. What's likely?",
+"A broken spring or a stuck stem",
+[
+"Too much air",
+"Normal",
+"Bad positioner"
+],
+"The spring must stroke the valve on air loss."
+]
+],
+"i26": [
+[
+"A positioner's diagnostics show friction doubled since last month. What do you plan?",
+"Inspect packing and stem: it's heading toward stick-slip",
+[
+"Ignore",
+"Raise air pressure",
+"Replace PLC"
+],
+"Rising friction is an early warning."
+]
+],
+"i27": [
+[
+"An I/P converter's output drifts when the plant air is wet. What fixes it?",
+"Dry, clean instrument air",
+[
+"New PLC",
+"More current",
+"Paint"
+],
+"I/P nozzles clog with water and oil."
+]
+],
+"i28": [
+[
+"A 4–20 mA loop reads 0 mA. What's most likely?",
+"An open circuit or no power",
+[
+"Zero process",
+"Normal",
+"Overload"
+],
+"Live zero means 0 mA is a fault."
+]
+],
+"i29": [
+[
+"You add a HART communicator and the loop reading jumps. What's wrong?",
+"Not enough loop resistance (needs at least 250 Ω)",
+[
+"Normal",
+"Bad PLC",
+"Too much power"
+],
+"HART needs a load resistor."
+]
+],
+"i30": [
+[
+"An analog input card channel reads full scale with no transmitter connected. What's the card set to?",
+"The wrong input type for the signal",
+[
+"Normal",
+"Overload",
+"Good"
+],
+"Match the card configuration to the field device."
+]
+],
+"i31": [
+[
+"A temperature loop oscillates steadily. What do you try first?",
+"Reduce gain (or increase integral time)",
+[
+"Increase gain",
+"Add derivative",
+"Change setpoint"
+],
+"Steady oscillation usually means too much gain."
+]
+],
+"i32": [
+[
+"A pH probe's response is slow and it won't calibrate. What do you do?",
+"Clean it and check the reference junction; replace if needed",
+[
+"Calibrate harder",
+"Ignore",
+"Use tap water"
+],
+"pH probes age and foul."
+]
+],
+"i33": [
+[
+"A conductivity reading is low on a line with scale buildup. Why?",
+"Fouling on the electrodes",
+[
+"Pure water",
+"Normal",
+"Too hot"
+],
+"Clean the probe."
+]
+],
+"i34": [
+[
+"A DO probe reads low after a membrane change. What's likely?",
+"It needs time to polarize and calibrate",
+[
+"Broken",
+"Normal",
+"Wrong water"
+],
+"Let the sensor polarize before calibration."
+]
+],
+"i35": [
+[
+"A fixed H₂S detector reads zero but people smell rotten eggs nearby. What do you do?",
+"Treat it as real: evacuate, then bump-test the detector",
+[
+"Trust the detector",
+"Ignore",
+"Open a window"
+],
+"Detectors fail. Evacuate first."
+]
+],
+"i36": [
+[
+"On a P&ID, an instrument bubble is a circle with a single solid horizontal line through it. Where is that instrument?",
+"In the control room, on a panel or HMI the operator normally uses",
+[
+"In the field, beside the equipment",
+"Behind a panel, not normally accessible",
+"It's a pump"
+],
+"ISA-5.1: no line = field, solid line = primary location (control room), dashed = behind the panel. Check the legend sheet."
+]
+],
+"v01": [
+[
+"A gate valve is being used half open to throttle flow. What happens?",
+"The gate and seats erode and vibrate",
+[
+"Nothing",
+"Better control",
+"Faster"
+],
+"Gate valves are for on/off only."
+]
+],
+"v02": [
+[
+"A globe valve is installed with flow over the seat when it should be under. What's the effect?",
+"Higher closing force and possible packing leaks",
+[
+"Nothing",
+"Better",
+"Faster"
+],
+"Install with the flow arrow."
+]
+],
+"v03": [
+[
+"A ball valve leaks through when closed after throttling for months. What happened?",
+"The seats eroded from throttling",
+[
+"Nothing",
+"Too new",
+"Wrong handle"
+],
+"Ball valves don't like throttling."
+]
+],
+"v04": [
+[
+"A butterfly valve between two wafer check valves won't open fully. What's wrong?",
+"The disc hits the adjacent fitting: check clearance",
+[
+"Too much pressure",
+"Normal",
+"Bad handle"
+],
+"Check disc clearance."
+]
+],
+"v05": [
+[
+"A lubricated plug valve is hard to turn. What do you do?",
+"Inject the right sealant/lubricant",
+[
+"Use a cheater bar",
+"Ignore",
+"Heat it"
+],
+"Plug valves need regular lubrication."
+]
+],
+"v06": [
+[
+"A knife gate leaks at the packing in slurry service. What do you check?",
+"Packing adjustment and the gate surface",
+[
+"Speed",
+"Pipe color",
+"Nothing"
+],
+"Slurry wears packing; adjust or repack."
+]
+],
+"v07": [
+[
+"You need to remove a transmitter from a 3-valve manifold. In what order?",
+"Open the equalizer, then close the high and low block valves, then vent",
+[
+"Close the equalizer first",
+"Remove it under pressure",
+"Open everything"
+],
+"Never put one-sided pressure on the cell; equalize first."
+]
+],
+"v08": [
+[
+"A diaphragm valve in acid service leaks at the bonnet. What's failed?",
+"The diaphragm",
+[
+"The body",
+"The handle",
+"The flange"
+],
+"Replace the diaphragm."
+]
+],
+"v09": [
+[
+"A pinch valve sleeve keeps tearing in abrasive slurry. What helps?",
+"A sleeve material matched to the slurry and not over-pinching",
+[
+"Higher air pressure",
+"Less flow",
+"Nothing"
+],
+"Select the right elastomer and closing pressure."
+]
+],
+"v10": [
+[
+"A swing check slams and causes water hammer when a pump stops. What helps?",
+"A faster-closing check (spring-assisted or nozzle type)",
+[
+"Bigger swing check",
+"Remove it",
+"Ignore"
+],
+"Slam happens when the disc closes after flow reverses."
+]
+],
+"v11": [
+[
+"A lift check valve installed vertically with flow downward doesn't work. Why?",
+"Lift checks need the right orientation for gravity to seat the disc",
+[
+"Too much flow",
+"Normal",
+"Wrong color"
+],
+"Follow the orientation rules."
+]
+],
+"v12": [
+[
+"A dual-plate check chatters at low flow. What's likely?",
+"It's oversized for the flow",
+[
+"Undersized",
+"Normal",
+"Broken"
+],
+"Check valves need enough flow to hold open."
+]
+],
+"v13": [
+[
+"A relief valve simmers just below its set pressure. What's likely?",
+"Operating too close to set pressure, or a damaged seat",
+[
+"Normal",
+"Good",
+"Too high"
+],
+"Keep operating pressure below 90% of set."
+]
+],
+"v14": [
+[
+"A pressure regulator's outlet creeps up when there's no flow. What's likely?",
+"The seat is leaking (lockup failure)",
+[
+"Normal",
+"Too much flow",
+"Gauge broken"
+],
+"Inspect the seat."
+]
+],
+"v15": [
+[
+"A solenoid valve hums but won't shift. What's likely?",
+"Low voltage or a stuck spool",
+[
+"Normal",
+"Too much voltage",
+"Too fast"
+],
+"Check voltage and the valve."
+]
+],
+"v16": [
+[
+"A 3-way valve is installed with the ports swapped. What happens?",
+"The flow goes the wrong way",
+[
+"Nothing",
+"Better",
+"Faster"
+],
+"Check port markings."
+]
+],
+"v17": [
+[
+"A valve handwheel is hard to turn and someone uses a cheater bar. What's the risk?",
+"Breaking the stem or gearbox",
+[
+"Nothing",
+"Faster",
+"Better"
+],
+"Don't use cheaters."
+]
+],
+"v18": [
+[
+"An electric actuator trips on torque before full open. What's likely?",
+"The valve is binding or the torque setting is too low",
+[
+"Normal",
+"Too much voltage",
+"Bad paint"
+],
+"Find the bind before raising torque."
+]
+],
+"v19": [
+[
+"A pneumatic quarter-turn actuator closes slowly. What's likely?",
+"Exhaust restriction or low supply pressure",
+[
+"Too fast",
+"Normal",
+"Wrong color"
+],
+"Check exhaust and air supply."
+]
+],
+"v20": [
+[
+"You need tight shutoff and occasional throttling in clean water, 6 in. Which valve fits best?",
+"A butterfly valve with a resilient seat",
+[
+"A gate valve",
+"A swing check",
+"A needle valve"
+],
+"Butterflies give good shutoff and acceptable throttling in that size."
+]
+]
+}

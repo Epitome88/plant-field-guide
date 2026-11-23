@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weld Symbols: Reading What the Drawing Asks For</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Welding and fabrication · Page 67</div>
+    <h1>Weld Symbols: Reading What the Drawing Asks For</h1>
+    <p class="lede">A weld symbol packs the weld type, the side, the size, the length and pitch, the groove preparation, the contour and where it's made into a few lines on a drawing. Get the side wrong and the weld is on the wrong face of the part. Build symbols and watch the weld appear on a T-joint or a butt joint, then switch to the quiz and read symbols the way you'd meet them on a shop drawing.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#parts">Parts of the symbol</a><a href="#side">Arrow side and other side</a><a href="#basic">Basic weld symbols</a><a href="#supp">Supplementary symbols</a><a href="#trouble">Common misreads</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Weld on the joint">
+      <div class="figure">
+        <svg id="rig" viewBox="-72 -56 144 96" role="img" aria-label="Isometric view of a T-joint or butt joint with the weld drawn where the symbol calls for it: orange on the arrow side, blue on the other side, with the drawing's arrow pointing at the joint and the field weld flag when shown."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Mode</span>
+          <div class="seg" role="group" aria-label="Mode"><button type="button" data-md="build" aria-pressed="true">Build a symbol</button><button type="button" data-md="quiz" aria-pressed="false">Read the symbol (quiz)</button></div>
+        </div>
+        <div class="cfg" id="build"></div>
+        <div class="stack" id="quizW" hidden><div id="quiz" class="stack"></div><div><button class="btn" type="button" id="bNext">Next symbol</button></div></div>
+        <div class="readouts four">
+          <div class="ro"><span>Weld</span><b id="roT">—</b></div>
+          <div class="ro"><span>Side</span><b id="roSd">—</b></div>
+          <div class="ro"><span>Size</span><b id="roZ">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 180" width="100%" role="img" aria-label="The weld symbol: reference line, arrow, tail, weld symbol above or below the line, size, length and pitch, groove angle and root opening, contour and the field weld flag, and what it reads as"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="parts">
+      <h2>Parts of the symbol</h2>
+      <ul class="tight">
+        <li><b>Reference line</b>: the horizontal line everything hangs on. Always read it the same way, whichever end the arrow is on.</li>
+        <li><b>Arrow</b>: points to the joint. The side it touches is the <b>arrow side</b>.</li>
+        <li><b>Weld symbol</b>: the shape (triangle for fillet, V for V-groove and so on) on or across the reference line.</li>
+        <li><b>Dimensions</b>: size to the left of the symbol; length and pitch to the right (2-6 = 2 in welds, 6 in center to center).</li>
+        <li><b>Groove details</b>: root opening inside the symbol, groove angle outside it.</li>
+        <li><b>Tail</b>: process, procedure or other reference (for example "GMAW" or "WPS-12"). Left off when not needed.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="side">
+      <h2>Arrow side and other side</h2>
+      <ul class="tight">
+        <li>Symbol <b>below</b> the reference line: weld on the <b>arrow side</b>.</li>
+        <li>Symbol <b>above</b> the line: weld on the <b>other side</b>.</li>
+        <li>Symbols on both sides: weld both sides (they can have different sizes).</li>
+        <li>This is the AWS A2.4 convention. ISO 2553 uses a dashed second line instead; check which system the drawing uses.</li>
+        <li>On a bevel or J-groove, the arrow points at the member to be prepared, with a break in the arrow if it isn't obvious.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="basic">
+      <h2>Basic weld symbols</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Weld</th><th>Symbol shape</th><th>Size means</th></tr></thead>
+        <tbody>
+          <tr><td>Fillet</td><td>Triangle, vertical leg on the left</td><td>Leg size</td></tr>
+          <tr><td>Square groove</td><td>Two parallel lines</td><td>Depth of penetration</td></tr>
+          <tr><td>V-groove</td><td>V</td><td>Depth of preparation; (effective throat) in brackets</td></tr>
+          <tr><td>Bevel groove</td><td>Vertical line and slant, vertical on the left</td><td>Depth of preparation</td></tr>
+          <tr><td>J and U groove</td><td>Curved versions of bevel and V</td><td>As for grooves</td></tr>
+          <tr><td>Plug and slot</td><td>Rectangle</td><td>Hole diameter or slot width</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="supp">
+      <h2>Supplementary symbols</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symbol</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td>Flag at the junction</td><td>Field weld: made on site, not in the shop</td></tr>
+          <tr><td>Circle at the junction</td><td>Weld all around</td></tr>
+          <tr><td>Bar over the symbol</td><td>Flat contour</td></tr>
+          <tr><td>Arc over the symbol</td><td>Convex contour</td></tr>
+          <tr><td>Letter with the contour (G, M, C)</td><td>Finish by grinding, machining or chipping</td></tr>
+          <tr><td>Melt-through, backing, spacer</td><td>Root details on groove welds</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common misreads</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Misread</th><th>Result</th><th>Check</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Arrow side and other side swapped</td><td>Weld on the wrong face; often can't be fixed without cutting</td><td>Below the line = arrow side</td></tr>
+          <tr><td class="sym">Intermittent read as continuous</td><td>Extra weld, heat and distortion</td><td>Length-pitch to the right of the symbol</td></tr>
+          <tr><td class="sym">Groove size read as weld size</td><td>Wrong preparation depth</td><td>Effective throat is in brackets</td></tr>
+          <tr><td class="sym">Field flag missed</td><td>Shop welds a joint meant to be made at erection</td><td>Look at the junction of arrow and line</td></tr>
+          <tr><td class="sym">Tail notes ignored</td><td>Wrong process or procedure</td><td>Read the tail and the general notes</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">When a symbol is unclear, ask the engineer before welding. A wrong weld on a structural or pressure part is a rework at best and a failure at worst.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#E08A2A"></i>Arrow-side weld</li>
+        <li><i style="background:#3E86C9"></i>Other-side weld</li>
+        <li><i style="background:#C9A227"></i>Groove preparation</li>
+        <li><i style="background:#C8362A"></i>Field weld flag</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">Simplified to the common fillet and groove symbols of AWS A2.4. Use the standard and the drawing's general notes.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=3.4;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+initSvg(null);
+CO={L:-64,R:66,top:-50,bot:30,gap:10.5};
+const TYPES={fil:'Fillet',sq:'Square groove',v:'V-groove',bev:'Bevel groove'};
+const SIZES=['1/4','5/16','3/8','1/2'];
+const S={mode:'build',w:{t:'fil',side:'arrow',size:'5/16',int:false,field:false,cont:'none',ang:60,ro:'1/8'},q:null,score:0,n:0,msg:'',ph:0};
+PARTS=[
+{n:1,name:'Member 1',c:'#A3ADB7',a:()=>S.w.t==='fil'||S.w.t==='bev'?[-6,0,5]:[-6,-3,0.6],does:'One of the parts being joined.',fails:'—',tip:'On a bevel groove, the arrow points at the member that gets beveled (the arrow has a break toward it).',spec:'3/8 in plate.'},
+{n:2,name:'Member 2',c:'#8E99A4',a:()=>S.w.t==='fil'||S.w.t==='bev'?[6,4,0.6]:[6,3,0.6],does:'The other part.',fails:'—',tip:'—',spec:'—'},
+{n:3,name:'Arrow-side weld',c:'#E08A2A',a:()=>wPos(1),does:'Symbol below the reference line: weld on the side the arrow touches.',fails:'Welding the wrong side is the classic misread.',tip:'Below the line = arrow side. Remember: "below = beneath the arrow".',spec:'—'},
+{n:4,name:'Other-side weld',c:'#3E86C9',a:()=>wPos(-1),does:'Symbol above the reference line: weld on the opposite side from the arrow.',fails:'—',tip:'Above the line = other side.',spec:'—'},
+{n:5,name:'Arrow (leader)',c:'#2A3036',a:()=>arrowTip(),does:'Points to the joint and defines the arrow side.',fails:'—',tip:'Follow it to the exact joint: drawings often have several joints close together.',spec:'—'},
+{n:6,name:'Groove preparation',c:'#C9A227',a:()=>[0,0.5,0.62],does:'The bevel or square edge that lets the weld reach full depth.',fails:'Wrong angle or root opening: lack of fusion or burn-through.',tip:'Groove angle and root opening go inside or beside the symbol.',spec:()=>S.w.t==='v'?`${S.w.ang}° included, ${S.w.ro} in root opening.`:S.w.t==='bev'?`${S.w.ang/2}° bevel, ${S.w.ro} in root opening.`:'—'}
+];
+wireUI();legend();
+const isT=()=>S.w.t==='fil'||S.w.t==='bev';
+function wPos(s){return isT()?[0,s*0.6,1.2]:[0,0,s>0?0.75:-0.15];}
+function arrowTip(){return isT()?[3,0.5,1.0]:[3,0,0.65];}
+function sides(w){return w.side==='both'?[1,-1]:[w.side==='arrow'?1:-1];}
+function segs(w){return w.int?[[-7,-5],[-1,1],[5,7]]:[[-8,8]];}
+// ---------- drawing ----------
+function draw(){let g='';const w=S.mode==='quiz'&&!S.q.done?null:S.w;const ss=w?sides(w):[];const ghost=ss.includes(-1);
+  g+=polyS([[-10,-7,0],[10,-7,0],[10,7,0],[-10,7,0]],`fill="currentColor" opacity=".04"`);
+  if(isT()){
+    g+=part(2,boxS(-8,8,-5,5,0,0.6,['#A3ADB7','#7E8893','#8E99A4']));
+    if(w)ss.filter(s=>s<0).forEach(s=>g+=weld(w,s));
+    const bev=S.w.t==='bev';const op=ghost?'opacity=".5"':'';
+    let st=boxS(-8,8,-0.3,0.3,bev?0.9:0.6,5,['#C8D0D7','#A3ADB7','#B9C1C9']);if(bev)st+=polyS([[-8,0.3,0.9],[8,0.3,0.9],[8,-0.3,0.6],[-8,-0.3,0.6]],`fill="#C9A227" ${ES}`);
+    g+=part(1,`<g ${op}>${st}</g>`)+part(6,'');
+    if(w)ss.filter(s=>s>0).forEach(s=>g+=weld(w,s));}
+  else{const v=S.w.t==='v';const op=ghost?'opacity=".5"':'';
+    if(w)ss.filter(s=>s<0).forEach(s=>g+=weld(w,s));
+    const plate=(sg)=>{const y0=sg*0.06,ye=sg*5;const pr=v?[[y0,0],[ye,0],[ye,0.6],[sg*0.55,0.6],[y0,0.12]]:[[y0,0],[ye,0],[ye,0.6],[y0,0.6]];
+      let s='';const L=-8,R=8;s+=polyS(pr.map(([y,z])=>[R,y,z]),`fill="#B9C1C9" ${ES}`);for(let i=0;i<pr.length;i++){const a=pr[i],b=pr[(i+1)%pr.length];s+=polyS([[L,a[0],a[1]],[R,a[0],a[1]],[R,b[0],b[1]],[L,b[0],b[1]]],`fill="${i===3&&v?'#C9A227':'#A3ADB7'}" ${ES}`);}return s;};
+    g+=part(2,`<g ${op}>${plate(1)}</g>`)+part(1,`<g ${op}>${plate(-1)}</g>`)+part(6,'');
+    if(w)ss.filter(s=>s>0).forEach(s=>g+=weld(w,s));}
+  const tp=arrowTip(),tl=[tp[0]+5,tp[1]+5,tp[2]+5];g+=part(5,`<path d="${path3([tl,tp])}" stroke="#2A3036" stroke-width="1.2"/>`+polyS([tp,[tp[0]+0.9,tp[1]+0.5,tp[2]+0.9],[tp[0]+0.5,tp[1]+0.9,tp[2]+0.9]],`fill="#2A3036"`)+`<path d="${path3([tl,[tl[0]+6,tl[1]-6,tl[2]]])}" stroke="#2A3036" stroke-width="1.2"/>`+(w&&w.field?`<path d="${path3([tl,[tl[0],tl[1],tl[2]+2.4],[tl[0]+1.2,tl[1]-1.2,tl[2]+2],[tl[0],tl[1],tl[2]+1.6]])}" fill="#C8362A" stroke="#2A3036" stroke-width=".8"/>`:''));
+  $('dyn').innerHTML=g;}
+function weld(w,s){const L=({'1/4':0.25,'5/16':0.3125,'3/8':0.375,'1/2':0.5})[w.size]*2.4,col=s>0?'#E08A2A':'#3E86C9',cv=w.cont==='convex'?0.25:w.cont==='flat'?-0.02:0.08;let o='';
+  segs(w).forEach(([a,b])=>{if(isT()){const y=s*0.3;const pts=[[a,y+s*L,0.6],[b,y+s*L,0.6],[b,y+s*(L/2+cv),0.6+L/2+cv],[b,y,0.6+L],[a,y,0.6+L],[a,y+s*(L/2+cv),0.6+L/2+cv]];o+=polyS(pts,`fill="${col}" ${ES}`)+polyS([[b,y+s*L,0.6],[b,y,0.6+L],[b,y,0.6],[b,y,0.6]],`fill="${col}" ${ES}`);}
+    else{const z=s>0?0.6:0,h=s>0?0.12+cv:-0.12-cv,wd=S.w.t==='v'?0.62:0.25;const zz=s>0?z:0;o+=polyS([[a,-wd,zz],[b,-wd,zz],[b,0,zz+h],[a,0,zz+h]],`fill="${col}" ${ES}`)+polyS([[a,0,zz+h],[b,0,zz+h],[b,wd,zz],[a,wd,zz]],`fill="${col}" ${ES}`);}});
+  return part(s>0?3:4,o);}
+// ---------- symbol ----------
+function symbol(w,x0,y0){let g='';const L=200,xm=x0+100;g+=`<line x1="${x0}" y1="${y0}" x2="${x0+L}" y2="${y0}" stroke="currentColor" stroke-width="2"/><line x1="${x0}" y1="${y0}" x2="${x0-40}" y2="${y0+44}" stroke="currentColor" stroke-width="2"/><path d="M${x0-40},${y0+44} l4,-14 l8,6 z" fill="currentColor"/>`;
+  g+=`<path d="M${x0+L},${y0} l18,-14 M${x0+L},${y0} l18,14" stroke="currentColor" stroke-width="2" fill="none"/>`;
+  if(w.field)g+=`<line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-30}" stroke="currentColor" stroke-width="2"/><path d="M${x0},${y0-30} l18,6 l-18,6 z" fill="currentColor"/>`;
+  sides(w).forEach(s=>{const d=s>0?1:-1;// below for arrow side
+    const sym=w.t==='fil'?`M${xm},${y0} l0,${16*d} l16,${-16*d}`:w.t==='sq'?`M${xm},${y0} l0,${16*d} M${xm+8},${y0} l0,${16*d}`:w.t==='v'?`M${xm-12},${y0+16*d} l12,${-16*d} l12,${16*d}`:`M${xm},${y0} l0,${16*d} M${xm},${y0} l14,${16*d}`;
+    g+=`<path d="${sym}" stroke="currentColor" stroke-width="2" fill="none"/>`;
+    const ty=y0+(d>0?30:-22);g+=`<text x="${xm-16}" y="${y0+(d>0?14:-5)}" text-anchor="end" font-size="13">${w.size}${w.t!=='fil'?'':''}</text>`;
+    if(w.int)g+=`<text x="${xm+26}" y="${y0+(d>0?14:-5)}" font-size="13">2-6</text>`;
+    if(w.t==='v'||w.t==='bev')g+=`<text x="${xm+(w.t==='v'?0:7)}" y="${y0+(d>0?38:-26)}" text-anchor="middle" font-size="11">${w.t==='v'?w.ang:w.ang/2}°</text><text x="${xm+(w.t==='v'?0:7)}" y="${y0+(d>0?28:-14)}" text-anchor="middle" font-size="10">${w.ro}</text>`;
+    if(w.cont!=='none'){const cy=y0+(d>0?48:-40);g+=w.cont==='flat'?`<line x1="${xm-8}" y1="${cy}" x2="${xm+20}" y2="${cy}" stroke="currentColor" stroke-width="2"/>`:`<path d="M${xm-8},${cy} q14,${8*d} 28,0" stroke="currentColor" stroke-width="2" fill="none"/>`;}
+  });
+  return g;}
+function describe(w){const side=w.side==='both'?'both sides':w.side==='arrow'?'the arrow side':'the other side';let t=`${w.size} in ${TYPES[w.t].toLowerCase()} weld on ${side}`;
+  if(w.t==='v')t+=`, ${w.ang}° groove angle, ${w.ro} in root opening`;if(w.t==='bev')t+=`, ${w.ang/2}° bevel, ${w.ro} in root opening`;
+  t+=w.int?', intermittent: 2 in long welds at 6 in pitch':', continuous';if(w.cont!=='none')t+=`, ${w.cont} contour`;if(w.field)t+=', made in the field';return t;}
+function randW(){const t=Object.keys(TYPES)[Math.floor(Math.random()*4)];return {t,side:['arrow','other','both'][Math.floor(Math.random()*3)],size:SIZES[Math.floor(Math.random()*4)],int:t==='fil'&&Math.random()<0.4,field:Math.random()<0.3,cont:['none','flat','convex'][Math.floor(Math.random()*3)],ang:Math.random()<0.5?60:45,ro:Math.random()<0.5?'1/8':'0'};}
+function newQ(){const w=randW();const opts=[w];const vary=[x=>({...x,side:x.side==='arrow'?'other':'arrow'}),x=>({...x,t:x.t==='fil'?'bev':'fil'}),x=>({...x,int:!x.int}),x=>({...x,field:!x.field}),x=>({...x,size:SIZES[(SIZES.indexOf(x.size)+1)%4]})];
+  vary.sort(()=>Math.random()-0.5);for(const f of vary){if(opts.length>=4)break;const c=f(w);if(!opts.some(o=>describe(o)===describe(c)))opts.push(c);}
+  S.q={w,opts:opts.sort(()=>Math.random()-0.5),done:false};S.w=w;S.msg='';renderQ();coDue=true;}
+function renderQ(){$('quiz').innerHTML=S.q.opts.map((o,i)=>`<button type="button" class="btn qopt" data-i="${i}" style="text-align:left;white-space:normal;width:100%">${describe(o)}</button>`).join('');
+  $('quiz').querySelectorAll('.qopt').forEach(b=>b.addEventListener('click',()=>{if(S.q.done)return;const o=S.q.opts[+b.dataset.i];S.q.done=true;S.n++;const ok=describe(o)===describe(S.q.w);if(ok){S.score++;S.msg='✔ Right. The 3D view shows the weld.';}else S.msg='✘ It reads: '+describe(S.q.w)+'.';b.style.borderColor=ok?'#2F9E5B':'#C8362A';coDue=true;}));}
+// ---------- controls ----------
+function ctl(){const w=S.w;$('build').innerHTML=`<label>Weld <select id="cT">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===w.t?'selected':''}>${v}</option>`).join('')}</select></label>
+  <label>Side <select id="cS"><option value="arrow">Arrow side</option><option value="other">Other side</option><option value="both">Both sides</option></select></label>
+  <label>Size <select id="cZ">${SIZES.map(s=>`<option ${s===w.size?'selected':''}>${s}</option>`).join('')}</select></label>
+  <label>Contour <select id="cC"><option value="none">None</option><option value="flat">Flat</option><option value="convex">Convex</option></select></label>
+  <label><input type="checkbox" id="cI" ${w.int?'checked':''}> Intermittent 2-6</label><label><input type="checkbox" id="cF" ${w.field?'checked':''}> Field weld</label>`;
+  $('cS').value=w.side;$('cC').value=w.cont;
+  const up=()=>{Object.assign(S.w,{t:$('cT').value,side:$('cS').value,size:$('cZ').value,cont:$('cC').value,int:$('cI').checked,field:$('cF').checked});coDue=true;};
+  ['cT','cS','cZ','cC','cI','cF'].forEach(i=>$(i).addEventListener('change',up));}
+seg('data-md',v=>{S.mode=v;$('build').hidden=v!=='build';$('quizW').hidden=v!=='quiz';if(v==='quiz')newQ();else{S.w={t:'fil',side:'arrow',size:'5/16',int:false,field:false,cont:'none',ang:60,ro:'1/8'};ctl();}coDue=true;});
+$('bNext').addEventListener('click',newQ);
+window.__yj=w=>{Object.assign(S.w,w);coDue=true;};
+function step(dt){S.ph+=dt;}
+function chart(){const nar=$('chart').clientWidth<520;$('chart').setAttribute('viewBox',nar?'0 0 320 260':'0 0 560 180');
+  let g=`<g font-family="IBM Plex Mono, monospace" fill="currentColor"><text x="10" y="16" font-size="10" font-weight="700">Weld symbol (AWS A2.4)</text>`;
+  g+=symbol(S.w,nar?70:80,nar?100:95);
+  if(S.mode==='build'||S.q.done){const tx=nar?10:330,ty=nar?170:40;g+=`<text x="${tx}" y="${ty}" font-size="10" font-weight="700">Reads as</text>`;const ws=describe(S.w).split(' ');let l='',y=ty+16;ws.forEach(x=>{if((l+' '+x).length>(nar?48:34)){g+=`<text x="${tx}" y="${y}" font-size="10">${l}</text>`;y+=14;l=x;}else l=l?l+' '+x:x;});g+=`<text x="${tx}" y="${y}" font-size="10">${l}</text>`;}
+  $('chart').innerHTML=g+'</g>';}
+function ui(){$('roT').textContent=S.mode==='quiz'&&!S.q.done?'?':TYPES[S.w.t];$('roSd').textContent=S.mode==='quiz'&&!S.q.done?'?':S.w.side;$('roZ').textContent=S.mode==='quiz'&&!S.q.done?'?':S.w.size+' in';$('roS').textContent=S.score+' / '+S.n;
+  const n=[];let cls='ok';if(S.mode==='build')n.push('Change the symbol and watch the weld appear on the part. Orange = arrow side, blue = other side.');else if(S.msg){n.push(S.msg);cls=S.msg[0]==='✘'?'warn':'ok';}else n.push('Read the symbol and pick what it means. The weld appears on the part after you answer.');setStatus(n,cls);}
+ctl();
+startLoop(step,draw,chart,ui,1);
+select(3,false);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insulation Resistance Testing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Electrical fundamentals · Page 45</div>
+    <h1>Insulation Resistance Testing (Megger): IR, PI and What the Numbers Mean</h1>
+    <p class="lede">Before a motor that has sat idle, got wet or tripped goes back into service, you test its insulation. An insulation tester pushes a high DC voltage through the winding insulation to ground and reads the tiny leakage current as megohms. This page cuts a motor open to the winding slot, connects the tester, and runs a real 10-minute test sped up. You pick the test voltage, prepare the motor, read IR and polarization index, correct for temperature and decide: return to service, dry it out, clean it, or send it for rewind.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#prep">Preparing the test</a><a href="#pi">IR and PI</a><a href="#temp">Temperature correction</a><a href="#limits">Acceptance limits</a><a href="#trouble">What the results mean</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Motor and insulation tester drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-66 -56 140 104" role="img" aria-label="Isometric view of a motor with its terminal box open and a cutaway of one stator slot showing copper conductors, slot insulation and the condition of the insulation; an insulation tester connected with a red line lead to the motor leads and a black earth lead to the frame; the VFD and its motor cable; a lockout padlock on the disconnect."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New motor</button>
+          <button class="btn" type="button" id="bLock" aria-pressed="false">Lock out and verify dead</button>
+          <button class="btn" type="button" id="bLift" aria-pressed="false">Lift leads from the VFD</button>
+        </div>
+        <div class="cfg">
+          <span class="note">Test voltage</span>
+          <div class="seg" role="group" aria-label="Test voltage"><button type="button" data-tv="250" aria-pressed="false">250 V</button><button type="button" data-tv="500" aria-pressed="false">500 V</button><button type="button" data-tv="1000" aria-pressed="true">1000 V</button><button type="button" data-tv="2500" aria-pressed="false">2500 V</button></div>
+        </div>
+        <div class="cfg">
+          <span class="note">Connect to</span>
+          <div class="seg" role="group" aria-label="Connection"><button type="button" data-cn="all" aria-pressed="true">T1+T2+T3 to ground</button><button type="button" data-cn="1" aria-pressed="false">T1</button><button type="button" data-cn="2" aria-pressed="false">T2</button><button type="button" data-cn="3" aria-pressed="false">T3</button></div>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="bTest">Start 10-minute test</button>
+          <button class="btn" type="button" id="bStop">Stop and discharge</button>
+          <label for="act">Decision</label>
+          <select id="act"><option value="">— choose —</option><option value="ok">Return to service</option><option value="dry">Dry it out, then retest</option><option value="clean">Clean and dry, then retest</option><option value="rewind">Send for rewind</option></select>
+          <button class="btn" type="button" id="bAct">Do it</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Reading</span><b id="roR">—</b></div>
+          <div class="ro"><span>Test time</span><b id="roT">—</b></div>
+          <div class="ro"><span>PI</span><b id="roP">—</b></div>
+          <div class="ro"><span>Winding temp</span><b id="roW">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Insulation resistance versus time on a log scale with one-minute and ten-minute markers, the IEEE 43 minimum line, results table with temperature-corrected values, and the log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ul class="tight">
+        <li>The tester applies a steady DC voltage between the copper and the grounded frame and measures the current through the insulation.</li>
+        <li>That current has three parts: a <b>charging</b> current that dies away in seconds, an <b>absorption</b> current that dies away over minutes as the insulation polarizes, and a steady <b>leakage</b> current through moisture and dirt.</li>
+        <li>Resistance = test voltage ÷ current. Good insulation keeps rising for ten minutes as absorption dies away; wet or dirty insulation flattens out early because leakage dominates.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="prep">
+      <h2>Preparing the test</h2>
+      <ol class="steps">
+        <li><p>Lock out, and verify dead with a meter (page 44).</p></li>
+        <li><p>Disconnect the motor leads from the drive or starter. Test voltage through a VFD destroys its electronics, and the cable adds its own leakage.</p></li>
+        <li><p>Ground the winding for a minute to bleed off any stored charge.</p></li>
+        <li><p>Record the winding temperature and the humidity.</p></li>
+        <li><p>Afterwards, discharge to ground for at least four times the test duration (or let the tester discharge it) before touching the leads.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="pi">
+      <h2>IR and PI</h2>
+      <ul class="tight">
+        <li><b>IR₁</b>: resistance after 1 minute.</li>
+        <li><b>PI (polarization index)</b> = IR at 10 minutes ÷ IR at 1 minute. It cancels most of the temperature effect and shows whether the insulation is dry and clean.</li>
+        <li><b>DAR</b> = IR at 60 s ÷ IR at 30 s: a quicker, rougher version.</li>
+        <li>Trending matters more than a single reading. Keep each motor's results and compare.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="temp">
+      <h2>Temperature correction</h2>
+      <ul class="tight">
+        <li>Insulation resistance roughly halves for every 10 °C rise in temperature.</li>
+        <li>Correct readings to 40 °C to compare tests: <b>IR₄₀ = IR<sub>T</sub> × 0.5<sup>(40 − T)/10</sup></b>.</li>
+        <li>A motor tested cold on a winter morning reads much higher than the same motor hot.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="limits">
+      <h2>Acceptance limits (IEEE 43, simplified)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Item</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Test voltage, motor rated &lt; 1000 V</td><td>500 V DC</td></tr>
+          <tr><td>Test voltage, 1000–2500 V</td><td>500–1000 V DC</td></tr>
+          <tr><td>Minimum IR₁ at 40 °C, random-wound under 1 kV</td><td>5 MΩ</td></tr>
+          <tr><td>Minimum IR₁ at 40 °C, most windings after 1970</td><td>100 MΩ</td></tr>
+          <tr><td>Minimum PI, class B, F, H insulation</td><td>2.0</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">If IR₁ is above 5,000 MΩ, PI may not mean much (the current is too small to resolve). Follow the motor maker's and your site's limits.</p>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>IEEE 43</td><td>Insulation resistance testing of rotating machinery</td></tr>
+          <tr><td>NETA ATS / MTS</td><td>Acceptance and maintenance test values</td></tr>
+          <tr><td>IEC 60034-27-4</td><td>IR measurement on rotating machines</td></tr>
+          <tr><td>NFPA 70B</td><td>Electrical equipment maintenance programmes</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>What the results mean</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Pattern</th><th>Likely condition</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">High IR, rising steadily, PI ≥ 2</td><td>Clean and dry</td><td>Return to service; record it</td></tr>
+          <tr><td class="sym">Low IR, flat curve, PI ~1.2</td><td>Moisture</td><td>Dry out (heaters, low-voltage current, oven), then retest</td></tr>
+          <tr><td class="sym">Low IR, flat, stays low after drying</td><td>Contamination (oil, carbon, conductive dust)</td><td>Clean, dry, revarnish; retest</td></tr>
+          <tr><td class="sym">Near zero on one phase</td><td>Ground fault in the winding</td><td>Send for rewind or repair</td></tr>
+          <tr><td class="sym">Low reading with the drive connected</td><td>Testing the cable and drive, not the motor (and maybe damaging the drive)</td><td>Lift the leads and retest</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">An insulation tester produces a hazardous voltage, and a winding stores charge like a capacitor after the test. Only qualified people should test. Lock out, verify dead, keep others clear of the motor and cable during the test, and discharge the winding before handling the leads.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#5FBF85"></i>Insulation: good</li>
+        <li><i style="background:#6E9BC9"></i>Moisture</li>
+        <li><i style="background:#8A6B3A"></i>Contamination</li>
+        <li><i style="background:#C8362A"></i>Test voltage / fault</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="60" viewBox="0 0 200 60" aria-label="Motor symbol">
+          <g stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="100" cy="30" r="20"/><line x1="0" y1="30" x2="80" y2="30"/></g>
+          <text x="100" y="35" font-size="14" text-anchor="middle" font-weight="700" fill="currentColor">M</text>
+        </svg>
+        <p>Motor symbol on schematics and one-line diagrams. The test is recorded against the motor's equipment number.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model. Resistance curves are illustrative; real windings vary widely with size, age and insulation system.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=2.9;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+initSvg(null);
+CO={L:-60,R:66,top:-50,bot:38,gap:11};
+const COND={good:'Clean and dry',damp:'Moisture in the winding',dirty:'Contaminated (oil and carbon dust)',ground:'Ground fault on one phase'};
+const S={cond:'good',gp:1,T:25,tv:1000,cn:'all',lock:false,lift:false,run:false,tt:0,R:null,R1:null,R10:null,R30:null,hist:[],mist:0,log:[],disch:0,job:0,state:'idle',done:false,ph:0};
+PARTS=[
+{n:1,name:'Motor frame',c:'#5D8BBB',a:()=>[-3,2.8,4],does:'TEFC frame, bonded to ground; the earth side of the test.',fails:'—',tip:'Clamp the earth lead to bare metal, not paint.',spec:'50 hp, 460 V, class F insulation.'},
+{n:2,name:'Terminal box',c:'#8E99A4',a:()=>[0.6,1.2,7.2],does:'Where the motor leads T1, T2, T3 meet the supply cable.',fails:'Moisture gets in through a bad gasket or open conduit.',tip:'Lift the supply cable here so you test only the motor.',spec:'—'},
+{n:3,name:'Motor leads T1, T2, T3',c:'#2A3036',a:()=>[0,0.6,7.8],does:'Connect to the three phase windings.',fails:'Cracked lead insulation can be the "winding fault".',tip:'Tie all three together for the whole-winding test; test each phase alone to find which one is faulted.',spec:'—'},
+{n:4,name:'Frame ground lug',c:'#2F9E5B',a:()=>[1.8,0.9,6.4],does:'Grounding conductor and the tester earth connection.',fails:'—',tip:'—',spec:'—'},
+{n:5,name:'Stator winding (cutaway)',c:'#C97A22',a:()=>[6,0.8,3.4],does:'Copper coils lying in slots in the steel core.',fails:'—',tip:'—',spec:'—'},
+{n:6,name:'Ground-wall insulation',c:'#5FBF85',a:()=>[6,-0.6,2.2],does:'Slot liner, wire enamel and varnish separating copper from the grounded steel.',fails:'Absorbs moisture, collects conductive dirt, cracks with heat and vibration.',tip:'Most motor failures end as a breakdown here.',spec:'Class F: 155 °C.'},
+{n:7,name:'Insulation tester',c:'#E2C25A',a:()=>[9.5,4.6,3],does:'Generates a regulated DC test voltage and measures leakage as megohms.',fails:'Flat batteries, wrong voltage selected.',tip:'Most testers refuse to test if they see voltage on the leads: one more reason to verify dead.',spec:'250–5000 V, up to 1 TΩ.'},
+{n:8,name:'Line lead (red)',c:'#C8362A',a:()=>[5,4,5],does:'Carries the test voltage to the motor leads.',fails:'—',tip:'Keep it off the floor and away from people during the test.',spec:'—'},
+{n:9,name:'Earth lead (black)',c:'#2A3036',a:()=>[7,4,1],does:'Returns to the tester from the frame.',fails:'—',tip:'—',spec:'—'},
+{n:10,name:'Guard terminal',c:'#3E86C9',a:()=>[10.2,4.52,1.3],does:'A third terminal that bypasses surface leakage so it isn\'t counted.',fails:'—',tip:'Use it when testing across dirty bushings or cables to separate surface leakage from bulk insulation.',spec:'—'},
+{n:11,name:'VFD and motor cable',c:'#5B6670',a:()=>[-11,-0.8,6],does:'Drives the motor in service.',fails:'Damaged by test voltage if left connected.',tip:'Lift the leads at the motor box before testing.',spec:'—'},
+{n:12,name:'Disconnect with lock',c:'#C8362A',a:()=>[-10.2,0.2,4],does:'Isolates the drive and motor.',fails:'—',tip:'Lock, tag and verify before testing.',spec:'—'},
+{n:13,name:'Winding thermometer',c:'#E08A2A',a:()=>[-5,2.6,5.6],does:'Records the winding temperature for correction to 40 °C.',fails:'—',tip:'Use the stator RTD if fitted.',spec:'—'}
+];
+wireUI();legend();
+const PROF={good:[6000,3.2],damp:[9,1.25],dirty:[14,1.15],ground:[0.08,1.0],dried:[2400,2.6],driedDirty:[26,1.3],cleaned:[3800,2.9]};
+function newJob(force){const ks=Object.keys(COND);S.cond=force||ks[Math.floor(Math.random()*ks.length)];S.gp=1+Math.floor(Math.random()*3);S.T=Math.round(10+Math.random()*30);
+  Object.assign(S,{lock:false,lift:false,run:false,tt:0,R:null,R1:null,R10:null,R30:null,hist:[],mist:0,disch:0,state:'idle',done:false,prof:S.cond});S.job++;
+  S.log=[{good:'Motor P-210 has been sitting idle for a month. Test it before restart.',damp:'Motor P-210 sat through a week of rain with the conduit seal missing. Test it before restart.',dirty:'Motor P-210 lives next to the hydraulic press and tripped on start. Test it.',ground:'Motor P-210 tripped the drive on ground fault. Test it.'}[S.cond]];
+  ['bLock','bLift'].forEach(i=>$(i).setAttribute('aria-pressed','false'));}
+window.__ij=f=>newJob(f);
+$('bNew').addEventListener('click',()=>newJob());
+const addLog=m=>{S.log.push(m);if(S.log.length>8)S.log.shift();};
+const mistake=m=>{S.mist++;addLog('✘ '+m);};
+seg('data-tv',v=>{S.tv=+v;});seg('data-cn',v=>{S.cn=v;});
+$('bLock').addEventListener('click',()=>{if(S.lock)return;S.lock=true;$('bLock').setAttribute('aria-pressed','true');addLog('Disconnect locked and tagged. Meter: 0 V on all six combinations, live-dead-live.');});
+$('bLift').addEventListener('click',()=>{if(!S.lock){mistake('Lifting leads in a live terminal box. Lock out first.');return;}S.lift=!S.lift;$('bLift').setAttribute('aria-pressed',S.lift);addLog(S.lift?'Supply cable lifted from T1, T2, T3 and the leads separated.':'Supply cable reconnected.');});
+function Rtrue(t){const p=PROF[S.prof];let R10=p[0],PI=p[1];
+  if(S.prof==='ground'){if(S.cn!=='all'&&+S.cn!==S.gp){R10=4500;PI=2.9;}}
+  else if(S.cn!=='all'){R10*=2.4;}
+  // voltage effect on wet/dirty insulation
+  if(R10<100)R10*=S.tv>=1000?0.82:S.tv<=250?1.15:1;
+  const RT=R10*Math.pow(2,(40-S.T)/10);const n=Math.log10(PI);let R=RT*Math.pow(Math.max(10,t)/600,n);
+  if(!S.lift)R=1/(1/R+1/22);// cable and drive in parallel
+  return R;}
+$('bTest').addEventListener('click',()=>{if(S.run)return;
+  if(!S.lock){mistake('Tester warning: voltage detected on the leads, test inhibited. Never test an energised circuit: lock out and verify dead.');return;}
+  if(!S.lift){mistake('Testing with the VFD still connected: 1000 V DC across the drive output stage can destroy it, and the reading includes the cable and drive.');S.driveHit=true;}
+  if(S.tv===2500)mistake('2500 V on a 460 V motor over-stresses the insulation. IEEE 43 recommends 500 V DC for windings under 1000 V.');
+  if(S.tv===250)addLog('Note: 250 V is low for a 460 V motor. Use 500 V DC; the result is still usable.');
+  S.run=true;S.tt=0;S.hist=[];S.R1=S.R10=S.R30=null;S.state='testing';addLog(`Testing ${S.cn==='all'?'T1+T2+T3':'T'+S.cn} to ground at ${S.tv} V DC. Winding ${S.T} °C.`);});
+$('bStop').addEventListener('click',()=>{if(!S.run)return;S.run=false;S.disch=1;S.state='disch';addLog(`Stopped at ${fmtT(S.tt)}. Discharging the winding through the tester.`);});
+const fmtR=r=>r==null?'—':r>=1000?(r/1000).toFixed(r>=10000?0:1)+' GΩ':r>=10?r.toFixed(0)+' MΩ':r>=1?r.toFixed(1)+' MΩ':(r*1000).toFixed(0)+' kΩ';
+const fmtT=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const corr=r=>r*Math.pow(0.5,(40-S.T)/10);
+$('bAct').addEventListener('click',()=>{const a=$('act').value;if(!a)return;if(S.R10==null&&S.R1==null){addLog('Run the test before deciding.');return;}
+  const c=S.prof,bad=c!=='good'&&c!=='dried'&&c!=='cleaned';
+  if(a==='ok'){if(!S.lift||S.R10==null){mistake('Decided without a full, valid 10-minute test on the motor alone.');}
+    if(bad)mistake(c==='ground'?'Returned to service: the drive tripped on ground fault at the first start, and the fault burned through. Rewind now, plus downtime.':'Returned to service wet or dirty: it failed to ground within a week.');else{S.done=true;addLog(`✔ Returned to service. IR₁ at 40 °C ${fmtR(corr(S.R1))}, PI ${(S.R10/S.R1).toFixed(1)}. Recorded for trending.`);}}
+  else if(a==='dry'){if(c==='damp'){S.prof='dried';addLog('Dried with space heaters and low-voltage current for 12 hours. Retest it.');}else if(c==='dirty'){S.prof='driedDirty';addLog('Dried for 12 hours. Retest it.');}else if(c==='driedDirty'){addLog('Already dried: no change.');}else if(c==='ground'){mistake('Drying doesn\'t fix a ground fault: same reading after 12 hours.');}else mistake('It was already fine: 12 hours lost.');}
+  else if(a==='clean'){if(c==='dirty'||c==='driedDirty'){S.prof='cleaned';addLog('Steam-cleaned, dried and revarnished in the shop. Retest it.');}else if(c==='damp'){S.prof='dried';addLog('Cleaned and dried: more work than needed, but it\'s dry now. Retest.');}else if(c==='ground'){mistake('Cleaning doesn\'t fix a ground fault.');}else mistake('It was already clean and dry.');}
+  else if(a==='rewind'){if(c==='ground'){S.done=true;addLog(`✔ Sent for rewind. ${S.cn==='all'?'Tip: testing each phase alone would show which one':'You found it on T'+S.gp}.`);}else mistake('Rewind wasn\'t needed: an expensive call on a winding that could be '+(c==='good'||c==='dried'||c==='cleaned'?'returned to service.':'dried or cleaned.'));}
+  if(a!=='ok'&&a!=='rewind'){S.R1=S.R10=S.R30=null;S.hist=[];}});
+newJob();
+function step(dt){S.ph+=dt;if(S.run){S.tt+=dt*20;const R=Rtrue(S.tt);S.R=R;S.hist.push([S.tt,R]);
+  if(S.R30==null&&S.tt>=30)S.R30=Rtrue(30);if(S.R1==null&&S.tt>=60){S.R1=Rtrue(60);addLog(`1 minute: ${fmtR(S.R1)} (${fmtR(corr(S.R1))} at 40 °C).`);}
+  if(S.tt>=600){S.R10=Rtrue(600);S.run=false;S.disch=1;S.state='disch';addLog(`10 minutes: ${fmtR(S.R10)}. PI = ${(S.R10/S.R1).toFixed(2)}. Discharging.`);}}
+  if(S.disch>0){S.disch=Math.max(0,S.disch-dt*0.35);if(S.disch===0){S.state='idle';addLog('Discharged: 0 V on the winding. Safe to handle the leads.');}}}
+// ---------- chart ----------
+function chart(){let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  const x0=44,x1=330,y0=14,y1=170;const lx=t=>x0+(Math.log10(Math.max(10,t))-1)/(Math.log10(600)-1)*(x1-x0),ly=r=>y1-(Math.log10(Math.max(0.01,Math.min(100000,r)))+2)/7*(y1-y0);
+  g+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="none" stroke="#A3ADB7"/>`;
+  [0.01,0.1,1,10,100,1000,10000,100000].forEach(r=>{g+=`<line x1="${x0}" y1="${ly(r)}" x2="${x1}" y2="${ly(r)}" stroke="#A3ADB7" stroke-width=".4"/><text x="${x0-4}" y="${ly(r)+3}" text-anchor="end" font-size="7.5">${r>=1000?r/1000+'G':r>=1?r+'M':r*1000+'k'}</text>`;});
+  [10,30,60,120,300,600].forEach(t=>{g+=`<line x1="${lx(t)}" y1="${y0}" x2="${lx(t)}" y2="${y1}" stroke="#A3ADB7" stroke-width=".4" ${t===60||t===600?'stroke-dasharray="3 2" stroke="#5B6670"':''}/><text x="${lx(t)}" y="${y1+11}" text-anchor="middle" font-size="7.5">${t<60?t+'s':t/60+'m'}</text>`;});
+  const lim=100*Math.pow(2,(40-S.T)/10);g+=`<line x1="${x0}" y1="${ly(lim)}" x2="${x1}" y2="${ly(lim)}" stroke="#C8362A" stroke-dasharray="5 3"/><text x="${x1-2}" y="${ly(lim)-3}" text-anchor="end" font-size="7.5" fill="#C8362A">100 MΩ at 40 °C (IEEE 43)</text>`;
+  if(S.hist.length>1){let d='';S.hist.forEach((h,i)=>{d+=(i?'L':'M')+lx(h[0]).toFixed(1)+','+ly(h[1]).toFixed(1);});g+=`<path d="${d}" fill="none" stroke="#2A5F8F" stroke-width="2"/>`;}
+  g+=`<text x="${x0}" y="${y1+24}" font-size="8">Test time (log)</text><text x="6" y="10" font-size="8">MΩ</text>`;
+  // results
+  const rx=350;g+=`<text x="${rx}" y="20" font-weight="700">Results</text>`;
+  const rows=[['Winding temp',S.T+' °C'],['Test voltage',S.tv+' V DC'],['Connection',S.cn==='all'?'T1+T2+T3':'T'+S.cn],['Leads lifted',S.lift?'yes':'NO'],['IR at 30 s',fmtR(S.R30)],['IR₁ (1 min)',fmtR(S.R1)],['IR₁ at 40 °C',S.R1?fmtR(corr(S.R1)):'—'],['IR at 10 min',fmtR(S.R10)],['DAR',S.R1&&S.R30?(S.R1/S.R30).toFixed(2):'—'],['PI',S.R10&&S.R1?(S.R10/S.R1).toFixed(2):'—']];
+  rows.forEach((r,i)=>{const warn=(r[0]==='PI'&&S.R10&&S.R10/S.R1<2)||(r[0]==='IR₁ at 40 °C'&&S.R1&&corr(S.R1)<100)||(r[0]==='Leads lifted'&&!S.lift);g+=`<text x="${rx}" y="${36+i*13}">${r[0]}</text><text x="550" y="${36+i*13}" text-anchor="end" font-weight="700" fill="${warn?'#C8362A':'currentColor'}">${r[1]}</text>`;});
+  g+=`<text x="8" y="206" font-weight="700">Log</text>`;let yy=220;
+  const wrap=(s,n)=>{const out=[];let line='';s.split(' ').forEach(w=>{if((line+' '+w).length>n){out.push(line);line=w;}else line=line?line+' '+w:w;});if(line)out.push(line);return out;};
+  const lines=[];S.log.forEach(m=>wrap(m,102).forEach(l=>lines.push(l)));lines.slice(-7).forEach(l=>{g+=`<text x="8" y="${yy}" font-size="8.5">${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`;yy+=11;});
+  $('chart').innerHTML=g+'</g>';}
+// ---------- drawing ----------
+function draw(){let g='';const c=S.prof;const testing=S.run,hv=testing||S.disch>0;
+  g+=polyS([[-14,-3,0],[13,-3,0],[13,7,0],[-14,7,0]],`fill="currentColor" opacity=".05"`);
+  // VFD + disconnect
+  g+=part(11,boxS(-13,-9.6,-2.4,-0.4,0,8.4,['#6E7F90','#3A4048','#5B6670'])+tYp(-11.3,-0.38,7,'VFD',1.1,'#C8D0D7')+(S.lift?`<path d="${path3([[-9.6,-1.4,2],[-5,-1.4,0.2],[-1,-1.4,0.2],[-1,-1.2,6.2],[-0.6,-0.6,6.6]])}" fill="none" stroke="#2A3036" stroke-width="1.6"/>`:`<path d="${path3([[-9.6,-1.4,2],[-5,-1.4,0.2],[-1,-1.4,0.2],[-1,-1.2,6.2],[0,0,7.2]])}" fill="none" stroke="#2A3036" stroke-width="1.6"/>`));
+  g+=part(12,boxS(-11,-10,-0.4,0.2,3,5,['#C8362A','#8E2020','#A82828'])+(S.lock?boxS(-10.8,-10.2,0.2,0.6,2.4,3,['#E2C25A','#9C7C17','#C9A227'])+tYp(-10.5,0.62,2,'LOCKED',0.5,'#C8362A'):''));
+  // motor
+  g+=part(1,polyS(xCyl(-6,6,0,3.4,3),`fill="#5D8BBB" ${ES}`)+boxS(-5,5,-2.4,2.4,0,0.6,['#6E9BC9','#3D6A99','#4E7DB0']));
+  for(let k=-5;k<=5;k+=1.2)g+=polyS([[k,3.02,1.6],[k+0.3,3.02,1.6],[k+0.3,3.02,5.2],[k,3.02,5.2]],`fill="#4E7DB0" opacity=".6"`);
+  // end face cutaway
+  g+=polyS(xEnd(6,0,3.4,3),`fill="#8E99A4" ${ES}`)+polyS(xEnd(6.01,0,3.4,2.6),`fill="#A3ADB7"`)+polyS(xEnd(6.02,0,3.4,1.5),`fill="#3A4048"`);
+  const ins=c==='damp'?'#6E9BC9':c==='dirty'||c==='driedDirty'?'#8A6B3A':c==='ground'?'#5FBF85':'#5FBF85';
+  g+=part(6,polyS([[6.03,-0.9,0.9],[6.03,0.9,0.9],[6.03,0.9,2.3],[6.03,-0.9,2.3]],`fill="${ins}" stroke="#2a2f35" stroke-width=".4"`)+(c==='damp'?[0,1,2,3].map(i=>polyS(circ(0,0,0.08,6).map(p=>[6.05,-0.6+i*0.4+p[0],1.2+(i%2)*0.6+p[2]]),`fill="#DCEBF7"`)).join(''):''));
+  g+=part(5,[[-0.5,1.3],[0.5,1.3],[-0.5,1.9],[0.5,1.9]].map(([y,z])=>polyS([[6.05,y-0.3,z-0.22],[6.05,y+0.3,z-0.22],[6.05,y+0.3,z+0.22],[6.05,y-0.3,z+0.22]],`fill="#C97A22" stroke="#7A4A12" stroke-width=".3"`)).join('')+(c==='ground'?polyS(circ(0,0,0.25,8).map(p=>[6.06,0.75+p[0],1.0+p[2]]),`fill="#1A1F24"`)+(testing&&(S.cn==='all'||+S.cn===S.gp)&&Math.sin(S.ph*30)>0?polyS(circ(0,0,0.35,8).map(p=>[6.07,0.75+p[0],1.0+p[2]]),`fill="#FFE07A"`):''):''));
+  // terminal box
+  g+=part(2,boxS(-1,2.2,-1,1.2,6.2,7.4,['#A3ADB7','#5B6670','#8E99A4'])+polyS([[-1,1.2,7.4],[2.2,1.2,7.4],[2.2,2.4,8.6],[-1,2.4,8.6]],`fill="#8E99A4" opacity=".8" stroke="#2a2f35" stroke-width=".4"`));
+  g+=part(3,[-0.4,0.4,1.2].map((x,i)=>{const on=hv&&(S.cn==='all'||+S.cn===i+1);return `<path d="${path3([[x,0,7.4],[x,0.4,8.2]])}" stroke="${on?'#C8362A':'#2A3036'}" stroke-width="1.3"/>`+tYp(x,0.42,8.5,'T'+(i+1),0.5,'#2A3036');}).join(''));
+  g+=part(4,boxS(1.6,2,0.8,1.2,6.2,6.8,['#5FBF85','#24804A','#2F9E5B']));
+  g+=part(13,boxS(-5.4,-4.6,2.6,3,4.8,6,['#E08A2A','#B06A1A','#C97A22'])+tYp(-5,3.02,5.1,S.T+'°',0.65,'#FFFFFF'));
+  // tester
+  g+=part(7,boxS(8,11,3,4.5,0,4,['#E2C25A','#B08D1C','#C9A227'])+polyS([[8.4,4.52,2.6],[10.6,4.52,2.6],[10.6,4.52,3.6],[8.4,4.52,3.6]],`fill="#9FD3B0" stroke="#2a2f35" stroke-width=".4"`)+tYp(10.4,4.53,2.9,S.run?fmtR(S.R):S.disch>0?'DISCH':'READY',0.7,'#1E2A22','end')+(hv?tYp(9.5,4.53,1.9,'⚡ '+S.tv+' V',0.7,'#C8362A'):''));
+  g+=part(10,polyS(circ(10.2,1.3,0.22,8).map(p=>[p[0],4.52,p[2]]),`fill="#3E86C9"`));
+  const tgt=S.cn==='all'?[0.4,0.4,8.1]:[[-0.4,0.4,8.1],[0.4,0.4,8.1],[1.2,0.4,8.1]][+S.cn-1];
+  g+=part(8,`<path d="${path3([[8.8,4.5,1.3],[6,5,3],[3,3,8],tgt])}" fill="none" stroke="${hv?'#E0533A':'#C8362A'}" stroke-width="1.2"/>`+(S.cn==='all'?`<path d="${path3([[-0.4,0.4,8.1],[1.2,0.4,8.1]])}" stroke="#C8362A" stroke-width="1"/>`:'')+polyS(circ(9,1.3,0.22,8).map(p=>[p[0]-0.2,4.52,p[2]]),`fill="#C8362A"`));
+  g+=part(9,`<path d="${path3([[9.6,4.5,1.3],[7,5,0.2],[3,2,0.4],[1.8,1.2,6.4]])}" fill="none" stroke="#2A3036" stroke-width="1.2"/>`+polyS(circ(9.6,1.3,0.22,8).map(p=>[p[0],4.52,p[2]]),`fill="#2A3036"`));
+  $('dyn').innerHTML=g;}
+// ---------- ui ----------
+function ui(){$('roR').textContent=S.run?fmtR(S.R):S.R10?fmtR(S.R10):S.R1?fmtR(S.R1):'—';$('roT').textContent=fmtT(S.tt);$('roP').textContent=S.R10&&S.R1?(S.R10/S.R1).toFixed(2):'—';$('roW').textContent=S.T+' °C';
+  const n=[];let cls=S.mist?'warn':'ok';
+  if(S.done)n.push(`Done. The motor was: ${COND[S.cond]}. ${S.mist?S.mist+' mistake'+(S.mist>1?'s':'')+' on the way.':'Clean job.'} Press New motor for another.`);
+  else if(S.run)n.push('Testing: watch how the curve rises. Good insulation keeps climbing for the full ten minutes.');
+  else if(S.disch>0)n.push('Discharging: keep hands off the leads.');
+  else if(!S.lock)n.push('Prepare first: lock out and verify dead, lift the leads from the drive, set 500 V or 1000 V.');
+  else n.push(S.R10?'Read IR₁ at 40 °C and the PI against the limits, then decide.':'Start the test.');
+  setStatus(n,cls);}
+startLoop(step,draw,chart,ui,2);
+select(6,false);
+})();
+
+</script>
+</body>
+</html>

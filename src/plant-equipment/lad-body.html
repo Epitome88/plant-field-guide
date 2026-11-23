@@ -1,0 +1,173 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · PLC programming and operations · Page 36</div>
+    <h1>Ladder Logic Basics: Contacts, Coils, Seal-In and Interlocks</h1>
+    <p class="lede">Ladder logic draws a program like a relay wiring diagram: power flows from the left rail through contacts to a coil on the right. This reversing conveyor has start forward, start reverse, stop, an E-stop and an overload, and a live ladder program shows exactly which contacts are passing power. Press the buttons, then break the program the way people really do: take out the seal-in, delete the interlock, write the same coil twice, and wire the stop button normally open with a broken wire.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How ladder works</a><a href="#ins">Instructions</a><a href="#seal">Seal-in</a><a href="#intl">Interlocks</a><a href="#nonc">NO, NC, XIC, XIO</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Reversing conveyor drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -60 192 120" role="img" aria-label="Isometric view of a reversing conveyor system: operator station with start forward, start reverse, stop and E-stop buttons, a PLC with input and output LEDs, a starter panel with forward and reverse contactors joined by a mechanical interlock and an overload relay, the motor and conveyor with direction arrows, and run and fault stack lights."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="pF">Press START FWD</button>
+          <button class="btn" type="button" id="pR">Press START REV</button>
+          <button class="btn" type="button" id="pS">Press STOP</button>
+          <button class="btn" type="button" id="pE">E-stop</button>
+          <button class="btn" type="button" id="pOL">Trip overload</button>
+          <button class="btn" type="button" id="pRst">Reset all</button>
+        </div>
+        <div class="cfg">
+          <label for="hold"><input id="hold" type="checkbox"> Hold the start buttons down</label>
+        </div>
+        <div class="cfg">
+          <label for="ns"><input id="ns" type="checkbox"> Program: seal-in branch deleted</label>
+          <label for="ni"><input id="ni" type="checkbox"> Program: interlock contacts deleted</label>
+          <label for="dc"><input id="dc" type="checkbox"> Program: same coil written twice</label>
+          <label for="no"><input id="no" type="checkbox"> Stop button wired NO (not NC)</label>
+          <label for="bw"><input id="bw" type="checkbox"> Stop button wire broken</label>
+          <label for="mi"><input id="mi" type="checkbox" checked> Mechanical interlock on contactors</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Inputs (F R S E OL)</span><b id="roI">—</b></div>
+          <div class="ro"><span>Outputs (FWD REV)</span><b id="roO">—</b></div>
+          <div class="ro"><span>Conveyor</span><b id="roM">—</b></div>
+          <div class="ro"><span>Breaker</span><b id="roB">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 470" width="100%" role="img" aria-label="Live ladder program with five rungs: forward with seal-in and interlock, reverse with seal-in and interlock, run light, fault light, and an optional duplicate coil rung. Contacts and wires passing power are highlighted."></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How ladder works</h2>
+      <ol class="steps">
+        <li><p><b>Rails and rungs.</b> The left rail is "power"; each rung is a logic statement ending in an output.</p></li>
+        <li><p><b>Series = AND, parallel = OR.</b> Contacts in a line must all be true; branches give alternatives.</p></li>
+        <li><p><b>Top to bottom, left to right.</b> Rungs are solved in order each scan. A later rung sees results from earlier ones in the same scan.</p></li>
+        <li><p><b>Contacts examine bits.</b> They don't care what's wired; they look at the bit's state (1 or 0) in memory.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="ins">
+      <h2>Basic instructions</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symbol</th><th>Name</th><th>True when</th></tr></thead>
+        <tbody>
+          <tr><td>-] [-</td><td>XIC, examine if closed (NO contact)</td><td>Bit = 1</td></tr>
+          <tr><td>-]/[-</td><td>XIO, examine if open (NC contact)</td><td>Bit = 0</td></tr>
+          <tr><td>-( )-</td><td>OTE, output energize</td><td>Writes the rung result to the bit</td></tr>
+          <tr><td>-(L)- / -(U)-</td><td>OTL / OTU, latch and unlatch</td><td>Sets or clears the bit and leaves it</td></tr>
+          <tr><td>-[ONS]-</td><td>One-shot</td><td>True for one scan on a rising edge</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="seal">
+      <h2>Seal-in (latching with logic)</h2>
+      <ul class="tight">
+        <li>A contact of the output's own bit is put in parallel with the Start button, so once it's on it holds itself on.</li>
+        <li>Stop, E-stop status and overload contacts in series break the seal.</li>
+        <li>This is the software version of the three-wire starter circuit on page 24. A seal-in drops out on power loss (no automatic restart); an OTL latch would remember.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="intl">
+      <h2>Interlocks</h2>
+      <ul class="tight">
+        <li>An XIO of the reverse output in the forward rung, and vice versa, stops both coming on together.</li>
+        <li>Both contactors closed means a phase-to-phase short, and the breaker trips (or worse).</li>
+        <li>Add hardware interlocks too: a <b>mechanical interlock</b> between the contactors and NC auxiliary contacts in each coil circuit. Software alone isn't enough: a forced bit or a bad edit defeats it.</li>
+        <li>Many plants also add a short delay between directions to let the motor stop.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="nonc">
+      <h2>NO and NC devices vs XIC and XIO</h2>
+      <ul class="tight">
+        <li>Wire stop buttons, E-stops and limit switches <b>normally closed</b>. The input is ON when all is well, and the program uses XIC.</li>
+        <li>Then a broken wire, lost power or failed contact looks like "stop": fail-safe.</li>
+        <li>Wire a stop button NO and program XIO, and a broken wire means the stop button silently does nothing.</li>
+        <li>E-stops must act through a safety relay or safety PLC that drops power directly; the PLC only gets a status input.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>IEC 61131-3</td><td>Ladder diagram and other PLC languages</td></tr>
+          <tr><td>NFPA 79</td><td>Machine electrical: stop categories, control circuits</td></tr>
+          <tr><td>ISO 13850</td><td>Emergency stop function</td></tr>
+          <tr><td>ISO 13849-1 / IEC 62061</td><td>Safety-related control systems</td></tr>
+          <tr><td>ISA-88</td><td>Batch control models and terminology</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting logic</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Runs only while Start is held</td><td>Seal-in missing or uses the wrong bit</td><td>The parallel branch around Start</td></tr>
+          <tr><td class="sym">Rung is true but the output stays off</td><td>Duplicate OTE later in the program; output forced off; card fault</td><td>Cross-reference the output tag</td></tr>
+          <tr><td class="sym">Won't start, no fault shown</td><td>An NC input (stop, E-stop status, OL) is open</td><td>Each series contact on the rung, online</td></tr>
+          <tr><td class="sym">Stop doesn't stop</td><td>Stop wired NO with a broken wire; forced input</td><td>Wiring type vs instruction; forces</td></tr>
+          <tr><td class="sym">Breaker trips on reversing</td><td>Missing interlock; contactor welded</td><td>Interlock contacts in both rungs; mechanical interlock</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Online edits change a running machine: test edits offline or in test mode, and tell operations before you accept them. Never use the PLC program as the only means of stopping hazardous motion. E-stops, guard switches and light curtains belong in safety-rated circuits. Removing a seal-in or interlock "just to test" has hurt people.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#2F9E5B"></i>True / passing power</li>
+        <li><i style="background:#8E99A4"></i>False</li>
+        <li><i style="background:#E0533A"></i>Fault</li>
+        <li><i style="background:#E2C25A"></i>Mechanical interlock</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="70" viewBox="0 0 220 70" aria-label="Ladder symbols">
+          <g stroke="currentColor" stroke-width="2" fill="none"><line x1="5" y1="5" x2="5" y2="65"/><line x1="215" y1="5" x2="215" y2="65"/><line x1="5" y1="35" x2="40" y2="35"/><line x1="40" y1="22" x2="40" y2="48"/><line x1="52" y1="22" x2="52" y2="48"/><line x1="52" y1="35" x2="90" y2="35"/><line x1="90" y1="22" x2="90" y2="48"/><line x1="102" y1="22" x2="102" y2="48"/><line x1="88" y1="50" x2="104" y2="20"/><line x1="102" y1="35" x2="160" y2="35"/><path d="M160 22 q-8 13 0 26 M178 22 q8 13 0 26"/><line x1="178" y1="35" x2="215" y2="35"/></g>
+          <g font-size="9" fill="currentColor" text-anchor="middle"><text x="46" y="62">XIC</text><text x="96" y="62">XIO</text><text x="169" y="62">OTE</text></g>
+        </svg>
+        <p>Each instruction is labelled with a tag (e.g. Start_FWD, M_FWD). Good programs add rung comments and use the same names as the electrical drawings.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The PLC is shown solving the program every instant; real scans are a few milliseconds. The E-stop acts through a safety relay that also removes contactor power directly.</p>
+</div>

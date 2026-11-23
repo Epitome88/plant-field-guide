@@ -1,0 +1,199 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Isolation valves · Page 02</div>
+    <h1>Globe Valve</h1>
+    <p class="lede">A manual Z-pattern globe valve cut in half: flow turns through an S-shaped passage and up through a horizontal seat, and a disc moves straight down onto it. Turn the handwheel and see why a globe valve throttles well and shuts tight, what it costs in pressure drop, which way the flow should go, and what a loose disc, a cut seat or cavitation do.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#patterns">Body patterns</a><a href="#dir">Flow direction</a><a href="#vsgate">Globe vs gate</a><a href="#disc">Discs and seats</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Globe valve drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-90 -122 192 164" role="img" aria-label="Isometric half-section of a manual Z-pattern globe valve with disc, seat, bridge, stem, packing, yoke and rising handwheel, 14 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="turns">Handwheel turns from closed (5 turns = fully open)</label>
+        <div class="ctl-row"><input id="turns" type="range" min="0" max="5" step="0.05" value="2.5"><b class="result" id="turnsV">—</b></div>
+        <div class="cfg">
+          <button class="btn" type="button" id="close">Close</button>
+          <button class="btn" type="button" id="open">Full open</button>
+          <div class="seg" role="group" aria-label="Flow direction">
+            <button type="button" data-fd="under" aria-pressed="true">Flow under the seat</button>
+            <button type="button" data-fd="over" aria-pressed="false">Flow over the seat</button>
+          </div>
+        </div>
+        <label for="p1">Supply pressure (water)</label>
+        <div class="ctl-row"><input id="p1" type="range" min="20" max="400" step="10" value="100"><b class="result" id="p1V">—</b></div>
+        <div class="cfg">
+          <label for="pat">Body pattern <select id="pat">
+            <option value="z" selected>Z (T) pattern, K ≈ 8 open</option>
+            <option value="y">Y pattern, K ≈ 2.5 open</option>
+            <option value="a">Angle pattern, K ≈ 4 open</option>
+          </select></label>
+          <label for="loose"><input id="loose" type="checkbox"> Disc detached from stem</label>
+          <label for="cutseat"><input id="cutseat" type="checkbox"> Cut (wire-drawn) seat</label>
+          <label for="pack"><input id="pack" type="checkbox"> Worn packing</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Lift · opening</span><b id="roL">—</b></div>
+          <div class="ro"><span>Flow · valve ΔP</span><b id="roF">—</b></div>
+          <div class="ro"><span>Cavitation index σ</span><b id="roS">—</b></div>
+          <div class="ro"><span>Rim force: close · open</span><b id="roR">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Flow against handwheel travel for this globe valve compared with a gate valve in the same line"></svg>
+        <p class="note">In a long line the pipe takes most of the pressure, so both valves pass most of their flow in the first turn or so. The globe still throttles better: the disc moves straight off the seat with no half-covered port, the flow is guided evenly round the disc, and the hard-faced seat survives the high velocity that wire-draws a gate. For fine control across the whole stroke, use a control valve with characterised trim sized so it takes a bigger share of the pressure drop.</p>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1 of 14</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>An S-shaped path.</b> Flow enters the body <button class="ref" data-p="1" type="button">1</button>, drops under the bridge <button class="ref" data-p="3" type="button">3</button>, turns up through the horizontal seat <button class="ref" data-p="4" type="button">4</button>, and turns again to the outlet <button class="ref" data-p="14" type="button">14</button>.</p></li>
+        <li><p><b>The disc moves square to the seat.</b> The disc <button class="ref" data-p="5" type="button">5</button> lifts straight up. The gap is a ring ("curtain") around the seat, so flow changes steadily with lift: good for throttling.</p></li>
+        <li><p><b>Short stroke.</b> Full flow needs a lift of only about a quarter of the seat diameter, so the valve opens and closes in a few turns.</p></li>
+        <li><p><b>Rotating, rising stem.</b> Here the handwheel <button class="ref" data-p="13" type="button">13</button> is fixed to the stem <button class="ref" data-p="7" type="button">7</button>. Both turn and rise through the threaded yoke bushing <button class="ref" data-p="12" type="button">12</button>; a swivel <button class="ref" data-p="6" type="button">6</button> lets the disc stop turning once it touches the seat.</p></li>
+        <li><p><b>Tight shutoff.</b> The disc closes straight onto the seat with the whole stem thrust behind it, so globe valves seal better than gate valves and the seat isn't rubbed as it closes.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="patterns">
+      <h2>Body patterns</h2>
+      <svg id="patSvg" viewBox="0 0 520 150" width="100%" role="img" aria-label="Sketches of Z, Y and angle globe body patterns"></svg>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Pattern</th><th>Flow path</th><th>K fully open (typical)</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td>Z (T, standard)</td><td>Two 90° turns</td><td class="m">5–10</td><td>General throttling and isolation</td></tr>
+          <tr><td>Y pattern</td><td>Seat at about 45°, straighter path</td><td class="m">2–3</td><td>High-pressure steam, feedwater, erosive service</td></tr>
+          <tr><td>Angle</td><td>One 90° turn; replaces a valve plus an elbow</td><td class="m">2–5</td><td>Boiler blowdown, slurries, piping at a bend</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="dir">
+      <h2>Flow direction: under or over the seat</h2>
+      <ul class="tight">
+        <li><b>Flow under the seat</b> (the usual marking): pressure is under the disc, so the valve is easier to open and the packing isn't pressurised when closed. Closing must push against the full pressure.</li>
+        <li><b>Flow over the seat:</b> pressure helps hold the disc shut (good for tight shutoff at high pressure and on some steam services), but opening against full ΔP is hard and the packing sees pressure when closed.</li>
+        <li>Follow the flow arrow cast on the body. Installing it backwards changes the operating forces and can make the disc chatter when nearly closed.</li>
+        <li>Large high-pressure globe valves often have a small integral bypass to equalise before opening.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="vsgate">
+      <h2>Globe vs gate</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Globe</th><th>Gate</th></tr></thead>
+        <tbody>
+          <tr><td>Throttling</td><td>Good</td><td>Poor (quick opening, erodes)</td></tr>
+          <tr><td>Shutoff</td><td>Tight, repeatable</td><td>Good when seats are clean</td></tr>
+          <tr><td>Pressure drop fully open</td><td>High (K 2–10)</td><td>Very low (K about 0.1)</td></tr>
+          <tr><td>Stroke</td><td>Short (lift ≈ D/4)</td><td>Long (full bore)</td></tr>
+          <tr><td>Size, weight</td><td>Heavier for the same line size</td><td>Lighter, especially large sizes</td></tr>
+          <tr><td>Typical use</td><td>Regulating, vents and drains, steam, bypasses around control valves</td><td>On/off isolation in liquid and gas lines</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">The readout shows the extra pressure drop a globe valve costs when left wide open, and roughly what that loss costs in pump energy each year.</p>
+    </section>
+
+    <section class="card stack" id="disc">
+      <h2>Discs and seats</h2>
+      <ul class="tight">
+        <li><b>Plug disc:</b> long tapered plug; best for throttling and erosion resistance.</li>
+        <li><b>Flat (composition) disc:</b> soft replaceable insert; tight shutoff on water, air and low-pressure steam; not for throttling.</li>
+        <li><b>Needle disc:</b> fine taper for very small flows (page 07).</li>
+        <li><b>Seats:</b> integral (machined in the body), screwed-in or welded rings; hard-faced with Stellite for steam and erosive duty.</li>
+        <li>The control valve version of the globe (page 23 of the instrument guide) uses a characterised plug or cage and an actuator instead of a handwheel.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>API 623</td><td>Steel globe valves, bolted bonnet, flanged and butt-weld (in Europe EN 13709; older specs cite BS 1873)</td></tr>
+          <tr><td>API 602</td><td>Compact forged steel globe valves NPS 4 and below</td></tr>
+          <tr><td>MSS SP-80, SP-85</td><td>Bronze and cast iron globe valves</td></tr>
+          <tr><td>ASME B16.34 / B16.10</td><td>Pressure–temperature ratings / face-to-face dimensions</td></tr>
+          <tr><td>API 598</td><td>Shell, backseat and seat-closure tests</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Globe trim is easy to service: remove the bonnet and the disc, stem and seat are all accessible from the top without taking the valve out of the line (on bolted-bonnet designs).</li>
+        <li>Lap seat and disc together with fine compound if they pass slightly; replace when cuts are deep.</li>
+        <li>Check the disc-to-stem swivel and locking pin: a detached disc gives no flow (or erratic flow) whatever the stem position.</li>
+        <li>Adjust packing evenly; grease stem threads and the yoke bushing.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">No flow although stem rises</td><td>Disc detached from stem; plugged strainer; closed isolation elsewhere</td><td>Stem travel vs flow; open bonnet and check disc nut and pin</td></tr>
+          <tr><td class="sym">Passes when closed</td><td>Cut seat or disc; debris; not closed firmly</td><td>Close firmly (don't overtighten); lap or replace trim</td></tr>
+          <tr><td class="sym">Noise like gravel when throttled</td><td>Cavitation at high ΔP</td><td>Reduce ΔP across the valve, stage it, or use anti-cavitation trim</td></tr>
+          <tr><td class="sym">Disc chatters nearly closed</td><td>Installed backwards; loose disc; very small opening</td><td>Flow arrow; throttle with a smaller valve</td></tr>
+          <tr><td class="sym">Hard to open at high pressure</td><td>Flow over seat; no bypass; dry threads</td><td>Equalise with bypass; lubricate</td></tr>
+          <tr><td class="sym">Stem leak</td><td>Worn packing; scored stem</td><td>Adjust gland; repack</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Isolate, depressurise, drain and lock out before opening a bonnet. Steam lines must be cooled and vented first. A globe valve isn't a positive isolation for maintenance on its own: use double block and bleed or blinds where the procedure requires it.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body, bonnet, yoke</li>
+        <li><i style="background:#C9A227"></i>Trim: disc, stem, swivel</li>
+        <li><i style="background:#8F7518"></i>Hard-faced seat</li>
+        <li><i style="background:#1B1D1F"></i>Packing and gasket</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+        <li><i style="background:#BCC3CA"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="90" viewBox="0 0 220 90" aria-label="Globe valve symbol">
+          <line x1="10" y1="60" x2="70" y2="60" stroke="currentColor" stroke-width="2"/><line x1="150" y1="60" x2="210" y2="60" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,44 L70,76 L150,44 L150,76 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="110" cy="60" r="6" fill="currentColor"/>
+          <line x1="110" y1="54" x2="110" y2="24" stroke="currentColor" stroke-width="1.4"/><line x1="94" y1="24" x2="126" y2="24" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <p>Bow tie with a filled dot in the middle is the globe valve. The T on top is a handwheel. Angle globe valves are drawn with one triangle turned 90°.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The line is a 4 in water system with a fixed downstream resistance. Disc lift is exaggerated in the drawing. Resistance coefficients, cavitation limits and forces are illustrative.</p>
+</div>

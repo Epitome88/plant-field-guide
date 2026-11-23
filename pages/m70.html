@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fall Protection and Ladders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<style>select{font:inherit;font-family:var(--mono);font-size:15px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Working safely · Page 70</div>
+    <h1>Fall Protection and Ladders</h1>
+    <p class="lede">Falls are one of the top killers in plants and on job sites, and most of them are from less than 20 ft. Set up an extension ladder: angle, length and duty rating. Then rig a fall arrest system on an open-sided platform and check that it would actually stop you before you hit the level below. A lanyard that's fine on a 20 ft deck can let you hit the floor from 10 ft.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#hier">Order of protection</a><a href="#lad">Ladders</a><a href="#pfas">Fall arrest system</a><a href="#clr">Fall clearance</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Ladder and platform">
+      <div class="figure">
+        <svg id="rig" viewBox="-72 -82 144 116" role="img" aria-label="Isometric view of a building wall with an extension ladder leaning on it, its feet a set distance out and its top extending past the roof edge, and an open-sided platform with a guardrail on one side, an overhead beam with a beam clamp anchor, a self-retracting lifeline or lanyard down to a worker's harness D-ring, and the floor below at the clearance distance."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Task</span>
+          <div class="seg" role="group" aria-label="Task"><button type="button" data-md="lad" aria-pressed="true">Set up the ladder</button><button type="button" data-md="fall" aria-pressed="false">Rig fall arrest</button></div>
+          <button class="btn" type="button" id="bNew">Next job</button>
+        </div>
+        <div class="note" id="job" style="font-size:15px"></div>
+        <div class="stack" id="cLad">
+          <div class="cfg"><label for="bd">Feet out from the wall</label><input id="bd" type="range" min="1" max="10" step="0.5" value="2"><b id="bdv" style="min-width:4em">2 ft</b></div>
+          <div class="cfg"><label for="ll">Ladder</label><select id="ll"><option value="16">16 ft extension</option><option value="20">20 ft extension</option><option value="24" selected>24 ft extension</option><option value="28">28 ft extension</option><option value="32">32 ft extension</option></select>
+            <label for="dr">Duty rating</label><select id="dr"><option value="200">Type III, 200 lb</option><option value="225">Type II, 225 lb</option><option value="250" selected>Type I, 250 lb</option><option value="300">Type IA, 300 lb</option><option value="375">Type IAA, 375 lb</option></select></div>
+        </div>
+        <div class="stack" id="cFall" hidden>
+          <div class="cfg"><label for="an">Anchor</label><select id="an"><option value="7">Beam clamp overhead (7 ft above deck)</option><option value="5">Column strap at D-ring height (5 ft)</option><option value="0">Eye bolt at foot level (0 ft)</option></select></div>
+          <div class="cfg"><label for="cn">Connector</label><select id="cn"><option value="lan">6 ft shock-absorbing lanyard</option><option value="srl">Self-retracting lifeline (Class A)</option></select></div>
+        </div>
+        <div class="cfg"><button class="btn pri" type="button" id="bChk">Check it</button></div>
+        <div class="readouts four">
+          <div class="ro"><span id="roL1">Angle</span><b id="ro1">—</b></div>
+          <div class="ro"><span id="roL2">Above landing</span><b id="ro2">—</b></div>
+          <div class="ro"><span>Verdict</span><b id="ro3">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">0 / 0</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 210" width="100%" role="img" aria-label="Ladder side view with the 4 to 1 ratio and extension above the landing, or a fall clearance stack: free fall, deceleration, harness stretch, D-ring to feet and safety margin against the distance to the level below"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="hier">
+      <h2>Order of protection</h2>
+      <ol class="tight">
+        <li><b>Eliminate</b>: do the work from the ground (lower the equipment, use extension tools).</li>
+        <li><b>Passive protection</b>: guardrails, covers, platforms, scissor lifts. Nothing to wear or remember.</li>
+        <li><b>Fall restraint</b>: a short tether that can't reach the edge. You can't fall, so no clearance is needed.</li>
+        <li><b>Fall arrest</b>: harness, connector and anchor that stop a fall in progress. Needs clearance and a rescue plan.</li>
+        <li><b>Administrative</b>: warning lines, a safety monitor. Last choice.</li>
+      </ol>
+      <p class="note">Protection is required at 4 ft in general industry (OSHA 1910 Subpart D) and 6 ft in construction (1926 Subpart M), and at any height over dangerous equipment.</p>
+    </section>
+
+    <section class="card stack" id="lad">
+      <h2>Ladders</h2>
+      <ul class="tight">
+        <li><b>4 to 1</b>: one foot out for every 4 ft of working length (about 75½°). Stand at the feet with your toes at the rails and arms straight out: your hands should reach the rung.</li>
+        <li><b>3 ft above</b> the landing, and secured at the top. An extension ladder's sections overlap at least 3 ft (up to 36 ft), so a 20 ft ladder reaches about 17 ft.</li>
+        <li><b>Duty rating</b> covers you, your clothes, tools and materials: Type III 200, II 225, I 250, IA 300, IAA 375 lb.</li>
+        <li>Three points of contact; face the ladder; don't carry loads in your hands. Never stand on the top two rungs of an extension ladder or the top cap or step of a stepladder.</li>
+        <li>Fiberglass near electrical; aluminum conducts. Inspect before each use; tag out bent rails, loose rungs and missing feet.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="pfas">
+      <h2>Fall arrest system: A, B, C, D</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Requirement</th></tr></thead>
+        <tbody>
+          <tr><td>Anchorage</td><td>5,000 lb per person, or designed by a qualified person with a safety factor of 2. Overhead if you can.</td></tr>
+          <tr><td>Body support</td><td>Full-body harness, dorsal D-ring between the shoulder blades, snug fit. No body belts for arrest.</td></tr>
+          <tr><td>Connector</td><td>Shock-absorbing lanyard or SRL; locking snap hooks; limit free fall to 6 ft and arrest force to 1,800 lb.</td></tr>
+          <tr><td>Descent and rescue</td><td>A written plan to get a fallen worker down fast. Hanging in a harness can cause suspension trauma within minutes.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="clr">
+      <h2>Fall clearance</h2>
+      <ul class="tight">
+        <li>Below the anchor you need: free fall + deceleration (up to 3.5 ft for a shock pack) + D-ring to feet (about 5 ft) + harness stretch (about 1 ft) + a safety margin (2 ft or more).</li>
+        <li>A 6 ft lanyard on an overhead anchor 7 ft up needs about <b>10½ ft</b> below the deck. The same lanyard tied at D-ring height needs about <b>12½ ft</b>.</li>
+        <li>An SRL locks within inches, so it needs far less, about <b>5 ft</b> with an overhead anchor. That's why SRLs are used on low decks.</li>
+        <li>Tied off at your feet, a 6 ft lanyard gives 11 ft of free fall. That's over the 6 ft limit, so you'd need gear rated for 12 ft free fall, and a lot more clearance.</li>
+        <li>Swing fall: an anchor off to one side swings you into whatever is below. Keep the anchor overhead.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>OSHA 1910.21–30 (Subpart D)</td><td>Walking-working surfaces, ladders, fall protection, training (general industry)</td></tr>
+          <tr><td>OSHA 1910.140</td><td>Personal fall protection systems</td></tr>
+          <tr><td>OSHA 1926 Subparts M and X</td><td>Fall protection and ladders in construction</td></tr>
+          <tr><td>ANSI A14.1 / A14.2 / A14.5</td><td>Wood, metal and fiberglass portable ladders</td></tr>
+          <tr><td>ANSI/ASSP Z359 series</td><td>Fall protection code: harnesses, lanyards, SRLs, anchors, rescue</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Result</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Ladder set too steep</td><td>It tips backward as you climb</td><td>4 to 1; tie off the top</td></tr>
+          <tr><td class="sym">Ladder set too shallow</td><td>Feet kick out; rails overloaded</td><td>4 to 1; secure the feet</td></tr>
+          <tr><td class="sym">Lanyard on a low deck</td><td>You hit the floor before it arrests</td><td>SRL on an overhead anchor; work out the clearance</td></tr>
+          <tr><td class="sym">Tying off to handrail or conduit</td><td>Anchor fails under a 1,800 lb load</td><td>Rated anchor or structural steel picked by a competent person</td></tr>
+          <tr><td class="sym">Loose leg straps</td><td>Serious injury in the fall</td><td>Fit the harness: flat hand under the leg straps</td></tr>
+          <tr><td class="sym">No rescue plan</td><td>Suspension trauma while waiting</td><td>Plan the rescue before anyone goes up</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Clearance numbers on this page are rule-of-thumb. Use the maker's clearance charts for the actual lanyard or SRL, and have a competent person approve the anchor.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#E2C25A"></i>Fiberglass ladder</li>
+        <li><i style="background:#C8362A"></i>Lanyard or lifeline</li>
+        <li><i style="background:#3D6A99"></i>Anchor and beam</li>
+        <li><i style="background:#2F9E5B"></i>Guardrail</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model. Follow your site's fall protection program.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=2.55;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+initSvg(null);
+CO={L:-64,R:66,top:-74,bot:30,gap:10.5};
+const S={md:'lad',H:16,load:250,C:12,chk:null,score:0,n:0,msg:'',ph:0};
+const val=id=>+$(id).value;
+const LX=-9,WY=-1;
+function ladGeom(){const b=val('bd'),H=S.H,Lw=Math.hypot(H,b),nom=val('ll'),reach=nom-3,ext=Math.min(reach,Math.max(Lw+3,nom/2+1.5)),u=[0,-b/Lw,H/Lw];return {b,H,Lw,reach,ext,u,above:ext-Lw,ang:Math.atan2(H,b)/D,ratio:Lw/b};}
+function fallCalc(){const A=val('an'),srl=$('cn').value==='srl';
+  if(srl){if(A<5)return {A,srl,bad:'An SRL anchored below the D-ring isn\'t rated for that unless it\'s a leading-edge type: the line drags over the edge and locks late.',ff:5-A,need:null};
+    return {A,srl,ff:0,dec:2,str:1,dr:5,sf:2,need:5};}
+  const ff=6+5-A,need=6+3.5+1+5+2-A;return {A,srl,ff,dec:3.5,str:1,dr:5,sf:2,need,bad:ff>6?`Free fall would be ${ff} ft: over the 6 ft limit. A shock pack rated for 6 ft can tear out or let the arrest force go over 1,800 lb.`:null};}
+PARTS=[
+{n:1,name:'Extension ladder',c:'#E2C25A',a:()=>{const g=ladGeom(),t=Math.min(g.reach,g.Lw)*0.55;return [LX-0.75,WY+g.b+g.u[1]*t,g.u[2]*t];},does:'Two sections that slide and lock with rung locks. Fiberglass rails don\'t conduct.',fails:'Bent rails, cracked fiberglass, missing feet, worn rung locks.',tip:'Inspect before each use and tag out a damaged ladder.',spec:()=>$('ll').value+' ft nominal, reaches about '+(val('ll')-3)+' ft.'},
+{n:2,name:'Feet and base',c:'#5B6670',a:()=>[LX-1.5,WY+val('bd'),0.2],does:'Swivel shoes with rubber pads, or spurs for soft ground.',fails:'Feet kick out on a slick floor when set too shallow.',tip:'Have someone foot the ladder until the top is tied.',spec:()=>val('bd')+' ft out.'},
+{n:3,name:'Top and tie-off',c:'#3D6A99',a:()=>[LX-0.75,WY,S.H+0.6],does:'The ladder extends 3 ft past the roof edge so you have something to hold stepping off; a strap ties it to the structure.',fails:'Too short: you climb onto the top rungs. Untied: it slides sideways.',tip:'Tie off the top before working from it.',spec:'3 ft above the landing.'},
+{n:4,name:'Duty rating label',c:'#C8362A',a:()=>[LX-1.6,WY+val('bd')*0.75,S.H*0.22],does:'Shows the type and the most the ladder may carry: you, clothes, tools and materials.',fails:'A 200 lb ladder under a 260 lb worker with a toolbag.',tip:'Weigh yourself with your gear once; remember the number.',spec:()=>$('dr').selectedOptions[0].text+'.'},
+{n:5,name:'Overhead beam anchor',c:'#3D6A99',a:()=>[7,2,S.C+7],does:'Beam clamp on structural steel, rated as an anchorage connector.',fails:'Clamped on a beam that wasn\'t checked; on pipe, conduit or handrail.',tip:'Overhead and directly above the work keeps free fall short and stops swing.',spec:'5,000 lb per person, or designed by a qualified person (safety factor 2).'},
+{n:6,name:()=>$('cn').value==='srl'?'Self-retracting lifeline':'Shock-absorbing lanyard',c:'#C8362A',a:()=>{const A=val('an');return [7.4,A===7?3:A===5?-1:5.4,S.C+(A===0?2.4:5.6)];},does:()=>$('cn').value==='srl'?'A spring drum that pays out and reels in, and locks within inches when you fall, like a seat belt.':'6 ft of webbing with a tear-out pack that limits arrest force to 900 lb average while it opens up to 3.5 ft.',fails:()=>$('cn').value==='srl'?'Anchored below the D-ring or run over a sharp edge (unless leading-edge rated).':'Too long for the clearance below; deployed pack not taken out of service.',tip:'Inspect before each use: webbing cuts, burns, deployed indicators, gate action.',spec:()=>$('cn').value==='srl'?'Class A: arrest distance ≤ 24 in.':'6 ft; deceleration ≤ 3.5 ft; free fall ≤ 6 ft.'},
+{n:7,name:'Harness D-ring',c:'#F2C230',a:()=>[7,4.4,S.C+5],does:'Dorsal D-ring between the shoulder blades. The fall load goes through the leg and chest straps.',fails:'Loose leg straps; D-ring too low on the back.',tip:'Chest strap mid-chest; flat hand under the leg straps.',spec:'About 5 ft above the feet.'},
+{n:8,name:'Guardrail',c:'#2F9E5B',a:()=>[11.8,2,S.C+3.4],does:'Passive protection: top rail, midrail and toeboard on open sides.',fails:'Missing on the side you\'re working, or removed to land material and not put back.',tip:'Where the guardrail is open, tie off.',spec:'Top rail 42 in ±3; midrail at about 21 in; 200 lb load; toeboard 3½ in.'},
+{n:9,name:'Platform deck and open edge',c:'#A3ADB7',a:()=>[3,6,S.C],does:()=>`Work surface ${S.C} ft above the floor, open on the front edge.`,fails:'Holes and open edges without covers or rails.',tip:'Covers over holes must take twice the load and be marked HOLE or COVER.',spec:()=>S.C+' ft to the level below.'},
+{n:10,name:'Level below',c:'#7E8893',a:()=>[9,8,0],does:'Whatever you\'d hit: floor, equipment, a lower platform.',fails:'Clearance worked out to the floor, with a tank or handrail in the way.',tip:'Measure to the highest obstruction under the edge.',spec:()=>S.C+' ft below the deck.'}
+];
+wireUI();legend();
+const bind=(id,u)=>{const e=$(id),f=()=>{if($(id+'v'))$(id+'v').textContent=e.value+' '+u;S.chk=null;S.msg='';coDue=true;showDetail();};e.addEventListener('input',f);e.addEventListener('change',f);f();};
+bind('bd','ft');['ll','dr','an','cn'].forEach(i=>bind(i,''));
+seg('data-md',v=>{S.md=v;$('cLad').hidden=v!=='lad';$('cFall').hidden=v!=='fall';newJob();});
+function newJob(){S.chk=null;S.msg='';if(S.md==='lad'){S.H=[12,14,16,18,20,24][Math.floor(Math.random()*6)];const w=170+Math.round(Math.random()*9)*10,t=20+Math.round(Math.random()*4)*10;S.load=w+t;S.w=w;S.t=t;
+  $('job').innerHTML=`<b>Job:</b> get onto a roof ${S.H} ft up. You weigh ${w} lb with your clothes and boots, and you're carrying ${t} lb of tools.`;}
+  else{S.C=[8,10,12,16,20][Math.floor(Math.random()*5)];$('job').innerHTML=`<b>Job:</b> work at the open edge of a platform ${S.C} ft above the floor. Rig fall arrest that will stop you before you hit it.`;}
+  $('roL1').textContent=S.md==='lad'?'Angle':'Free fall';$('roL2').textContent=S.md==='lad'?'Above landing':'Clearance needed';coDue=true;select(S.md==='lad'?1:6,false);}
+$('bNew').addEventListener('click',newJob);
+$('bChk').addEventListener('click',()=>{S.n++;let ok,m;
+  if(S.md==='lad'){const g=ladGeom(),p=[];if(g.ratio<3.75)p.push(`too shallow: ${g.b} ft out is ${g.ratio.toFixed(1)} to 1, the feet can kick out (want about ${(g.Lw/4).toFixed(1)} ft for 4 to 1)`);
+    if(g.ratio>4.35)p.push(`too steep: ${g.b} ft out is ${g.ratio.toFixed(1)} to 1, it can tip back as you climb (want about ${(g.Lw/4).toFixed(1)} ft)`);
+    if(g.above<2.9)p.push(g.above<0?`the ${$('ll').value} ft ladder doesn't reach the roof edge (it reaches ${g.reach} ft along the rails, you need ${g.Lw.toFixed(1)} ft plus 3)`:`only ${g.above.toFixed(1)} ft above the landing; you need 3 ft, so go up a size`);
+    if(val('dr')<S.load)p.push(`a ${$('dr').value} lb rating is under your ${S.load} lb with tools; you need ${S.load>300?'Type IAA (375 lb)':S.load>250?'Type IA (300 lb)':S.load>225?'Type I (250 lb)':'Type II (225 lb)'}`);
+    ok=!p.length;m=ok?`Good setup: ${g.ratio.toFixed(1)} to 1 (${g.ang.toFixed(0)}°), ${g.above.toFixed(1)} ft above the roof edge, rated ${$('dr').value} lb for your ${S.load} lb. Tie the top off before you work.`+(g.above>6?' (A shorter ladder would do and is easier to carry.)':''):'Not safe: '+p.join('; ')+'.';}
+  else{const f=fallCalc();if(f.bad){ok=false;m='Not safe: '+f.bad;}else if(f.need>S.C){ok=false;m=`Not safe: this system needs about ${f.need.toFixed(1)} ft below the deck and you have ${S.C} ft. You'd hit the floor before it stops you. ${f.srl?'':'Try an SRL on the overhead anchor.'}`;}
+    else{ok=true;m=`Works: about ${f.need.toFixed(1)} ft needed and ${S.C} ft available, free fall ${f.ff} ft.${!f.srl&&f.A===5?' An overhead anchor would shorten the fall and stop swing.':''}${f.srl?' Remember the rescue plan.':''}`;}}
+  if(ok)S.score++;S.chk={ok};S.msg=(ok?'✔ ':'✘ ')+m;coDue=true;});
+function step(dt){S.ph+=dt;}
+function draw(){let g='';const H=S.H,C=S.C;
+  // floor
+  g+=part(10,polyS([[-16,-3,0],[14,-3,0],[14,10,0],[-16,10,0]],`fill="#C9CED4" opacity=".55" ${ES}`)+boxS(7,10,7,9.5,0,1.6,DARK3));
+  // wall
+  g+=polyS([[-14,WY,0],[-3,WY,0],[-3,WY,H],[-14,WY,H]],`fill="#D9C7A8" ${ES}`)+boxS(-14,-3,WY-4,WY,H,H+0.5,['#8E99A4','#5B6670','#6E7F90']);
+  // ladder
+  const L=ladGeom(),len=Math.min(L.reach,Math.max(L.Lw+3,0)),bx=WY+L.b;let ld='';
+  const pt=(x,t)=>[x,bx+L.u[1]*t,L.u[2]*t];
+  ld+=`<path d="${path3([pt(LX-1.5,0),pt(LX-1.5,L.ext)])}" stroke="#B08D1C" stroke-width="2.4"/><path d="${path3([pt(LX,0),pt(LX,L.ext)])}" stroke="#B08D1C" stroke-width="2.4"/>`;
+  for(let t=1;t<L.ext;t+=1)ld+=`<path d="${path3([pt(LX-1.5,t),pt(LX,t)])}" stroke="#E2C25A" stroke-width="1"/>`;
+  g+=part(1,ld)+part(2,boxS(LX-1.9,LX-1.1,bx-0.4,bx+0.4,0,0.3,DARK3)+boxS(LX-0.4,LX+0.4,bx-0.4,bx+0.4,0,0.3,DARK3));
+  g+=part(3,L.above>0?`<path d="${path3([[LX-1.8,WY,H+0.2],[LX-1.5,WY+0.2,H+0.3],[LX,WY+0.2,H+0.3],[LX+0.3,WY,H+0.2]])}" stroke="#3D6A99" stroke-width="1.4" fill="none"/>`:'');
+  {const t0=L.Lw*0.2,q=pt(LX-1.5,t0);g+=part(4,boxS(q[0]-0.5,q[0]-0.05,q[1]-0.25,q[1]+0.25,q[2]-0.7,q[2]+0.7,['#E87A62','#B4235A','#C8362A']));}
+  // platform
+  let pf='';for(const [x,y] of [[2,-2],[12,-2],[2,6],[12,6]])pf+=boxS(x-0.3,x+0.3,y-0.3,y+0.3,0,C,DARK3);g+=pf;
+  g+=part(9,boxS(2,12,-2,6,C-0.5,C,['#A3ADB7','#7E8893','#8E99A4'])+`<path d="${path3([[2,6,C+0.02],[12,6,C+0.02]])}" stroke="#F2C230" stroke-width="1.6" stroke-dasharray="3 2"/>`);
+  let gr='';for(const [a,b] of [[[2,-2],[12,-2]],[[12,-2],[12,6]]]){for(const z of [3.5,1.75])gr+=`<path d="${path3([[a[0],a[1],C+z],[b[0],b[1],C+z]])}" stroke="#24804A" stroke-width="1.3"/>`;}
+  for(const [x,y] of [[2,-2],[7,-2],[12,-2],[12,2],[12,6]])gr+=`<path d="${path3([[x,y,C],[x,y,C+3.5]])}" stroke="#24804A" stroke-width="1.3"/>`;g+=part(8,gr);
+  // beam and anchor
+  g+=boxS(1,13,1.6,2.4,C+7,C+7.8,BLUE3)+boxS(12.4,13,1.7,2.3,C,C+7,BLUE3);
+  const A=val('an');let an='';
+  if(A===7)an=boxS(6.6,7.4,1.5,2.5,C+6.6,C+7,['#6E9BC9','#3D6A99','#4E7DB0']);else if(A===5)an=boxS(6.4,7.6,-2.3,-1.7,C+4.6,C+5.2,['#6E9BC9','#3D6A99','#4E7DB0']);else an=boxS(6.6,7.4,5.4,5.9,C,C+0.4,['#6E9BC9','#3D6A99','#4E7DB0']);
+  g+=part(5,an);
+  // worker (simple figure) and connector
+  const wx=7,wy=4.4;let wk=poly(sc(zCyl(wx,wy+0.3,0.75,C,C+5.2)),`fill="#8E99A4" ${ES}`)+poly(sc(zCyl(wx,wy+0.3,0.5,C+5.2,C+6.1)),`fill="#C8D0D7" ${ES}`);
+  g+=`<g opacity=".9">${wk}</g>`;g+=part(7,poly(sc(zEnd(wx,wy-0.45,C+5,0.3)),`fill="#F2C230" ${ES}`));
+  const srl=$('cn').value==='srl',ap=A===7?[7,2,C+6.6]:A===5?[7,-1.7,C+4.9]:[7,5.6,C+0.4],dr=[wx,wy-0.45,C+5];let cn='';
+  if(srl&&A>=5)cn+=boxS(6.7,7.3,1.7,2.3,C+5.8,C+6.6,['#E87A62','#B4235A','#C8566F'])+`<path d="${path3([[7,2,C+5.8],dr])}" stroke="#C8362A" stroke-width=".9"/>`;
+  else if(srl)cn+=boxS(6.7,7.3,5,5.6,C+0.4,C+1.2,['#E87A62','#B4235A','#C8566F'])+`<path d="${path3([[7,5.3,C+1.2],dr])}" stroke="#C8362A" stroke-width=".9"/>`;
+  else{const m=[(ap[0]+dr[0])/2,(ap[1]+dr[1])/2,Math.min(ap[2],dr[2])-(A===0?1.2:0.6)];cn+=`<path d="${path3([ap,m,dr])}" stroke="#C8362A" stroke-width="1.5" fill="none"/>`+boxS(m[0]-0.25,m[0]+0.25,m[1]-0.2,m[1]+0.2,m[2]-0.2,m[2]+0.5,['#E87A62','#B4235A','#C8566F']);}
+  g+=part(6,cn);
+  $('dyn').innerHTML=g;}
+function chart(){const nar=$('chart').clientWidth<520;$('chart').setAttribute('viewBox',nar?'0 0 320 300':'0 0 560 210');
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9.5" fill="currentColor">`;
+  if(S.md==='lad'){const L=ladGeom(),k=Math.min(150/(S.H+4),9),x0=nar?60:80,y0=nar?250:190;const tx=x0+L.b*k,ty=y0-S.H*k;
+    g+=`<text x="10" y="16" font-weight="700">Side view</text><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-S.H*k-8}" stroke="currentColor" stroke-width="3" opacity=".5"/><line x1="10" y1="${y0}" x2="${nar?300:300}" y2="${y0}" stroke="currentColor" opacity=".4"/>`;
+    const ex=x0+(L.b-L.b*(L.ext/L.Lw))*k,ey=y0-S.H*(L.ext/L.Lw)*k;
+    g+=`<line x1="${tx}" y1="${y0}" x2="${ex<x0?ex:ex}" y2="${ey}" stroke="#C9A227" stroke-width="3"/>`;
+    g+=`<text x="${(x0+tx)/2}" y="${y0+14}" text-anchor="middle">${L.b} ft</text><text x="${x0-6}" y="${y0-S.H*k/2}" text-anchor="end">${S.H} ft</text><text x="${tx+6}" y="${y0-6}">${L.ang.toFixed(0)}°</text>`;
+    const rx=nar?10:330,ry=nar?20:40;[['Working length',L.Lw.toFixed(1)+' ft'],['Ratio',L.ratio.toFixed(1)+' to 1 (want 4)'],['Ladder reaches',L.reach+' ft'],['Above the roof',L.above.toFixed(1)+' ft (want 3+)'],['Your load',S.load+' lb'],['Ladder rating',$('dr').value+' lb']].forEach(([a,b],i)=>{if(nar&&i<0)return;g+=`<text x="${nar?150:rx}" y="${(nar?40:ry)+i*(nar?26:18)}" font-weight="700">${a}</text><text x="${nar?150:rx+120}" y="${(nar?40:ry)+i*(nar?26:18)+(nar?11:0)}">${b}</text>`;});}
+  else{const f=fallCalc(),k=nar?9:7.5,x0=nar?40:60,top=30,deck=top+(7)*k;
+    g+=`<text x="10" y="16" font-weight="700">Clearance below the anchor</text>`;
+    g+=`<line x1="${x0-20}" y1="${deck}" x2="${x0+120}" y2="${deck}" stroke="currentColor" stroke-width="2"/><text x="${x0+124}" y="${deck+3}">deck</text>`;
+    const fl=deck+S.C*k;g+=`<rect x="${x0-20}" y="${fl}" width="140" height="5" fill="#7E8893"/><text x="${x0+124}" y="${fl+5}">floor (${S.C} ft)</text>`;
+    const ay=deck-f.A*k;g+=`<rect x="${x0-6}" y="${ay-4}" width="12" height="4" fill="#3D6A99"/><text x="${x0+12}" y="${ay}">anchor +${f.A} ft</text>`;
+    if(!f.bad||f.need){const segs=f.srl?[['SRL arrest',f.dec,'#C8566F'],['Stretch',f.str,'#E2C25A'],['D-ring to feet',f.dr,'#8E99A4'],['Safety',f.sf,'#2F9E5B']]:[['Lanyard (free fall '+f.ff+')',6,'#C8362A'],['Shock pack',f.dec,'#E87A62'],['Stretch',f.str,'#E2C25A'],['D-ring to feet',f.dr,'#8E99A4'],['Safety',f.sf,'#2F9E5B']];
+      let y=f.srl?deck-5*k:ay;segs.forEach(([l,v,c])=>{g+=`<rect x="${x0-6}" y="${y}" width="12" height="${v*k}" fill="${c}"/><text x="${nar?x0+12:x0+150}" y="${y+v*k/2+3}">${l}: ${v} ft</text>`;y+=v*k;});
+      const need=f.srl?5:f.need;g+=`<line x1="${x0-24}" y1="${deck+need*k}" x2="${x0+18}" y2="${deck+need*k}" stroke="${need>S.C?'#C8362A':'#2F9E5B'}" stroke-width="2" stroke-dasharray="4 2"/>`;
+      g+=`<text x="${nar?10:340}" y="${nar?290:190}" font-weight="700" fill="${need>S.C?'#C8362A':'#2F9E5B'}">Need ${need.toFixed(1)} ft below the deck; have ${S.C} ft</text>`;}
+    if(f.bad)g+=`<text x="${nar?10:340}" y="${nar?275:175}" font-weight="700" fill="#C8362A">${f.srl?'SRL below the D-ring':'Free fall over 6 ft'}</text>`;}
+  $('chart').innerHTML=g+'</g>';}
+function ui(){if(S.md==='lad'){const L=ladGeom();$('ro1').textContent=L.ang.toFixed(0)+'° ('+L.ratio.toFixed(1)+':1)';$('ro2').textContent=L.above.toFixed(1)+' ft';}
+  else{const f=fallCalc();$('ro1').textContent=f.ff+' ft';$('ro2').textContent=f.need==null?'—':f.need.toFixed(1)+' / '+S.C+' ft';}
+  $('ro3').textContent=S.chk?(S.chk.ok?'Safe':'Not safe'):'—';$('roS').textContent=S.score+' / '+S.n;
+  const n=[];let cls='ok';if(S.msg){n.push(S.msg);cls=S.msg[0]==='✘'?'warn':'ok';}else n.push(S.md==='lad'?'Set the feet, pick the ladder and its rating, then check it.':'Pick an anchor and a connector, then check the fall clearance.');setStatus(n,cls);}
+newJob();
+startLoop(step,draw,chart,ui,1);
+})();
+
+</script>
+</body>
+</html>

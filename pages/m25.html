@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variable Frequency Drive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Motors and drives · Page 25</div>
+    <h1>Variable Frequency Drive</h1>
+    <p class="lede">A VFD turns fixed 60 Hz power into whatever frequency and voltage the motor needs. It rectifies the AC to DC, stores it on a capacitor bank, then switches IGBTs thousands of times a second to rebuild a variable-frequency sine wave. Ramp the speed up and down, change the load, carrier frequency and cable length, and see the PWM waveform, DC bus, current and heat sink respond. Faults include overvoltage on a fast decel, input phase loss, a failed heat sink fan and reflected-wave voltage spikes.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#ctl">Control modes</a><a href="#par">Key parameters</a><a href="#motor">Motor side</a><a href="#pq">Power quality</a><a href="#faults">Fault codes</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="VFD drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-90 -70 196 126" role="img" aria-label="Isometric cutaway of a wall-mounted variable frequency drive with the front cover cut away below the keypad. Visible inside: input terminals, diode rectifier, pre-charge circuit, DC bus capacitors, control board with I/O terminals, IGBT inverter module, brake chopper terminals, output terminals and shielded motor cable. A finned heat sink and cooling fan are on the side."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Run</button>
+          <button class="btn" type="button" id="bRst">Reset fault</button>
+          <div class="seg" role="group" aria-label="Driven load">
+            <button type="button" data-lt="fan" aria-pressed="true">Big fan (high inertia)</button>
+            <button type="button" data-lt="cv" aria-pressed="false">Conveyor (constant torque)</button>
+          </div>
+        </div>
+        <label for="hz">Speed reference</label>
+        <div class="ctl-row"><input id="hz" type="range" min="0" max="60" step="1" value="45"><b class="result" id="hzV">—</b></div>
+        <label for="ac">Accel time (0–60 Hz)</label>
+        <div class="ctl-row"><input id="ac" type="range" min="1" max="30" step="1" value="10"><b class="result" id="acV">—</b></div>
+        <label for="dc">Decel time (60–0 Hz)</label>
+        <div class="ctl-row"><input id="dc" type="range" min="1" max="30" step="1" value="15"><b class="result" id="dcV">—</b></div>
+        <label for="cr">Carrier frequency</label>
+        <div class="ctl-row"><input id="cr" type="range" min="2" max="16" step="1" value="4"><b class="result" id="crV">—</b></div>
+        <label for="cb">Motor cable length</label>
+        <div class="ctl-row"><input id="cb" type="range" min="10" max="600" step="10" value="80"><b class="result" id="cbV">—</b></div>
+        <div class="cfg">
+          <label for="br"><input id="br" type="checkbox"> Braking resistor fitted</label>
+          <label for="fl"><input id="fl" type="checkbox"> dV/dt output filter</label>
+          <label for="pl"><input id="pl" type="checkbox"> Input phase lost</label>
+          <label for="hf"><input id="hf" type="checkbox"> Heat sink fan failed</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Output · motor speed</span><b id="roF">—</b></div>
+          <div class="ro"><span>Motor current · torque</span><b id="roI">—</b></div>
+          <div class="ro"><span>DC bus · motor peak</span><b id="roD">—</b></div>
+          <div class="ro"><span>Heat sink · motor</span><b id="roH">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 270" width="100%" role="img" aria-label="PWM output voltage pulses with the resulting sine-wave motor current, and 20-second trends of output frequency, motor current and DC bus voltage with the brake-chopper and overvoltage-trip levels"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Rectify.</b> A six-diode <button class="ref" data-p="4" type="button">bridge</button> turns 480 V AC into about 650 V DC (480 × 1.35). The <button class="ref" data-p="5" type="button">pre-charge circuit</button> limits inrush while the capacitors charge.</p></li>
+        <li><p><b>Store.</b> The <button class="ref" data-p="6" type="button">DC bus capacitors</button> smooth the six-pulse ripple and supply the current spikes the inverter draws.</p></li>
+        <li><p><b>Invert.</b> Six <button class="ref" data-p="9" type="button">IGBTs</button> connect each motor lead to DC+ or DC− thousands of times a second (the carrier). Varying the pulse widths (PWM) builds a sine-wave current at the output frequency.</p></li>
+        <li><p><b>Control.</b> The <button class="ref" data-p="7" type="button">control board</button> keeps volts per hertz constant (460 V ÷ 60 Hz = 7.67 V/Hz) so the motor's flux, and its torque capability, stay the same at every speed.</p></li>
+        <li><p><b>Regenerate.</b> If the load drives the motor faster than the output frequency (a fast decel on a big fan), energy flows back and pumps up the DC bus. A <button class="ref" data-p="10" type="button">brake chopper</button> burns it in a resistor; otherwise the drive trips on overvoltage.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="ctl">
+      <h2>Control modes</h2>
+      <ul class="tight">
+        <li><b>V/Hz (scalar):</b> simplest. It's fine for fans and pumps and can run several motors from one drive. Speed droops with load (slip).</li>
+        <li><b>Sensorless vector:</b> the drive models the motor to control flux and torque separately. You get full torque near zero speed and better speed regulation. It needs an auto-tune.</li>
+        <li><b>Closed-loop vector (encoder):</b> full torque at zero speed and precise speed. Used for hoists, winders and positioning.</li>
+        <li><b>Auto-tune</b> with the motor uncoupled (rotating) for the best model; a static tune if you can't uncouple it.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="par">
+      <h2>Key parameters to set</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Parameter</th><th>Set to</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Motor nameplate (V, FLA, Hz, rpm, hp)</td><td>Exactly the nameplate</td><td>Motor overload protection and the motor model depend on it</td></tr>
+          <tr><td>Min / max frequency</td><td>For example 10–60 Hz</td><td>Pump minimum flow, motor cooling, mechanical limits</td></tr>
+          <tr><td>Accel / decel time</td><td>As fast as the load allows without current limit or overvoltage</td><td>Too fast gives nuisance trips; too slow makes a sluggish process</td></tr>
+          <tr><td>Stop mode</td><td>Ramp or coast</td><td>Coast avoids regen on high-inertia fans</td></tr>
+          <tr><td>Carrier frequency</td><td>2–8 kHz typical</td><td>Higher is quieter but hotter (derate), with more leakage current</td></tr>
+          <tr><td>Speed reference source</td><td>Keypad, 4–20 mA, 0–10 V or network</td><td>Match the control system; set the loss-of-signal action</td></tr>
+          <tr><td>Skip frequencies</td><td>Bands around resonances</td><td>Avoid running at a structural natural frequency</td></tr>
+          <tr><td>Auto-restart / flying start</td><td>Per the risk assessment</td><td>Catch a spinning fan; restarts on its own after a power blip</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="motor">
+      <h2>The motor side</h2>
+      <ul class="tight">
+        <li><b>Reflected wave:</b> fast IGBT edges on long cables can nearly double the voltage at the motor terminals (about 1,200 V on a 480 V system). Use inverter-duty motors (NEMA MG 1 Part 31, 1,600 V peak) or a dV/dt or sine filter.</li>
+        <li><b>Bearing currents:</b> common-mode voltage discharges through the bearings and causes fluting. Use shaft grounding rings, insulated bearings and proper bonding.</li>
+        <li><b>Low-speed cooling:</b> a shaft-mounted fan slows down too, so constant-torque loads at low speed need a derate or a separate blower.</li>
+        <li><b>Cable:</b> symmetrical shielded VFD cable, with the shield bonded 360° at both ends.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="pq">
+      <h2>Power quality</h2>
+      <ul class="tight">
+        <li>A six-pulse rectifier draws current in pulses, giving 5th, 7th, 11th and 13th harmonics (current THD 30–80% without reactors).</li>
+        <li><b>Mitigation:</b> 3–5% line reactor or DC choke, 12- or 18-pulse rectifiers, passive filters, or active front ends.</li>
+        <li>The target is IEEE 519 limits at the point of common coupling.</li>
+        <li>Displacement power factor stays near 0.95 at every speed. That's one reason a VFD saves money over a throttled pump.</li>
+        <li>The energy saving on fans and pumps follows the affinity laws: 80% speed needs about 51% power.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="faults">
+      <h2>Common fault codes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Fault</th><th>Means</th><th>Usual causes</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">OC (overcurrent)</td><td>Instantaneous output current above about 200%</td><td>Accel too fast, shorted motor or cable, mechanical jam, wrong motor data</td></tr>
+          <tr><td class="sym">OV (overvoltage)</td><td>DC bus above about 800 V (480 V class)</td><td>Decel too fast, overhauling load, high line voltage, no brake resistor</td></tr>
+          <tr><td class="sym">UV (undervoltage)</td><td>DC bus too low</td><td>Supply sag, blown input fuse, loose input lug</td></tr>
+          <tr><td class="sym">OH (overtemperature)</td><td>Heat sink too hot</td><td>Fan failed, clogged fins or filters, high ambient, high carrier</td></tr>
+          <tr><td class="sym">PHL / input phase loss</td><td>Large DC ripple</td><td>Blown input fuse, loose lug, upstream single phasing</td></tr>
+          <tr><td class="sym">GF (ground fault)</td><td>Output current imbalance to ground</td><td>Damaged motor insulation or cable, moisture</td></tr>
+          <tr><td class="sym">OL (motor overload)</td><td>Electronic thermal model exceeded</td><td>Overload, low speed with constant torque, wrong FLA parameter</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>IEC 61800 series</td><td>Adjustable speed drives: ratings, EMC, safety (STO)</td></tr>
+          <tr><td>UL 61800-5-1</td><td>Drive electrical safety</td></tr>
+          <tr><td>NEMA MG 1 Part 31</td><td>Inverter-duty motors</td></tr>
+          <tr><td>IEEE 519</td><td>Harmonic limits</td></tr>
+          <tr><td>NEC 430 Part X</td><td>Adjustable-speed drive systems</td></tr>
+          <tr><td>IEC 61800-5-2</td><td>Safe Torque Off and other drive safety functions</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">OV trips on stop</td><td>Lengthen decel, coast to stop, or add a brake resistor</td></tr>
+          <tr><td class="sym">Runs, but won't reach speed</td><td>Current limit, max frequency, reference scaling</td></tr>
+          <tr><td class="sym">Speed hunts</td><td>4–20 mA signal noise, shield grounding, PID tuning</td></tr>
+          <tr><td class="sym">Motor failed early</td><td>Peak voltage at the terminals, bearing fluting</td></tr>
+          <tr><td class="sym">Nearby instruments act up</td><td>Cable shield bonding, segregation from signal cables</td></tr>
+          <tr><td class="sym">OH trips in summer</td><td>Fan, filters, cabinet ventilation, carrier frequency</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Safety and symbols</h2>
+      <p class="warnbox">The DC bus capacitors stay charged after the power is off: wait the time on the label (often 5–15 minutes), then measure DC+ to DC− before touching anything. Megger the motor with the drive leads disconnected, because a megger will destroy the IGBTs. Safe Torque Off (STO) removes the motor's ability to make torque, but it doesn't isolate power; lock out the disconnect for electrical work. A drive set to auto-restart can start the motor after a power blip, so post it.</p>
+      <ul class="keys">
+        <li><i style="background:#D24A3C"></i>DC+ bus</li>
+        <li><i style="background:#2A3036"></i>DC− bus</li>
+        <li><i style="background:#E08A2A"></i>Input and output phases</li>
+        <li><i style="background:#2F9E5B"></i>Control board</li>
+        <li><i style="background:#F07C1B"></i>Hot components</li>
+      </ul>
+      <div class="pid">
+        <svg width="140" height="90" viewBox="0 0 140 90" aria-label="VFD symbol: a square divided diagonally with AC on one side and variable AC on the other">
+          <g fill="none" stroke="currentColor" stroke-width="2"><rect x="40" y="15" width="60" height="60"/><line x1="40" y1="75" x2="100" y2="15"/><line x1="10" y1="45" x2="40" y2="45"/><line x1="100" y1="45" x2="130" y2="45"/></g>
+          <g font-size="12" fill="currentColor" text-anchor="middle"><text x="56" y="36">~</text><text x="84" y="64">~</text></g>
+        </svg>
+        <p>On one-lines, a VFD is drawn as a box split diagonally (AC in, variable AC out), or labelled VFD or ASD. On P&amp;IDs it's tagged with the motor and gets a speed-control signal line (SC or SIC).</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 50 hp, 480 V drive and motor: 60 A full load, 650 V DC bus, 150% current limit, brake chopper at 750 V, overvoltage trip at 800 V. Times and heating are compressed. Figures are illustrative.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=3.0;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+const PHC=['#7A4A2A','#E08A2A','#D8B830'],DCP='#D24A3C',DCN='#2A3036',PCB='#2F7A4A';
+initSvg(null);
+CO={L:-82,R:98,top:-62,bot:48,gap:14.5};
+const FLA=60;
+const S={run:false,f:0,nm:0,Vdc:650,Th:40,Tm:40,trip:'',lt:'fan',T:0,I:0,cl:false,chop:0,brT:40,plT:0,t:0,ph:0,trF:[],trI:[],trV:[],trT:0,wav:0};
+const cfg=()=>({hz:+$('hz').value,ac:+$('ac').value,dc:+$('dc').value,cr:+$('cr').value,cb:+$('cb').value,br:$('br').checked,fl:$('fl').checked,pl:$('pl').checked,hf:$('hf').checked});
+PARTS=[
+{n:1,name:'Enclosure and cover',c:'#C8CDD2',a:()=>[-8,-3,10],does:'Steel or plastic housing. The front cover carries the keypad. Here it\'s cut away below the keypad.',fails:'Mounted in a sealed cabinet with no airflow: overheating. Conductive dust: tracking and failure.',tip:'Keep the clearance above and below the drive that the manual calls for; heat goes up.',spec:'IP20/NEMA 1 for cabinet mounting; IP55/NEMA 12 for wall mounting.'},
+{n:2,name:'Keypad',c:'#3A4048',a:()=>[2,0,9.5],does:'Shows status, faults and parameters, and can start, stop and set speed (local/hand mode).',fails:'Left in Hand mode: the PLC can\'t control it. Parameters changed and not recorded.',tip:'Back up parameters to the keypad or software before you change anything.',spec:'Copy/paste parameter memory.'},
+{n:3,name:'Input terminals (L1, L2, L3)',c:PHC[0],a:()=>[-5.6,-3,-10.3],does:'Three-phase supply in, through fuses or a breaker and usually a line reactor.',fails:'A loose lug or blown fuse loses a phase: high DC ripple, input phase loss trip.',tip:'Never wire the supply to U, V, W. It destroys the IGBTs on power-up.',spec:'480 V, 3-phase.'},
+{n:4,name:'Diode rectifier',c:'#5B6670',a:()=>[-5.4,-4,-4],does:'Six-pulse diode bridge that turns AC into about 650 V DC.',fails:'Diodes short from line surges, and the input fuses blow.',tip:'Diode check with a meter, power off and bus discharged: L1 to DC+, DC− to L1 and so on.',spec:'1,600 V diodes.'},
+{n:5,name:'Pre-charge circuit',c:'#C98A4A',a:()=>[-1.6,-4.5,-5],does:'A resistor limits inrush while the capacitors charge, then a relay or SCR bypasses it.',fails:'Frequent power cycling burns out the resistor: no bus voltage or a charge fault.',tip:'Don\'t use the supply contactor to start and stop a drive; use the run command.',spec:'Charges in about 1 s.'},
+{n:6,name:'DC bus capacitors',c:'#3E86C9',a:()=>[-3.6,-4.3,2.5],does:'Electrolytic capacitors that store energy and smooth the DC bus.',fails:'They dry out with age and heat: ripple rises and they can vent. A drive left on the shelf for years needs reforming.',tip:'Stay charged after power off. Wait for the label time and measure DC+ to DC− before touching.',spec:'About 4,700 µF total, 800 V.'},
+{n:7,name:'Control board',c:PCB,a:()=>[4.2,-6.2,3],does:'Microprocessor that runs the motor model, PWM timing, protection and communications.',fails:'Contamination and condensation. Ground loops through the I/O.',tip:'Keep signal wiring away from motor cables and bond shields at the drive end.',spec:'Modbus, EtherNet/IP or PROFINET options.'},
+{n:8,name:'I/O terminals',c:'#C8D0D7',a:()=>[4.2,-4.6,-1.9],does:'Run/stop, speed reference (4–20 mA or 0–10 V), fault relay, Safe Torque Off and analog outputs.',fails:'Floating or noisy speed reference: speed hunts. Wrong jumper for current or voltage input.',tip:'Use shielded twisted pair for analog signals, with the shield grounded at one end.',spec:'24 V DC logic.'},
+{n:9,name:'IGBT inverter module',c:'#3A4048',a:()=>[4,-4,-5.5],does:'Six transistors switch each motor lead between DC+ and DC− at the carrier frequency (PWM).',fails:'Short circuits on the output, overheating, or switching into a megger-tested motor kill them.',tip:'Diode-check the output with power off: U to DC+, DC− to U and so on. A short reads near zero.',spec:'1,200 V, 100 A.'},
+{n:10,name:'Brake chopper',c:'#E08A2A',a:()=>[-1.6,-4.5,-8],does:'A transistor that switches an external resistor across the DC bus when regen raises the voltage above about 750 V.',fails:'Without it, a fast stop on a high-inertia load trips on overvoltage. A resistor that\'s too small overheats.',tip:'Or lengthen the decel, coast to stop, or use a regenerative drive.',spec:'Turns on at 750 V; the drive trips at 800 V.'},
+{n:11,name:'Output terminals (U, V, W)',c:PHC[1],a:()=>[4.6,-3,-10.3],does:'PWM output to the motor.',fails:'A contactor between the drive and motor opened under load causes spikes. Interlock it with the drive enable.',tip:'Swap two output leads to reverse rotation, or just change the direction parameter.',spec:'0–480 V, 0–60 Hz (or higher).'},
+{n:12,name:'Heat sink',c:'#A3ADB7',a:()=>[7.7,-9,3],does:'Aluminium fins carry heat from the IGBTs and diodes.',fails:'Clogged with dust or lint: overtemperature trips.',tip:'Blow it out with dry air during an outage, pointing the airflow the normal way.',spec:'Trips at about 95 °C.'},
+{n:13,name:'Cooling fan',c:'#5B6670',a:()=>[2.4,-8.5,Z1+2.2],does:'Pulls air up through the heat sink.',fails:'Bearings wear out in 3–7 years; a seized fan means overtemperature trips.',tip:'Replace fans on a schedule; it\'s the cheapest part of the drive.',spec:'24 V DC, temperature controlled.'},
+{n:14,name:'Shielded motor cable',c:'#9C7C17',a:()=>[4.6,-4.5,-14],does:'Symmetrical three-core cable with an overall shield that carries high-frequency currents back to the drive.',fails:'Long runs cause reflected-wave voltage spikes and leakage current. A shield bonded only by a pigtail does little.',tip:'Bond the shield 360° in an EMC gland at both ends.',spec:'VFD cable, 1,000 V rated.'}
+];
+wireUI();legend();
+seg('data-lt',v=>{S.lt=v;});
+$('bRun').addEventListener('click',()=>{if(S.trip)return;S.run=!S.run;});
+$('bRst').addEventListener('click',()=>{if(S.trip==='OH'&&S.Th>80){S.rstMsg=2.5;return;}if(S.trip==='OL'&&S.Tm>120){S.rstMsg=2.5;return;}S.trip='';S.plT=0;});
+function TL(n){return S.lt==='fan'?0.9*n*n:(n<0.01?0.95:0.8);}
+const H=()=>S.lt==='fan'?7:1.2;
+function trip(code){S.trip=code;S.run=false;S.f=0;}
+// ---------- model ----------
+function step(dt){const c=cfg();S.t+=dt;S.rstMsg=Math.max(0,(S.rstMsg||0)-dt);
+  const on=!S.trip&&(S.run||S.f>0.3);
+  const fref=S.run?c.hz:0;
+  // torque from slip (linear region), clamped by current limit
+  const out=on&&!S.trip;const sync=S.f/60;
+  let T=out?(sync-S.nm)/0.0139:0;S.cl=false;
+  if(T>1.5){T=1.5;S.cl=true;}if(T<-1.5){T=-1.5;S.cl=true;}
+  // ramp with stall prevention (hold when at current limit)
+  if(out){if(S.f<fref-0.01){if(!(S.cl&&T>0))S.f=Math.min(fref,S.f+60/c.ac*dt);}
+    else if(S.f>fref+0.01){if(!(S.cl&&T<0))S.f=Math.max(fref,S.f-60/c.dc*dt);}
+    if(!S.run&&S.f<=0.3)S.f=0;}
+  const tl=TL(S.nm);S.nm=Math.max(0,S.nm+((T-tl*(S.nm>0.001||T>tl?1:0))/H())*dt);
+  if(!out&&S.nm<0.001)S.nm=0;
+  S.T=T;const P=T*S.nm;S.P=P;
+  S.I=out&&S.f>0?FLA*Math.sqrt(0.11*Math.min(1,S.f/5+0.2)+0.89*T*T):0;
+  // DC bus
+  const Vsrc=650-14*Math.max(0,P)-(c.pl?70*Math.max(0,P):0);
+  let dV=-P*260;if(S.Vdc<Vsrc)dV+=(Vsrc-S.Vdc)*25;else dV-=(S.Vdc-Vsrc)*0.3;
+  S.chop=0;if(c.br&&S.Vdc>750){S.chop=Math.min(1,(S.Vdc-745)/15);dV-=S.chop*400;}
+  S.Vdc+=dV*dt;
+  S.brT+=((40+S.chop*260)-S.brT)*dt*0.15;
+  S.rip=(c.pl?95:14)*Math.max(0.05,Math.max(0,P));
+  if(!c.br&&S.Vdc>=800)trip('OV');
+  if(c.pl&&P>0.45){S.plT+=dt;if(S.plT>5)trip('PHL');}else S.plT=Math.max(0,S.plT-dt*0.5);
+  // heat sink
+  const ip=S.I/FLA;const loss=0.6*ip*ip+0.085*c.cr*ip+0.03;const R=c.hf?62:26;
+  S.Th+=((40+loss*R)-S.Th)*dt*(c.hf?0.05:0.1);if(S.Th>=95)trip('OH');
+  // motor temperature (self-cooled)
+  const cool=0.4+0.6*Math.min(1,S.nm);S.Tm+=((40+80*ip*ip/cool)-S.Tm)*dt*0.04;if(S.Tm>=160)trip('OL');
+  // reflected wave
+  S.refl=Math.max(0,Math.min(0.95,(c.cb-25)/130))*(c.fl?0.2:1);S.Vpk=out&&S.f>0?S.Vdc*(1+S.refl):0;
+  if(!RM)S.ph+=dt*S.nm*12;S.wav+=dt*Math.max(0.4,S.f/20);
+  if(S.t-S.trT>0.1){S.trT=S.t;S.trF.push(S.f);S.trI.push(S.I);S.trV.push(S.Vdc+(c.pl?S.rip*Math.sin(S.t*37):0));if(S.trF.length>200){S.trF.shift();S.trI.shift();S.trV.shift();}}}
+// ---------- chart ----------
+function chart(){const c=cfg();let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  // PWM panel
+  const x0=30,x1=290,ym=95,amp=55;
+  g+=`<text x="${x0}" y="22" opacity=".8">output: PWM volts (grey) and motor current (red)</text>`;
+  g+=`<line x1="${x0}" y1="${ym}" x2="${x1}" y2="${ym}" stroke="currentColor" opacity=".15"/>`;
+  const out=!S.trip&&S.f>0.3;
+  if(out){const m=Math.min(1,(S.f/60)*(650/Math.max(400,S.Vdc)));const nc=3*c.cr;const N=900;let d='',prev=0;const ph0=S.wav*2*Math.PI;
+    for(let i=0;i<=N;i++){const u=i/N*2;const ref=m*Math.sin(2*Math.PI*u+ph0);const tri=Math.abs(((u*nc)%1)*4-2)-1;const v=ref>tri?1:-1;const X=x0+i/N*(x1-x0);const Y=ym-v*amp*0.75;
+      if(i===0)d=`M${X.toFixed(1)},${Y}`;else if(v!==prev)d+=`L${X.toFixed(1)},${(ym-prev*amp*0.75)}L${X.toFixed(1)},${Y}`;prev=v;}
+    d+=`L${x1},${ym-prev*amp*0.75}`;g+=`<path d="${d}" fill="none" stroke="currentColor" stroke-width=".7" opacity=".35"/>`;
+    let dv='',di='';const Ia=Math.min(1,S.I/(FLA*1.6));const pf=Math.atan2(0.33,Math.max(0.05,Math.abs(S.T)));
+    for(let i=0;i<=200;i++){const u=i/200*2;const X=x0+i/200*(x1-x0);dv+=(i?'L':'M')+X.toFixed(1)+','+(ym-m*amp*0.75*Math.sin(2*Math.PI*u+ph0)).toFixed(1);di+=(i?'L':'M')+X.toFixed(1)+','+(ym-Ia*amp*Math.sin(2*Math.PI*u+ph0-pf*(S.T<0?-1:1)-(S.T<0?Math.PI:0))).toFixed(1);}
+    g+=`<path d="${dv}" fill="none" stroke="#5B6670" stroke-width="1.2" stroke-dasharray="3 2"/><path d="${di}" fill="none" stroke="#E0533A" stroke-width="2"/>`;
+    g+=`<text x="${x0}" y="${ym+amp+14}">2 cycles at ${S.f.toFixed(1)} Hz · ${c.cr} kHz carrier (drawn slowed: ${nc} pulses per cycle shown, ${Math.round(c.cr*1000/Math.max(1,S.f))} real)</text>`;}
+  else g+=`<text x="${(x0+x1)/2}" y="${ym+4}" text-anchor="middle" opacity=".6">${S.trip?'output off: tripped '+S.trip:'output off'}</text>`;
+  // trends
+  const tx0=330,tx1=548;let y0=24,y1=104;
+  g+=`<text x="${tx0}" y="${y0-8}"><tspan fill="#3E86C9">Hz</tspan> · <tspan fill="#E0533A">amps</tspan> (last 20 s)</text>`;
+  for(const v of [0,30,60])g+=`<line x1="${tx0}" y1="${y1-v/60*(y1-y0)}" x2="${tx1}" y2="${y1-v/60*(y1-y0)}" stroke="currentColor" opacity=".07"/><text x="${tx0-3}" y="${y1-v/60*(y1-y0)+3}" text-anchor="end">${v}</text>`;
+  g=trend(g,S.trF,tx0,tx1,y0,y1,0,60,'#3E86C9',1.8);g=trend(g,S.trI.map(i=>i/2),tx0,tx1,y0,y1,0,60,'#E0533A',1.6);
+  g+=`<text x="${tx1}" y="${y0-8}" text-anchor="end" opacity=".6">amps ÷ 2</text>`;
+  y0=140;y1=224;const YV=v=>y1-(Math.max(500,Math.min(850,v))-500)/350*(y1-y0);
+  g+=`<text x="${tx0}" y="${y0-8}" fill="#8E6FC1">DC bus, V</text>`;
+  for(const v of [500,650])g+=`<line x1="${tx0}" y1="${YV(v)}" x2="${tx1}" y2="${YV(v)}" stroke="currentColor" opacity=".07"/><text x="${tx0-3}" y="${YV(v)+3}" text-anchor="end">${v}</text>`;
+  g+=`<line x1="${tx0}" y1="${YV(750)}" x2="${tx1}" y2="${YV(750)}" stroke="#E08A2A" stroke-dasharray="3 3"/><text x="${tx1}" y="${YV(750)-2}" text-anchor="end" fill="#B06A1A">chopper 750</text>`;
+  g+=`<line x1="${tx0}" y1="${YV(800)}" x2="${tx1}" y2="${YV(800)}" stroke="#B4235A" stroke-dasharray="3 3"/><text x="${tx1}" y="${YV(800)-2}" text-anchor="end" fill="#B4235A">OV trip 800</text>`;
+  g=trend(g,S.trV,tx0,tx1,y0,y1,500,850,'#8E6FC1',1.6);
+  // heat sink bar
+  g+=`<text x="${x0}" y="214">heat sink</text><rect x="${x0+60}" y="206" width="${(x1-x0-60)*Math.min(1,(S.Th-20)/80)}" height="8" fill="${S.Th>85?'#B4235A':'#E08A2A'}"/><rect x="${x0+60}" y="206" width="${x1-x0-60}" height="8" fill="none" stroke="currentColor" opacity=".4"/><text x="${x1}" y="226" text-anchor="end">${Math.round(S.Th)} °C / trip 95</text>`;
+  g+=`<text x="${x0}" y="246">motor peak</text><rect x="${x0+60}" y="238" width="${(x1-x0-60)*Math.min(1,S.Vpk/1700)}" height="8" fill="${S.Vpk>1000?'#B4235A':'#3E86C9'}"/><rect x="${x0+60}" y="238" width="${x1-x0-60}" height="8" fill="none" stroke="currentColor" opacity=".4"/><line x1="${x0+60+(x1-x0-60)*1000/1700}" y1="234" x2="${x0+60+(x1-x0-60)*1000/1700}" y2="250" stroke="#B4235A"/><text x="${x1}" y="260" text-anchor="end">${Math.round(S.Vpk)} V / standard motor 1,000</text>`;
+  $('chart').innerHTML=g+'</g>';}
+// ---------- drawing ----------
+const X0=-8,X1=8,YB=-7,Z0=-12,Z1=12;
+function draw(){const c=cfg();let g='';const fp=S.t*30;const out=!S.trip&&S.f>0.3;const pw=true;
+  const hot=t=>lerpC('#3A4048','#F07C1B',(t-50)/45);
+  // heat sink behind the back plate, fan on top
+  {let fins='';for(let x=X0+0.3;x<=X1-0.2;x+=1.0)fins+=boxS(x,x+0.25,YB-3,YB,-11.5,Z1+0.8,['#C8D0D7',lerpC('#A3ADB7','#E87A62',(S.Th-60)/40),'#B9C1C9']);
+   g+=part(12,boxS(X0,X1,YB-3.2,YB-3,-11.5,Z1+0.8,['#B9C1C9','#8E99A4','#A3ADB7'])+fins);
+   const fs=c.hf?0:(out||S.Th>45?1:0);const fa=S.t*fs*14;
+   g+=part(13,boxS(-5,5,YB-3,YB,Z1+0.8,Z1+2.2,['#5B6670','#3A4048','#4A525C'])+[-2.4,2.4].map(x=>polyS(zEnd(x,YB-1.5,Z1+2.22,1.2),`fill="#2A3036" ${ES}`)+(()=>{let q='';for(let k=0;k<4;k++){const a2=fa+k*Math.PI/2;q+=`<path d="${path3([[x,YB-1.5,Z1+2.24],[x+Math.cos(a2)*1.1,YB-1.5+Math.sin(a2)*1.1,Z1+2.24]])}" stroke="${c.hf?'#B4235A':'#A3ADB7'}" stroke-width="1.1"/>`;}return q;})()).join('')+(c.hf?tYp(0,YB,Z1+1.2,'SEIZED',1,'#E87A62'):''));}
+  // enclosure: back, left wall, floor
+  g+=part(1,polyS([[X0,YB,Z0],[X1,YB,Z0],[X1,YB,Z1],[X0,YB,Z1]],`fill="#E3E6E9" ${ES}`)+polyS([[X0,YB,Z0],[X0,0,Z0],[X0,0,Z1],[X0,YB,Z1]],`fill="#C8CDD2" ${ES}`)+polyS([[X0,YB,Z0],[X1,YB,Z0],[X1,0,Z0],[X0,0,Z0]],`fill="#D5D9DD" ${ES}`)
+    +boxS(X0-0.5,X0,YB-0.5,0,Z0-0.5,Z1+0.5,['#B9C1C9','#9AA4AE','#A9B2BA'])+boxS(X0,X1,YB-0.5,YB,Z1,Z1+0.5,['#B9C1C9','#9AA4AE','#A9B2BA']));
+  // glands and cables below
+  const pl=c.pl;
+  g+=part(3,polyS(zCyl(-5.6,-4.5,0.9,Z0-1.4,Z0),`fill="#8E99A4" ${ES}`)+polyS(zCyl(-5.6,-4.5,0.75,Z0-4,Z0-1.4),`fill="#4A525C" ${ES}`));
+  g+=part(14,polyS(zCyl(4.6,-4.5,1,Z0-1.4,Z0),`fill="#8E99A4" ${ES}`)+polyS(zCyl(4.6,-4.5,0.85,Z0-4,Z0-1.4),`fill="#9C7C17" ${ES}`)+(()=>{let s='';for(let z=Z0-3.8;z<Z0-1.5;z+=0.45)s+=`<path d="${path3([[3.8,-3.8,z],[5.4,-3.8,z+0.3]])}" stroke="#6B5410" stroke-width=".4"/>`;return s;})());
+  // input wires terminals → rectifier
+  const LX=[-7,-5.6,-4.2],OX=[3.2,4.6,6];
+  LX.forEach((x,i)=>{const dead=pl&&i===2;g+=pipe([[x,-5,-9.6],[x,-5,-7]],dead?'#B9C1C9':PHC[i],1.2);g+=pipe([[-5.6+(i-1)*0.4,-4.5,Z0],[x,-5,-11]],dead?'#B9C1C9':PHC[i],1.2);});
+  // output wires IGBT → U V W → cable
+  OX.forEach((x,i)=>{g+=pipe([[x,-5,-7.5],[x,-5,-9.6]],PHC[i],1.2);g+=pipe([[x,-5,-11],[4.6+(i-1)*0.4,-4.5,Z0]],PHC[i],1.2);});
+  // rectifier
+  g+=part(4,boxS(-7.6,-3.4,YB,-4,-7,-3.8,['#6E7F90','#3A4048','#5B6670'])+tYp(-5.5,-4,-5.6,'DIODES',1.1,'#E3E6E9'));
+  // pre-charge
+  g+=part(5,boxS(-2.8,-0.4,YB,-4.6,-6.8,-4.8,['#8E99A4','#5B6670','#6E7F90'])+polyS(xCyl(-2.6,-0.6,-5.7,-4.3,0.45),`fill="#C98A4A" ${ES}`)+boxS(-1.4,-0.6,-5.2,-4.6,-6.4,-5.6,[S.Vdc>500?'#2F9E5B':'#B4235A','#24804A','#2F9E5B']));
+  // brake chopper
+  g+=part(10,boxS(-2.8,-0.4,YB,-4.6,-8.8,-7.4,[S.chop>0.05?'#F07C1B':'#6E7F90','#3A4048','#5B6670'])+tYp(-1.6,-4.6,-8.4,'BRK',0.9,'#fff'));
+  // IGBT with gate driver
+  g+=part(9,boxS(0.6,7.4,YB,-4,-7.5,-3.6,[hot(S.Th),'#2A3036','#3A4048'])+tYp(4,-4,-6,'IGBT',1.4,'#E3E6E9')+boxS(0.8,7.2,YB+0.2,-4.4,-3.6,-3.2,['#4FA36E',PCB,'#3E8A5A']));
+  // DC bus bars
+  g+=pipe([[-5.5,-3.6,-3.8],[-5.5,-3.6,-3.1],[6,-3.6,-3.1],[6,-3.6,-3.6]],DCP,1.1)+pipe([[-4.5,-3.3,-3.8],[-4.5,-3.3,-2.6],[5,-3.3,-2.6],[5,-3.3,-3.6]],DCN,1.1);
+  if(out&&!RM){g+=flow([[-5.5,-3.6,-3.1],[6,-3.6,-3.1]],'#fff',0.5,S.P>=0?fp:-fp);}
+  // capacitors
+  g+=part(6,[-6.6,-4.6,-2.6,-0.6].map(x=>polyS(zCyl(x,-5.2,0.9,-2.4,4.2),`fill="#3E86C9" ${ES}`)+polyS(zEnd(x,-5.2,4.2,0.9),`fill="#C8D0D7" ${ES}`)+`<path d="${path3([[x-0.5,-5.2,4.2],[x+0.5,-5.2,4.2]])}M${path3([[x,-5.7,4.2],[x,-4.7,4.2]]).slice(1)}" stroke="#5B6670" stroke-width=".4"/>`+tYp(x,-4.3,0.6,'−',1.4,'#E3E6E9')).join(''));
+  // control board + I/O
+  g+=part(7,boxS(1,7.4,YB+0.2,-6.2,-1.3,5.4,['#4FA36E',PCB,'#3E8A5A'])+boxS(2,3.6,-6.2,-5.6,2.6,4,['#3A4048','#2A3036','#2A3036'])+boxS(4.4,6.6,-6.2,-5.8,1,2,['#3A4048','#2A3036','#2A3036'])+boxS(2.2,3.2,-6.2,-5.9,0.2,1,['#C9A227','#9C7C17','#B08D1C'])+polyS([[1.2,-6.2,4.6],[2,-6.2,4.6],[2,-6.2,5],[1.2,-6.2,5]],`fill="${out?'#7CFF9E':'#3E5A48'}"`));
+  g+=part(8,boxS(1.3,7.2,-6.2,-4.6,-2.4,-1.3,['#E3E6E9','#A3ADB7','#C8D0D7'])+(()=>{let s='';for(let k=0;k<8;k++){const x=1.7+k*0.7;s+=polyS(zEnd(x,-5.4,-1.3,0.22),`fill="#7E8893"`);}return s;})()+pipe([[2,-5,-2.4],[2,-4.2,-2.9],[-8,-4.2,-2.9]],'#3E86C9',0.5)+pipe([[2.7,-5,-2.4],[2.7,-4,-3.0],[-8,-4,-3.0]],'#E2C25A',0.5));
+  // terminals
+  g+=part(3,LX.map((x,i)=>boxS(x-0.6,x+0.6,-6,-3.2,-11,-9.6,['#E3E6E9','#A3ADB7','#C8D0D7'])+tYp(x,-3.2,-10.6,'L'+(i+1),0.9,'#3A4048')).join(''));
+  g+=part(10,[['+',-1.2],['BR',0.2]].map(o=>boxS(o[1]-0.6,o[1]+0.6,-6,-3.2,-11,-9.6,[o[0]==='BR'&&S.chop>0.05?'#F07C1B':'#E3E6E9','#A3ADB7','#C8D0D7'])+tYp(o[1],-3.2,-10.6,o[0],0.9,'#3A4048')).join('')+(c.br?pipe([[-1.2,-4.5,-9.6],[-1.2,-2,-9],[0.2,-2,-9],[0.2,-4.5,-9.6]],lerpC('#7E8893','#E0533A',(S.brT-40)/200),0.6):''));
+  g+=part(11,OX.map((x,i)=>boxS(x-0.6,x+0.6,-6,-3.2,-11,-9.6,['#E3E6E9','#A3ADB7','#C8D0D7'])+tYp(x,-3.2,-10.6,'UVW'[i],0.9,'#3A4048')).join(''));
+  if(pl)g+=tYp(-4.2,-3,-8.4,'OPEN',0.9,'#B4235A');
+  if(out&&!RM)OX.forEach(x=>{g+=flow([[x,-5,-7.5],[x,-5,-9.6]],'#fff',0.5,fp);});
+  if(!RM&&S.Vdc>100)LX.forEach((x,i)=>{if(!(pl&&i===2)&&S.P>0.02)g+=flow([[x,-5,-9.6],[x,-5,-7]],'#fff',0.5,fp);});
+  // front cover top piece with keypad
+  g+=part(1,boxS(X0,X1,-0.6,0,6.2,Z1,['#D5D9DD','#B9C1C9','#E3E6E9'])+cutS([[X0,0,6.2],[X1,0,6.2],[X1,0,6.6],[X0,0,6.6]]));
+  g+=part(2,polyS([[-3,0,7.4],[5,0,7.4],[5,0,11.4],[-3,0,11.4]],`fill="#3A4048" ${ES}`)+polyS([[-2.4,0,9.4],[4.4,0,9.4],[4.4,0,11],[-2.4,0,11]],`fill="${S.trip?'#E87A62':'#9FD3B0'}"`)+tYp(1,0,9.8,S.trip?'FAULT '+S.trip:S.f.toFixed(1)+' Hz',1.3,'#1E2A22')
+    +[[-1.6,'#2F9E5B'],[0.4,'#C8362A'],[2.4,'#C8D0D7']].map(b=>polyS(circ(b[0],8.3,0.5,12).map(p=>[p[0],0,p[2]]),`fill="${b[1]}" ${ES}`)).join(''));
+  $('dyn').innerHTML=g;}
+// ---------- ui ----------
+function ui(){const c=cfg();$('hzV').textContent=c.hz+' Hz ('+Math.round(c.hz*30)+' rpm sync)';$('acV').textContent=c.ac+' s';$('dcV').textContent=c.dc+' s';$('crV').textContent=c.cr+' kHz';$('cbV').textContent=c.cb+' ft';
+  $('bRun').textContent=S.run?'Stop (ramp)':'Run';
+  const rpm=S.nm*1800;$('roF').textContent=S.f.toFixed(1)+' Hz · '+Math.round(rpm)+' rpm';$('roI').textContent=Math.round(S.I)+' A · '+Math.round(S.T*100)+'%';
+  $('roD').textContent=Math.round(S.Vdc)+' V · '+Math.round(S.Vpk)+' V';$('roH').textContent=Math.round(S.Th)+' · '+Math.round(S.Tm)+' °C';
+  const ns=[];let cls='ok';const out=!S.trip&&S.f>0.3;
+  const TX={OV:`Tripped OV (DC bus overvoltage): decelerating the ${S.lt==='fan'?'big fan':'load'} faster than friction can slow it made the motor a generator, and with no braking resistor the energy pumped the DC bus to 800 V. Lengthen decel, coast to stop, or fit a brake resistor.`,
+    OH:'Tripped OH (heat sink overtemperature): '+(c.hf?'the fan has failed, so the fins get no airflow.':'carrier frequency and current are making more heat than the heat sink can shed.')+' Let it cool before resetting.',
+    PHL:'Tripped input phase loss: with only two phases the rectifier can\'t keep the DC bus up under load, and the capacitor ripple current climbs. Check input fuses and lugs.',
+    OL:'Tripped OL (motor thermal model): running at full current at low speed means the shaft fan isn\'t moving enough air to cool the motor.'};
+  if(S.trip){cls='warn';ns.push(TX[S.trip]);}
+  if(S.rstMsg>0){cls='warn';ns.push('Reset refused: still too hot.');}
+  if(out){
+    if(S.cl&&S.T>0){cls='warn';ns.push(`At current limit (150%, ${Math.round(S.I)} A): the drive is holding the ramp (stall prevention) because accel is too fast for this load. Lengthen the accel time.`);}
+    if(S.cl&&S.T<0){cls='warn';ns.push('At regen limit: the drive is holding the decel to protect the DC bus.');}
+    if(S.T<-0.05){cls='warn';ns.push(`Regenerating: the load is overhauling the motor and pushing ${Math.round(-S.P*37)} kW back into the DC bus (${Math.round(S.Vdc)} V).`+(c.br&&S.chop>0.05?' The brake chopper is dumping it into the resistor.':''));}
+    if(c.pl&&S.P>0.05){cls='warn';ns.push(`Input phase lost: DC bus ripple about ±${Math.round(S.rip)} V. The drive will trip if the load stays above about 45%.`);}
+    if(S.Vpk>1000){cls='warn';ns.push(`Reflected wave: ${c.cb} ft of cable lets the pulse edges double up at the motor, about ${Math.round(S.Vpk)} V peak. That stresses standard motor insulation (1,000 V); use an inverter-duty motor (1,600 V) or a dV/dt filter.`);}
+    if(c.hf&&S.Th>70){cls='warn';ns.push(`Heat sink fan failed: ${Math.round(S.Th)} °C and rising, trip at 95 °C.`);}
+    if(c.cr>=12&&S.I>30)ns.push(`At ${c.cr} kHz the motor is quieter but the IGBTs switch more often and run hotter. Many drives derate current above 4–8 kHz.`);
+    if(c.cr<=2)ns.push('2 kHz carrier: coolest for the drive, but the motor whines audibly.');
+    if(S.lt==='cv'&&S.f<25&&S.Tm>110){cls='warn';ns.push(`Constant-torque load at ${S.f.toFixed(0)} Hz: full current, but the motor's own fan is slow, so the motor is at ${Math.round(S.Tm)} °C. Add a separate blower or derate.`);}
+    if(!ns.length){if(Math.abs(S.f-c.hz)>0.2&&S.run)ns.push(`Ramping to ${c.hz} Hz: ${S.f.toFixed(1)} Hz, ${Math.round(S.I)} A.`);
+      else if(S.run){const pw=S.lt==='fan'?Math.round(Math.pow(S.f/60,3)*100):Math.round(S.f/60*100);ns.push(`Running at ${S.f.toFixed(1)} Hz, ${Math.round(rpm)} rpm. Volts per hertz holds flux constant (${Math.round(S.f*7.67)} V out).`+(S.lt==='fan'?` Fan power is about ${pw}% of full speed's (affinity law).`:''));}
+      else ns.push('Ramping down to stop.');}}
+  else if(!S.trip)ns.push(S.nm>0.01?'Output off; the load is coasting.':'Ready. Press Run: the drive ramps the frequency up and the motor follows it with a little slip.');
+  setStatus(ns,cls);}
+startLoop(step,draw,chart,ui,4);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

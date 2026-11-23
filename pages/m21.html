@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belt and Chain Drives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Power transmission · Page 21</div>
+    <h1>Belt and Chain Drives</h1>
+    <p class="lede">Belts grip by friction and wedging; chains grip by teeth. A V-belt that's too loose slips, squeals and glazes; one that's too tight eats bearings and shafts. A chain that isn't lubricated stretches until it rides up the sprocket teeth and jumps. Set the tension, load it, start the motor, misalign the sheaves and let the chain run dry.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How they work</a><a href="#ten">Tensioning</a><a href="#align">Alignment</a><a href="#chain">Chains</a><a href="#sel">Choosing</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Belt and chain drive drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -64 192 128" role="img" aria-label="Isometric view of a motor on a slide base driving a larger sheave or sprocket through V-belts or a roller chain, with tight and slack sides, pillow block bearings on the driven shaft, a guard, and a tensioner or oiler"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Start motor</button>
+          <div class="seg" role="group" aria-label="Drive">
+            <button type="button" data-ty="belt" aria-pressed="true">V-belts</button>
+            <button type="button" data-ty="chain" aria-pressed="false">Roller chain</button>
+          </div>
+        </div>
+        <label for="tn">Installed tension</label>
+        <div class="ctl-row"><input id="tn" type="range" min="20" max="500" step="5" value="200"><b class="result" id="tnV">—</b></div>
+        <label for="ld">Load (% of motor rating)</label>
+        <div class="ctl-row"><input id="ld" type="range" min="0" max="150" step="5" value="80"><b class="result" id="ldV">—</b></div>
+        <label for="ms">Sheave / sprocket misalignment</label>
+        <div class="ctl-row"><input id="ms" type="range" min="0" max="2" step="0.1" value="0"><b class="result" id="msV">—</b></div>
+        <div class="cfg">
+          <label for="gr" class="g-belt"><input id="gr" type="checkbox"> Sheave grooves worn</label>
+          <label for="dry" class="g-chain" hidden><input id="dry" type="checkbox"> Chain not lubricated</label>
+          <label for="old" class="g-chain" hidden><input id="old" type="checkbox"> Old chain (2.5% stretched)</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span id="roSl">Belt slip · output</span><b id="roS">—</b></div>
+          <div class="ro"><span>Tight · slack side</span><b id="roT">—</b></div>
+          <div class="ro"><span id="roHl">Belt temperature</span><b id="roH">—</b></div>
+          <div class="ro"><span>Shaft load · bearing life</span><b id="roB">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 230" width="100%" role="img" aria-label="For belts, the load the drive can carry without slipping against installed tension, with the operating point and recommended band; for chains, chain stretch and sag over time"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How they work</h2>
+      <ul class="tight">
+        <li><b>Ratio</b> = driven diameter ÷ driver diameter (or teeth). Here a 5 in sheave drives a 12 in sheave: 2.4:1.</li>
+        <li>The belt transmits the difference between the <b>tight side</b> and <b>slack side</b> tensions: effective pull Te = T1 − T2.</li>
+        <li>Friction limits how big T1/T2 can get (about 5 for a V-belt, thanks to the wedge). Once Te asks for more, the belt slips.</li>
+        <li>So the installed (static) tension decides the most the belt can carry. More tension also means more load on the shafts and bearings.</li>
+        <li>V-belts always creep about 1%; synchronous (toothed) belts and chains don't.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ten">
+      <h2>Tensioning</h2>
+      <ul class="tight">
+        <li>Use the force-deflection method: deflect the span 1/64 in per inch of span with a tension gauge and compare the force with the maker's table.</li>
+        <li>Or measure the span's natural frequency with a sonic tension meter.</li>
+        <li>Retension new V-belts after 24 hours of running: they seat into the grooves.</li>
+        <li>Never roll belts over the sheave edge; move the motor in on its slide base.</li>
+        <li>Replace matched sets together.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="align">
+      <h2>Alignment</h2>
+      <ul class="tight">
+        <li>Shafts parallel and sheave faces in line: within about ½° for V-belts and ¼° for synchronous belts and chains.</li>
+        <li>Check with a straightedge, string or laser sheave alignment tool across both faces.</li>
+        <li>Misalignment wears one side of the belt or chain, makes noise and can roll belts off.</li>
+        <li>Groove wear: belts ride low and bottom out; check with a groove gauge.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="chain">
+      <h2>Chains</h2>
+      <ul class="tight">
+        <li>Roller chain: pins, bushings, rollers and link plates; "stretch" is really pin and bushing wear lengthening the pitch.</li>
+        <li>Replace at about 3% elongation (1.5% on precision drives): the chain rides up the teeth and jumps.</li>
+        <li>Slack side sag about 2% of the span; use an idler on long or vertical drives.</li>
+        <li>Lubricate into the pin/bushing joints on the slack side; dry chains wear many times faster.</li>
+        <li>Replace sprockets when teeth are hooked; never run a new chain on worn sprockets.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="sel">
+      <h2>Choosing</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Drive</th><th>Strengths</th><th>Weak points</th></tr></thead>
+        <tbody>
+          <tr><td>V-belt</td><td>Cheap, quiet, absorbs shock, no lube</td><td>Slip and creep, tension upkeep, about 93–96% efficient</td></tr>
+          <tr><td>Synchronous belt</td><td>No slip, 98% efficient, no lube</td><td>Needs precise alignment, noise, intolerant of shock</td></tr>
+          <tr><td>Roller chain</td><td>High torque at low speed, hot or dirty places</td><td>Lubrication, wear, noise</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>RMA/MPTA IP-20, IP-22</td><td>V-belt and sheave dimensions</td></tr>
+          <tr><td>ISO 4184</td><td>Classical and narrow V-belts</td></tr>
+          <tr><td>ANSI B29.1 / ISO 606</td><td>Roller chains and sprockets</td></tr>
+          <tr><td>OSHA 1910.219</td><td>Guarding of belts, chains and sprockets</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Squeal at start-up</td><td>Belts loose; glazed; worn grooves</td><td>Tension</td></tr>
+          <tr><td class="sym">Belts hot, glazed, cracked</td><td>Slip; undersized drive; heat</td><td>Tension and drive rating</td></tr>
+          <tr><td class="sym">Bearing failures on motor or fan</td><td>Over-tensioned belts; sheave mounted far out on the shaft</td><td>Tension; sheave position</td></tr>
+          <tr><td class="sym">Belts turning over or jumping off</td><td>Misalignment; worn grooves; mismatched set</td><td>Alignment</td></tr>
+          <tr><td class="sym">Chain jumping teeth, clanking</td><td>Stretched chain; hooked teeth; loose</td><td>Wear gauge; sprockets</td></tr>
+          <tr><td class="sym">Rusty, stiff chain links</td><td>No lubrication; washdown</td><td>Lube schedule</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out before removing a guard; belts and chains pull hands into nip points faster than anyone can react. Never check tension or alignment with the drive running. Watch for stored energy: a released tensioner or a load that can back-drive.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul keys class="keys">
+        <li><i style="background:#2A2D30"></i>V-belts</li>
+        <li><i style="background:#E0533A"></i>Tight side</li>
+        <li><i style="background:#3E86C9"></i>Slack side</li>
+        <li><i style="background:#8E99A4"></i>Sheaves and sprockets</li>
+        <li><i style="background:#F2A33A"></i>Guard</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="80" viewBox="0 0 200 80" aria-label="Belt drive symbol">
+          <circle cx="50" cy="45" r="12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="140" cy="40" r="25" fill="none" stroke="currentColor" stroke-width="2"/><line x1="50" y1="33" x2="140" y2="15" stroke="currentColor" stroke-width="1.6"/><line x1="50" y1="57" x2="140" y2="65" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <p>Belt and chain drives show on equipment drawings rather than P&amp;IDs: two circles joined by tangent lines, with sizes, ratio and belt designation noted.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 10 hp, 1,750 rpm motor; 5 in driver and 12 in driven sheave with two B-section belts, or a #60 chain on 15T and 36T sprockets. Wear is sped up. Figures are illustrative.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=3.0;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+const BLT='#2A2D30',TGT='#E0533A',SLK='#3E86C9',SHV='#8E99A4';
+initSvg([[-26,-12,-12],[20,-12,-12],[20,6,-12],[-26,6,-12]]);
+CO={L:-86,R:86,top:-58,bot:58,gap:15};
+const S={run:false,ty:'belt',rpm:0,ph:0,t:0,Tb:80,glaze:0,el:0,start:0,trT:0,tr:{A:[],B:[]},jump:0};
+const cfg=()=>({tn:+$('tn').value,ld:+$('ld').value,ms:+$('ms').value,gr:$('gr').checked,dry:$('dry').checked,old:$('old').checked});
+const R1=2.5,R2=6,C2=[8,2];
+const bl=()=>S.ty==='belt';
+PARTS=[
+{n:1,name:'Motor on slide base',c:'#4E7DB0',a:()=>[S.c1[0],-7,S.c1[1]+3.6],does:'Drives the small sheave; slides on its base to set tension.',fails:'Bearing failure from over-tensioned belts.',tip:'Mount the sheave as close to the motor bearing as possible.',spec:'10 hp, 1,750 rpm.'},
+{n:2,name:()=>bl()?'Driver sheave':'Drive sprocket',c:SHV,a:()=>[S.c1[0],1,S.c1[1]+R1],does:()=>bl()?'5 in two-groove sheave on the motor shaft.':'15-tooth sprocket on the motor shaft.',fails:()=>bl()?'Grooves wear dished: belts bottom out and slip.':'Teeth hook as the chain stretches.',tip:'Use a groove gauge or sprocket tooth gauge.',spec:'—'},
+{n:3,name:()=>bl()?'Driven sheave':'Driven sprocket',c:SHV,a:()=>[C2[0]+R2*0.7,1,C2[1]+R2*0.7],does:()=>bl()?'12 in sheave: 2.4:1 speed reduction.':'36-tooth sprocket: 2.4:1.',fails:'—',tip:'Bushing (QD or taper-lock) bolts torqued to spec.',spec:'—'},
+{n:4,name:()=>bl()?'V-belts (matched set)':'Roller chain',c:BLT,a:()=>[0,0.6,S.mid?S.mid[1]:0],does:()=>bl()?'Wedge into the grooves; friction on the groove sides transmits the power.':'Rollers engage the sprocket teeth; no slip.',fails:()=>bl()?'Slip and glaze when loose; crack from heat; turn over when misaligned.':'Pins and bushings wear: the chain gets longer.',tip:()=>bl()?'Replace as a matched set.':'Measure stretch over 12 pitches with a gauge.',spec:()=>bl()?'2 × B-section.':'#60 (¾ in pitch).'},
+{n:5,name:'Tight side',c:TGT,a:()=>S.tt||[0,0,0],does:'Carries the pulling tension T1.',fails:'—',tip:'—',spec:'—'},
+{n:6,name:'Slack side',c:SLK,a:()=>S.st||[0,0,0],does:'Returns at lower tension T2; it sags.',fails:'Too slack: flapping, whipping, jumping.',tip:()=>bl()?'—':'Aim for about 2% sag of the span.',spec:'—'},
+{n:7,name:()=>bl()?'Adjusting screw':'Idler tensioner',c:'#5B6670',a:()=>bl()?[S.c1[0]-6,-4,-9.2]:[0,1,S.idz],does:()=>bl()?'Moves the motor on the slide base to set tension.':'Spring-loaded idler on the slack side takes up wear.',fails:'—',tip:'Lock the motor bolts after adjusting.',spec:'—'},
+{n:8,name:'Pillow block bearings',c:'#A3ADB7',a:()=>[C2[0],-5,C2[1]-1.4],does:'Support the driven shaft; carry the belt or chain pull (T1 + T2).',fails:'Over-tension shortens their life dramatically.',tip:'—',spec:'—'},
+{n:9,name:'Guard',c:'#F2A33A',a:()=>[-2,4,9],does:'Keeps people out of the nip points.',fails:'Missing or open: amputations.',tip:'Mesh guards let you see the drive without removing them.',spec:'OSHA 1910.219.'},
+{n:10,name:()=>bl()?'Tension gauge':'Chain oiler',c:()=>bl()?'#C9A227':'#D9A43A',a:()=>bl()?[S.mid[0],2.4,S.mid[1]+2]:[-2,1,-6],does:()=>bl()?'Pushes the span in by the specified deflection and reads the force.':'Drips oil into the chain joints on the slack side.',fails:()=>bl()?'—':'Empty or blocked: dry chain, rapid wear.',tip:()=>bl()?'Deflection = 1/64 in per inch of span.':'Oil the inside of the slack strand where the plates overlap.',spec:'—'}];
+wireUI();
+seg('data-ty',v=>{S.ty=v;document.querySelectorAll('.g-belt').forEach(e=>e.hidden=v!=='belt');document.querySelectorAll('.g-chain').forEach(e=>e.hidden=v!=='chain');$('roSl').textContent=v==='belt'?'Belt slip · output':'Chain sag · output';$('roHl').textContent=v==='belt'?'Belt temperature':'Chain stretch';S.el=$('old').checked?2.5:0.2;legend();coDue=true;showDetail();});
+$('old').addEventListener('change',()=>{S.el=$('old').checked?2.5:0.2;});
+$('bRun').addEventListener('click',()=>{S.run=!S.run;if(S.run)S.start=1.5;$('bRun').textContent=S.run?'Stop motor':'Start motor';});
+// ---------- model ----------
+function calc(c){const r={};const T0=c.tn;const Te=(c.ld/100)*144*(S.start>0&&S.run?2.5:1)*(S.rpm>50?1:0);r.Te=Te;
+  if(bl()){let Rr=5*(c.gr?0.6:1)*(S.glaze>0.5?0.7:1);r.Rr=Rr;const Tmax=2*T0*(Rr-1)/(Rr+1);r.Tmax=Tmax;
+    r.slip=Te<=Tmax?1+0.5*Te/Math.max(1,Tmax):Math.min(100,1+40*(Te/Tmax-1));r.T1=T0+Math.min(Te,Tmax)/2;r.T2=Math.max(0,T0-Math.min(Te,Tmax)/2);r.out=1750/2.4*(1-r.slip/100);}
+  else{const sag=Math.max(0.4,2*Math.sqrt(200/T0)*(1+S.el/2));r.sag=sag;r.T1=T0*0.3+Te*R1/R1;r.T2=T0*0.3;r.out=1750/2.4;r.slip=0;r.jump=S.el>2.8&&sag>4&&Te>60;}
+  r.shaft=r.T1+r.T2;r.blife=Math.min(100,Math.pow(400/Math.max(100,r.shaft),3)*100);return r;}
+function step(dt){const c=cfg();S.t+=dt;S.rpm+=Math.max(-dt*2500,Math.min(dt*2500,(S.run?1750:0)-S.rpm));if(S.start>0)S.start-=dt;
+  const r=calc(c);S.r=r;
+  if(bl()){const loss=S.rpm>50?(r.slip/100)*10+c.ms*0.5+(c.gr?0.3:0):0;S.Tb+=(80+loss*30-S.Tb)*Math.min(1,dt*0.2);if(S.Tb>190)S.glaze=Math.min(1,S.glaze+dt*0.1);}
+  else{if(S.rpm>50)S.el=Math.min(4,S.el+dt*(c.dry?0.03:0.002)*(1+c.ms));if(r.jump)S.jump=0.5;if(S.jump>0)S.jump-=dt;}
+  if(!RM)S.ph+=dt*S.rpm/1750*(1-r.slip/100);
+  if(S.t-S.trT>0.4){S.trT=S.t;S.tr.A.push(bl()?r.slip:S.el);S.tr.B.push(bl()?S.Tb:(r.sag||0));if(S.tr.A.length>120){S.tr.A.shift();S.tr.B.shift();}}}
+// ---------- chart ----------
+function chart(){const c=cfg(),r=S.r;if(!r)return;let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  if(bl()){const x0=50,x1=320,y0=14,y1=180,X=t=>x0+t/500*(x1-x0),Y=f=>y1-Math.min(400,f)/400*(y1-y0);
+    g+=`<rect x="${X(150)}" y="${y0}" width="${X(300)-X(150)}" height="${y1-y0}" fill="#2F9E5B" opacity=".12"/><text x="${X(225)}" y="${y0+10}" text-anchor="middle" fill="#2F9E5B">recommended</text>`;
+    let d='';for(let t=0;t<=500;t+=10){const R=r.Rr,tm=2*t*(R-1)/(R+1);d+=(t?'L':'M')+X(t).toFixed(1)+','+Y(tm).toFixed(1);}g+=`<path d="${d}" fill="none" stroke="#3E86C9" stroke-width="2"/><text x="${X(460)}" y="${Y(2*460*(r.Rr-1)/(r.Rr+1))-4}" text-anchor="end" fill="#3E86C9">slip limit</text>`;
+    g+=`<line x1="${x0}" y1="${Y(144*c.ld/100)}" x2="${x1}" y2="${Y(144*c.ld/100)}" stroke="#C9A227" stroke-dasharray="3 3"/><text x="${x1}" y="${Y(144*c.ld/100)-3}" text-anchor="end" fill="#9C7C17">running pull</text><line x1="${x0}" y1="${Y(360*c.ld/100)}" x2="${x1}" y2="${Y(360*c.ld/100)}" stroke="#E08A2A" stroke-dasharray="1 3"/><text x="${x1}" y="${Y(360*c.ld/100)-3}" text-anchor="end" fill="#B06A1A">start-up pull</text>`;
+    g+=`<circle cx="${X(c.tn)}" cy="${Y(r.Te)}" r="5" fill="${r.slip>3?'#E0533A':'#2F9E5B'}" stroke="#fff" stroke-width="1.5"/>`;
+    for(const t of [0,100,200,300,400,500])g+=`<text x="${X(t)}" y="${y1+12}" text-anchor="middle">${t}</text>`;g+=`<text x="${(x0+x1)/2}" y="${y1+26}" text-anchor="middle" opacity=".7">installed tension, lbf</text><text x="${x0}" y="${y0-4}">effective pull, lbf</text>`;
+    const tx0=360,tx1=545;g=trend(g,S.tr.A,tx0,tx1,20,90,0,20,'#E0533A',2);g+=`<text x="${tx0}" y="14" fill="#E0533A">slip, % (0–20)</text>`;g=trend(g,S.tr.B,tx0,tx1,120,180,60,240,'#E08A2A',2);g+=`<text x="${tx0}" y="114" fill="#B06A1A">belt temperature (60–240 °F)</text>`;}
+  else{const x0=50,x1=520;g=trend(g,S.tr.A,x0,x1,14,100,0,4,'#B4235A',2);const Y=v=>100-v/4*86;g+=`<line x1="${x0}" y1="${Y(3)}" x2="${x1}" y2="${Y(3)}" stroke="#B4235A" stroke-dasharray="3 3"/><text x="${x1+4}" y="${Y(3)+3}" fill="#B4235A">3% replace</text><text x="${x0}" y="10" fill="#B4235A">chain stretch, %</text>`;
+    g=trend(g,S.tr.B,x0,x1,130,200,0,10,'#3E86C9',2);const Y2=v=>200-v/10*70;g+=`<line x1="${x0}" y1="${Y2(2)}" x2="${x1}" y2="${Y2(2)}" stroke="#2F9E5B" stroke-dasharray="3 3"/><text x="${x1+4}" y="${Y2(2)+3}" fill="#2F9E5B">2% target</text><text x="${x0}" y="126" fill="#3E86C9">slack side sag, % of span</text>`;}
+  $('chart').innerHTML=g+'</g>';}
+// ---------- drawing ----------
+function loop(c1,r1,c2,r2,n){const dx=c2[0]-c1[0],dz=c2[1]-c1[1],d=Math.hypot(dx,dz),ph=Math.atan2(dz,dx),al=Math.asin((r2-r1)/d);
+  const au=ph+Math.PI/2+al,ad=ph-Math.PI/2-al;const P=(c,r,a)=>[c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)];
+  const up=[P(c1,r1,au),P(c2,r2,au)],dn=[P(c2,r2,ad),P(c1,r1,ad)];
+  const arc2=[];for(let a=au;a>=ad-0.001;a-=(au-ad)/n)arc2.push(P(c2,r2,a));const arc1=[];const a1s=ad+2*Math.PI,a1e=au;for(let a=ad+0.0;a>=au-2*Math.PI;a-=(2*Math.PI-(au-ad))/n)arc1.push(P(c1,r1,a));
+  return {up,dn,arc1,arc2};}
+function draw(){const c=cfg(),r=S.r;if(!r)return;let g='';const belt=bl();
+  const cx1=-10-(c.tn-200)/200*0.6;S.c1=[cx1,-3];const c1=S.c1,ms=c.ms;const off=ms*1.2;
+  // base & bearings
+  g+=boxS(-22,16,-10,4,-12,-10.6,STEEL3);
+  g+=part(8,boxS(C2[0]-1.6,C2[0]+1.6,-7,-4,-10.6,C2[1]-1.2,STEEL3)+polyS(yCyl(C2[0],C2[1],0.7,-8,2),`fill="#7E8893" ${ES}`));
+  // motor (behind) on slide base
+  g+=part(1,boxS(c1[0]-5,c1[0]+5,-14,-3,-10.6,-9.6,DARK3)+polyS(yCyl(c1[0],c1[1],3.2,-14,-4),`fill="#4E7DB0" ${ES}`)+polyS(arc(a=>[c1[0]+3.2*Math.cos(a),-4,c1[1]+3.2*Math.sin(a)],0,360,24),`fill="#6E9BC9" ${ES}`)+polyS(yCyl(c1[0],c1[1],0.6,-4,0),`fill="#7E8893" ${ES}`));
+  g+=part(7,belt?pipe([[c1[0]-8,-4,-9.8],[c1[0]-5,-4,-9.8]],'#5B6670',0.9)+boxS(c1[0]-8.8,c1[0]-8,-4.6,-3.4,-10.6,-9,DARK3):'');
+  // sheaves / sprockets
+  const disk=(cx,cz,rr,y,th,teeth)=>{if(belt){return polyS(yCyl(cx,cz,rr,y-0.4,y+1.6),`fill="${c.gr?'#B9C1C9':SHV}" ${ES}`)+polyS(arc(a=>[cx+rr*Math.cos(a),y+1.6,cz+rr*Math.sin(a)],0,360,30),`fill="#A3ADB7" ${ES}`)+polyS(arc(a=>[cx+rr*0.35*Math.cos(a),y+1.62,cz+rr*0.35*Math.sin(a)],0,360,16),`fill="#7E8893"`)+`<path d="${path3([[cx,y+1.63,cz],[cx+rr*0.9*Math.cos(th),y+1.63,cz+rr*0.9*Math.sin(th)]])}" stroke="#5B6670" stroke-width=".8"/>`;}
+    const pts=[];const Z=teeth,h=0.35;for(let i=0;i<Z;i++){const a0=th+i*2*Math.PI/Z;for(const [da,rad] of [[0,rr-h],[0.2,rr+h*(1+(S.el>2?0.3:0))],[0.4,rr+h],[0.6,rr-h]]){const a=a0+da*2*Math.PI/Z;pts.push([cx+rad*Math.cos(a),y+0.6,cz+rad*Math.sin(a)]);}}
+    return polyS(pts.map(p=>[p[0],y,p[2]]),`fill="#7E8893"`)+polyS(pts,`fill="${SHV}" stroke="#5B6670" stroke-width=".3"`)+polyS(arc(a=>[cx+rr*0.3*Math.cos(a),y+0.62,cz+rr*0.3*Math.sin(a)],0,360,14),`fill="#5B6670"`);};
+  const th1=-S.ph*2*Math.PI*1.2,th2=th1/2.4;
+  g+=part(2,disk(c1[0],c1[1],R1,0,th1,15));
+  // belt / chain path
+  const L=loop(c1,R1,C2,R2,14);const sagA=belt?Math.max(0,(1-r.T2/150))*1.6+(S.glaze?0.4:0):r.sag*0.25;
+  const dn=L.dn,mid=[(dn[0][0]+dn[1][0])/2,(dn[0][1]+dn[1][1])/2-sagA];S.mid=mid;S.tt=[(L.up[0][0]+L.up[1][0])/2,0.8,(L.up[0][1]+L.up[1][1])/2];S.st=[mid[0],0.8,mid[1]];
+  const yb=0.6;const P3=p=>[p[0],yb,p[1]];const Pm=(p,f)=>[p[0],yb+off*f,p[1]];
+  const upPts=[P3(L.up[0]),[L.up[1][0],yb+off,L.up[1][1]]],dnPts=[[dn[0][0],yb+off,dn[0][1]],Pm(mid,0.5),P3(dn[1])];
+  const wr=belt?1.6:1.1;
+  g+=part(3,disk(C2[0],C2[1],R2,off,th2,36));
+  const strand=(pts,col,w,dash)=>`<path d="${path3(pts)}" fill="none" stroke="${belt?BLT:'#5B6670'}" stroke-width="${w+0.8}" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w*0.7}" ${dash?`stroke-dasharray="${dash}" stroke-dashoffset="${-S.ph*30}"`:''} opacity=".9"/>`;
+  const dash=belt?'1 6':'0.8 1.6';
+  g+=part(4,strand(L.arc2.map(p=>[p[0],yb+off,p[1]]),belt?'#5B6670':'#C8D0D7',wr*G,dash)+strand(L.arc1.map(P3),belt?'#5B6670':'#C8D0D7',wr*G,dash));
+  g+=part(5,strand(upPts,TGT,wr*G,dash));g+=part(6,strand(dnPts,SLK,wr*G,dash));
+  if(!belt){S.idz=mid[1]-1.6;g+=part(7,polyS(arc(a=>[mid[0]+1.1*Math.cos(a),yb+0.6,S.idz-0.2+1.1*Math.sin(a)],0,360,14),`fill="#8E99A4" ${ES}`)+pipe([[mid[0],yb,S.idz],[mid[0]-2,-3,-8]],'#5B6670',0.8));
+    g+=part(10,boxS(-3,-1,0,2,-6.6,-4.6,c.dry?['#E8D8B0','#9C8A60','#B9A47A']:YEL3)+(c.dry?'':polyS(circ(-2,-7.2-((S.t*1.4)%1)*1.4,0.2,6).map(p=>[p[0],1,p[2]]),`fill="#D9A43A"`)));}
+  else g+=part(10,boxS(mid[0]-0.4,mid[0]+0.4,1.6,3.2,mid[1]+0.2,mid[1]+2.6,YEL3));
+  if(S.glaze>0.5)g+=tYp(mid[0],1.5,mid[1]-2,'GLAZED',1.4,'#B4235A');
+  if(belt&&r.slip>5&&S.rpm>50)g+=tYp(c1[0],1.8,c1[1]+R1+1.6,'SQUEAL',1.6,'#B4235A');
+  if(!belt&&S.jump>0)g+=tYp(C2[0],1,C2[1]+R2+1.6,'JUMPED A TOOTH',1.6,'#B4235A');
+  // guard
+  g+=part(9,polyS([[-16,-1,-8],[16,-1,-8],[16,-1,9],[-16,-1,9]],`fill="#F2A33A" opacity=".08" stroke="#C47A16" stroke-width=".4"`)+polyS([[-16,-1,9],[16,-1,9],[16,4,9],[-16,4,9]],`fill="#F2A33A" opacity=".12" stroke="#C47A16" stroke-width=".4"`));
+  $('dyn').innerHTML=g;}
+function ui(){const c=cfg(),r=S.r;if(!r)return;$('tnV').textContent=c.tn+' lbf';$('ldV').textContent=c.ld+'% ('+Math.round(144*c.ld/100)+' lbf pull)';$('msV').textContent=c.ms.toFixed(1)+'°';
+  const on=S.rpm>50;
+  if(bl()){$('roS').textContent=(on?r.slip.toFixed(1):'0')+'% · '+(on?Math.round(r.out):0)+' rpm';$('roH').textContent=Math.round(S.Tb)+' °F';}
+  else{$('roS').textContent=r.sag.toFixed(1)+'% · '+(on?Math.round(r.out):0)+' rpm';$('roH').textContent=S.el.toFixed(2)+'%';}
+  $('roT').textContent=Math.round(r.T1)+' · '+Math.round(r.T2)+' lbf';$('roB').textContent=Math.round(r.shaft)+' lbf · '+Math.round(r.blife)+'%';
+  const n=[];let cls='ok';
+  if(on){
+    if(bl()){
+      if(r.slip>5){cls='warn';n.push(`Slipping ${r.slip.toFixed(0)}%${S.start>0?' on start-up':''}: the belts need ${Math.round(r.Te)} lbf of pull but at ${c.tn} lbf installed tension they can only carry ${Math.round(r.Tmax)} before slipping. Heat glazes them, which makes slip worse.`);}
+      if(S.glaze>0.5){cls='warn';n.push('Belts glazed: shiny, hard sides with less grip. Replace the set and re-tension.');}
+      if(c.tn>320){cls='warn';n.push(`Over-tensioned: ${Math.round(r.shaft)} lbf on the shafts. Motor and driven bearing life drops to about ${Math.round(r.blife)}% and shafts can fatigue.`);}
+      if(c.gr){cls='warn';n.push('Worn grooves: the belts ride low and lose their wedge, so they grip much less at the same tension.');}
+      if(c.ms>0.5){cls='warn';n.push(`Misaligned ${c.ms.toFixed(1)}°: belts wear on one side, run hot and may turn over.`);}
+      if(!n.length)n.push(`Running at ${Math.round(r.out)} rpm with ${r.slip.toFixed(1)}% creep. Tight side ${Math.round(r.T1)} lbf, slack ${Math.round(r.T2)} lbf; ${Math.round(r.shaft)} lbf on the bearings.`);}
+    else{
+      if(c.dry){cls='warn';n.push(`No lubrication: pins and bushings are wearing fast: ${S.el.toFixed(2)}% stretched.`);}
+      if(S.el>=3){cls='warn';n.push('Chain stretched past 3%: it rides up the sprocket teeth'+(r.jump?' and is jumping teeth under load':'')+'. Replace the chain and check the sprockets for hooked teeth.');}
+      if(r.sag>4){cls='warn';n.push(`Slack side sag ${r.sag.toFixed(1)}%: too loose; it whips and slaps.`);}
+      if(r.sag<1){cls='warn';n.push('Chain too tight: no sag, high bearing loads and fast wear.');}
+      if(c.ms>0.3){cls='warn';n.push('Sprockets misaligned: side wear on the link plates and teeth.');}
+      if(!n.length)n.push(`Running at ${Math.round(r.out)} rpm with no slip. Sag ${r.sag.toFixed(1)}%, stretch ${S.el.toFixed(2)}%.`);}}
+  else n.push('Stopped. Set the tension, then start the motor (watch the start-up surge).');
+  setStatus(n,cls);}
+legend();
+startLoop(step,draw,chart,ui,2);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

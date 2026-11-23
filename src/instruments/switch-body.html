@@ -1,0 +1,197 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Pressure · Page 03</div>
+    <h1>Pressure Switch</h1>
+    <p class="lede">A diaphragm-sensing pressure switch with a snap-action SPDT microswitch, cut in half to show the inside. Set the trip point and deadband, then run the pressure up and down to watch the contacts snap over and back. The wiring panel shows why alarm switches are wired fail-safe.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#physics">Setpoint and deadband</a><a href="#wiring">Fail-safe wiring</a><a href="#specs">Specs</a><a href="#cal">Calibration</a><a href="#trouble">Troubleshooting</a><a href="#install">Installation</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Cutaway drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-118 -186 258 232" role="img" aria-label="Isometric half-section of a pressure switch with 15 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="pr">Process pressure, adjustable range 10–150 psi</label>
+        <div class="ctl-row">
+          <input id="pr" type="range" min="0" max="150" step="0.5" value="70">
+          <button class="btn" id="vent" type="button">Vent to 0</button>
+        </div>
+        <div class="cfg">
+          <label for="sp">Trip (rising) <input id="sp" type="number" value="100" step="1" min="10" max="150"> psi</label>
+          <label for="db">Deadband <input id="db" type="number" value="8" step="0.5" min="1" max="40"> psi</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Pressure</span><b id="roP">70.0 psi</b></div>
+          <div class="ro"><span>Trips at (rising)</span><b id="roT">100.0 psi</b></div>
+          <div class="ro"><span>Resets at (falling)</span><b id="roR">92.0 psi</b></div>
+          <div class="ro"><span>Contacts</span><b id="roC">C–NC closed</b></div>
+        </div>
+        <div class="status ok" id="status" role="status">Normal: below trip point</div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 5 of 15</div>
+          <h2 id="dName">Snap-action microswitch</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Pressure pushes.</b> Process pressure enters through the connection <button class="ref" data-p="15" type="button">15</button> and acts on the diaphragm <button class="ref" data-p="12" type="button">12</button>. Force = pressure × effective area.</p></li>
+        <li><p><b>The spring pushes back.</b> The diaphragm drives the piston <button class="ref" data-p="11" type="button">11</button> against the range spring <button class="ref" data-p="9" type="button">9</button>. The adjusting nut <button class="ref" data-p="8" type="button">8</button> sets how hard the spring is preloaded, which sets the trip pressure.</p></li>
+        <li><p><b>The rod moves.</b> When pressure force beats the spring preload, the push rod <button class="ref" data-p="10" type="button">10</button> rises and presses the plunger <button class="ref" data-p="6" type="button">6</button>.</p></li>
+        <li><p><b>The contacts snap.</b> Inside the microswitch <button class="ref" data-p="5" type="button">5</button>, a spring blade snaps over at a fixed point. The common contact <button class="ref" data-p="7" type="button">7</button> leaves NC and closes on NO, quickly and cleanly.</p></li>
+        <li><p><b>It resets lower.</b> The blade does not snap back until the plunger moves back past a lower point. That gap is the deadband, and it stops the contacts from chattering when pressure sits near the setpoint.</p></li>
+      </ol>
+      <p class="note">A switch gives one on/off answer, not a measurement. It is used for alarms, interlocks, shutdowns, and on/off control such as compressor and pump start/stop.</p>
+    </section>
+
+    <section class="card stack" id="physics">
+      <h2>Setpoint and deadband</h2>
+      <svg id="hyst" viewBox="0 0 320 170" width="100%" style="max-width:420px" role="img" aria-label="Switch state versus pressure, showing the hysteresis loop"></svg>
+      <div class="eq">Trip when: P × A<sub>eff</sub> ≥ F<sub>preload</sub><br>
+      P<sub>trip</sub> = F<sub>preload</sub> / A<sub>eff</sub><br>
+      Deadband ≈ (k<sub>spring</sub> × Δx<sub>switch</sub> + F<sub>friction</sub>) / A<sub>eff</sub></div>
+      <p class="note">Δx<sub>switch</sub> is the microswitch's movement differential: how far the plunger must move back before the blade snaps back. A stiffer spring or a smaller sensing area gives a wider deadband. That is why high-pressure piston switches have wider deadbands than low-pressure diaphragm switches.</p>
+      <p class="note"><b>Example:</b> a 1 in diameter diaphragm has A<sub>eff</sub> ≈ 0.785 in². A trip point of 100 psi needs 78.5 lbf of spring preload. With a 400 lbf/in spring and a 0.004 in switch differential, deadband ≈ 1.6 lbf ÷ 0.785 in² ≈ 2 psi, plus friction.</p>
+    </section>
+
+    <section class="card stack full" id="wiring">
+      <h2>Fail-safe wiring</h2>
+      <div class="grid2">
+        <div class="stack">
+          <div class="cfg">
+            <div class="seg" role="group" aria-label="Contact used for the alarm circuit">
+              <button type="button" data-w="no" aria-pressed="false">Wired on NO</button>
+              <button type="button" data-w="nc" aria-pressed="true">Wired on NC (fail-safe)</button>
+            </div>
+            <label for="brk"><input id="brk" type="checkbox"> Broken wire</label>
+          </div>
+          <svg id="ckt" viewBox="0 0 320 130" width="100%" style="max-width:420px" role="img" aria-label="Alarm circuit"></svg>
+          <div class="status ok" id="wStat" role="status"></div>
+        </div>
+        <div class="stack">
+          <p class="note" style="color:var(--ink)">A high-pressure alarm can use either contact. On <b>NO</b>, the circuit closes on high pressure, so the PLC sees voltage only when there is a problem. A broken wire, loose terminal or blown fuse looks exactly like "normal", and the alarm will never come in.</p>
+          <p class="note" style="color:var(--ink)">On <b>NC</b>, the circuit is closed and carrying current during normal operation. High pressure opens it, and so does any wiring fault. The failure is revealed instead of hidden. This is the fail-safe or de-energize-to-trip principle used for safety shutdowns.</p>
+          <p class="note">Try it: set pressure below the trip, tick "Broken wire", and compare the two wiring choices.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Setpoint repeatability</td><td class="m">±0.5 to ±1 % of range</td></tr>
+          <tr><td>Deadband</td><td class="m">fixed (≈ 1–10 % of range) or adjustable</td></tr>
+          <tr><td>Sensing element</td><td class="m">diaphragm (vacuum to ≈ 500 psi), piston (to ≈ 10,000 psi+), Bourdon tube</td></tr>
+          <tr><td>Contacts</td><td class="m">SPDT or DPDT snap-action</td></tr>
+          <tr><td>Rating, silver contacts</td><td class="m">≈ 15 A at 125/250 VAC; ≈ 0.5 A at 125 VDC</td></tr>
+          <tr><td>Gold contacts</td><td class="m">≈ 0.1 A at 30 VDC (PLC and low-energy inputs)</td></tr>
+          <tr><td>Proof pressure</td><td class="m">often 1.5–2 × range maximum</td></tr>
+          <tr><td>Enclosure</td><td class="m">NEMA 4X weatherproof; NEMA 7/9 explosion-proof</td></tr>
+          <tr><td>Process connection</td><td class="m">¼ or ½ NPT female or male</td></tr>
+          <tr><td>Wetted parts</td><td class="m">316 SS, brass; Buna-N, FKM or PTFE diaphragm</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Typical values for industrial pressure switches. Check the nameplate: electrical ratings drop sharply on DC and on inductive loads.</p>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Calibration (setpoint check)</h2>
+      <ol class="steps">
+        <li><p>Isolate the switch and connect a hand pump with a reference gauge or calibrator through the test port.</p></li>
+        <li><p>Put a continuity meter across C and NO (or watch the PLC input, if permitted).</p></li>
+        <li><p>Raise pressure slowly. Record the pressure where the contacts change: this is the <b>trip</b>.</p></li>
+        <li><p>Lower pressure slowly. Record where they change back: this is the <b>reset</b>. Deadband = trip − reset.</p></li>
+        <li><p>Adjust the nut if needed, cycle three times, and record as-left values.</p></li>
+      </ol>
+      <div class="cfg"><label for="tol">Tolerance ± <input id="tol" type="number" value="1" step="0.25"> % of 150 psi range</label></div>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Check</th><th>Expected</th><th>Pass band</th></tr></thead>
+        <tbody id="calBody"></tbody>
+      </table></div>
+      <p class="note">Approach the setpoint slowly: a fast pump stroke overshoots and gives a false reading. Follows the trip and deadband set above.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Chatters near setpoint</td><td>Operating pressure too close to the trip, deadband too small, pulsation</td><td>Compare normal pressure to the trip and reset points; add a snubber; widen deadband if adjustable</td></tr>
+          <tr><td class="sym">Never trips</td><td>Setpoint too high, plugged connection, closed isolation valve, welded contacts</td><td>Test with a pump; check continuity of C–NO with the switch tripped</td></tr>
+          <tr><td class="sym">Trips early or late</td><td>Setpoint drift from spring fatigue or temperature, tampering</td><td>Bench check trip and reset; lock or seal the adjustment after setting</td></tr>
+          <tr><td class="sym">Contacts welded or burnt</td><td>Load above rating, inductive kick on DC, motor current through the switch</td><td>Check the load against the DC/AC rating; use an interposing relay and suppression</td></tr>
+          <tr><td class="sym">PLC input intermittent</td><td>Silver contacts oxidized on a very low-current circuit</td><td>Use gold-contact switches for PLC inputs, or a wetting current</td></tr>
+          <tr><td class="sym">Trips with steady pressure</td><td>Vibration, water hammer, loose wiring</td><td>Mount off vibrating equipment; check terminals; add a snubber</td></tr>
+          <tr><td class="sym">Water in enclosure</td><td>Conduit entry facing up, missing seal, cover gasket damaged</td><td>Point entries down, add a drain or seal, replace the gasket</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation and safety</h2>
+      <ul class="tight">
+        <li>Pick a range so the setpoint falls in the middle 30–70 % of the adjustable range. Repeatability is best there.</li>
+        <li>Keep normal operating pressure well clear of both the trip and the reset. As a guide, at least one deadband plus 5 % of range away.</li>
+        <li>Install an isolation valve with a test port so trip points can be checked in place.</li>
+        <li>Add a snubber on pulsating service (pump and compressor discharge).</li>
+        <li>Wire alarms and shutdowns fail-safe (closed in normal operation) unless the design says otherwise.</li>
+        <li>Never switch motor or solenoid current directly through a microswitch unless it is rated for it. Use an interposing relay.</li>
+        <li>Seal conduit entries in hazardous areas and point them down where possible.</li>
+      </ul>
+      <p class="warnbox">Pressure switches are often part of a safety instrumented function (for example a high-pressure shutdown). Do not bypass, jumper or re-set one without authorization and your site's management-of-change and proof-test procedures.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body and enclosure</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+        <li><i style="background:#F07C1B"></i>Sensing element</li>
+        <li><i style="background:#C9A227"></i>Mechanism (spring, nut)</li>
+        <li><i style="background:#F2C230"></i>Signal wiring</li>
+        <li><i style="background:#1B1D1F"></i>Seals and switch body</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="120" height="80" viewBox="0 0 120 80" aria-label="ISA symbol PSH 103">
+          <line x1="60" y1="78" x2="60" y2="60" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="60" cy="38" r="22" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="60" y="36" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="currentColor">PSH</text>
+          <text x="60" y="50" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">103</text>
+        </svg>
+        <p>Tagged <b>PSH</b> for pressure switch high or <b>PSL</b> for pressure switch low. Newer drawings may show the switch function as PS with the H or L next to the bubble. A switch on a high-high shutdown is often PSHH.</p>
+      </div>
+    </section>
+  </div>
+
+  <p class="note">Shown is a generic diaphragm pressure switch; designs, materials and values vary by manufacturer. Always work from the manufacturer's data and your site's lockout procedures.</p>
+</div>

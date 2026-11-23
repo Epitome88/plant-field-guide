@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotary Screw Compressor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Compressed air · Page 10</div>
+    <h1>Rotary Screw Compressor</h1>
+    <p class="lede">Two meshing helical rotors trap air and squeeze it as the pockets between the lobes shrink along their length. In an oil-flooded machine, oil injected into the airend seals the clearances and soaks up the heat of compression, and is then separated out again before the air leaves. Run the package against a changing plant demand with load/unload, modulation or VFD control, and see what each costs in kilowatts, then foul the cooler, clog the separator or let the drain stick.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#oil">Oil circuit</a><a href="#ctrl">Capacity control</a><a href="#eff">Energy</a><a href="#inst">Installation</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Rotary screw compressor drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-100 -70 200 140" role="img" aria-label="Isometric view of an oil-flooded rotary screw compressor package with the airend and separator tank cut open: inlet filter and inlet valve, male and female rotors, motor and coupling, separator tank with oil sump and separator element, minimum pressure valve, oil and air coolers with fan, thermostatic valve, oil filter, moisture separator with drain, and controller"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Start compressor</button>
+          <div class="seg" role="group" aria-label="Capacity control">
+            <button type="button" data-cm="lu" aria-pressed="true">Load/unload</button>
+            <button type="button" data-cm="mod" aria-pressed="false">Modulation</button>
+            <button type="button" data-cm="vfd" aria-pressed="false">VFD</button>
+          </div>
+          <div class="seg" role="group" aria-label="Receiver">
+            <button type="button" data-rv="4" aria-pressed="false">30 gal receiver</button>
+            <button type="button" data-rv="32" aria-pressed="true">240 gal receiver</button>
+          </div>
+        </div>
+        <label for="dem">Plant demand</label>
+        <div class="ctl-row"><input id="dem" type="range" min="0" max="130" step="1" value="60"><b class="result" id="demV">—</b></div>
+        <div class="cfg">
+          <label for="flt"><input id="flt" type="checkbox"> Inlet filter clogged</label>
+          <label for="cool"><input id="cool" type="checkbox"> Cooler fouled with dust</label>
+          <label for="tv"><input id="tv" type="checkbox"> Thermostatic valve stuck open (oil runs cold)</label>
+          <label for="sep"><input id="sep" type="checkbox"> Separator element clogged</label>
+          <label for="oil"><input id="oil" type="checkbox"> Oil level low</label>
+          <label for="drn"><input id="drn" type="checkbox"> Condensate drain stuck shut</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Line pressure</span><b id="roP">—</b></div>
+          <div class="ro"><span>Delivered · demand</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Discharge temperature</span><b id="roT">—</b></div>
+          <div class="ro"><span>Power · specific power</span><b id="roK">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 260" width="100%" role="img" aria-label="Trends of line pressure with load and unload settings, and of motor power, over the last minute"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Intake.</b> Air comes in through the filter <button class="ref" data-p="1" type="button">1</button> and inlet valve <button class="ref" data-p="2" type="button">2</button>.</p></li>
+        <li><p><b>Trapped.</b> As the male <button class="ref" data-p="3" type="button">3</button> and female <button class="ref" data-p="4" type="button">4</button> rotors turn, a pocket between the lobes opens to the inlet, then closes off.</p></li>
+        <li><p><b>Squeezed.</b> The meshing line sweeps along the rotors, shrinking the pocket until it reaches the discharge port. The built-in volume ratio sets the pressure it's designed for.</p></li>
+        <li><p><b>Oil does three jobs:</b> it seals the clearances, lubricates the bearings and carries away most of the heat of compression.</p></li>
+        <li><p><b>Separated.</b> The oil-air mix spins in the separator tank <button class="ref" data-p="8" type="button">8</button>; the fine mist is caught by the coalescing element <button class="ref" data-p="9" type="button">9</button>, leaving 1–3 ppm of oil in the air.</p></li>
+        <li><p><b>Cooled and dried.</b> The aftercooler drops the air temperature and most of the water condenses out in the moisture separator <button class="ref" data-p="14" type="button">14</button>.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="oil">
+      <h2>The oil circuit</h2>
+      <ul class="tight">
+        <li>System pressure in the sump pushes oil around; there's no oil pump.</li>
+        <li>The thermostatic valve <button class="ref" data-p="12" type="button">12</button> bypasses the cooler until the oil is warm, keeping discharge temperature above the dew point (about 170–200 °F).</li>
+        <li>Too cold and water condenses in the oil, forming sludge; too hot (over about 230 °F) and the oil breaks down and the machine trips.</li>
+        <li>The minimum pressure valve <button class="ref" data-p="10" type="button">10</button> keeps 60–65 psi in the sump at start-up so oil circulates, and stops back-flow from the plant.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ctrl">
+      <h2>Capacity control</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Method</th><th>How</th><th>Part-load power</th></tr></thead>
+        <tbody>
+          <tr><td>Load/unload</td><td>Full output to the unload setting, then the inlet closes and the sump blows down; power drops to 25–35%</td><td>Good with plenty of storage; poor with a small receiver</td></tr>
+          <tr><td>Modulation</td><td>Inlet valve throttles between settings</td><td>Poor: about 70% power at 0% output</td></tr>
+          <tr><td>Variable speed</td><td>Motor speed follows demand, holding one pressure</td><td>Best between about 30% and 100%</td></tr>
+          <tr><td>Variable displacement</td><td>Slide or turn valve shortens the rotors' working length</td><td>Good from 50% to 100%</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="eff">
+      <h2>Energy</h2>
+      <ul class="tight">
+        <li>Compressed air is one of the most expensive utilities: roughly 7–8 hp of electricity for every 1 hp of air power at the tool.</li>
+        <li><b>Specific power</b> (kW per 100 cfm) is the yardstick; a good 100 psi machine is about 18–20 kW/100 cfm at full load.</li>
+        <li>Every 2 psi of extra pressure costs about 1% more power.</li>
+        <li>Leaks commonly waste 20–30% of output.</li>
+        <li>Recover the heat: 80–90% of the input power can heat water or a building.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="inst">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Cool, clean, dry intake air; keep hot cooling air from recirculating.</li>
+        <li>Allow service clearance around the package and room to pull the separator element.</li>
+        <li>Size storage: 3–5 gal per cfm for load/unload machines.</li>
+        <li>Pipe the discharge with a drop leg and drain before the dryer; slope headers.</li>
+        <li>Fit a pressure relief valve on the receiver; isolate with a valve that can be locked.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ISO 1217</td><td>Compressor performance testing (FAD, specific power)</td></tr>
+          <tr><td>CAGI data sheets</td><td>Published specific power</td></tr>
+          <tr><td>ISO 8573-1</td><td>Compressed air purity classes</td></tr>
+          <tr><td>ASME Section VIII</td><td>Separator tank and receiver</td></tr>
+          <tr><td>OSHA 1910.169</td><td>Air receivers</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Inlet filter: check the restriction indicator; change at 1–2 years or sooner in dusty plants.</li>
+        <li>Oil and oil filter: per hours (often 4,000–8,000 h synthetic); sample the oil.</li>
+        <li>Separator element: change when the pressure drop reaches about 10 psi.</li>
+        <li>Blow out or wash the coolers; check the fan.</li>
+        <li>Test the drains and the safety valve; log temperatures and pressures.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">High discharge temperature trip</td><td>Fouled cooler; low oil; thermostatic valve stuck; hot room</td><td>Cooler fins; oil level; room temperature</td></tr>
+          <tr><td class="sym">Low capacity, pressure won't build</td><td>Clogged inlet filter; inlet valve not opening; leaks; demand over capacity</td><td>Restriction gauge; inlet valve</td></tr>
+          <tr><td class="sym">Oil in the air lines</td><td>Separator element ruptured or scavenge line blocked; overfilled</td><td>Scavenge sight glass; element</td></tr>
+          <tr><td class="sym">Milky oil</td><td>Running too cold; short running time; stuck-open thermostat</td><td>Discharge temperature</td></tr>
+          <tr><td class="sym">Rapid load/unload cycling</td><td>Receiver too small; pressure band too narrow</td><td>Storage; settings</td></tr>
+          <tr><td class="sym">Water in the plant air</td><td>Drain stuck; dryer off or overloaded</td><td>Drains, dryer</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out and bleed every vessel and line to zero before opening the package: the separator tank holds hot oil under pressure. Never use compressed air to clean clothing or skin. Automatic start: a stopped compressor can restart without warning.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#BFD9EE"></i>Air (darker = higher pressure)</li>
+        <li><i style="background:#D9A43A"></i>Oil</li>
+        <li><i style="background:#C8D0D7"></i>Rotors</li>
+        <li><i style="background:#4E7DB0"></i>Motor</li>
+        <li><i style="background:#2F9E5B"></i>Controller</li>
+      </ul>
+      <div class="pid">
+        <svg width="160" height="90" viewBox="0 0 160 90" aria-label="Rotary screw compressor symbol">
+          <circle cx="80" cy="45" r="32" fill="none" stroke="currentColor" stroke-width="2"/><path d="M60,32 C72,40 88,24 100,32 M60,45 C72,53 88,37 100,45 M60,58 C72,66 88,50 100,58" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <p>A circle with a screw pattern (or a compressor symbol with a tag such as C-101). The package's internal oil circuit is usually on the vendor's drawing, not the plant P&amp;ID.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 25 hp oil-flooded package: about 100 cfm at 110 psi and 18.5 kW at full load. Time runs about 3× fast; figures are illustrative.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=2.0;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+const AIR='#BFD9EE',OIL='#D9A43A',ROT='#C8D0D7';
+initSvg([[-34,-12,-13],[34,-12,-13],[34,10,-13],[-34,10,-13]]);
+CO={L:-88,R:88,top:-62,bot:62,gap:16};
+const S={run:false,cm:'lu',V:32,P:92,loaded:false,f:0,qc:0,kw:0,kwu:0,T:70,trip:'',ph:0,t:0,tr:{P:[],K:[],Q:[]},trT:0,water:0,slug:0,sleep:false};
+const cfg=()=>({dem:+$('dem').value,flt:$('flt').checked,cool:$('cool').checked,tv:$('tv').checked,sep:$('sep').checked,oil:$('oil').checked,drn:$('drn').checked});
+PARTS=[
+{n:1,name:'Inlet filter',c:'#E8D9A8',a:()=>[-8,-3,13],does:'Stops dust reaching the rotors and the oil.',fails:'Clogs: the machine breathes less air, so output falls while power stays about the same.',tip:'Watch the restriction indicator; change at the red mark.',spec:'Paper element, 99% at 3 µm.'},
+{n:2,name:'Inlet valve',c:'#8E99A4',a:()=>[-5.5,0,7.6],does:'Opens to load the compressor, closes to unload it, or throttles in modulation.',fails:'Sticks shut: no output. Sticks open: won\'t unload and blows the safety valve.',tip:'Check it moves freely and the solenoid clicks on load/unload.',spec:'—'},
+{n:3,name:'Male rotor',c:ROT,a:()=>[-2,0,4.2],does:'Four convex lobes; usually driven by the motor.',fails:'Bearing wear lets the rotors touch the housing.',tip:'Rising vibration and temperature point to airend bearings.',spec:'4 lobes.'},
+{n:4,name:'Female rotor',c:'#B9C1C9',a:()=>[-4,0,-5.6],does:'Six concave flutes, driven by the male rotor through the oil film.',fails:'—',tip:'—',spec:'6 flutes.'},
+{n:5,name:'Airend casing',c:'#A3ADB7',a:()=>[5,0,-6.4],does:'Holds the rotors with tight clearances; ports set the built-in pressure ratio.',fails:'—',tip:'Airends are usually exchanged, not rebuilt in the field.',spec:'—'},
+{n:6,name:'Motor',c:'#4E7DB0',a:()=>[-22,-3,6.5],does:'Drives the airend through a coupling or belts.',fails:'Overloads if discharge pressure or separator drop is high.',tip:'Check amps at full load against the nameplate.',spec:'25 hp, 1,800 rpm.'},
+{n:7,name:'Coupling',c:'#5B6670',a:()=>[-13.5,0,4.2],does:'Joins motor and male rotor.',fails:'See pages 08 and 09.',tip:'—',spec:'—'},
+{n:8,name:'Separator tank and oil sump',c:OIL,a:()=>[12.2,0,-8],does:'The oil-air mix spins and drops most of the oil into the sump; the sump pressure pushes oil round the circuit.',fails:'Overfilled: oil carries over into the air.',tip:'Check the oil level with the machine stopped and blown down.',spec:'ASME pressure vessel.'},
+{n:9,name:'Separator element',c:'#EDEBE4',a:()=>[16,0,5.5],does:'Coalescing filter that catches the fine oil mist.',fails:'Clogs (high pressure drop, more power) or ruptures (oil in the air).',tip:'Change at about 10 psi drop; check the scavenge line sight glass.',spec:'1–3 ppm carryover.'},
+{n:10,name:'Minimum pressure / check valve',c:'#8E99A4',a:()=>[16,0,12],does:'Holds about 65 psi in the sump at start-up and stops plant air flowing back.',fails:'Stuck: no air to the plant, or back-flow on unload.',tip:'—',spec:'—'},
+{n:11,name:'Oil cooler and aftercooler',c:'#7FA9CC',a:()=>[30,-6,4],does:'Fan-cooled radiator: one core cools the oil, the other cools the compressed air.',fails:'Dust-fouled fins: high temperature trips.',tip:'Blow out from the clean side; check for oil film holding dust.',spec:'Approach about 15 °F.'},
+{n:12,name:'Thermostatic valve',c:'#C9A227',a:()=>[9,3,-9],does:'Sends oil round the cooler only when it\'s warm, keeping the airend above the dew point.',fails:'Stuck open: runs cold, water in the oil. Stuck closed: overheats.',tip:'Element is usually 160–185 °F.',spec:'—'},
+{n:13,name:'Oil filter',c:'#5D8BBB',a:()=>[4,4,-5],does:'Cleans the oil before it goes back to the rotors and bearings.',fails:'Clogged: oil bypasses unfiltered, bearings wear.',tip:'Change with every oil change.',spec:'10 µm spin-on.'},
+{n:14,name:'Moisture separator and drain',c:'#3E86C9',a:()=>[28,4,-1],does:'Catches the water condensed in the aftercooler and dumps it.',fails:'Drain stuck shut: slugs of water to the dryer and plant.',tip:'Use zero-loss level drains rather than timer drains.',spec:'—'},
+{n:15,name:'Controller',c:'#2F9E5B',a:()=>[-28,-2,12],does:'Starts, loads, unloads, trips and logs the machine.',fails:'—',tip:'Look at the load hours vs run hours: lots of unloaded hours = wasted energy.',spec:'—'}];
+wireUI();legend();
+seg('data-cm',v=>{S.cm=v;S.tr={P:[],K:[],Q:[]};});
+seg('data-rv',v=>{S.V=+v;});
+$('bRun').addEventListener('click',()=>{if(S.run){S.run=false;}else{S.run=true;S.trip='';S.sleep=false;}btn();});
+function btn(){$('bRun').textContent=S.run?'Stop compressor':(S.trip?'Reset and start':'Start compressor');}
+// ---------- model ----------
+function step(dt){const c=cfg();const sdt=dt*3;S.t+=sdt;
+  const Qmax=100*(c.flt?0.82:1);const fullkw=18.5*(1+(Math.max(65,S.P)-100)*0.005)*(c.sep?1.06:1);
+  let qc=0,kw=0,f=0;
+  if(S.run){if(S.cm==='lu'){if(S.P<100)S.loaded=true;if(S.P>110)S.loaded=false;f=S.loaded?1:0;qc=Qmax*f;S.kwu=S.loaded?fullkw:Math.max(0.3*fullkw,S.kwu-fullkw*0.12*sdt);kw=S.loaded?fullkw:S.kwu;S.spin=1;}
+    else if(S.cm==='mod'){f=S.P<100?1:Math.max(0,(110-S.P)/10);S.loaded=f>0;qc=Qmax*f;kw=fullkw*(0.7+0.3*f);S.spin=1;}
+    else{if(S.sleep&&S.P<100)S.sleep=false;if(!S.sleep){S.f=Math.max(0.3,Math.min(1,S.f+(105-S.P)*0.06*sdt));if(S.f<=0.31&&S.P>110)S.sleep=true;}
+      f=S.sleep?0:S.f;S.loaded=!S.sleep;qc=Qmax*f;kw=S.sleep?0:fullkw*(0.06+0.94*f)*1.03;S.spin=f;}}
+  else{S.spin=Math.max(0,(S.spin||0)-sdt);S.loaded=false;}
+  S.qc=qc;S.kw=kw;S.f=S.cm==='vfd'?S.f:f;
+  const Qd=c.dem*(1+0.08*Math.sin(S.t*0.7)+0.05*Math.sin(S.t*2.3))*Math.sqrt(Math.max(0,S.P+14.7)/114.7);S.Qd=Qd;
+  S.P=Math.max(0,S.P+(qc-Qd)/60*14.7/(S.V+8)*sdt*2.5);
+  // temperature
+  const ld=S.run?(S.loaded?Math.max(0.3,f):0.15):0;let Tt=70;
+  if(S.run){Tt=c.tv?150+12*ld:175+15*ld+(c.cool?55*ld+10:0)+(c.oil?45*ld:0)+(c.sep?4:0);}
+  S.T+=(Tt-S.T)*Math.min(1,sdt*0.08);
+  if(S.T>235&&S.run){S.run=false;S.trip='temp';btn();}
+  if(S.run&&c.tv&&S.T<170)S.water=Math.min(1,S.water+sdt*0.01);
+  if(S.run&&c.drn)S.slug=Math.min(1,S.slug+qc*sdt*0.00025);else if(!c.drn)S.slug=Math.max(0,S.slug-sdt*0.05);
+  if(!RM)S.ph+=(S.spin||0)*sdt*1.6;
+  if(S.t-S.trT>0.5){S.trT=S.t;for(const [k,v] of [['P',S.P],['K',S.kw],['Q',S.qc]]){S.tr[k].push(v);if(S.tr[k].length>120)S.tr[k].shift();}}}
+// ---------- chart ----------
+function chart(){let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;const x0=50,x1=500;
+  const y0=14,y1=118,YP=p=>y1-Math.min(130,Math.max(0,p))/130*(y1-y0);
+  for(const p of [0,50,100])g+=`<text x="${x0-4}" y="${YP(p)+3}" text-anchor="end">${p}</text>`;
+  const sets=S.cm==='vfd'?[[105,'setpoint']]:[[100,'load'],[110,'unload']];
+  for(const [p,l] of sets)g+=`<line x1="${x0}" y1="${YP(p)}" x2="${x1}" y2="${YP(p)}" stroke="#C9A227" stroke-dasharray="3 3"/><text x="${x1+4}" y="${YP(p)+3}" fill="#9C7C17">${l} ${p}</text>`;
+  g=trend(g,S.tr.P,x0,x1,y0,y1,0,130,'#3E86C9',2);g+=`<text x="${x0-4}" y="${y0-4}" text-anchor="end">psi</text>`;
+  const k0=146,k1=230,YK=k=>k1-Math.min(25,k)/25*(k1-k0);
+  for(const k of [0,10,20])g+=`<text x="${x0-4}" y="${YK(k)+3}" text-anchor="end">${k}</text>`;
+  g=trend(g,S.tr.K,x0,x1,k0,k1,0,25,'#E0533A',2);g+=`<text x="${x0-4}" y="${k0-4}" text-anchor="end">kW</text>`;
+  const ak=S.tr.K.reduce((a,b)=>a+b,0)/Math.max(1,S.tr.K.length),aq=S.tr.Q.reduce((a,b)=>a+b,0)/Math.max(1,S.tr.Q.length);
+  g+=`<text x="${x0}" y="${k1+18}">last minute: average ${ak.toFixed(1)} kW for ${aq.toFixed(0)} cfm = ${aq>2?(ak/aq*100).toFixed(1)+' kW/100 cfm':'—'}</text>`;
+  $('chart').innerHTML=g+'</g>';S.spec=aq>2?ak/aq*100:0;}
+// ---------- drawing ----------
+function lobes(x0,x1,zc,r,pitch,w,sh,ph,col,grad){let s='';const span=x1-x0;
+  for(let i=0;i<8;i++){const xs=((i*pitch+ph)%span+span)%span+x0-pitch;const pts=[[xs,zc-r],[xs+w,zc-r],[xs+w+sh,zc+r],[xs+sh,zc+r]];
+    const cl=pts.map(p=>[Math.max(x0,Math.min(x1,p[0])),p[1]]);if(cl.every(p=>p[0]===x0)||cl.every(p=>p[0]===x1))continue;s+=polyS(Y0(cl),`fill="${col}" stroke="#7E8893" stroke-width=".3"`);}return s;}
+function draw(){const c=cfg();let g='';const pc=p=>lerpC('#E3EFF8','#5D8BBB',p/130);const oilC=S.water>0.3?lerpC(OIL,'#E9E2CF',S.water):OIL;
+  // skid
+  g+=boxS(-32,32,-10,8,-13,-11.5,STEEL3);
+  // controller
+  g+=part(15,boxS(-31,-25,-3,-1,0,13,GREEN3)+boxS(-30.6,-29.4,-2.4,-1.6,-11.5,0,DARK3)+tYp(-28,-0.9,10.5,Math.round(S.P)+' psi',1.6,'#fff')+tYp(-28,-0.9,8.6,S.trip?'TRIP':S.run?(S.loaded?'LOADED':(S.sleep?'SLEEP':'UNLOADED')):'STOP',1.4,S.trip?'#FFD24A':'#E9FFF0')+tYp(-28,-0.9,6.8,Math.round(S.T)+'°F',1.4,'#fff'));
+  // cooler (back right)
+  g+=part(11,boxS(22,31,-10,-3,-10,10,['#9BB4CB','#5D7E9E','#7896B3'])+(()=>{let s='';for(let x=23;x<30.6;x+=0.8)s+=`<path d="${path3([[x,-3,-9.5],[x,-3,9.5]])}" stroke="#4F6F8E" stroke-width=".35"/>`;return s;})()+`<path d="${path3([[22,-3,0],[31,-3,0]])}" stroke="#2a2f35" stroke-width=".6"/>`+tYp(26.5,-2.9,5,'AIR',1.6,'#fff')+tYp(26.5,-2.9,-5,'OIL',1.6,'#fff')+polyS(arc(a=>[31,-6.5+3*Math.cos(a),0+3*Math.sin(a)],0,360,24),`fill="#5D7E9E" ${ES}`)+(()=>{let s='';for(let k=0;k<3;k++){const a=S.ph*3+k*2.09;s+=`<path d="${path3([[31.05,-6.5,0],[31.05,-6.5+2.6*Math.cos(a),2.6*Math.sin(a)]])}" stroke="#DDE6EE" stroke-width="1.2"/>`;}return s;})()+(c.cool?tYp(26.5,-2.9,0.8,'DUST',1.4,'#8B6B3E'):''));
+  // motor
+  g+=part(6,boxS(-29,-17,-4,4,-11.5,-3,BLUE3)+polyS(xCyl(-30,-15,0,2,5),`fill="#4E7DB0" ${ES}`)+polyS(xEnd(-15,0,2,5),`fill="#6E9BC9" ${ES}`)+tYp(-22.5,4.9*0.7,6.5,S.spin>0.05?Math.round(1780*(S.cm==='vfd'?S.spin:1))+' rpm':'',1.5,'#fff'));
+  g+=part(7,polyS(xCyl(-15,-12,0,2,2),`fill="#5B6670" ${ES}`));
+  // airend back + section
+  g+=part(5,boxS(-12,6,-6,0,-7,5.5,STEEL3)+cutY(-12,6,-7,5.5));
+  // compression gradient in rotor bores
+  const Pd=Math.max(15,S.P+(c.sep?12:2)),act=S.spin>0.05;
+  for(const [zc,r] of [[2,2.4],[-3.2,2.8]]){for(let i=0;i<8;i++){const xa=-10+i*1.75,xb=xa+1.76,p=act&&S.loaded?Pd*Math.pow(i/7,1.5):(act?8:0);g+=part(zc>0?3:4,rY(xa,xb,zc-r,zc+r,`fill="${lerpC(pc(p),oilC,0.25)}"`));}}
+  g+=part(3,lobes(-10,4,2,2.4,3.5,1.4,1.2,S.ph*2.2,'#9AA4AE'));
+  g+=part(4,lobes(-10,4,-3.2,2.8,5.25,1.6,-1.6,-S.ph*1.47,'#7E8893'));
+  g+=part(3,rY(-12,-10,1.2,2.8,`fill="#7E8893" ${ES}`)+rY(4,6,1.2,2.8,`fill="#7E8893" ${ES}`))+part(4,rY(-12,-10,-4,-2.4,`fill="#7E8893" ${ES}`)+rY(4,6,-4,-2.4,`fill="#7E8893" ${ES}`));
+  // inlet valve + filter
+  const op=S.run?(S.cm==='mod'?S.f:(S.loaded?1:0)):0;
+  g+=part(2,rY(-9.6,-6,4.4,5.5,`fill="${pc(act?5:0)}"`)+boxS(-10.5,-5.5,-3,3,5.5,9.5,DARK3)+rY(-9.6,-6.4,5.5,9.5,`fill="#E3EFF8"`)+rY(-9.6,-6.4,7.1+0.9*op,7.9-0.9*op,`fill="#3A3F45"`)+tYp(-8,0.1,9.9,op>0.5?'OPEN':op>0.05?'THROTTLED':'CLOSED',1.3,'currentColor'));
+  g+=part(1,polyS(zCyl(-8,-1,3,9.5,14.5),`fill="${c.flt?'#B9A36E':'#E8D9A8'}" ${ES}`)+polyS(zEnd(-8,-1,14.5,3),`fill="#8E99A4" ${ES}`));
+  // discharge to separator
+  const ac=pc(Pd);
+  g+=part(8,pipe([[4,0,-7],[4,0,-9.4],[9,0,-9.4],[9,0,-2.5],[11.5,0,-2.5]],lerpC(ac,oilC,0.4),2));
+  // separator tank section
+  const lvl=c.oil?-8.2:-6;
+  g+=part(8,polyS(zH(16,4.5,-10,7),`fill="${C.steel}" ${ES}`)+rY(11.5,20.5,-10,lvl,`fill="${oilC}"`)+rY(11.5,20.5,lvl,7,`fill="${pc(Pd)}"`)+cutY(11,11.5,-10.5,7)+cutY(20.5,21,-10.5,7)+cutY(11,21,-11,-10)+(S.run&&act?polyS(circ(13+((S.t*2)%1)*3,-3,0.3,6),`fill="${OIL}"`):''));
+  g+=part(9,rY(13.5,18.5,0,6.6,`fill="${c.sep?'#B8B19C':'#EDEBE4'}" ${ES}`)+(()=>{let s='';for(let x=14;x<18.5;x+=0.5)s+=`<path d="${path3([[x,0,0.2],[x,0,6.4]])}" stroke="#A3ADB7" stroke-width=".3"/>`;return s;})());
+  g+=part(8,cutY(10.6,21.4,7,8));
+  // MPV and air line to cooler
+  const mo=S.P>0&&S.run&&S.loaded;
+  g+=part(10,pipe([[16,0,8],[16,0,10.2]],pc(Pd),1.6)+boxS(15,17,-1,1,10.2,12.4,DARK3));
+  g+=part(11,pipe([[16,0,12.4],[16,0,13.5],[26,0,13.5],[26,-6.5,13.5],[26,-6.5,10]],pc(S.P),1.6)+(mo?flow([[16,0,13.5],[26,0,13.5],[26,-6.5,13.5]],'#fff',1,S.ph*6):''));
+  // moisture separator & drain & outlet
+  g+=part(14,pipe([[30,-3,6],[30,4,6],[28,4,6],[28,4,1]],pc(S.P),1.6)+polyS(zCyl(28,4,1.6,-9,1),`fill="#7FA9CC" ${ES}`)+polyS(zEnd(28,4,1,1.6),`fill="#9BC2E3" ${ES}`)+pipe([[28,4,-9],[28,4,-11]],'#3A3F45',1)+(S.run&&!c.drn&&Math.sin(S.t*1.3)>0.85?polyS(circ(28,-11.6,0.4,8).map(p=>[p[0],4,p[2]]),`fill="#3E86C9"`):''));
+  g+=pipe([[29.6,4,-1],[34,4,-1]],pc(S.P),1.6)+tYp(33,4.1,0.2,'TO RECEIVER',1.3,'currentColor','end');
+  // oil circuit
+  const hot=S.T>(c.tv?999:175);
+  g+=part(12,pipe([[16,1,-10.5],[16,3,-10.5],[9,3,-10.5]],oilC,1.4)+boxS(8,10,2,4,-11.4,-9.2,YEL3));
+  g+=part(11,pipe([[9,3,-9.2],[9,3,-8],[24,-3,-8]],hot?oilC:'#D5DADF',1.4));
+  g+=part(13,pipe([[24,-3,-4],[4,4,-4]],hot?oilC:'#D5DADF',1.4)+pipe([[8,3,-10.3],[4,4,-10.3],[4,4,-8]],!hot?oilC:'#D5DADF',1.4)+polyS(zCyl(4,4,1.2,-8,-4.5),`fill="#5D8BBB" ${ES}`)+polyS(zEnd(4,4,-4.5,1.2),`fill="#6E9BC9" ${ES}`));
+  g+=part(13,pipe([[4,4,-4.5],[4,4,6.4],[0,0,6.4],[0,0,5.5]],oilC,1.2));
+  if(S.trip)g+=tYp(-12,0.1,-14.6,'HIGH TEMPERATURE TRIP',2,'#B4235A','start');
+  $('dyn').innerHTML=g;}
+function ui(){const c=cfg();$('demV').textContent=c.dem+' cfm';
+  $('roP').textContent=S.P.toFixed(0)+' psi';$('roQ').textContent=S.qc.toFixed(0)+' · '+(S.Qd||0).toFixed(0)+' cfm';$('roT').textContent=Math.round(S.T)+' °F';$('roK').textContent=S.kw.toFixed(1)+' kW · '+(S.spec?S.spec.toFixed(1):'—');
+  const n=[];let cls='ok';
+  if(S.trip){cls='warn';n.push(`Tripped on high discharge temperature (over 235 °F). ${c.cool?'The cooler fins are packed with dust: clean them.':c.oil?'Oil level is low: top up with the right oil.':''} The plant pressure is falling.`);}
+  if(S.run){
+    if(c.dem>(c.flt?82:100)&&S.P<95){cls='warn';n.push(`Demand (${c.dem} cfm) is more than the compressor can make (${c.flt?82:100} cfm): pressure keeps falling. Fix leaks or add a compressor.`);}
+    if(c.flt){cls='warn';n.push('Inlet filter clogged: the airend breathes thinner air, so output drops about 18% for nearly the same power.');}
+    if(c.cool&&!S.trip){cls='warn';n.push(`Cooler fouled: discharge ${Math.round(S.T)} °F and climbing with load. It trips at 235 °F.`);}
+    if(c.oil&&!S.trip){cls='warn';n.push('Low oil: less heat carried away and less sealing; temperature rises.');}
+    if(c.tv){cls='warn';n.push(`Thermostatic valve stuck open: discharge only ${Math.round(S.T)} °F, below the dew point. Water is condensing in the oil (${Math.round(S.water*100)}% milky): sludge and bearing damage follow.`);}
+    if(c.sep){cls='warn';n.push('Separator element clogged: about 12 psi extra drop, so the airend works harder for the same line pressure: about 6% more power.');}
+    if(c.drn&&S.slug>0.3){cls='warn';n.push('Condensate drain stuck: water is building up and slugging through to the dryer and plant.');}
+    if(S.cm==='lu'&&S.V<10&&S.loaded!==undefined){const ld=S.tr.Q.filter(q=>q>1).length/Math.max(1,S.tr.Q.length);if(S.tr.Q.length>30)n.push(`Small receiver: the compressor is cycling between load and unload every few seconds. Loaded ${Math.round(ld*100)}% of the time; unloaded power is wasted.`);}
+    if(S.cm==='mod')n.push('Modulation: the inlet valve throttles, but power only falls to about 70% at zero output. Poor part-load efficiency.');
+    if(S.cm==='vfd')n.push(S.sleep?'VFD: demand is below minimum speed, so it has stopped (sleep) until pressure drops to 100 psi.':`VFD at ${Math.round(S.f*100)}% speed holding 105 psi; power follows demand.`);
+    if(n.length<=1&&cls==='ok'&&S.cm==='lu')n.push(`Load/unload: ${S.loaded?'loaded, making 100 cfm':'unloaded, running at about 30% power and making no air'}.`);}
+  else if(!S.trip)n.push('Stopped. Press Start compressor, then change the demand.');
+  setStatus(n,cls);}
+startLoop(step,draw,chart,ui);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Electrical fundamentals · Page 48</div>
+    <h1>Arc Flash and NFPA 70E: Reading the Label, Choosing PPE, Reducing the Energy</h1>
+    <p class="lede">An arc fault in a 480 V MCC can release enough heat in a fraction of a second to cause fatal burns several feet away. This page opens an MCC bucket and maps the arc flash boundary and shock approach boundaries on the floor. It then shows how fault current, clearing time and working distance set the incident energy on the label, including the counter-intuitive case where less fault current makes it worse. Each job gives you a task: decide whether it can be done energised, what PPE it needs, and how to lower the risk.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#hier">Hierarchy of controls</a><a href="#label">Reading the label</a><a href="#energy">What sets the energy</a><a href="#ppe">PPE categories</a><a href="#bound">Boundaries</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="MCC arc flash drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-75 -57 136 106" role="img" aria-label="Isometric view of a motor control centre with one bucket door open showing the bucket and the vertical bus behind its barrier, the arc flash label on the door, the main breaker section with a maintenance mode switch, an infrared window, and the arc flash, limited approach and restricted approach boundaries drawn on the floor with an 18-inch working distance marker."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New job</button>
+          <button class="btn" type="button" id="bArc">Show an arc (what-if)</button>
+        </div>
+        <div class="cfg">
+          <span class="note">Upstream device</span>
+          <div class="seg" role="group" aria-label="Upstream device"><button type="button" data-dv="cb" aria-pressed="true">Main breaker</button><button type="button" data-dv="mm" aria-pressed="false">Maintenance mode ON</button><button type="button" data-dv="fu" aria-pressed="false">Current-limiting fuses</button></div>
+        </div>
+        <div class="cfg">
+          <label for="ibf">Available fault current</label><input type="range" id="ibf" min="5" max="65" step="1" value="30"><output id="ibfO">30 kA</output>
+          <label for="wd">Working distance</label><input type="range" id="wd" min="12" max="36" step="1" value="18"><output id="wdO">18 in</output>
+        </div>
+        <div class="cfg">
+          <label for="dg">Your call</label>
+          <select id="dg"><option value="">— choose —</option><option value="none">No arc flash PPE needed</option><option value="1">PPE category 1 (≥ 4 cal/cm²)</option><option value="2">PPE category 2 (≥ 8 cal/cm²)</option><option value="3">PPE category 3 (≥ 25 cal/cm²)</option><option value="4">PPE category 4 (≥ 40 cal/cm²)</option><option value="deen">De-energise: don't do this live</option></select>
+          <button class="btn" type="button" id="bFix">Submit</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Incident energy</span><b id="roE">—</b></div>
+          <div class="ro"><span>Arc flash boundary</span><b id="roB">—</b></div>
+          <div class="ro"><span>Clearing time</span><b id="roT">—</b></div>
+          <div class="ro"><span>Job</span><b id="roJ">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="The arc flash label for this bucket, a chart of incident energy against available fault current for the selected protective device with the current point marked, and the job log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="hier">
+      <h2>Hierarchy of controls</h2>
+      <ol class="steps">
+        <li><p><b>Eliminate:</b> de-energise and lock out. An electrically safe work condition is the default.</p></li>
+        <li><p><b>Substitute / engineer:</b> remote racking, IR windows, maintenance mode switches, arc-resistant gear, finger-safe parts.</p></li>
+        <li><p><b>Administrative:</b> energised work permits, procedures, training, labels.</p></li>
+        <li><p><b>PPE:</b> the last line of defence, not the plan.</p></li>
+      </ol>
+      <p class="note">Energised work is justified only if de-energising creates a greater hazard or is infeasible (for example, testing and troubleshooting). Convenience doesn't count.</p>
+    </section>
+
+    <section class="card stack" id="label">
+      <h2>Reading the label</h2>
+      <ul class="tight">
+        <li><b>Incident energy</b> (cal/cm²) at the <b>working distance</b>: the heat a worker's chest and face would receive.</li>
+        <li><b>Arc flash boundary:</b> the distance where incident energy falls to 1.2 cal/cm², roughly the onset of a second-degree burn. Inside it, arc-rated PPE is required.</li>
+        <li><b>Shock boundaries:</b> limited and restricted approach, by voltage.</li>
+        <li>Labels go stale when the system changes: new transformer, different breaker settings, utility changes. Check the date.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="energy">
+      <h2>What sets the energy</h2>
+      <ul class="tight">
+        <li><b>Clearing time</b> matters most. Energy is roughly proportional to how long the arc lasts.</li>
+        <li><b>Arcing current</b> is lower than the bolted fault current (here about 60 % at 480 V). If it falls below the upstream breaker's instantaneous pickup, the breaker waits in its short-time delay, and the energy jumps.</li>
+        <li><b>Working distance:</b> energy falls with the square of distance in this simple model. Longer tools and remote operators help a lot.</li>
+        <li>A maintenance mode switch temporarily drops the instantaneous pickup so the breaker clears in a few cycles while people work.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ppe">
+      <h2>PPE categories (NFPA 70E)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Category</th><th>Minimum arc rating</th><th>Typical clothing</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>4 cal/cm²</td><td>AR shirt and pants or coverall, face shield, hard hat, safety glasses, hearing protection, leather gloves</td></tr>
+          <tr><td>2</td><td>8 cal/cm²</td><td>As 1, plus AR balaclava or arc flash hood</td></tr>
+          <tr><td>3</td><td>25 cal/cm²</td><td>AR flash suit, hood, AR gloves</td></tr>
+          <tr><td>4</td><td>40 cal/cm²</td><td>Heavier flash suit, hood, AR gloves</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">When a label gives incident energy, choose PPE with an arc rating at least equal to it. Many sites don't allow energised work above 40 cal/cm²: treat it as a task to de-energise.</p>
+    </section>
+
+    <section class="card stack" id="bound">
+      <h2>Boundaries at 480 V</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Boundary</th><th>Distance</th><th>Who can cross</th></tr></thead>
+        <tbody>
+          <tr><td>Arc flash</td><td>From the label</td><td>Anyone wearing arc-rated PPE for the task</td></tr>
+          <tr><td>Limited approach (fixed parts)</td><td>3 ft 6 in</td><td>Qualified people, or unqualified people escorted by one</td></tr>
+          <tr><td>Restricted approach</td><td>1 ft</td><td>Qualified people with shock protection (rubber gloves, insulated tools)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>NFPA 70E</td><td>Electrical safety in the workplace: permits, boundaries, PPE</td></tr>
+          <tr><td>IEEE 1584</td><td>Arc flash incident energy calculation</td></tr>
+          <tr><td>OSHA 1910.269 / 1910.333–335</td><td>US electrical safe work practices</td></tr>
+          <tr><td>NEC 240.87</td><td>Arc energy reduction on large breakers</td></tr>
+          <tr><td>ASTM F1506 / F1959</td><td>Arc-rated clothing and its testing</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>Why it's wrong</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">"More fault current is always worse"</td><td>Lower fault current can drop below the instantaneous pickup and take ten times longer to clear</td></tr>
+          <tr><td class="sym">Doing repair work live because shutting down is inconvenient</td><td>Not a valid justification; de-energise and lock out</td></tr>
+          <tr><td class="sym">Leaving maintenance mode on, or never turning it on</td><td>Use it for the work, then restore normal settings for selectivity</td></tr>
+          <tr><td class="sym">Trusting an old label after a system change</td><td>Incident energy depends on the upstream equipment; re-study after changes</td></tr>
+          <tr><td class="sym">Cotton or synthetic clothing under the suit</td><td>Synthetics melt into skin; layers must be non-melting or arc-rated</td></tr>
+          <tr><td class="sym">Standing square in front of the door</td><td>Stand to the hinge side and keep as much distance as the task allows</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">The incident energy model on this page is a simplified Lee-type estimate for teaching, not an IEEE 1584 calculation. Use the label on the equipment, produced by a qualified engineering study, your site's electrical safety programme, and NFPA 70E training. Only qualified, trained people work inside the arc flash boundary.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#E08A2A"></i>Arc flash boundary</li>
+        <li><i style="background:#E2C25A"></i>Limited approach</li>
+        <li><i style="background:#C8362A"></i>Restricted approach</li>
+        <li><i style="background:#3E86C9"></i>Maintenance mode on</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="70" viewBox="0 0 220 70" aria-label="Warning label symbol">
+          <path d="M40 8 L72 62 L8 62 Z" fill="#E2C25A" stroke="currentColor" stroke-width="2"/><text x="40" y="54" text-anchor="middle" font-size="28" font-weight="700" fill="#15202B">!</text>
+          <rect x="90" y="14" width="120" height="44" rx="4" fill="#E08A2A" stroke="currentColor"/><text x="150" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#15202B">WARNING</text><text x="150" y="49" text-anchor="middle" font-size="8" fill="#15202B">Arc flash and shock hazard</text>
+        </svg>
+        <p>ANSI Z535-style arc flash labels use WARNING (orange) or DANGER (red) headers. Many sites use DANGER above 40 cal/cm².</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Values are illustrative. A real label comes from an engineering study of your system.</p>
+</div>

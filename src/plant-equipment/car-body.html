@@ -1,0 +1,129 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Plant scenarios · Page 63</div>
+    <h1>Whole-Plant Troubleshooting: The Compressed Air Room</h1>
+    <p class="lede">Two rotary screw compressors on a sequencer, a wet receiver, a refrigerated dryer, filters, a dry receiver and a plant full of air users. Each shift brings a call from the floor. Use the HMI trends, the panels and gauges, a drain test and an ultrasonic leak detector to find the real cause before you spend money on the wrong fix.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How to approach it</a><a href="#map">Symptom map</a><a href="#numbers">Normal numbers</a><a href="#trouble">Common traps</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Compressed air room">
+      <div class="figure">
+        <svg id="rig" viewBox="-80 -62 160 106" role="img" aria-label="Isometric view of a compressed air room: two rotary screw compressors C-1 and C-2, the sequencer panel, a wet receiver with its auto drain, a refrigerated dryer, coalescing and particulate filters with differential pressure gauges, a dry receiver, the header pressure transmitter and flowmeter, and the plant header with drops."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New shift (new fault)</button>
+          <span class="note" id="call"></span>
+        </div>
+        <div class="cfg" id="checks"></div>
+        <div class="cfg">
+          <label for="dg">Repair</label>
+          <select id="dg"></select>
+          <button class="btn" type="button" id="bFix">Do it</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Header</span><b id="roP">—</b></div>
+          <div class="ro"><span>Dew point</span><b id="roD">—</b></div>
+          <div class="ro"><span>Checks</span><b id="roC">—</b></div>
+          <div class="ro"><span>Off-spec time</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 400" width="100%" role="img" aria-label="Air system HMI: trends of header pressure, compressor loads, pressure dew point and demand, active alarms, and your field log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How to approach it</h2>
+      <ol class="steps">
+        <li><p><b>Pressure or quality?</b> Low pressure and wet air have different causes. Check the header and the dew point first.</p></li>
+        <li><p><b>Supply or demand?</b> Compare compressor loads with the header flow. Both loaded with the flow way up is a demand (leak) problem; spare capacity with low pressure is a supply-side restriction or control problem.</p></li>
+        <li><p><b>Walk the pressure down the line</b>: compressor discharge, after the dryer, after the filters, the header. The big drop is the restriction.</p></li>
+        <li><p><b>Water</b>: test every drain, then look at the dryer. A dryer can't dry air that arrives full of liquid.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="map">
+      <h2>Symptom map</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Look at</th></tr></thead>
+        <tbody>
+          <tr><td>Low header, compressors unloading</td><td>Filter dP, dryer dP: a restriction</td></tr>
+          <tr><td>Low header, both compressors at 100 %</td><td>Demand: leaks, a new user, open blowoffs</td></tr>
+          <tr><td>Low header at peaks, one compressor idle</td><td>Sequencer, local/remote, setpoints</td></tr>
+          <tr><td>Water at points of use</td><td>Drains, dryer dew point and condenser</td></tr>
+          <tr><td>One compressor working harder than usual</td><td>Inlet filter, separator, the other compressor</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="numbers">
+      <h2>Normal numbers in this room</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Point</th><th>Normal</th></tr></thead>
+        <tbody>
+          <tr><td>Header pressure</td><td>98–102 psig</td></tr>
+          <tr><td>Compressors</td><td>C-1 base load 100 %, C-2 trimming 20–40 %</td></tr>
+          <tr><td>Demand</td><td>About 900 scfm on shift, 300 off shift</td></tr>
+          <tr><td>Filter dP</td><td>1–3 psi each (change at 8–10)</td></tr>
+          <tr><td>Pressure dew point</td><td>35–40 °F (refrigerated)</td></tr>
+          <tr><td>Inlet filter restriction</td><td>Under 10 inH₂O</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Every 2 psi of extra pressure costs about 1 % more energy. More on each machine: pages 10, 11 and 12.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common traps</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Trap</th><th>Why it fails</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Raising the pressure setpoint</td><td>Hides the problem, adds energy cost, makes leaks worse</td></tr>
+          <tr><td class="sym">Buying or renting another compressor</td><td>Feeds a leak or pushes harder against a restriction</td></tr>
+          <tr><td class="sym">Blaming the transmitter</td><td>Check a gauge next to it first</td></tr>
+          <tr><td class="sym">Replacing the dryer</td><td>A flooded inlet or a dirty condenser makes any dryer look bad</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Compressed air is stored energy. Isolate and bleed down before opening filter housings, drains or piping, and never use air to blow dirt off clothing or skin.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#2F6E9E"></i>Compressors</li>
+        <li><i style="background:#A3ADB7"></i>Receivers and piping</li>
+        <li><i style="background:#3E86C9"></i>Water / condensate</li>
+        <li><i style="background:#C8362A"></i>Fault indication</li>
+      </ul>
+    </section>
+  </div>
+  <p class="note">A training model with simplified behavior. One fault per shift.</p>
+</div>

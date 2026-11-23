@@ -1,0 +1,174 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Electrical fundamentals · Page 46</div>
+    <h1>Three-Phase Power and Transformers</h1>
+    <p class="lede">Most plant power is three-phase: three voltages 120° apart. A dry-type transformer steps 480 V down to 208Y/120 V for lighting and receptacles, or to a 240 V high-leg delta in older buildings. This page cuts the transformer open to the core and coils and shows the voltages as live phasors. Change taps, load and connection, then find which of five faults is hiding in the panel from the readings alone.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#phasors">Phasors</a><a href="#wye">Wye and delta</a><a href="#xfmr">Inside the transformer</a><a href="#taps">Taps</a><a href="#neutral">The neutral</a><a href="#trouble">Fault table</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Transformer drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-64 -60 136 108" role="img" aria-label="Isometric view of a ventilated dry-type transformer with the front cover removed: three-leg laminated core, primary and secondary coils on each leg, tap links, H1 to H3 primary terminals with fuses, X0 to X3 secondary terminals, the grounding bond, and a panelboard feeding lighting and a motor."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New job</button>
+          <span class="note">Secondary</span>
+          <div class="seg" role="group" aria-label="Secondary connection"><button type="button" data-cf="wye" aria-pressed="true">208Y/120</button><button type="button" data-cf="hl" aria-pressed="false">240 Δ high-leg</button></div>
+        </div>
+        <div class="cfg">
+          <span class="note">Primary tap</span>
+          <div class="seg" role="group" aria-label="Tap"><button type="button" data-tp="-5" aria-pressed="false">−5 %</button><button type="button" data-tp="-2.5" aria-pressed="false">−2.5</button><button type="button" data-tp="0" aria-pressed="true">0</button><button type="button" data-tp="2.5" aria-pressed="false">+2.5</button><button type="button" data-tp="5" aria-pressed="false">+5 %</button></div>
+        </div>
+        <div class="cfg">
+          <label for="prim">Utility primary</label><input type="range" id="prim" min="440" max="510" step="2" value="480"><output id="primO">480 V</output>
+        </div>
+        <div class="cfg">
+          <label for="ld">Lighting load</label><input type="range" id="ld" min="0" max="30" step="1" value="12"><output id="ldO">12 kW</output>
+          <label for="ub">Unbalance</label><input type="range" id="ub" min="0" max="100" step="5" value="20"><output id="ubO">20 %</output>
+        </div>
+        <div class="cfg">
+          <label for="dg">Diagnosis</label>
+          <select id="dg"><option value="">— choose —</option><option value="P1">Primary fuse blown (lost phase)</option><option value="P2">Open neutral (floating)</option><option value="P3">Wrong tap: secondary too high</option><option value="P4">Loose connection on phase B</option><option value="P5">Utility voltage low</option><option value="OK">Nothing wrong</option></select>
+          <button class="btn" type="button" id="bFix">Confirm</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>A-N / B-N / C-N</span><b id="roN">—</b></div>
+          <div class="ro"><span>A-B / B-C / C-A</span><b id="roL">—</b></div>
+          <div class="ro"><span>Neutral current</span><b id="roI">—</b></div>
+          <div class="ro"><span>Job</span><b id="roJ">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Phasor diagram of the secondary line-to-neutral and line-to-line voltages and the phase currents, a table of all voltage and current readings, and the job log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="phasors">
+      <h2>Phasors</h2>
+      <ul class="tight">
+        <li>Each phase is a sine wave. Drawn as an arrow (a phasor), its length is the voltage and its angle is its timing: A at 0°, B at −120°, C at +120°.</li>
+        <li>The voltage between two lines is the difference between their arrows. With three equal phases 120° apart, that difference is √3 (1.732) times the line-to-neutral voltage: 120 × 1.732 = 208 V; 277 × 1.732 = 480 V.</li>
+        <li>Balanced currents cancel at the neutral. Unbalanced ones don't, and the leftover flows back on the neutral.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="wye">
+      <h2>Wye and delta</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Wye (Y)</th><th>Delta (Δ)</th></tr></thead>
+        <tbody>
+          <tr><td>Windings join</td><td>At a common point (neutral, X0)</td><td>End to end in a triangle</td></tr>
+          <tr><td>Voltages</td><td>L-N and L-L (×√3)</td><td>L-L only (unless centre-tapped)</td></tr>
+          <tr><td>Typical use</td><td>208Y/120, 480Y/277</td><td>480 V motor feeders, older 240 V services</td></tr>
+          <tr><td>Grounding</td><td>Neutral bonded to ground</td><td>Corner or centre tap grounded, or ungrounded</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">In a 240 V high-leg delta, one winding is centre-tapped for 120 V. The third corner (the "high leg", phase B, marked orange) is 208 V to neutral: never connect a 120 V load to it.</p>
+    </section>
+
+    <section class="card stack" id="xfmr">
+      <h2>Inside the transformer</h2>
+      <ul class="tight">
+        <li>A laminated steel core with one leg per phase carries the magnetic flux.</li>
+        <li>Each leg has a primary coil (480 V, outside) and a secondary coil (inside). The turns ratio sets the voltage ratio.</li>
+        <li>A delta primary and wye secondary shifts the secondary 30° and gives a neutral for 120 V loads.</li>
+        <li>Losses heat the coils; the ventilated enclosure cools them. Temperature rise is rated (80, 115 or 150 °C).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="taps">
+      <h2>Taps</h2>
+      <ul class="tight">
+        <li>Taps on the primary add or remove turns, usually in 2.5 % steps.</li>
+        <li><b>Raising</b> the primary tap (+) adds primary turns, which <b>lowers</b> the secondary voltage. Use it when the utility voltage is high.</li>
+        <li>Lowering the tap (−) raises the secondary. Use it when the supply sags.</li>
+        <li>Change taps de-energised and locked out, on all three phases equally.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="neutral">
+      <h2>The neutral</h2>
+      <ul class="tight">
+        <li>On a wye secondary, the neutral holds each phase at 120 V to the centre, whatever the load on each phase.</li>
+        <li>If the neutral opens, the centre point floats. Lightly loaded phases rise toward 208 V, heavily loaded ones fall. Electronics on the high phase fail.</li>
+        <li>Non-linear loads (drives, LED drivers, computers) add third-harmonic current that adds up in the neutral, so it can carry more than the phases.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ANSI C84.1</td><td>Service voltage ranges (Range A ±5 %)</td></tr>
+          <tr><td>NEMA MG 1</td><td>Motor derating for voltage unbalance (≤1 % ideal)</td></tr>
+          <tr><td>NEC 450 / 250.30</td><td>Transformers; grounding separately derived systems</td></tr>
+          <tr><td>NEC 110.15</td><td>High-leg marking (orange)</td></tr>
+          <tr><td>IEEE C57.12.01</td><td>Dry-type transformers</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>The five faults in this exercise</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Fault</th><th>Complaint</th><th>What the readings show</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Primary fuse blown</td><td>Motors hum and trip; some lights at half brightness</td><td>Wye: one phase about 120 V, two about 60 V; one line-to-line near 0</td></tr>
+          <tr><td class="sym">Open neutral</td><td>Some lights bright, some dim; electronics failing</td><td>L-L all normal, L-N unequal and shifting with load; neutral current 0</td></tr>
+          <tr><td class="sym">Wrong tap</td><td>Lamps burning out early</td><td>All phases about 5 % high, balanced</td></tr>
+          <tr><td class="sym">Loose connection, phase B</td><td>Breaker or lug hot; phase B equipment flaky</td><td>B low under load, recovers when load drops</td></tr>
+          <tr><td class="sym">Utility voltage low</td><td>Everything slightly dim; motors run hot</td><td>All phases low, balanced; primary below 480</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Transformer and panel terminals are live at 480 V and 208 V. Taking readings is energised work requiring a qualified person, the right PPE and a CAT III meter. Change taps and tighten connections only de-energised and locked out, and use an IR camera or a properly torqued connection check, not your hand, to find hot lugs.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#2A3036"></i>Phase A (black)</li>
+        <li><i style="background:#C8362A"></i>Phase B (red; orange if high leg)</li>
+        <li><i style="background:#3E86C9"></i>Phase C (blue)</li>
+        <li><i style="background:#E8E8E8"></i>Neutral (white)</li>
+        <li><i style="background:#2F9E5B"></i>Ground (green)</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="70" viewBox="0 0 200 70" aria-label="Delta-wye transformer one-line symbol">
+          <g stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="80" cy="35" r="18"/><circle cx="110" cy="35" r="18"/><line x1="0" y1="35" x2="62" y2="35"/><line x1="128" y1="35" x2="200" y2="35"/><path d="M73 42 l7 -12 l7 12 z"/><path d="M110 35 v8 M110 35 l-6 -5 M110 35 l6 -5"/></g>
+        </svg>
+        <p>One-line symbol for a delta–wye transformer: two circles (primary and secondary windings), with Δ and Y showing each connection.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model of a 75 kVA unit. Voltages and currents are computed from ideal phasors with simple impedances.</p>
+</div>

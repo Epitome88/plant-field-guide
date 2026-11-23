@@ -1,0 +1,147 @@
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Hands-on procedures · Page 58</div>
+    <h1>Procedure: Control Valve Trim Change and Repack</h1>
+    <p class="lede">TV-210 is a 3-inch globe valve that no longer shuts off and weeps at the packing. Take it out of service on its bypass, pull the bonnet, read the damage on the old trim, fit a new plug and seat ring, repack the stem, set the actuator and stroke it before handing it back. What you find on the old plug changes each run, and so does the right call.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#steps">The procedure</a><a href="#damage">Reading trim damage</a><a href="#packing">Packing</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Globe control valve, half section">
+      <div class="figure">
+        <svg id="rig" viewBox="-80 -84 160 120" role="img" aria-label="Isometric half-section of a globe control valve: body with inlet and outlet passages, seat ring, plug and stem, bonnet with guide bushing, packing rings, packing follower and gland studs, body gasket, and the spring-diaphragm actuator on its yoke with the stem connector."></svg>
+      </div>
+      <div class="controls">
+        <div class="pq" id="pq" aria-live="polite"></div>
+        <div class="readouts four">
+          <div class="ro"><span>Step</span><b id="roStep">—</b></div>
+          <div class="ro"><span>Mistakes</span><b id="roMis">0</b></div>
+          <div class="ro"><span>Body pressure</span><b id="roP">—</b></div>
+          <div class="ro"><span>Travel</span><b id="roT">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 190" width="100%" role="img" aria-label="Stroke test: valve travel against signal going up and down, with the deadband from packing friction, and the state of the isolation, bypass, bonnet joint and packing"></svg>
+        <div class="stack"><h2 style="font-size:16px;margin:0">Work record</h2><ol class="rec" id="rec"></ol></div>
+        <div><button class="btn" type="button" id="pRestart">Start over</button></div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="steps">
+      <h2>The procedure</h2>
+      <ol class="steps">
+        <li><p><b>Take it out of service</b> with the operator: bypass throttled by hand, block valves closed and locked, body drained and vented to zero.</p></li>
+        <li><p><b>Isolate the actuator</b>: lock off air and signal, vent it, and separate the stem connector with the valve at its fail position.</p></li>
+        <li><p><b>Break the bonnet joint</b> evenly with a couple of nuts still engaged, then lift off the actuator and bonnet with the stem and plug.</p></li>
+        <li><p><b>Read the trim</b> and replace the plug and seat ring as a matched pair.</p></li>
+        <li><p><b>Fit the seat ring</b> on a new gasket, clean, square and to torque (or clamped by the cage on cage-guided valves).</p></li>
+        <li><p><b>Reassemble</b> on a new bonnet gasket, nuts tightened in a star pattern in passes.</p></li>
+        <li><p><b>Repack</b>: extract the old rings without scratching the stem or bore, fit the new set in the right order and orientation, tighten the follower to the specified torque.</p></li>
+        <li><p><b>Set the actuator</b>: stem connector at the right travel, full stroke check, positioner calibration.</p></li>
+        <li><p><b>Return to service</b>: leak test the joints, open the blocks slowly with the operator, then close the bypass.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="damage">
+      <h2>Reading trim damage</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>What you see</th><th>Cause</th><th>Ask</th></tr></thead>
+        <tbody>
+          <tr><td>Thin grooves cut across the seat line</td><td>Wire drawing: high-velocity leakage across a seat that isn't closing tight</td><td>Is the actuator giving enough seat load?</td></tr>
+          <tr><td>Rough, cinder-like pitting just downstream of the seat</td><td>Cavitation: pressure drops below vapor pressure and bubbles collapse on the metal</td><td>Does the service need anti-cavitation trim?</td></tr>
+          <tr><td>Smooth, scooped, polished wear</td><td>Erosion by solids or flashing</td><td>Harder trim, different valve style</td></tr>
+          <tr><td>Galling on guides</td><td>Material pair or misalignment</td><td>Trim materials, guide clearance</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="packing">
+      <h2>Packing</h2>
+      <ul class="tight">
+        <li>PTFE V-ring (chevron) sets go in as a male adapter, V-rings and female adapter. The open side of the Vs faces the pressure, so pressure spreads the lips onto the stem and bore.</li>
+        <li>Graphite die-formed rings: one at a time, joints staggered, each seated with a split tamping tool.</li>
+        <li>Too tight is as bad as too loose: friction makes the valve stick and jump, the positioner hunts, and the stem wears.</li>
+        <li>Live loading (Belleville springs on the gland studs) keeps the load on as the packing consolidates.</li>
+        <li>Low-emission packing has a tested stem finish and torque: use the manual's numbers.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>References</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>Valve maker's instruction manual</td><td>Torques, packing sets, bench set, travel</td></tr>
+          <tr><td>ANSI/FCI 70-2</td><td>Seat leakage classes (Class IV metal seat, Class VI soft seat)</td></tr>
+          <tr><td>ISA-75.13 / ISA-75.25</td><td>Valve test and response</td></tr>
+          <tr><td>ISO 15848 / API 622</td><td>Low-emission packing tests</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">More on globe valves, actuators and positioners: the Valves guide and instrument pages i23, i25 and i26.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>What it does</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Unbolting with air on the actuator</td><td>Spring force or air drives the stem when the connector comes apart</td><td>Lock off and vent air first</td></tr>
+          <tr><td class="sym">Removing every bonnet nut before the joint breaks</td><td>Trapped pressure lifts the bonnet</td><td>Keep two nuts engaged; confirm zero</td></tr>
+          <tr><td class="sym">Replacing only the plug</td><td>New plug on a worn seat still leaks</td><td>Matched plug and seat ring</td></tr>
+          <tr><td class="sym">Reusing the gasket</td><td>Spiral-wound gaskets don't recover: the joint leaks</td><td>New gasket every time</td></tr>
+          <tr><td class="sym">Prying packing out with a screwdriver</td><td>Scratches the stem and bore: new packing leaks along them</td><td>Packing extractor</td></tr>
+          <tr><td class="sym">V-rings upside down</td><td>Pressure folds the lips away: leaks</td><td>Open side toward the pressure</td></tr>
+          <tr><td class="sym">Cranking the packing down</td><td>Sticky valve, hunting loop, stem wear</td><td>Manual torque, re-check after strokes</td></tr>
+          <tr><td class="sym">No stroke test</td><td>Wrong travel or seat load found by the process</td><td>Full stroke, positioner calibration</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">A control valve body can hold pressure and process fluid behind closed block valves, and the actuator spring stores energy. Lock out both, vent and drain to a safe place, and confirm zero before breaking any joint.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#BCC3CA"></i>Cut faces (hatched)</li>
+        <li><i style="background:#8C7D6A"></i>Worn trim</li>
+        <li><i style="background:#E2C25A"></i>New trim</li>
+        <li><i style="background:#F2F0EA"></i>Packing</li>
+        <li><i style="background:#3E86C9"></i>Process flow</li>
+      </ul>
+      <div class="pid">
+        <svg width="120" height="90" viewBox="0 0 120 90" aria-label="P&amp;ID symbol of a globe control valve with diaphragm actuator">
+          <path d="M20 60 L60 40 L60 80 Z M100 60 L60 40 L60 80 Z" fill="none" stroke="currentColor" stroke-width="2" transform="translate(0,-10) scale(1,1)"/>
+          <line x1="60" y1="50" x2="60" y2="25" stroke="currentColor" stroke-width="2"/>
+          <path d="M40 25 A20 14 0 0 1 80 25 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <p>A globe control valve with a spring-diaphragm actuator on a P&amp;ID (the Valves guide and page 49).</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model. Trim damage varies each run. Follow the valve maker's manual for torques and packing.</p>
+</div>

@@ -1,0 +1,212 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Motors and drives · Page 24</div>
+    <h1>Motor Starters: Across-the-Line and Soft Start</h1>
+    <p class="lede">A combination starter is the box between the bus and the motor. It holds a disconnect for isolation, a breaker for short circuits, a contactor to switch the motor, an overload relay to protect it, and a 120 V control circuit that ties it all together. This one also has a soft starter. Start the motor across the line or on a voltage ramp, then try the faults that show up on maintenance calls: low control voltage, a blown control fuse, a pitted contact, welded contacts and a mis-set overload.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#ctl">Control circuit</a><a href="#meth">Starting methods</a><a href="#ol">Overload relays</a><a href="#size">Sizing</a><a href="#maint">Maintenance</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Combination starter drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-88 -64 196 124" role="img" aria-label="Isometric cutaway of a combination motor starter with a soft starter. The enclosure has its front door removed and the right side wall ghosted. Inside are the incoming line lugs, motor circuit protector, control power transformer and fuses, main contactor with coil and auxiliary contact, soft starter with SCRs and an internal bypass contactor, overload relay, and terminal blocks with the motor leads. The disconnect handle, start and stop pushbuttons, run light and reset button are on the side wall."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bStart">Start</button>
+          <button class="btn" type="button" id="bStop">Stop</button>
+          <button class="btn" type="button" id="bRst">Reset overload</button>
+          <button class="btn" type="button" id="bBrk">Open disconnect</button>
+        </div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Starting method">
+            <button type="button" data-md="dol" aria-pressed="true">Across the line</button>
+            <button type="button" data-md="ss" aria-pressed="false">Soft start</button>
+          </div>
+          <div class="seg" role="group" aria-label="Driven load">
+            <button type="button" data-lt="pu" aria-pressed="true">Pump</button>
+            <button type="button" data-lt="cv" aria-pressed="false">Loaded conveyor</button>
+          </div>
+        </div>
+        <label for="ld">Load</label>
+        <div class="ctl-row"><input id="ld" type="range" min="20" max="130" step="5" value="80"><b class="result" id="ldV">—</b></div>
+        <label for="iv">Soft start: initial voltage</label>
+        <div class="ctl-row"><input id="iv" type="range" min="20" max="80" step="5" value="40"><b class="result" id="ivV">—</b></div>
+        <label for="rt">Soft start: ramp time</label>
+        <div class="ctl-row"><input id="rt" type="range" min="1" max="20" step="1" value="8"><b class="result" id="rtV">—</b></div>
+        <label for="cl">Soft start: current limit</label>
+        <div class="ctl-row"><input id="cl" type="range" min="150" max="500" step="25" value="350"><b class="result" id="clV">—</b></div>
+        <label for="os">Overload relay dial</label>
+        <div class="ctl-row"><input id="os" type="range" min="40" max="90" step="1" value="60"><b class="result" id="osV">—</b></div>
+        <label for="cv">Control voltage</label>
+        <div class="ctl-row"><input id="cv" type="range" min="60" max="110" step="1" value="100"><b class="result" id="cvV">—</b></div>
+        <div class="cfg">
+          <label for="cf"><input id="cf" type="checkbox"> Control fuse blown</label>
+          <label for="pc"><input id="pc" type="checkbox"> One contact badly pitted</label>
+          <label for="wd"><input id="wd" type="checkbox"> Two contacts welded shut</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Motor speed</span><b id="roS">—</b></div>
+          <div class="ro"><span>Line current (A, B, C)</span><b id="roI">—</b></div>
+          <div class="ro"><span>Voltage: bus · motor</span><b id="roV">—</b></div>
+          <div class="ro"><span>Contactor · coil V</span><b id="roC">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 260" width="100%" role="img" aria-label="Trend of motor current and speed over the last 20 seconds, and the three-wire control rung with live contacts highlighted when they pass power"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Isolate and protect.</b> The <button class="ref" data-p="3" type="button">motor circuit protector</button> isolates the starter and clears short circuits. Its <button class="ref" data-p="4" type="button">handle</button> is interlocked with the door.</p></li>
+        <li><p><b>Switch.</b> When the <button class="ref" data-p="8" type="button">coil</button> is energised it pulls in the <button class="ref" data-p="7" type="button">contactor</button>: three power poles close and the motor gets voltage.</p></li>
+        <li><p><b>Ramp (soft start).</b> The <button class="ref" data-p="10" type="button">soft starter's</button> back-to-back SCRs chop each half-cycle to raise voltage gradually. At full speed the <button class="ref" data-p="11" type="button">bypass contactor</button> closes so the SCRs don't make heat while the motor runs.</p></li>
+        <li><p><b>Protect the motor.</b> The <button class="ref" data-p="12" type="button">overload relay</button> models motor heating from current. When it trips, it opens a contact in the coil circuit. It doesn't interrupt the power itself.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="ctl">
+      <h2>Three-wire control</h2>
+      <ul class="tight">
+        <li><b>Stop</b> (normally closed) → <b>Start</b> (normally open) in parallel with the <b>M auxiliary contact</b> → <b>OL contact</b> → <b>M coil</b>.</li>
+        <li>Pressing Start energises the coil. The auxiliary contact then <b>seals in</b> around the Start button, so it keeps running after you let go.</li>
+        <li>If power is lost, the seal opens and the motor <b>stays off</b> when power returns. That's <b>low-voltage protection</b>. Two-wire control (a float or pressure switch) restarts on its own.</li>
+        <li>Stop buttons and OL contacts are normally closed, so a broken wire fails safe (stops the motor).</li>
+        <li>The control transformer is fused on the secondary, and one side is grounded so a ground fault blows the fuse instead of starting the motor.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="meth">
+      <h2>Starting methods compared</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Method</th><th>Starting current</th><th>Starting torque</th><th>Use it for</th><th>Watch out for</th></tr></thead>
+        <tbody>
+          <tr><td>Across the line (DOL)</td><td>600–700%</td><td>Full (150–250%)</td><td>Most motors on a stiff supply</td><td>Voltage dip, belt slip, water hammer</td></tr>
+          <tr><td>Wye-delta</td><td>About 33% of DOL</td><td>33%</td><td>Light starts (fans, centrifugal compressors)</td><td>Current spike at transition (open transition)</td></tr>
+          <tr><td>Autotransformer</td><td>42–64% of DOL</td><td>42–64%</td><td>Large pumps on a weak supply</td><td>Size, cost, taps</td></tr>
+          <tr><td>Soft starter</td><td>200–450% (set)</td><td>Falls with V²</td><td>Pumps (soft stop prevents water hammer), conveyors</td><td>Can't start heavy loads at low current; SCR heat; harmonics during ramp</td></tr>
+          <tr><td>VFD (page 25)</td><td>100–150%</td><td>Full torque at low speed</td><td>Variable speed, high-inertia or frequent starts</td><td>Cost, harmonics, bearing currents</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="ol">
+      <h2>Overload relays</h2>
+      <ul class="tight">
+        <li><b>Trip class</b> is the maximum trip time at 600% current: class 10 trips within 10 s, class 20 within 20 s (for high-inertia loads), and class 30 within 30 s.</li>
+        <li><b>Setting:</b> NEC 430.32 allows up to 125% of nameplate FLA for motors with a 1.15 service factor or 40 °C rise, and 115% for others. Most electronic relays are dialled to FLA, and the relay applies its own pickup.</li>
+        <li><b>Types:</b> bimetal (heater elements sized to FLA), eutectic alloy (melting pot) and electronic, which adds phase-loss and unbalance trips and keeps a thermal memory.</li>
+        <li>An overload relay won't clear a short circuit. That's the breaker's job.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="size">
+      <h2>Sizing a starter</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>NEMA size</th><th>Max hp at 460 V</th><th>Continuous A</th></tr></thead>
+        <tbody>
+          <tr><td>00</td><td>2</td><td>9</td></tr>
+          <tr><td>0</td><td>5</td><td>18</td></tr>
+          <tr><td>1</td><td>10</td><td>27</td></tr>
+          <tr><td>2</td><td>25</td><td>45</td></tr>
+          <tr><td>3</td><td>50</td><td>90</td></tr>
+          <tr><td>4</td><td>100</td><td>135</td></tr>
+          <tr><td>5</td><td>200</td><td>270</td></tr>
+        </tbody>
+      </table></div>
+      <p>IEC contactors are rated by utilisation category: <b>AC-3</b> for normal starting and stopping, <b>AC-4</b> for plugging and inching, which needs a much bigger contactor. Use IEC ratings to pick contactors for jogging duty.</p>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li><b>Infrared scan</b> under load: hot lugs and poles show before they fail. Compare phases to each other.</li>
+        <li><b>Contacts:</b> silver-alloy contacts look dark and rough in normal use, so don't file them. Replace them as a set when much of the silver is gone.</li>
+        <li><b>Retorque</b> power terminations to the maker's values. A loose lug is the most common cause of a burned starter.</li>
+        <li>Check coil voltage while the contactor is pulling in; it should be at least 85% of rated.</li>
+        <li>Test the overload trip with a test button or a primary injection set.</li>
+        <li>Clean soft starter heat-sink fans and filters.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>NEC Article 430</td><td>Motor circuits, controllers, overload and short-circuit protection</td></tr>
+          <tr><td>NEMA ICS 2</td><td>Controllers, contactors and overload relays</td></tr>
+          <tr><td>UL 508 / UL 60947-4-1</td><td>Industrial control equipment</td></tr>
+          <tr><td>IEC 60947-4-1/-4-2</td><td>Contactors, starters and semiconductor (soft) starters</td></tr>
+          <tr><td>NFPA 70E</td><td>Electrical safety, arc flash, energised work</td></tr>
+          <tr><td>NFPA 70B</td><td>Electrical equipment maintenance</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Nothing happens on Start</td><td>Control fuse; OL tripped; open Stop circuit; coil open</td><td>120 V at the coil (A1-A2) while pressing Start</td></tr>
+          <tr><td class="sym">Runs only while Start is held</td><td>Aux seal-in contact or wire</td><td>Aux contact (13-14) closing</td></tr>
+          <tr><td class="sym">Contactor chatters or buzzes</td><td>Low control voltage; dip on start; loose wire; dirty pole faces</td><td>Coil voltage during pull-in</td></tr>
+          <tr><td class="sym">Won't stop with Stop</td><td>Welded contacts; Start or Stop shorted; backfeed</td><td>Open the disconnect, then test each pole</td></tr>
+          <tr><td class="sym">One phase hot or high current</td><td>Pitted contact; loose lug</td><td>IR scan; voltage drop across each pole under load</td></tr>
+          <tr><td class="sym">Nuisance OL trips</td><td>Dial below FLA; wrong trip class; long acceleration</td><td>Dial setting vs nameplate; actual amps</td></tr>
+          <tr><td class="sym">Soft starter won't get the motor up to speed</td><td>Initial voltage or current limit set too low for the load</td><td>Starting torque needed vs V²</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">A starter bucket is an arc-flash hazard. Open the disconnect, lock it out and test for absence of voltage before you touch anything inside. The handle can fail, so test anyway. Control circuits can be fed from outside the bucket (interlocks, PLC outputs), so look for yellow wires and "foreign voltage" labels. Never cheat the door interlock to look at a running starter; use an IR window or test points. Welded contacts mean the Stop button won't stop the motor, so always isolate at the disconnect.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and one-line symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#7A4A2A"></i>Phase A (brown)</li>
+        <li><i style="background:#E08A2A"></i>Phase B (orange)</li>
+        <li><i style="background:#D8B830"></i>Phase C (yellow)</li>
+        <li><i style="background:#D24A3C"></i>120 V control wiring</li>
+        <li><i style="background:#2F9E5B"></i>Energised coil, live rung</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="96" viewBox="0 0 220 96" aria-label="Starter symbols: coil, normally open and normally closed contacts, and overload">
+          <g fill="none" stroke="currentColor" stroke-width="2"><circle cx="30" cy="40" r="14"/><line x1="70" y1="25" x2="70" y2="55"/><line x1="84" y1="25" x2="84" y2="55"/><line x1="120" y1="25" x2="120" y2="55"/><line x1="134" y1="25" x2="134" y2="55"/><line x1="116" y1="58" x2="138" y2="22"/><path d="M170 40 q6 -12 12 0 q6 12 12 0"/></g>
+          <g font-size="11" text-anchor="middle" fill="currentColor"><text x="30" y="44">M</text><text x="30" y="80">coil</text><text x="77" y="80">NO</text><text x="127" y="80">NC</text><text x="182" y="80">OL</text></g>
+        </svg>
+        <p>In ladder diagrams, a circle is a coil and parallel lines are contacts; a slash means normally closed. On one-lines, a combination starter is drawn as a breaker or fused disconnect, a contactor (M) and an overload relay feeding the motor circle.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 50 hp, 460 V motor on a size 3 combination starter: 60 A full load. The supply is fairly weak (about 9% dip at locked-rotor current) to show voltage dip. Times are compressed. Figures are illustrative.</p>
+</div>

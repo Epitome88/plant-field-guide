@@ -1,0 +1,181 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Power transmission · Page 20</div>
+    <h1>Gear Reducer</h1>
+    <p class="lede">A gear reducer trades speed for torque: a 1,750 rpm motor turns a conveyor at under 100 rpm with nearly 18 times the torque. Compare a two-stage helical reducer, which wastes only a few percent, with a worm gear unit, which is compact and quiet but turns a lot more of the motor's power into heat. Load it, shock it, starve it of oil or give it the wrong oil, and read the gear-mesh vibration spectrum.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#types">Gear types</a><a href="#sel">Selection and service factor</a><a href="#lube">Lubrication</a><a href="#vib">Vibration</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Gear reducer drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-96 -64 192 128" role="img" aria-label="Isometric section of a gear reducer housing: either a two-stage helical train with input pinion, intermediate gear and pinion and output gear, or a worm and bronze worm wheel; bearings, oil bath with splash, breather, sight glass, magnetic drain plug, shaft seals and motor"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Start motor</button>
+          <div class="seg" role="group" aria-label="Reducer type">
+            <button type="button" data-ty="hel" aria-pressed="true">Helical, 2 stages (17.9:1)</button>
+            <button type="button" data-ty="wrm" aria-pressed="false">Worm (20:1)</button>
+          </div>
+        </div>
+        <label for="ld">Output load (% of rated torque)</label>
+        <div class="ctl-row"><input id="ld" type="range" min="0" max="150" step="5" value="70"><b class="result" id="ldV">—</b></div>
+        <div class="cfg">
+          <label for="sh"><input id="sh" type="checkbox"> Shock loads (crusher, jams)</label>
+          <label for="lo"><input id="lo" type="checkbox"> Oil level low</label>
+          <label for="hi"><input id="hi" type="checkbox"> Overfilled</label>
+          <label for="wo"><input id="wo" type="checkbox"> Wrong oil (too thin)</label>
+          <label for="br"><input id="br" type="checkbox"> Breather plugged</label>
+          <label for="pt"><input id="pt" type="checkbox"> Teeth pitting / worn</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Output speed · torque</span><b id="roO">—</b></div>
+          <div class="ro"><span>Power in · efficiency</span><b id="roE">—</b></div>
+          <div class="ro"><span>Oil temperature</span><b id="roT">—</b></div>
+          <div class="ro"><span>Vibration · service factor</span><b id="roV">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 230" width="100%" role="img" aria-label="Vibration spectrum with gear mesh frequencies and sidebands, and an oil temperature trend"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ul class="tight">
+        <li><b>Ratio</b> = teeth on the driven gear ÷ teeth on the driving gear; stages multiply: 77/17 × 75/19 = 17.9.</li>
+        <li><b>Torque</b> goes up by the ratio (less losses); <b>speed</b> goes down by it. Power in = power out + heat.</li>
+        <li><p class="eq">Torque (lb·ft) = hp × 5,252 / rpm</p></li>
+        <li><b>Helical</b> teeth are cut at an angle, so several are in mesh at once: smooth, quiet and strong, with an axial thrust the bearings must take.</li>
+        <li><b>Worm</b> gears slide rather than roll, so they lose more to friction, especially at high ratios and at start-up. High-ratio worms can be self-locking (but never rely on it as a brake).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Gear types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Efficiency per stage</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Spur</td><td>98–99%</td><td>Simple, noisy</td></tr>
+          <tr><td>Helical</td><td>97–99%</td><td>Quiet; axial thrust</td></tr>
+          <tr><td>Bevel / spiral bevel</td><td>97–98%</td><td>Right-angle drives</td></tr>
+          <tr><td>Worm</td><td>50–90% (falls with ratio)</td><td>Compact right angle, high ratio, can self-lock</td></tr>
+          <tr><td>Planetary</td><td>97% per stage</td><td>High torque density, inline</td></tr>
+          <tr><td>Cycloidal</td><td>90–93%</td><td>Shock-tolerant, compact</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="sel">
+      <h2>Selection and service factor</h2>
+      <ul class="tight">
+        <li>Choose the reducer rating ≥ motor or load torque × <b>service factor</b> (AGMA): about 1.0 for uniform loads 10 h/day, 1.25–1.5 for moderate shock or 24 h, 1.75–2+ for heavy shock.</li>
+        <li>Check thermal rating too: a worm unit may be torque-rated for a load it can't keep cool.</li>
+        <li>Check overhung load on the output shaft from sprockets or sheaves.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="lube">
+      <h2>Lubrication</h2>
+      <ul class="tight">
+        <li>Most reducers splash-lubricate from an oil bath; fill to the level plug for the mounting position.</li>
+        <li>Helical: AGMA EP gear oil (ISO VG 220 typical). Worm: compounded or PAG/PAO oil made for bronze; EP additives with sulphur attack bronze wheels.</li>
+        <li>Too little oil: wear and heat. Too much: churning, heat and seal leaks.</li>
+        <li>First change after 500 hours of running-in, then every 2,500–5,000 h (or by oil analysis).</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="vib">
+      <h2>Vibration</h2>
+      <ul class="tight">
+        <li><b>Gear mesh frequency</b> (GMF) = shaft rpm × number of teeth ÷ 60. Here GMF1 ≈ 496 Hz, GMF2 ≈ 122 Hz.</li>
+        <li>Wear and pitting raise GMF and its harmonics; <b>sidebands</b> spaced at the shaft speed of the damaged gear appear around it.</li>
+        <li>A broken or cracked tooth shows as a once-per-revolution impact on its shaft.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>AGMA 6013 / 6113</td><td>Industrial enclosed gear drives</td></tr>
+          <tr><td>AGMA 6034</td><td>Worm gear reducers</td></tr>
+          <tr><td>AGMA 9005</td><td>Industrial gear lubrication</td></tr>
+          <tr><td>ISO 6336</td><td>Gear load capacity</td></tr>
+          <tr><td>ISO 10816-3</td><td>Vibration severity</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Check level and temperature on rounds; most run 40–70 °F above ambient.</li>
+        <li>Look at the magnetic drain plug: fine grey paste is normal; flakes and chips are not.</li>
+        <li>Keep the breather clean so seals don't get pushed out.</li>
+        <li>Inspect teeth through the inspection cover: polishing is fine; pitting, scuffing and spalling are not.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Runs hot</td><td>Overload; low or high oil level; wrong oil; worm at high ratio; blocked fins</td><td>Load amps; level</td></tr>
+          <tr><td class="sym">Oil leaking at seals</td><td>Plugged breather; overfilled; worn shaft</td><td>Breather</td></tr>
+          <tr><td class="sym">Rising noise and GMF</td><td>Wear, pitting, bearing wear changing the mesh</td><td>Oil analysis; inspection</td></tr>
+          <tr><td class="sym">Knock once per revolution</td><td>Broken tooth; loose gear on shaft</td><td>Stop and inspect</td></tr>
+          <tr><td class="sym">Bronze in the oil (worm)</td><td>Wheel wear; wrong oil; overload</td><td>Oil type</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out before removing covers or guards. A worm gear holding a load may back-drive when the motor is removed: block the load. Gear oil can be hot enough to burn when draining.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#B9C1C9"></i>Steel gears</li>
+        <li><i style="background:#C9984A"></i>Bronze worm wheel</li>
+        <li><i style="background:#D9A43A"></i>Gear oil</li>
+        <li><i style="background:#4E7DB0"></i>Motor</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="80" viewBox="0 0 200 80" aria-label="Motor and gearbox symbol">
+          <circle cx="40" cy="40" r="20" fill="none" stroke="currentColor" stroke-width="2"/><text x="40" y="45" font-size="13" text-anchor="middle" fill="currentColor">M</text><line x1="60" y1="40" x2="85" y2="40" stroke="currentColor" stroke-width="2"/><rect x="85" y="22" width="40" height="36" fill="none" stroke="currentColor" stroke-width="2"/><text x="105" y="45" font-size="11" text-anchor="middle" fill="currentColor">GB</text><line x1="125" y1="40" x2="180" y2="40" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <p>Gearboxes appear on equipment drawings as a box (GB or GR) between the driver and the load; on P&amp;IDs the driven equipment carries the tag.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 25 hp, 1,750 rpm motor driving a 17.9:1 helical or 20:1 worm reducer. Temperatures settle faster than real life. Figures are illustrative.</p>
+</div>

@@ -1,0 +1,207 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Instrument valves · Page 07</div>
+    <h1>Needle Valves and Instrument Manifolds</h1>
+    <p class="lede">A bar-stock needle valve cut in half: a fine-threaded stem drives a cone-shaped tip into a small seat for fine, tight shutoff on instrument and sample lines. Below it, a working 3- and 5-valve manifold on a DP transmitter: open and close the block, equalizing and vent valves in any order and watch what the transmitter sees, including what a wrong sequence does to it.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#manifold">Manifold simulator</a><a href="#how">How a needle valve works</a><a href="#types">Needle valve types</a><a href="#seq">Manifold sequences</a><a href="#mtypes">Manifold types</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Needle valve drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-92 -78 196 130" role="img" aria-label="Isometric half-section of a needle valve with body, ports, seat, needle tip, stem threads, bonnet, packing, packing nut, stem shoulder, handle and flow path, 11 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="turns">Handle (turns from closed)</label>
+        <div class="ctl-row"><input id="turns" type="range" min="0" max="5" step="0.05" value="1.5"><b class="result" id="turnsV">—</b></div>
+        <div class="cfg">
+          <button class="btn" type="button" id="close">Close</button>
+          <button class="btn" type="button" id="open">Open</button>
+          <div class="seg" role="group" aria-label="Tip">
+            <button type="button" data-tp="metal" aria-pressed="true">Metal tip</button>
+            <button type="button" data-tp="soft" aria-pressed="false">Soft-seat tip</button>
+          </div>
+        </div>
+        <label for="p1">Pressure at the inlet (water, to an open drain)</label>
+        <div class="ctl-row"><input id="p1" type="range" min="50" max="3000" step="50" value="500"><b class="result" id="p1V">—</b></div>
+        <div class="cfg">
+          <label for="dmg"><input id="dmg" type="checkbox"> Tip damaged by over-tightening</label>
+          <label for="pack"><input id="pack" type="checkbox"> Worn packing</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Stem lift · Cv</span><b id="roL">—</b></div>
+          <div class="ro"><span>Flow</span><b id="roF">—</b></div>
+          <div class="ro"><span>Velocity past the tip</span><b id="roV">—</b></div>
+          <div class="ro"><span>Seal</span><b id="roS">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1 of 11</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <section class="card stack" id="manifold" style="margin-top:16px">
+    <h2>Manifold simulator</h2>
+    <p class="note">Tap a valve to open or close it. Line colour shows pressure. The transmitter reads 0–100 inH₂O (4–20 mA).</p>
+    <div class="cfg">
+      <div class="seg" role="group" aria-label="Manifold type">
+        <button type="button" data-mf="3" aria-pressed="true">3-valve</button>
+        <button type="button" data-mf="5" aria-pressed="false">5-valve</button>
+      </div>
+      <button class="btn" type="button" id="mfReset">Reset: out of service</button>
+      <button class="btn" type="button" id="mfTrim">Trim zero</button>
+      <button class="btn" type="button" id="mfRefill">Refill wet legs</button>
+    </div>
+    <div class="cfg">
+      <label for="wet"><input id="wet" type="checkbox"> Wet legs (sealed impulse lines)</label>
+      <label for="drift"><input id="drift" type="checkbox"> Transmitter zero has drifted</label>
+    </div>
+    <label for="ps">Static (line) pressure</label>
+    <div class="ctl-row"><input id="ps" type="range" min="50" max="1500" step="50" value="300"><b class="result" id="psV">—</b></div>
+    <label for="dp">Process differential pressure</label>
+    <div class="ctl-row"><input id="dp" type="range" min="0" max="100" step="1" value="60"><b class="result" id="dpV">—</b></div>
+    <svg id="mf" viewBox="0 0 520 310" width="100%" role="img" aria-label="Manifold schematic with clickable valves"></svg>
+    <div class="readouts four">
+      <div class="ro"><span>HP side · LP side</span><b id="moP">—</b></div>
+      <div class="ro"><span>Transmitter reads</span><b id="moR">—</b></div>
+      <div class="ro"><span>Output</span><b id="moA">—</b></div>
+      <div class="ro"><span>Sensor</span><b id="moS">—</b></div>
+    </div>
+    <div class="status ok" id="mstatus" role="status"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How a needle valve works</h2>
+      <ol class="steps">
+        <li><p><b>A long, fine taper.</b> The stem tip <button class="ref" data-p="4" type="button">4</button> is a slender cone. Each turn lifts it only a little from the small seat <button class="ref" data-p="3" type="button">3</button>, so flow changes slowly and can be set precisely.</p></li>
+        <li><p><b>Fine threads.</b> The stem threads <button class="ref" data-p="5" type="button">5</button> have a small pitch, and they also give a big closing force for little effort. That's useful for shutoff, and it's also why it's easy to crush the tip.</p></li>
+        <li><p><b>Small and strong.</b> The body <button class="ref" data-p="1" type="button">1</button> is machined from bar stock, typically rated to 6,000 psi or more, with threaded ports <button class="ref" data-p="2" type="button">2</button>.</p></li>
+        <li><p><b>Packing on the stem.</b> Packing <button class="ref" data-p="7" type="button">7</button> in the bonnet <button class="ref" data-p="6" type="button">6</button> is adjusted by the packing nut <button class="ref" data-p="8" type="button">8</button>. A shoulder on the stem <button class="ref" data-p="9" type="button">9</button> stops it unscrewing out of the bonnet.</p></li>
+        <li><p><b>Flow under the seat.</b> Flow enters under the tip, so pressure helps open it and the packing only sees pressure when the valve is open.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Needle valve types</h2>
+      <ul class="tight">
+        <li><b>Metal tip:</b> hardened stainless or Stellite on a metal seat. High temperature and pressure; seals with firm hand force.</li>
+        <li><b>Soft-seat tip:</b> PEEK, Delrin or PCTFE insert. Bubble-tight with light force, but lower temperature limit and easily cut by over-tightening or debris.</li>
+        <li><b>Rising vs non-rotating stem:</b> a non-rotating tip doesn't twist on the seat, so it wears less.</li>
+        <li><b>Packing above or below the threads:</b> below keeps the stem threads out of the process fluid, so they don't corrode or gall.</li>
+        <li><b>Gauge valves</b> add a bleed screw to vent the gauge side before removing the gauge.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="seq">
+      <h2>Manifold sequences (3-valve)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Job</th><th>Order</th></tr></thead>
+        <tbody>
+          <tr><td>Put in service</td><td>Check vent/drains closed. Equalizer open. Open the high-side block slowly. Close the equalizer. Open the low-side block.</td></tr>
+          <tr><td>Zero check</td><td>Close the low-side block. Open the equalizer. Read and trim zero. Close the equalizer. Open the low-side block.</td></tr>
+          <tr><td>Take out of service</td><td>Close the high-side block. Open the equalizer. Close the low-side block. Vent through the bleed or vent valve.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Never have both blocks and the equalizer open together: that blows process straight through the manifold, can drain wet legs or seal pots, and on a flow meter bypasses the orifice. Follow your site's procedure: some sites close the high side first, some the low side.</p>
+    </section>
+
+    <section class="card stack" id="mtypes">
+      <h2>Manifold types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Valves</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td>Block and bleed (2-valve)</td><td>Block + vent/drain</td><td>Gauges and single-port (gauge or absolute) transmitters</td></tr>
+          <tr><td>3-valve</td><td>2 blocks + equalizer</td><td>DP transmitters in liquid and general service</td></tr>
+          <tr><td>5-valve</td><td>2 blocks + 2 equalizers + vent</td><td>Gas, steam and hazardous service: vents the transmitter safely and the double equalizer gives an extra barrier</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Manifolds come direct-mount (bolted to the transmitter's flange on 2-1/8 in centres) or remote-mount, and as T-, H- or Y-pattern blocks. Check which side is HP: the block and the transmitter are marked.</p>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>MSS SP-99</td><td>Instrument valves, including needle valves and manifolds</td></tr>
+          <tr><td>MSS SP-105</td><td>Instrument valves for code applications</td></tr>
+          <tr><td>ASME B16.34</td><td>Pressure–temperature ratings</td></tr>
+          <tr><td>ASME B1.20.1</td><td>NPT pipe threads on the ports</td></tr>
+          <tr><td>IEC 61518</td><td>Flange interface between DP transmitters and manifolds</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Close needle valves firmly by hand only. A wrench on the handle crushes the tip and grooves the seat.</li>
+        <li>Snug packing nuts a little when a stem weeps; most packing can be adjusted under pressure if the maker allows it.</li>
+        <li>Use thread sealant or tape on the male NPT threads only, and keep it out of the bore: debris on the seat stops shutoff.</li>
+        <li>Label manifold valves HP, LP, EQ and VENT. Many have colour-coded handles.</li>
+        <li>Zero-check DP transmitters on line pressure with the equalizer open, not vented to atmosphere, when static pressure affects zero.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Needle valve won't shut off</td><td>Tip or seat crushed or grooved; debris; soft tip cut</td><td>Replace the stem/tip; flush the line</td></tr>
+          <tr><td class="sym">Stem weep</td><td>Worn packing; packing nut loose</td><td>Snug the packing nut</td></tr>
+          <tr><td class="sym">Transmitter zero wrong after maintenance</td><td>Equalizer left open or passing; zero trimmed vented instead of at line pressure</td><td>Equalizer tight; repeat the zero check at line pressure</td></tr>
+          <tr><td class="sym">DP reading slowly drifts</td><td>Equalizer passing; leaking block; wet leg losing fill</td><td>Close blocks one at a time and watch the reading; refill legs</td></tr>
+          <tr><td class="sym">Transmitter pegged or failed after valving</td><td>One-sided overpressure from a wrong sequence</td><td>Sensor diagnostics; replace if zero has shifted</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Instrument valves hold full line pressure in a small fitting. Never loosen a fitting or bonnet to "check" whether a line is dead: close the block, vent through the vent or bleed, and confirm zero pressure on a gauge first.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body and bonnet</li>
+        <li><i style="background:#C9A227"></i>Stem and tip</li>
+        <li><i style="background:#8F7518"></i>Seat</li>
+        <li><i style="background:#1B1D1F"></i>Packing</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="90" viewBox="0 0 220 90" aria-label="Needle valve symbol">
+          <line x1="10" y1="60" x2="70" y2="60" stroke="currentColor" stroke-width="2"/><line x1="150" y1="60" x2="210" y2="60" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,44 L70,76 L150,44 L150,76 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M110,60 L104,36 L116,36 Z" fill="currentColor"/>
+          <line x1="110" y1="36" x2="110" y2="20" stroke="currentColor" stroke-width="1.4"/>
+        </svg>
+        <p>Needle valves are often drawn as a globe or plain bow-tie valve; some legends add a pointed stem. Manifolds are usually drawn as their separate valves, or as a box tagged with the manifold type.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The needle valve is a 1/4 in bar-stock valve discharging to an open drain; the tip, seat and clearances are exaggerated in the drawing. Manifold pressures are calculated with equal resistance through every open valve. Flows, forces and limits are illustrative, not data for a particular product.</p>
+</div>

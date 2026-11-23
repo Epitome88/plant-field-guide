@@ -1,0 +1,162 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Welding and fabrication · Page 66</div>
+    <h1>Arc Welding: Processes, Settings and the Weld Pool</h1>
+    <p class="lede">Every weld is a small casting made at the end of an arc. Amperage sets how deep it melts in, voltage sets how wide and flat the bead lies, travel speed and angles decide whether the metal fuses or just sits on top, and shielding keeps the air out. Set up a 5/16 in horizontal fillet on 3/8 in plate with stick, MIG, flux-core or TIG, run the bead, and cut it open to see what you made. Each job gives you a different joint to weld.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#proc">The processes</a><a href="#vars">What each setting does</a><a href="#hi">Heat input</a><a href="#defects">Defects and causes</a><a href="#safety">Safety</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Welding a fillet joint">
+      <div class="figure">
+        <svg id="rig" viewBox="-72 -50 144 84" role="img" aria-label="Isometric cutaway of a T-joint being welded: base plate and stem, the gun or electrode holder with its contact tip, nozzle and wire or the stick electrode, the shielding gas or flux, the arc, the molten weld pool, the finished bead with ripples and slag, the heat-affected zone, the work clamp and the power source."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <span class="note">Process</span>
+          <div class="seg" role="group" aria-label="Process"><button type="button" data-pr="smaw" aria-pressed="false">Stick 7018</button><button type="button" data-pr="sc" aria-pressed="true">MIG short-circuit</button><button type="button" data-pr="spray" aria-pressed="false">MIG spray</button><button type="button" data-pr="fcaw" aria-pressed="false">Flux-core</button><button type="button" data-pr="gtaw" aria-pressed="false">TIG</button></div>
+        </div>
+        <div class="cfg" id="sliders"></div>
+        <div class="cfg"><button class="btn pri" type="button" id="bRun">Run the bead</button><button class="btn" type="button" id="bNew">New job</button><span class="note" id="job"></span></div>
+        <div class="readouts four">
+          <div class="ro"><span>Heat input</span><b id="roH">—</b></div>
+          <div class="ro"><span>Leg size</span><b id="roL">—</b></div>
+          <div class="ro"><span>Penetration</span><b id="roP">—</b></div>
+          <div class="ro"><span>Score</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Macro-etch cross-section of the finished weld showing the legs, throat, penetration, heat-affected zone and any defects, and a list of checks against the job's requirements"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="proc">
+      <h2>The processes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Process</th><th>Shielding</th><th>Good for</th><th>Watch for</th></tr></thead>
+        <tbody>
+          <tr><td>SMAW (stick), E7018</td><td>Flux coating, slag</td><td>Field and structural work, wind, all positions</td><td>Keep low-hydrogen rods in the oven; slag inclusions between passes</td></tr>
+          <tr><td>GMAW short-circuit (MIG)</td><td>Gas (75/25 Ar/CO₂)</td><td>Sheet and light plate, all positions</td><td>Cold lap (lack of fusion) on thicker plate</td></tr>
+          <tr><td>GMAW spray</td><td>Gas (90/10 Ar/CO₂)</td><td>Fast, deep welds on plate, flat and horizontal</td><td>Fluid pool: not for vertical or overhead</td></tr>
+          <tr><td>FCAW-G (dual shield)</td><td>Gas plus flux core, slag</td><td>High deposition on structural plate</td><td>Slag removal; wind on the gas</td></tr>
+          <tr><td>GTAW (TIG)</td><td>Argon</td><td>Root passes, thin and stainless, high quality</td><td>Slow; needs clean metal and still air</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="vars">
+      <h2>What each setting does</h2>
+      <ul class="tight">
+        <li><b>Amperage</b> (wire feed speed in MIG and flux-core): penetration and deposition. Too low: lack of fusion. Too high: burn-through and undercut.</li>
+        <li><b>Voltage</b> (arc length in stick and TIG): bead width and flatness. Too high: undercut, spatter and porosity. Too low: a ropey, convex bead and stubbing.</li>
+        <li><b>Travel speed</b>: too fast gives a narrow bead, undercut and lack of fusion; too slow gives a big convex bead that rolls over the toe (overlap).</li>
+        <li><b>Work angle</b>: 45° in a fillet splits the heat between the plates.</li>
+        <li><b>Travel angle</b>: 5–15° drag (pull) for slag processes, 5–15° push for MIG. Over about 20–25° the arc blows the pool ahead and the shielding gets poor.</li>
+        <li><b>Contact-tip-to-work distance (stickout)</b>: longer drops the current and weakens the gas cover.</li>
+        <li><b>Gas flow</b>: about 25–40 cfh for MIG. Too little lets air in; too much turns turbulent and pulls it in.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="hi">
+      <h2>Heat input</h2>
+      <ul class="tight">
+        <li>Heat input (kJ/in) = volts × amps × 60 ÷ travel speed (in/min) ÷ 1000.</li>
+        <li>Example: 24 V × 200 A × 60 ÷ 12 ipm = 24 kJ/in.</li>
+        <li>Higher heat input means a bigger pool, a wider heat-affected zone, slower cooling and more distortion. Too low on thick plate means fast cooling and hard, crack-prone heat-affected zones.</li>
+        <li>Welding procedures (WPS) often limit heat input, especially for toughness-critical and quenched-and-tempered steels.</li>
+        <li>Rough fillet sizing: a single-pass horizontal fillet tops out near 5/16 in; bigger fillets need multiple passes.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>AWS D1.1</td><td>Structural welding code: steel</td></tr>
+          <tr><td>ASME Section IX</td><td>Welding qualifications for pressure equipment and piping</td></tr>
+          <tr><td>AWS A5.1 / A5.18 / A5.20</td><td>Stick, MIG wire and flux-core filler specifications</td></tr>
+          <tr><td>AWS A3.0</td><td>Welding terms and definitions</td></tr>
+          <tr><td>ANSI Z49.1</td><td>Safety in welding, cutting and allied processes</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="defects">
+      <h2>Defects and causes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Defect</th><th>Looks like</th><th>Usual causes</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Undercut</td><td>A groove melted into the plate at the toe, not filled</td><td>Voltage or amps too high, travel too fast, wrong work angle</td></tr>
+          <tr><td class="sym">Overlap (cold lap at the toe)</td><td>Weld metal rolled over the plate without fusing</td><td>Travel too slow, voltage too low, too much metal</td></tr>
+          <tr><td class="sym">Lack of fusion</td><td>Weld metal not melted into the plate or the previous pass</td><td>Amps too low, travel too fast, steep travel angle, short-circuit MIG on thick plate</td></tr>
+          <tr><td class="sym">Incomplete root penetration</td><td>Weld doesn't reach the root of the joint</td><td>Amps too low, arc on the wrong plate, poor fit-up</td></tr>
+          <tr><td class="sym">Porosity</td><td>Gas pockets in or on the weld</td><td>Too little or too much gas, wind, long stickout, wet rods, dirty or painted steel</td></tr>
+          <tr><td class="sym">Excess convexity</td><td>A tall, humped bead</td><td>Voltage too low, travel too slow</td></tr>
+          <tr><td class="sym">Burn-through</td><td>A hole melted through thin material</td><td>Heat input too high for the thickness</td></tr>
+          <tr><td class="sym">Slag inclusion</td><td>Trapped slag between passes</td><td>Poor cleaning, wrong angles, low heat</td></tr>
+          <tr><td class="sym">Cracks</td><td>Lines in the weld or heat-affected zone</td><td>Hydrogen, restraint, no preheat on thick or high-carbon steel, crater not filled</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="safety">
+      <h2>Safety</h2>
+      <ul class="tight">
+        <li>Hot work permit in the plant: fire watch, combustibles moved or covered, gas test where vapors are possible, and a check after you finish.</li>
+        <li>Shade 10–13 lens for most arc welding; screens to protect others from arc flash.</li>
+        <li>Fumes: local exhaust or a respirator, especially on galvanized, stainless (hexavalent chromium) and coated steel.</li>
+        <li>Electric shock: dry gloves, insulated holder, the work clamp close to the weld, and never weld on a pipe or vessel carrying flammables without a procedure.</li>
+        <li>Gas cylinders chained upright, caps on when not in use.</li>
+      </ul>
+      <p class="warnbox">This page is a training model. Real welds are made to a qualified welding procedure (WPS) by a qualified welder, with the settings, filler and preheat it specifies.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#8E99A4"></i>Base metal</li>
+        <li><i style="background:#F2C230"></i>Arc and molten pool</li>
+        <li><i style="background:#B9A88A"></i>Heat-affected zone (etched)</li>
+        <li><i style="background:#C9CED4"></i>Weld metal</li>
+        <li><i style="background:#5A4A3A"></i>Slag</li>
+        <li><i style="background:#C8362A"></i>Defect</li>
+      </ul>
+      <div class="pid">
+        <svg width="160" height="70" viewBox="0 0 160 70" aria-label="Fillet weld symbol, arrow side, 5/16 in">
+          <line x1="10" y1="45" x2="140" y2="45" stroke="currentColor" stroke-width="2"/><line x1="10" y1="45" x2="0" y2="65" stroke="currentColor" stroke-width="2"/>
+          <path d="M70 45 L70 30 L85 45 Z" fill="none" stroke="currentColor" stroke-width="2"/><text x="44" y="42" font-size="12" fill="currentColor" font-family="IBM Plex Mono, monospace">5/16</text>
+        </svg>
+        <p>The fillet weld symbol on the arrow side: a 5/16 in fillet on the side the arrow points to (page 67).</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A simplified bead model for teaching. Settings windows are typical starting points, not a procedure.</p>
+</div>

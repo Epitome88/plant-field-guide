@@ -1,0 +1,161 @@
+<body>
+<style>
+.pq{display:grid;gap:8px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:color-mix(in srgb,currentColor 3%,transparent)}
+.pq p{margin:0}.pqh{display:grid;gap:2px}.pqh b{font-size:17px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font:inherit;font-size:15px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel,#fff);cursor:pointer;color:inherit}
+.opt:hover:not(:disabled){border-color:currentColor}.opt:disabled{cursor:default;opacity:.75}
+.opt.good{border-color:#2F9E5B;background:color-mix(in srgb,#2F9E5B 14%,transparent);opacity:1}
+.opt.bad{border-color:#C8362A;background:color-mix(in srgb,#C8362A 10%,transparent);text-decoration:line-through}
+.fb{font-size:15px;border-radius:8px}.fb:empty{display:none}
+.fb.good{padding:8px 12px;background:color-mix(in srgb,#2F9E5B 12%,transparent);border-left:4px solid #2F9E5B}
+.fb.bad{padding:8px 12px;background:color-mix(in srgb,#C8362A 10%,transparent);border-left:4px solid #C8362A}
+.pnum{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pnum input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
+.rec{margin:0;padding-left:1.3em;font-size:14.5px;display:grid;gap:3px}
+#pNext{justify-self:start}
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Hands-on procedures · Page 56</div>
+    <h1>Procedure: Installing a Cartridge Mechanical Seal</h1>
+    <p class="lede">A cartridge seal arrives pre-assembled and pre-set, which makes it hard to get wrong but not impossible. Most early failures come from a bent shaft, the wrong lubricant on the O-rings, clips left in, the seal locked before the impeller was set, or a first start with a dry seal chamber. Fit one to pump P-210's back pull-out, one decision at a time. The shaft you get is different each run, so read the dial.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#steps">The procedure</a><a href="#checks">Shaft checks</a><a href="#order">Why the order matters</a><a href="#trouble">Common mistakes</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Seal installation bench">
+      <div class="figure">
+        <svg id="rig" viewBox="-84 -76 170 118" role="img" aria-label="Isometric view of a pump back pull-out on the bench: bearing frame, shaft, cartridge seal with drive collar, set screws, yellow setting clips and gland plate with flush port, the seal chamber cover, gland studs and nuts, the impeller, a dial indicator on the shaft, and the Plan 11 flush line with its orifice."></svg>
+      </div>
+      <div class="controls">
+        <div class="pq" id="pq" aria-live="polite"></div>
+        <div class="readouts four">
+          <div class="ro"><span>Step</span><b id="roStep">—</b></div>
+          <div class="ro"><span>Mistakes</span><b id="roMis">0</b></div>
+          <div class="ro"><span>Shaft runout</span><b id="roR">—</b></div>
+          <div class="ro"><span>Impeller clearance</span><b id="roC">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 170" width="100%" role="img" aria-label="Dial indicator reading and limits, and the seal's state: setting clips, set screws, gland nuts, flush and chamber fill"></svg>
+        <div class="stack"><h2 style="font-size:16px;margin:0">Work record</h2><ol class="rec" id="rec"></ol></div>
+        <div><button class="btn" type="button" id="pRestart">Start over</button></div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="steps">
+      <h2>The procedure</h2>
+      <ol class="steps">
+        <li><p><b>Isolate and decontaminate</b> the pump (page 31), then take the back pull-out to the bench. Remove the impeller, seal chamber cover and old seal.</p></li>
+        <li><p><b>Check the shaft</b>: runout at the seal area and axial endplay with a dial indicator; burrs, keyway edges and threads.</p></li>
+        <li><p><b>Lubricate the O-rings</b> with the lubricant supplied with the seal, compatible with the elastomer.</p></li>
+        <li><p><b>Slide the cartridge on</b> with its setting clips in place, over taped keyways and threads.</p></li>
+        <li><p><b>Fit the seal chamber cover</b>, then bring the gland up and tighten its nuts evenly, a little at a time, across.</p></li>
+        <li><p><b>Fit the impeller and set its clearance</b> to the manual.</p></li>
+        <li><p><b>Then lock the drive collar</b>: tighten the set screws evenly to torque.</p></li>
+        <li><p><b>Remove the setting clips</b> and keep them with the pump.</p></li>
+        <li><p><b>Connect the flush</b> as the seal drawing shows (here API Plan 11).</p></li>
+        <li><p><b>Fill and vent</b> the casing and seal chamber before the first start. Never run it dry.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="checks">
+      <h2>Shaft checks</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Check</th><th>How</th><th>Typical limit</th></tr></thead>
+        <tbody>
+          <tr><td>Shaft runout at the seal</td><td>Dial on the shaft, rotate by hand</td><td>0.002 in TIR</td></tr>
+          <tr><td>Axial endplay</td><td>Dial on the shaft end, push-pull</td><td>0.003 in</td></tr>
+          <tr><td>Radial play (bearing)</td><td>Dial on top, lift the shaft</td><td>0.002 in</td></tr>
+          <tr><td>Seal chamber face squareness</td><td>Dial on the shaft, sweep the face</td><td>0.003 in TIR</td></tr>
+          <tr><td>Seal chamber bore concentricity</td><td>Dial on the shaft, sweep the bore</td><td>0.005 in TIR</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Limits from typical seal maker guidance (API 682 sets tighter values for API pumps). Use the seal drawing.</p>
+    </section>
+
+    <section class="card stack" id="order">
+      <h2>Why the order matters</h2>
+      <ul class="tight">
+        <li>The setting clips hold the sleeve at the factory-set working length, so the springs give the right face load once the collar is locked.</li>
+        <li>Setting impeller clearance moves the shaft axially. If the collar were already locked, that move would compress or open the faces.</li>
+        <li>So: set the impeller, then lock the collar, then remove the clips. On some pumps the impeller is set again after coupling; follow the manual.</li>
+        <li>Keep the clips. They go back on before the seal is removed so it comes out pre-set and can be rebuilt.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="plan">
+      <h2>Plan 11 flush</h2>
+      <ul class="tight">
+        <li>Pumped fluid from the discharge goes through an orifice into the seal chamber and back to the impeller.</li>
+        <li>It carries heat away from the faces and keeps the chamber at a pressure above the vapor pressure.</li>
+        <li>A plugged orifice is a common cause of hot, failing seals: check flow by touch or a temperature gun.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Common mistakes</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Mistake</th><th>What it does</th><th>Instead</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Fitting a seal to a bent shaft</td><td>Faces open and close every turn: leaks within weeks</td><td>Measure runout; fix the shaft first</td></tr>
+          <tr><td class="sym">Petroleum grease on EPDM O-rings</td><td>EPDM swells and softens: the seal hangs up</td><td>Use the supplied, compatible lubricant</td></tr>
+          <tr><td class="sym">Clips removed before the collar is locked</td><td>Working length lost; wrong face load</td><td>Lock the collar, then remove the clips</td></tr>
+          <tr><td class="sym">Clips left in</td><td>They grind on start-up or shear off</td><td>Remove and keep them</td></tr>
+          <tr><td class="sym">Collar locked before the impeller is set</td><td>Faces crushed or opened when the shaft moves</td><td>Set the impeller first</td></tr>
+          <tr><td class="sym">Gland nuts tightened one at a time</td><td>Gland cocks: stationary face out of square</td><td>Tighten evenly, across, in steps</td></tr>
+          <tr><td class="sym">Bumping the motor to check rotation</td><td>Seconds of dry running heat-check the faces</td><td>Check rotation uncoupled</td></tr>
+          <tr><td class="sym">Flush port plugged or wrong port</td><td>Faces overheat; fluid flashes</td><td>Pipe per the seal drawing</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Decontaminate a pump that handled hazardous fluid before working on it, and check the SDS. Seal faces are brittle and lapped flat: never set them face down on the bench. Follow the seal and pump makers' instructions; the numbers on this page are an example.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Shaft and pump steel</li>
+        <li><i style="background:#B9C1C9"></i>Seal sleeve, collar and gland</li>
+        <li><i style="background:#F2C230"></i>Setting clips</li>
+        <li><i style="background:#3E86C9"></i>Flush (Plan 11)</li>
+        <li><i style="background:#2F9E5B"></i>Correct choice</li>
+        <li><i style="background:#C8362A"></i>Wrong choice</li>
+      </ul>
+      <div class="pid">
+        <svg width="160" height="70" viewBox="0 0 160 70" aria-label="Plan 11 flush symbol: line from pump discharge through a restriction orifice to the seal">
+          <line x1="10" y1="20" x2="150" y2="20" stroke="currentColor" stroke-width="2"/><line x1="70" y1="10" x2="70" y2="30" stroke="currentColor" stroke-width="2"/><line x1="78" y1="10" x2="78" y2="30" stroke="currentColor" stroke-width="2"/>
+          <text x="10" y="52" font-size="11" fill="currentColor" font-family="IBM Plex Mono, monospace">DISCH  RO  SEAL</text>
+        </svg>
+        <p>On a P&amp;ID, Plan 11 is a line from the pump discharge through a restriction orifice (RO) to the seal gland.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A training model. The shaft condition varies each run. Follow the seal drawing and the pump manual on the job.</p>
+</div>

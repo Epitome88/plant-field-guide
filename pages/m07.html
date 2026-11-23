@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rolling Bearings and Lubrication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Seals, bearings and couplings · Page 07</div>
+    <h1>Rolling Bearings and Lubrication</h1>
+    <p class="lede">Most rotating equipment rides on rolling bearings, and most bearings don't wear out: they fail early from too little grease, too much grease, the wrong grease, dirt and water, misalignment or stray electrical current. Cut a pillow block open along the shaft, run it on grease or an oil bath, grease it yourself on a schedule, and watch the temperature, the vibration spectrum and the bearing's remaining life respond.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#types">Bearing types</a><a href="#lube">Lubrication</a><a href="#life">Bearing life</a><a href="#vib">Vibration clues</a><a href="#inst">Installation</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Pillow block bearing drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-80 -66 170 132" role="img" aria-label="Isometric half-section of a pillow block along the shaft: housing, outer ring, inner ring, balls, cage, shaft, lip seals, grease fitting or constant-level oiler, relief plug or sight glass, lubricant, locknut, temperature and vibration sensor, and base with hold-down bolts"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bRun">Start</button>
+          <button class="btn" type="button" id="bLube">Grease it (1 shot)</button>
+          <div class="seg" role="group" aria-label="Lubrication">
+            <button type="button" data-lu="g" aria-pressed="true">Grease</button>
+            <button type="button" data-lu="o" aria-pressed="false">Oil bath</button>
+          </div>
+        </div>
+        <label for="rpm">Shaft speed</label>
+        <div class="ctl-row"><input id="rpm" type="range" min="300" max="3600" step="10" value="1780"><b class="result" id="rpmV">—</b></div>
+        <label for="ld">Radial load</label>
+        <div class="ctl-row"><input id="ld" type="range" min="1" max="20" step="0.5" value="5"><b class="result" id="ldV">—</b></div>
+        <div class="g-oil" hidden>
+          <label for="lv">Oil level</label>
+          <div class="ctl-row"><input id="lv" type="range" min="0" max="100" step="1" value="50"><b class="result" id="lvV">—</b></div>
+        </div>
+        <div class="cfg">
+          <label for="rel" class="g-gr"><input id="rel" type="checkbox" checked> Relief plug opened when greasing</label>
+          <label for="mix" class="g-gr"><input id="mix" type="checkbox"> Wrong (incompatible) grease used</label>
+          <label for="con"><input id="con" type="checkbox"> Seal worn: water and dirt getting in</label>
+          <label for="mis"><input id="mis" type="checkbox"> Misaligned shaft</label>
+          <label for="vfd"><input id="vfd" type="checkbox"> VFD shaft currents (no grounding ring)</label>
+          <label for="loose"><input id="loose" type="checkbox"> Outer ring loose in housing</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Bearing temperature</span><b id="roT">—</b></div>
+          <div class="ro"><span>Vibration (overall)</span><b id="roV">—</b></div>
+          <div class="ro"><span id="roLl">Grease fill · condition</span><b id="roL">—</b></div>
+          <div class="ro"><span>Hours run · adjusted L10</span><b id="roH">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 250" width="100%" role="img" aria-label="Vibration spectrum with running speed, misalignment and bearing defect frequencies, and a bearing temperature trend"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Rolling, not sliding.</b> Balls <button class="ref" data-p="4" type="button">4</button> roll between the inner ring <button class="ref" data-p="3" type="button">3</button> on the shaft and the outer ring <button class="ref" data-p="2" type="button">2</button> in the housing.</p></li>
+        <li><p><b>The cage</b> <button class="ref" data-p="5" type="button">5</button> keeps the balls evenly spaced. It turns at a little under half shaft speed.</p></li>
+        <li><p><b>A film, not metal contact.</b> At the contacts the oil (from grease or a bath) forms an elastohydrodynamic film well under 1 µm thick. Lose it and the surfaces wear and heat up.</p></li>
+        <li><p><b>Fatigue is the natural end.</b> Repeated stress eventually cracks the raceway below the surface and a flake spalls out. Good lubrication and clean conditions push that far out.</p></li>
+        <li><p><b>The housing</b> <button class="ref" data-p="1" type="button">1</button> holds the bearing, the lubricant and the seals <button class="ref" data-p="7" type="button">7</button> that keep dirt and water out.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Bearing types</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Type</th><th>Good at</th><th>Typical use</th></tr></thead>
+        <tbody>
+          <tr><td>Deep-groove ball</td><td>Speed, light radial and some axial load</td><td>Motors, small pumps, fans</td></tr>
+          <tr><td>Angular contact ball</td><td>Axial thrust (paired)</td><td>Pump thrust bearings</td></tr>
+          <tr><td>Cylindrical roller</td><td>Heavy radial load, no thrust</td><td>Large motors, gearboxes</td></tr>
+          <tr><td>Spherical roller</td><td>Heavy load and misalignment</td><td>Pillow blocks, conveyors, crushers</td></tr>
+          <tr><td>Tapered roller</td><td>Combined radial and axial</td><td>Gear reducers, wheel hubs</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="lube">
+      <h2>Lubrication</h2>
+      <ul class="tight">
+        <li><b>Grease</b> is oil held in a thickener. Fill the bearing and about a third to half of the housing space; more just churns and heats.</li>
+        <li>Grease <b>a little, often</b>, on a schedule worked out from speed, size and temperature. Open the relief plug so old grease can escape.</li>
+        <li>Grease life roughly <b>halves for every 15 °C (27 °F)</b> above about 70 °C (158 °F).</li>
+        <li>Don't mix greases with different thickeners (lithium complex, polyurea, calcium sulfonate) unless the supplier says they're compatible.</li>
+        <li><b>Oil bath:</b> fill to the middle of the lowest ball or roller. Too high churns and leaks; too low starves. A constant-level oiler holds it there.</li>
+        <li>Moisture and dirt are the biggest life killers; a few hundred ppm of water can halve bearing life.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="life">
+      <h2>Bearing life</h2>
+      <p class="eq">L10 (hours) = (C / P)³ × 10⁶ / (60 × n)</p>
+      <ul class="tight">
+        <li>C is the bearing's dynamic load rating; P is the equivalent load; n is rpm. Use exponent 10/3 for roller bearings.</li>
+        <li>L10 is the life that 90% of a group of bearings will reach; the median is about five times longer.</li>
+        <li>Double the load and a ball bearing's life drops to an eighth.</li>
+        <li>ISO 281 adjusts L10 for lubrication film and contamination; poor conditions can cut it by 10× or more.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="vib">
+      <h2>Vibration clues</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Peak</th><th>Points to</th></tr></thead>
+        <tbody>
+          <tr><td>1× running speed</td><td>Unbalance</td></tr>
+          <tr><td>2× (and axial 1×)</td><td>Misalignment</td></tr>
+          <tr><td>Many 1× harmonics</td><td>Looseness</td></tr>
+          <tr><td>BPFO (here 3.05×) and harmonics</td><td>Outer race defect, electrical fluting</td></tr>
+          <tr><td>BPFI (here 4.95×) with sidebands</td><td>Inner race defect</td></tr>
+          <tr><td>Raised high-frequency noise floor</td><td>Poor lubrication, early damage</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="inst">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Mount with heat (induction heater, under 250 °F) or a press on the ring being fitted; never hammer through the balls.</li>
+        <li>The rotating ring gets the tight fit; the other ring slides. A spinning outer ring wears the housing.</li>
+        <li>Spherical roller bearings on adapter sleeves: set the internal clearance reduction with a feeler gauge, then lock the nut.</li>
+        <li>Align the shafts and support the base flat; soft foot twists the housing.</li>
+        <li>On VFD motors fit a shaft grounding ring or insulated bearing.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ISO 281</td><td>Dynamic load rating and rating life</td></tr>
+          <tr><td>ISO 15243</td><td>Bearing damage and failure modes</td></tr>
+          <tr><td>ISO 10816 / 20816</td><td>Vibration severity limits</td></tr>
+          <tr><td>ABMA 9, 11</td><td>Ball and roller bearing ratings</td></tr>
+          <tr><td>NLGI grades / ASTM D217</td><td>Grease consistency</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Runs hot right after greasing</td><td>Over-greased; relief plug left in</td><td>Remove the plug, run it to purge</td></tr>
+          <tr><td class="sym">Slowly getting hotter and noisier</td><td>Grease worn out or dried; oil level low</td><td>Relube schedule; oiler</td></tr>
+          <tr><td class="sym">Milky or dark grease or oil</td><td>Water ingress; failed seal; washdown</td><td>Seals, breather, sample analysis</td></tr>
+          <tr><td class="sym">2× peak, hot coupling-end bearing</td><td>Misalignment</td><td>Laser alignment, soft foot</td></tr>
+          <tr><td class="sym">BPFO peaks on a VFD motor; washboard marks</td><td>Electrical fluting</td><td>Shaft voltage; grounding ring</td></tr>
+          <tr><td class="sym">Polished outer ring OD, housing worn</td><td>Outer ring spinning (loose fit)</td><td>Housing bore size</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Lock out the drive before greasing fittings near guards or rotating parts, unless the fitting is piped out to a safe location. Hot bearings and grease can burn; heated bearings for mounting are over 200 °F. A bearing that is screaming or smoking can seize suddenly: stop the machine.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#C8D0D7"></i>Bearing rings</li>
+        <li><i style="background:#E4E8EC"></i>Balls</li>
+        <li><i style="background:#B08D57"></i>Cage</li>
+        <li><i style="background:#E8C860"></i>Grease or oil (darker = degraded)</li>
+        <li><i style="background:#2A2D30"></i>Seals</li>
+        <li><i style="background:#2F9E5B"></i>Sensor</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="100" viewBox="0 0 220 100" aria-label="Bearing temperature and vibration instrument bubbles on a shaft">
+          <line x1="10" y1="70" x2="210" y2="70" stroke="currentColor" stroke-width="2"/><rect x="90" y="60" width="40" height="20" fill="none" stroke="currentColor" stroke-width="2"/>
+          <line x1="100" y1="60" x2="80" y2="34" stroke="currentColor" stroke-width="1.2"/><circle cx="72" cy="24" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="72" y="28" font-size="10" text-anchor="middle" fill="currentColor">TE</text>
+          <line x1="120" y1="60" x2="140" y2="34" stroke="currentColor" stroke-width="1.2"/><circle cx="148" cy="24" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="148" y="28" font-size="10" text-anchor="middle" fill="currentColor">VE</text>
+        </svg>
+        <p>Bearings themselves aren't drawn on a P&amp;ID; their temperature (TE/TT) and vibration (VE/VT) sensors are, tied to the machine tag.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 6309 deep-groove ball bearing (C = 52.7 kN, 8 balls) in a pillow block. Time is sped up: one second of running is about 100 hours. Temperatures, intervals and life figures are illustrative.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=2.6,sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,a0,a1)=>hull(arc(a=>[x0,-r*Math.sin(a),r*Math.cos(a)],a0||0,a1||180,22).concat(arc(a=>[x1,-r*Math.sin(a),r*Math.cos(a)],a0||0,a1||180,22)));
+const vCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,20)));
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const RNG='#C8D0D7',BALL='#E4E8EC',CAGE='#B08D57',GRS='#E8C860',SEAL='#2A2D30',SNS='#2F9E5B';
+const CDYN=52.7,NB=8,PR=6.5,BR=1.25,BPFO=3.04,BPFI=4.96,FTF=0.38;
+const svg=$('rig');
+let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern><radialGradient id="ballg" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#D6DCE1"/><stop offset="1" stop-color="#7E8893"/></radialGradient></defs>`;
+st+=polyS([[-20,-18,-15],[20,-18,-15],[20,8,-15],[-20,8,-15]],`fill="currentColor" opacity=".04"`);
+st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;
+
+const S={run:false,lu:'g',f:1,c:1,ol:1,D:0,h:0,T:75,rpm:0,cage:0,dead:false,trend:[],seal:false,purge:0,vib:0,amps:{}};
+const cfg=()=>({rpm:+$('rpm').value,ld:+$('ld').value,lv:+$('lv').value,rel:$('rel').checked,mix:$('mix').checked,con:$('con').checked||S.seal,mis:$('mis').checked,vfd:$('vfd').checked,loose:$('loose').checked});
+const gr=()=>S.lu==='g';
+const PARTS=[
+{n:1,name:'Housing (pillow block)',c:'#A3ADB7',a:()=>[0,0,11.5],does:'Holds the bearing in line, carries the load to the base and contains the lubricant.',fails:'Cracked from over-tightened bolts on an uneven base; bore worn by a spinning outer ring.',tip:'Shim the base flat; a twisted housing pinches the bearing.',spec:'Cast iron, split or solid.'},
+{n:2,name:'Outer ring',c:RNG,a:()=>[2.4,0,8.6],does:'Stationary ring in the housing bore with the outer raceway.',fails:'Spalls in the load zone; fluted by electrical current; spins if the fit is loose.',tip:'Mark the load zone when you remove it: it tells you where the load came from.',spec:'Bearing steel, 60 HRC.'},
+{n:3,name:'Inner ring',c:RNG,a:()=>[2.4,0,-4.6],does:'Turns with the shaft; carries the inner raceway.',fails:'Cracks from an over-tight fit; creeps on the shaft if too loose.',tip:'The rotating ring gets the interference fit.',spec:'—'},
+{n:4,name:'Balls',c:BALL,a:()=>[0,-3.3,5.6],does:'Roll between the raceways carrying the load.',fails:'Dented by dirt; banded by electrical current; skid when lightly loaded.',tip:'Eight 11/16 in balls in a 6309.',spec:'Steel or ceramic (hybrid).'},
+{n:5,name:'Cage',c:CAGE,a:()=>[-1.45,0,6.5],does:'Keeps the balls evenly spaced; turns at about 0.38× shaft speed.',fails:'Wears or breaks when starved of grease or with heavy misalignment.',tip:'A broken cage gives a low, irregular frequency (FTF) in the spectrum.',spec:'Pressed steel, brass or polyamide.'},
+{n:6,name:'Shaft',c:'#7E8893',a:()=>[10,0,3.8],does:'Carries the rotating load.',fails:'Worn bearing seat; fretting.',tip:'Measure the seat diameter in two planes before mounting.',spec:'45 mm seat here.'},
+{n:7,name:'Lip seals',c:SEAL,a:()=>[7,0,-4.4],does:'Keep the lubricant in and water and dirt out.',fails:'Lip worn or pushed out by over-greasing: contamination follows.',tip:'Labyrinth or taconite seals for wet, dirty places.',spec:'Nitrile or FKM lip; labyrinth.'},
+{n:8,name:()=>gr()?'Grease fitting':'Constant-level oiler',c:()=>gr()?'#C9A227':'#9BC2E3',a:()=>gr()?[4.8,0,14.4]:[-11,-0.5,1],does:()=>gr()?'Lets you pump fresh grease into the housing cavity.':'Glass reservoir that tops up the bath to a set level as oil is used.',fails:()=>gr()?'Blocked or capped fitting; greasing the wrong point.':'Set at the wrong height; bottle empty.',tip:()=>gr()?'Wipe the fitting first; count the shots; one shot is roughly a gram.':'Set it level with the middle of the bottom ball with the machine stopped.',spec:'—'},
+{n:9,name:()=>gr()?'Relief plug':'Sight glass',c:'#5B6670',a:()=>gr()?[-8.2,0,-11]:[7.6,-6,-6.5],does:()=>gr()?'Lets old and excess grease escape when you grease.':'Shows the oil level and colour.',fails:()=>gr()?'Left in: grease has nowhere to go, the cavity packs solid and the bearing overheats or the seals blow out.':'Dirty glass hides a low or milky level.',tip:()=>gr()?'Take it out, grease, run 15–30 minutes, then refit.':'Milky oil = water.',spec:'—'},
+{n:10,name:()=>gr()?'Grease':'Oil bath',c:GRS,a:()=>gr()?[-4.8,0,7.4]:[-4.8,0,-8],does:()=>gr()?'Thickener holds oil at the bearing and helps seal out dirt.':'Oil level reaches the lowest balls; they carry it round the bearing.',fails:'Oxidises with heat and time, gets contaminated, or is the wrong product.',tip:'Sample it: colour, smell and grit tell you a lot.',spec:()=>gr()?'NLGI 2 lithium complex, ISO VG 100 base oil.':'ISO VG 68–100.'},
+{n:11,name:'Locknut and lock washer',c:'#8E99A4',a:()=>[-4.6,0,4.8],does:'Hold the inner ring against the shaft shoulder.',fails:'Unbent tab: the nut backs off.',tip:'Bend a tab of the lock washer into a nut slot.',spec:'KM/MB.'},
+{n:12,name:'Temperature and vibration sensor',c:SNS,a:()=>[0,-2,15.5],does:'Measures bearing temperature and vibration for the control system or a route.',fails:'Loose mount: false low vibration readings.',tip:'Stud-mount on a flat, painted-free spot in the load zone.',spec:'RTD + 100 mV/g accelerometer.'},
+{n:13,name:'Base and hold-down bolts',c:'#A3ADB7',a:()=>[5,-12,-13.4],does:'Fix the housing to the frame.',fails:'Soft foot twists the housing; loose bolts show as looseness in the spectrum.',tip:'Check soft foot with a dial indicator before final torque.',spec:'—'}];
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1;
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:-70,R:80};let co='';const top=-58,bot=58;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+17,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=n;svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));showDetail();}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+let coDue=true;
+document.querySelectorAll('[data-lu]').forEach(b=>b.addEventListener('click',()=>{S.lu=b.dataset.lu;document.querySelectorAll('[data-lu]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));
+  document.querySelector('.g-oil').hidden=gr();document.querySelectorAll('.g-gr').forEach(e=>e.hidden=!gr());$('roLl').textContent=gr()?'Grease fill · condition':'Oil level · condition';S.c=1;S.f=1;btns();legend();coDue=true;showDetail();}));
+function btns(){$('bRun').textContent=S.dead?'Replace bearing and start':S.run?'Stop':'Start';$('bLube').textContent=gr()?'Grease it (1 shot)':'Change the oil';}
+$('bRun').addEventListener('click',()=>{if(S.dead){S.dead=false;S.D=0;S.h=0;S.c=1;S.f=1;S.seal=false;S.T=75;S.run=true;}else S.run=!S.run;btns();});
+$('bLube').addEventListener('click',()=>{if(gr()){S.f+=0.3;S.c=Math.min(1,S.c+(cfg().mix?0.1:0.45));S.lubeT=S.t;}else{S.c=1;S.lubeT=S.t;}});
+// ---------- model ----------
+const HPS=100;S.t=0;
+function lubQ(c){return gr()?Math.min(S.c,S.f/0.6):Math.min(S.c,c.lv/35,1);}
+function step(dt,c){S.t+=dt;const run=S.run&&!S.dead;
+  S.rpm+=Math.max(-dt*1500,Math.min(dt*1500,(run?c.rpm:0)-S.rpm));const n=Math.max(S.rpm,1),nr=S.rpm/1780;
+  const hrs=run?dt*HPS:0;S.h+=hrs;
+  // relubrication interval (h) at this temperature
+  let tI=(gr()?4000:9000)*(1780/Math.max(n,300))*Math.pow(0.5,Math.max(0,(S.T-158)/27))*(c.con?0.2:1)*(c.mix&&gr()?0.25:1);
+  S.tI=tI;S.c=Math.max(0,S.c-hrs/tI);if(gr())S.f=Math.max(0,S.f-hrs/(tI*2.5));
+  // purge excess grease
+  if(gr()&&S.f>1.15&&run){const k=c.rel?1.2:0.08;const d=Math.min(S.f-1.15,dt*k*(0.3+nr));S.f-=d;S.purge=c.rel?Math.min(1,S.purge+d*4):S.purge;if(!c.rel&&S.f>1.9&&!S.seal){S.seal=true;}}
+  S.purge=Math.max(0,S.purge-dt*0.15);
+  const q=lubQ(c);
+  // temperature
+  let rise=run||S.rpm>5?40*Math.pow(c.ld/5,0.3)*Math.pow(nr,0.7):0;
+  if(gr())rise+=75*Math.max(0,S.f-1.3)*nr;else rise+=60*Math.max(0,(c.lv-70)/30)*nr;
+  rise+=S.rpm>5?(90*Math.max(0,0.45-q)/0.45*nr+(c.mis?18:0)+(c.loose?15:0)+70*S.D*S.D):0;
+  S.T+=(75+rise-S.T)*Math.min(1,dt*0.5);
+  // life
+  const L10=Math.pow(CDYN/c.ld,3)*1e6/(60*n);S.L10=L10;
+  let a=1;if(q<0.45)a*=0.1+0.9*q/0.45;if(c.con)a*=0.15;if(c.mis)a*=0.4;if(c.vfd)a*=0.25;if(c.loose)a*=0.6;if(S.T>200)a*=0.5;if(gr()&&S.f>1.4)a*=0.7;
+  S.a=a;S.Ladj=L10*a;
+  if(run){S.D+=hrs/(S.Ladj*5)*(0.2+1.6*S.D);if(S.D>=1){S.D=1;S.dead=true;S.run=false;btns();}}
+  if(!RM)S.cage+=S.rpm/60*2*Math.PI*FTF*dt*0.12;
+  // vibration amplitudes (in/s)
+  const A={1:0.04*nr,2:c.mis?0.16*nr:0.01*nr,o:0.02*nr*(c.vfd?3:0)*Math.min(1,S.h/3000)+0.35*S.D*nr*(c.vfd||!c.con?1:0.5),i:c.con?0.25*S.D*nr:0.05*S.D*nr,lo:c.loose?0.08*nr:0,nf:(0.004+0.03*Math.max(0,0.45-q)/0.45+0.02*S.D)*nr};
+  S.amps=A;S.vib=Math.sqrt(A[1]**2+A[2]**2+2*A.o**2+A.i**2+4*A.lo**2+30*A.nf**2);
+  if(S.t-(S.trT||0)>0.4){S.trT=S.t;S.trend.push(S.T);if(S.trend.length>120)S.trend.shift();}}
+// ---------- chart ----------
+function chart(c){const A=S.amps||{};let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  const x0=50,x1=540,y0=14,y1=130,FM=11,X=f=>x0+f/FM*(x1-x0),VM=0.5,Y=v=>y1-Math.min(v,VM)/VM*(y1-y0);
+  for(let v=0;v<=VM;v+=0.1)g+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="currentColor" opacity=".07"/><text x="${x0-4}" y="${Y(v)+3}" text-anchor="end">${v.toFixed(1)}</text>`;
+  for(let f=0;f<=FM;f++)g+=`<text x="${X(f)}" y="${y1+11}" text-anchor="middle" opacity=".7">${f}×</text>`;
+  let nf='M'+x0+','+y1;for(let f=0.05;f<=FM;f+=0.05){const v=(A.nf||0)*(0.6+0.8*Math.abs(Math.sin(f*37.1+S.t*0.7)))*(f>5?1.6:1);nf+='L'+X(f).toFixed(1)+','+Y(v).toFixed(1);}
+  g+=`<path d="${nf}" fill="none" stroke="#8E99A4" stroke-width=".8"/>`;
+  const pk=(f,v,col,lab)=>v>0.006?`<line x1="${X(f)}" y1="${y1}" x2="${X(f)}" y2="${Y(v)}" stroke="${col}" stroke-width="2.4"/>${lab&&v>0.03?`<text x="${X(f)}" y="${Y(v)-4}" text-anchor="middle" fill="${col}">${lab}</text>`:''}`:'';
+  g+=pk(1,A[1]||0,'#3E86C9','1×')+pk(2,A[2]||0,'#C9A227','2×');
+  for(let h=3;h<=8;h++)g+=pk(h,(A.lo||0)*(1-h/10),'#8E6FC1',h===3?'loose':'');
+  for(let k=1;k<=3;k++)g+=pk(BPFO*k,(A.o||0)/k,'#E0533A',k===1?'BPFO':'');
+  for(let k=1;k<=2;k++){const v=(A.i||0)/k;g+=pk(BPFI*k,v,'#B4235A',k===1?'BPFI':'')+pk(BPFI*k-1,v*0.45,'#B4235A')+pk(BPFI*k+1,v*0.45,'#B4235A');}
+  g+=`<text x="${x0-4}" y="${y0-4}" text-anchor="end">in/s</text><text x="${x1}" y="${y0-2}" text-anchor="end" opacity=".7">vibration spectrum (orders of running speed)</text>`;
+  // trend
+  const ty0=158,ty1=232,TT=t=>ty1-(Math.min(Math.max(t,60),260)-60)/200*(ty1-ty0);
+  g+=`<line x1="${x0}" y1="${TT(180)}" x2="${x1}" y2="${TT(180)}" stroke="#B4235A" stroke-dasharray="3 3"/><text x="${x1}" y="${TT(180)-3}" text-anchor="end" fill="#B4235A">180 °F alarm</text>`;
+  for(const t of [100,200])g+=`<text x="${x0-4}" y="${TT(t)+3}" text-anchor="end">${t}°</text>`;
+  if(S.trend.length>1){let d='';S.trend.forEach((t,i)=>{d+=(i?'L':'M')+(x0+i/119*(x1-x0)).toFixed(1)+','+TT(t).toFixed(1);});g+=`<path d="${d}" fill="none" stroke="#E0533A" stroke-width="2"/>`;}
+  g+=`<text x="${x0}" y="${ty1+14}" opacity=".7">bearing temperature, last ${Math.round(120*0.4*HPS)} running hours</text>`;
+  $('chart').innerHTML=g+'</g>';}
+let last=performance.now(),uiT=0,chT=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ts){const c=cfg();let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;
+  for(let k=0;k<4;k++)step(dt/4,c);draw(c);if(coDue){coDue=false;callouts();}
+  if(ts-chT>200){chT=ts;chart(c);}if(ts-uiT>250){uiT=ts;ui(c);}requestAnimationFrame(frame);}
+// ---------- drawing ----------
+const hot=(b,T)=>T>160?lerpC(b,'#FF6A3A',(T-160)/120):b;
+function ringProfile(inner){const pts=[];if(inner){pts.push([-3,3.8],[3,3.8],[3,5.8],[1.15,5.8]);for(let x=1.15;x>=-1.151;x-=0.23)pts.push([x,PR-Math.sqrt(Math.max(0,1.35*1.35-x*x))]);pts.push([-1.15,5.8],[-3,5.8]);}
+  else{pts.push([-3,9.2],[3,9.2],[3,7.2],[1.15,7.2]);for(let x=1.15;x>=-1.151;x-=0.23)pts.push([x,PR+Math.sqrt(Math.max(0,1.35*1.35-x*x))]);pts.push([-1.15,7.2],[-3,7.2]);}return pts;}
+const mir=pts=>pts.map(p=>[p[0],-p[1]]);
+function draw(c){const g0=gr();let g='';
+  const lc=g0?lerpC(GRS,c.con?'#B9B4A6':'#6B4E22',1-S.c):lerpC(GRS,c.con?'#E9E4D6':'#6B4E22',1-S.c);
+  g+=part(6,poly(sc(xH(-11,-7.5,3.8)),`fill="#7E8893" ${ES}`)+rY(-11,-7.5,-3.8,3.8,`fill="#9AA4AE" ${ES}`)+rY(-11,-7.5,-3.8,3.8,`fill="url(#hatch)" opacity=".4"`));
+  // back halves
+  g+=part(13,boxS(-8.5,8.5,-17,0,-15,-12.6,['#C8D0D7','#A3ADB7','#B9C1C9'])+boxS(4,6,-13.4,-10.6,-12.6,-11.2,['#8E99A4','#5B6670','#6E7F90'])+boxS(-6,-4,-13.4,-10.6,-12.6,-11.2,['#8E99A4','#5B6670','#6E7F90']));
+  g+=part(1,poly(sc(xH(-7.5,7.5,12.5,0,180)),`fill="${C.steel}" ${ES}`)+poly(sc(xH(-3.6,3.6,9.2,0,180)),`fill="#8E99A4" ${ES}`)+poly(sc(xH(-7.5,7.5,12.5,0,90)),`fill="${C.steelL}" ${ES}`));
+  // lubricant behind bearing
+  if(!g0){const zl=-9+c.lv*0.05;g+=part(10,rY(-6,6,-8.6,Math.min(zl,8.4),`fill="${lc}" opacity=".9"`));}
+  g+=part(6,poly(sc(xH(-7.5,7.5,3.8)),`fill="#7E8893" ${ES}`));
+  // outer ring back (bore)
+  g+=part(2,poly(sc(xH(-3,3,7.2)),`fill="#B9C1C9" ${ES}`));
+  if(S.D>0.25||c.vfd&&S.h>1500){let fl='';const k=c.vfd?Math.min(1,S.h/3000):0;if(k>0)for(let x=-1;x<=1.01;x+=0.25)fl+=`<path d="${path3([[x,-1.5,7.1],[x,-5,5.1]])}" stroke="#5B6670" stroke-width=".5" opacity="${0.4+0.5*k}"/>`;
+    if(S.D>0.25)fl+=polyS(arc(a=>[0.2*Math.cos(a)*3,-3-1.2*Math.sin(a),6.6],0,360,10),`fill="#4A3B2E" opacity="${Math.min(1,S.D*1.3)}"`);g+=part(2,fl);}
+  // balls (back half) with cage
+  let balls='';const L=[];for(let k=0;k<NB;k++){const a=S.cage+k*2*Math.PI/NB,s=Math.sin(a);if(s<-0.05)continue;L.push(a);}
+  L.sort((p,q)=>Math.cos(q)-Math.cos(p)).sort((p,q)=>Math.sin(p)-Math.sin(q));
+  for(const a of L){const y=-PR*Math.sin(a),z=PR*Math.cos(a),q=P(0,y*G,z*G);balls+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${r1(BR*G)}" fill="url(#ballg)" stroke="#2a2f35" stroke-width=".4"/>`;}
+  g+=part(4,balls);
+  // cage band ring (back half, thin)
+  g+=part(5,`<path d="${path3(arc(a=>[-1.45,-PR*Math.sin(a),PR*Math.cos(a)],0,180,24))}" fill="none" stroke="${CAGE}" stroke-width="1.1"/><path d="${path3(arc(a=>[1.45,-PR*Math.sin(a),PR*Math.cos(a)],0,180,24))}" fill="none" stroke="${CAGE}" stroke-width="1.1"/>`+rYm(-1.6,-1.3,5.6,7.4,`fill="${CAGE}" ${ES}`)+rYm(1.3,1.6,5.6,7.4,`fill="${CAGE}" ${ES}`));
+  // shaft
+  g+=part(6,rY(-7.5,7.5,-3.8,3.8,`fill="#9AA4AE" ${ES}`)+rY(-7.5,7.5,-3.8,3.8,`fill="url(#hatch)" opacity=".4"`));
+  {let mk='';for(let k=0;k<3;k++){const aa=S.cage/FTF+k*2.09;if(Math.sin(aa)<0.2)continue;const zz=3.6*Math.cos(aa);mk+=`<path d="${path3([[-7,0,zz],[7,0,zz]])}" stroke="#B9C1C9" stroke-width=".5"/>`;}g+=mk;}
+  // rings section
+  const ringC=hot(RNG,S.T);
+  g+=part(3,polyS(Y0(ringProfile(true)),`fill="${ringC}" ${ES}`)+polyS(Y0(mir(ringProfile(true))),`fill="${ringC}" ${ES}`)+polyS(Y0(ringProfile(true)),`fill="url(#hatch)" opacity=".35"`)+polyS(Y0(mir(ringProfile(true))),`fill="url(#hatch)" opacity=".35"`));
+  g+=part(2,polyS(Y0(ringProfile(false)),`fill="${ringC}" ${ES}`)+polyS(Y0(mir(ringProfile(false))),`fill="${ringC}" ${ES}`)+polyS(Y0(ringProfile(false)),`fill="url(#hatch)" opacity=".35"`)+polyS(Y0(mir(ringProfile(false))),`fill="url(#hatch)" opacity=".35"`));
+  // section balls on the plane
+  for(const zc of [PR,-PR]){const q=P(0,0,zc*G);g+=part(4,`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${r1(BR*G)}" fill="url(#ballg)" stroke="#2a2f35" stroke-width=".4"/>`);}
+  // locknut
+  g+=part(11,rYm(-5.6,-3.2,3.8,5.4,`fill="#8E99A4" ${ES}`)+rYm(-3.2,-3,3.8,5.2,`fill="#5B6670"`));
+  // housing section
+  const hs=[[3.6,9.2,12.5],[-3.6,9.2,12.5]];
+  g+=part(1,cutY(-3.6,3.6,9.2,12.5)+cutY(3.6,6,8.4,12.5)+cutY(-6,-3.6,8.4,12.5)+cutY(6,7.5,4.6,12.5)+cutY(-7.5,-6,4.6,12.5)+cutY(-3.6,3.6,-12.5,-9.2)+cutY(3.6,6,-12.5,-8.4)+cutY(-6,-3.6,-12.5,-8.4)+cutY(6,7.5,-12.5,-4.6)+cutY(-7.5,-6,-12.5,-4.6));
+  // lubricant in section
+  if(g0){const f=Math.min(S.f,2.2),h=Math.min(2.6,0.9+f*1.1),hb=Math.max(0,f-1.35)*2.4;
+    for(const s of [1,-1]){g+=part(10,rY(3.6,6,s>0?8.4-h:-8.4,s>0?8.4:-8.4+h,`fill="${lc}"`)+rY(-6,-3.6,s>0?8.4-h:-8.4,s>0?8.4:-8.4+h,`fill="${lc}"`));
+      if(hb>0)g+=part(10,rY(3,3.6,s>0?5.2:-8.4,s>0?8.4:-5.2,`fill="${lc}"`)+rY(-3.6,-3,s>0?5.2:-8.4,s>0?8.4:-5.2,`fill="${lc}"`)+rY(3.6,6,s>0?5.8:-8.4,s>0?8.4:-5.8,`fill="${lc}" opacity="${Math.min(1,hb)}"`)+rY(-6,-3.6,s>0?5.8:-8.4,s>0?8.4:-5.8,`fill="${lc}" opacity="${Math.min(1,hb)}"`));}
+    // fitting and channel
+    g+=part(8,rY(4.4,5.2,8.4,12.5,`fill="${lc}"`)+boxS(4.2,5.4,-0.6,0.6,12.5,13.4,['#E2C25A','#B08D1C','#C9A227'])+polyS(vCyl(4.8,0,0.35,13.4,14.6),`fill="#C9A227" ${ES}`));
+    // relief plug
+    g+=part(9,rY(-7.5,-6,-11.2,-10.2,`fill="${lc}"`)+(c.rel?'':boxS(-8.6,-7.5,-0.6,0.6,-11.3,-10.1,['#8E99A4','#5B6670','#6E7F90'])));
+    if(c.rel&&S.purge>0.02)g+=part(9,polyS([[-7.5,0,-10.2],[-7.5-1.6*S.purge-0.4,0,-10.4],[-7.5-1.4*S.purge-0.6,0,-12.4],[-7.5,0,-11.2]],`fill="${lc}" ${ES}`));}
+  else{const zl=-9+c.lv*0.05;
+    for(const [a,b] of [[3.6,6],[-6,-3.6]])g+=part(10,rY(a,b,-8.4,Math.min(zl,8.4),`fill="${lc}"`));
+    if(zl>-7.4)g+=part(10,rY(-3,3,-7.2,Math.min(zl,-5.8),`fill="${lc}" opacity=".85"`));
+    if(c.lv>75&&S.rpm>5)g+=part(7,polyS(circ(8.4,-4.8-((S.t*1.2)%1)*5,0.35,8),`fill="${lc}" ${ES}`));
+    // oiler
+    const bz=zl;g+=part(8,pipe([[-7.5,-0.5,zl-0.4],[-11,-0.5,zl-0.4]],lc,1.4)+polyS(vCyl(-11,-0.5,1.5,zl-1,zl+6),`fill="#DDEBF6" stroke="#2a2f35" stroke-width=".5" opacity=".9"`)+polyS(vCyl(-11,-0.5,1.3,zl-1,zl+5*S.ol),`fill="${lc}" opacity=".8"`));
+    // sight glass on end face
+    g+=part(9,polyS(arc(a=>[7.55,-6+1.2*Math.cos(a),-6.5+1.2*Math.sin(a)],0,360,18),`fill="#F4F6F8" ${ES}`)+polyS(arc(a=>[7.56,-6+1.1*Math.cos(a),-6.5+Math.min(1.1*Math.sin(a),zl+6.5)],0,360,18),`fill="${lc}"`));}
+  // seals
+  g+=part(7,rYm(6,7.5,3.8,4.6,`fill="${SEAL}" ${ES}`)+rYm(-7.5,-6,3.8,4.6,`fill="${SEAL}" ${ES}`)+(c.con?polyS(circ(8.6,4.6,0.4,8),`fill="#7FA9CC"`)+polyS(circ(9.2,5.4,0.3,8),`fill="#8B6B3E"`):''));
+  if(S.seal)g+=part(7,rY(7.5,8.6,3.6,4.6,`fill="${SEAL}" ${ES}`)+tYp(10,0.1,6,'SEAL PUSHED OUT',1.5,'#B4235A','start'));
+  g+=part(6,poly(sc(xH(7.5,12,3.8)),`fill="#7E8893" ${ES}`)+rY(7.5,12,-3.8,3.8,`fill="#9AA4AE" ${ES}`)+rY(7.5,12,-3.8,3.8,`fill="url(#hatch)" opacity=".4"`));
+  // sensor
+  g+=part(12,polyS(vCyl(0,-2,1,12.4,15),`fill="${SNS}" ${ES}`)+pipe([[0,-2,15],[0,-2,16.4],[-6,-2,16.4]],'#2a2f35',0.8)+tYp(-0.2,-0.9,15.8,Math.round(S.T)+'°F',1.7,S.T>180?'#B4235A':'currentColor'));
+  if(S.dead)g+=tYp(-16,0.1,-17,'BEARING FAILED',2.3,'#B4235A','start');
+  $('dyn').innerHTML=g;}
+const fh=h=>h>=8760?(h/8760).toFixed(h>=87600?0:1)+' yr':Math.round(h).toLocaleString()+' h';
+function ui(c){const n=[];let cls='ok';const run=S.run;
+  $('rpmV').textContent=c.rpm+' rpm';$('ldV').textContent=c.ld.toFixed(1)+' kN';$('lvV').textContent=c.lv<30?'low':c.lv>70?'high':'centre of bottom ball';
+  $('roT').textContent=Math.round(S.T)+' °F';$('roV').textContent=S.vib.toFixed(2)+' in/s';
+  $('roL').textContent=gr()?Math.round(S.f*100)+'% · '+Math.round(S.c*100)+'%':(c.lv<30?'low':c.lv>70?'high':'OK')+' · '+Math.round(S.c*100)+'%';
+  const left=S.dead?0:Math.max(0,(1-S.D))*S.Ladj*5*0.6;
+  $('roH').textContent=fh(S.h)+' · '+(S.dead?'failed':fh(S.Ladj));
+  if(S.dead){cls='warn';n.push('Bearing failed: the raceway has spalled badly, the cage is wearing and it is running hot and rough. Replace it, then fix the cause'+(c.con?' (contamination: replace the seals)':c.vfd?' (fit a shaft grounding ring)':c.mis?' (align the shafts)':'')+'.');}
+  else if(run){
+    const q=lubQ(c);
+    if(gr()&&S.f>1.3){cls='warn';n.push(`Over-greased (${Math.round(S.f*100)}%): the packed grease churns and heats the bearing to ${Math.round(S.T)} °F. `+(c.rel?'With the relief plug out it is purging; run it until the temperature settles.':'The relief plug is in, so it has nowhere to go'+(S.seal?' and it has pushed the seal out: dirt and water will follow.':': it will push the seals out.'))) ;}
+    if(q<0.45){cls='warn';n.push(gr()?(S.f<0.6?`Starved of grease (${Math.round(S.f*100)}% fill): give it a shot.`:`Grease worn out (${Math.round(S.c*100)}% condition): it has oxidised and lost its oil. Relubricate.`):(c.lv<35?'Oil level too low: the balls are no longer dipping into the bath. Fill to the centre of the bottom ball.':`Oil worn out (${Math.round(S.c*100)}%): change it.`));}
+    if(!gr()&&c.lv>70){cls='warn';n.push('Oil level too high: the bearing churns the oil, heats it and pushes it past the seals.');}
+    if(c.mix&&gr()){cls='warn';n.push('Incompatible greases mixed: the thickeners react, the grease softens and runs out or hardens. Purge it fully with the right grease.');}
+    if(c.con){cls='warn';n.push(`Water and dirt getting in: the ${gr()?'grease':'oil'} is going ${S.c<0.6?'milky and gritty':'off'} and the adjusted life is down to ${fh(S.Ladj)}.`);}
+    if(c.mis){cls='warn';n.push('Misalignment: a 2× peak and extra heat; the load zone moves to the edges of the raceways.');}
+    if(c.vfd){cls='warn';n.push(S.h>1500?'Electrical fluting: VFD current arcs through the bearing and etches washboard marks into the outer race; BPFO is showing in the spectrum.':'Shaft currents from the VFD are discharging through the bearing; damage builds over time.');}
+    if(c.loose){cls='warn';n.push('Outer ring loose: it creeps in the housing, wearing the bore; you see many 1× harmonics.');}
+    if(S.D>0.3&&!S.dead){cls='warn';n.push(`Defect developing (${Math.round(S.D*100)}% of the way to failure): BPFO/BPFI peaks are rising. Plan a replacement.`);}
+    if(S.T>180&&cls==='ok')cls='warn';
+    if(!n.length)n.push(`Running well: ${Math.round(S.T)} °F, ${S.vib.toFixed(2)} in/s. L10 at ${c.ld} kN and ${c.rpm} rpm is ${fh(S.L10)}. `+(gr()?`Relube interval at this temperature: about ${fh(S.tI)}.`:`Oil change interval: about ${fh(S.tI)}.`));}
+  else n.push('Stopped. Press Start. Each second of running is about 100 hours.');
+  $('status').className='status '+cls;$('status').textContent=n.join(' ');}
+legend();btns();
+requestAnimationFrame(frame);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

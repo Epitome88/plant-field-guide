@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pressure Regulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Valve guide · Self-operated valves · Page 14</div>
+    <h1>Pressure Regulator (Self-Operated)</h1>
+    <p class="lede">A 1 in direct-operated, spring-loaded gas pressure regulator cut in half. It needs no power or controller: downstream pressure under the diaphragm balances a spring, and the diaphragm moves the valve disc to hold the outlet pressure steady. Set the spring, change the inlet pressure and the downstream demand, and see droop, lockup, an undersized inlet, a leaking seat, a blocked vent, a closed control line and a ruptured diaphragm.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#droop">Droop and lockup</a><a href="#types">Direct vs pilot-operated</a><a href="#reg">Registration</a><a href="#op">Overpressure protection</a><a href="#std">Standards</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Pressure regulator drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-92 -70 196 120" role="img" aria-label="Isometric half-section of a direct-operated pressure regulator with body, orifice, disc, stem, diaphragm, plate, spring, adjusting screw, spring case, lower casing, vent, registration, token relief and flow path"></svg>
+      </div>
+      <div class="controls">
+        <label for="ps">Spring setting (setpoint)</label>
+        <div class="ctl-row"><input id="ps" type="range" min="5" max="40" step="1" value="20"><b class="result" id="psV">—</b></div>
+        <label for="p1">Inlet pressure</label>
+        <div class="ctl-row"><input id="p1" type="range" min="10" max="150" step="5" value="60"><b class="result" id="p1V">—</b></div>
+        <label for="dem">Downstream demand (load valves open)</label>
+        <div class="ctl-row"><input id="dem" type="range" min="0" max="100" step="5" value="50"><b class="result" id="demV">—</b></div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Registration">
+            <button type="button" data-rg="int" aria-pressed="true">Internal registration</button>
+            <button type="button" data-rg="ext" aria-pressed="false">External control line</button>
+          </div>
+        </div>
+        <div class="cfg">
+          <label for="leak"><input id="leak" type="checkbox"> Seat leaking</label>
+          <label for="vent"><input id="vent" type="checkbox"> Vent blocked</label>
+          <label for="cl"><input id="cl" type="checkbox"> Control line valve closed</label>
+          <label for="rup"><input id="rup" type="checkbox"> Diaphragm ruptured</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Outlet pressure</span><b id="roP">—</b></div>
+          <div class="ro"><span>Flow</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Valve lift</span><b id="roL">—</b></div>
+          <div class="ro"><span>Droop from setpoint</span><b id="roD">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Regulator performance curve: outlet pressure against flow, with the live operating point"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Spring pushes open.</b> The spring <button class="ref" data-p="7" type="button">7</button> pushes the diaphragm <button class="ref" data-p="5" type="button">5</button>, stem <button class="ref" data-p="4" type="button">4</button> and disc <button class="ref" data-p="3" type="button">3</button> down, away from the orifice <button class="ref" data-p="2" type="button">2</button>.</p></li>
+        <li><p><b>Outlet pressure pushes closed.</b> Downstream pressure reaches the underside of the diaphragm through the registration passage <button class="ref" data-p="12" type="button">12</button> and pushes up against the spring.</p></li>
+        <li><p><b>It balances.</b> When demand rises, outlet pressure dips a little, the spring wins and the disc opens further. When demand falls, pressure rises and the disc closes.</p></li>
+        <li><p><b>Setpoint by spring.</b> Turning the adjusting screw <button class="ref" data-p="8" type="button">8</button> in compresses the spring and raises the outlet pressure.</p></li>
+        <li><p><b>The vent breathes.</b> Air above the diaphragm moves in and out through the vent <button class="ref" data-p="11" type="button">11</button> as the diaphragm moves.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="droop">
+      <h2>Droop and lockup</h2>
+      <ul class="tight">
+        <li><b>Droop (offset):</b> to open further, the spring must extend, so it pushes less, so outlet pressure falls as flow rises. The chart shows this as the sloping performance curve.</li>
+        <li><b>Lockup:</b> at zero flow the disc must be pushed onto the seat, so outlet pressure rises slightly above setpoint before it seals.</li>
+        <li>Capacity tables give flow at a stated droop (e.g. 10% or 20% of setpoint). Size for the droop the downstream equipment can accept.</li>
+        <li>A lower inlet pressure reduces capacity: near full open, outlet pressure falls away fast.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Direct-operated vs pilot-operated</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Direct-operated</th><th>Pilot-operated</th></tr></thead>
+        <tbody>
+          <tr><td>Loading</td><td>Spring on the main diaphragm</td><td>A small pilot regulator loads the main diaphragm with gas pressure</td></tr>
+          <tr><td>Accuracy</td><td>About 10–20% droop</td><td>About 1–2%</td></tr>
+          <tr><td>Speed</td><td>Very fast</td><td>Slightly slower</td></tr>
+          <tr><td>Capacity</td><td>Small to medium</td><td>Large</td></tr>
+          <tr><td>Good for</td><td>Appliances, instrument air, burners, small stations</td><td>Gas stations, district regulators, steam headers</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Back-pressure regulators work the other way round: they hold the <b>upstream</b> pressure by opening as it rises.</p>
+    </section>
+
+    <section class="card stack" id="reg">
+      <h2>Registration</h2>
+      <ul class="tight">
+        <li><b>Internal:</b> outlet pressure reaches the diaphragm through a passage in the body. Simple, but it senses pressure in the turbulent outlet.</li>
+        <li><b>External:</b> a control line from downstream piping, typically several pipe diameters downstream in straight pipe, away from elbows, tees and reducers. More accurate at high flow.</li>
+        <li>An external control line must never be valved off or left unconnected, or the regulator loses its sense of outlet pressure.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="op">
+      <h2>Overpressure protection</h2>
+      <ul class="tight">
+        <li>Most direct-operated regulators fail <b>open</b>: a ruptured diaphragm or broken stem lets the spring drive the disc wide open.</li>
+        <li>A <b>token relief</b> <button class="ref" data-p="13" type="button">13</button> in the diaphragm vents small amounts, enough for a weeping seat, but not a full failure.</li>
+        <li>Full protection comes from a separate device: a downstream relief valve, a monitor regulator in series, or a slam-shut valve.</li>
+        <li>Pipe vents from indoor regulators outdoors to a safe place, with the opening protected from rain, ice and insects.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ANSI Z21.80 / CSA 6.22</td><td>Line pressure regulators for gas piping in buildings (inlet up to about 5 psi)</td></tr>
+          <tr><td>EN 334</td><td>Gas pressure regulators for inlet pressures up to 100 bar</td></tr>
+          <tr><td>EN 14382</td><td>Gas safety shut-off (slam-shut) devices</td></tr>
+          <tr><td>49 CFR 192 (192.195, 192.197)</td><td>US gas pipeline overpressure protection</td></tr>
+          <tr><td>NFPA 54 / local codes</td><td>Regulator venting and installation in buildings</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Check lockup: close the downstream valves and watch outlet pressure. It should rise a little and stop. A slow climb means the seat is leaking.</li>
+        <li>Check the vent screen is clear and the vent isn't facing up into weather.</li>
+        <li>Replace diaphragms and disc inserts on a schedule; rubber hardens with age and temperature.</li>
+        <li>After adjusting the spring, tighten the locknut and refit the closing cap.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Outlet creeps up with no flow</td><td>Seat or disc insert leaking (no lockup)</td><td>Lockup test; replace disc and seat</td></tr>
+          <tr><td class="sym">Outlet low at high flow</td><td>Normal droop; inlet pressure too low; regulator undersized; strainer plugged</td><td>Inlet pressure at full flow; capacity table</td></tr>
+          <tr><td class="sym">Slow response, overshoot, hunting</td><td>Blocked vent; control line too small or restricted; oversized regulator</td><td>Vent screen; control line</td></tr>
+          <tr><td class="sym">Gas from the vent</td><td>Ruptured diaphragm; token relief venting a seat leak</td><td>Outlet pressure; diaphragm</td></tr>
+          <tr><td class="sym">Outlet goes to inlet pressure</td><td>Ruptured diaphragm; control line closed or broken; debris holding the disc open</td><td>Isolate and inspect; downstream protection should act</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Regulators often protect equipment rated far below the inlet pressure. Never block a control line, plug a vent, or remove downstream protection, even briefly. Isolate and depressurise both sides before working on one.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Body and casings</li>
+        <li><i style="background:#C9A227"></i>Stem, disc, plate</li>
+        <li><i style="background:#2A2D30"></i>Diaphragm, disc insert</li>
+        <li><i style="background:#5B6670"></i>Spring</li>
+        <li><i style="background:#3E86C9"></i>Gas (dark = higher pressure)</li>
+      </ul>
+      <div class="pid">
+        <svg width="230" height="100" viewBox="0 0 230 100" aria-label="Self-actuated pressure regulator symbol">
+          <line x1="10" y1="70" x2="70" y2="70" stroke="currentColor" stroke-width="2"/><line x1="150" y1="70" x2="220" y2="70" stroke="currentColor" stroke-width="2"/>
+          <path d="M70,54 L70,86 L150,54 L150,86 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="110" y1="70" x2="110" y2="36" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M92,36 Q110,18 128,36 Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M128,32 L190,32 L190,70" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <text x="196" y="26" font-family="IBM Plex Mono, monospace" font-size="10" fill="currentColor">PCV</text>
+        </svg>
+        <p>A valve with a diaphragm actuator and a dashed sensing line to the pressure it controls, tagged PCV. With no instrument bubble, it's self-actuated (no controller).</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A 1 in natural gas regulator. Flows are in standard cubic feet per hour. Droop, capacity, lockup and failure behaviour come from a simple force-balance model; the drawing exaggerates stroke and clearances. Numbers are illustrative.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=1.15,sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="600" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const vHc=(r,z0,z1)=>hull(arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const vHc2=(r0,r1_,z0,z1)=>hull(arc(a=>[r0*Math.cos(a),r0*Math.sin(a),z0],180,360,22).concat(arc(a=>[r1_*Math.cos(a),r1_*Math.sin(a),z1],180,360,22)));
+const MX=pts=>pts.map(p=>[-p[0],p[1]]);
+const BR=C.brass,BRD='#8F7518',RUB='#2A2D30';
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const pc=p=>lerpC('#D3E3F2','#1F548F',Math.min(1,p/150));
+const XL=3;
+const svg=$('rig');
+let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<pattern id="hatchB" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(80,60,10,.35)" stroke-width=".8"/></pattern>
+<marker id="ahw" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#fff"/></marker></defs>`;
+st+=polyS([[-34,-24,-20],[34,-24,-20],[34,8,-20],[-34,8,-20]],`fill="currentColor" opacity=".035"`);
+st+=part(1,poly(sc(xH(-30,-10,7,-9)),`fill="${C.steel}" ${ES}`)+poly(sc(vHc(13,-17,9)),`fill="${C.steel}" ${ES}`)+poly(sc(xH(10,30,7,3)),`fill="${C.steel}" ${ES}`)+poly(sc(vHc(6,9,12)),`fill="${C.steel}" ${ES}`));
+st+=part(10,poly(sc(vHc2(8,22,12,16)),`fill="${C.steel}" ${ES}`));
+st+=part(9,poly(sc(vHc2(22,8,16.8,23)),`fill="${C.steel}" ${ES}`)+poly(sc(vHc(7,23,40)),`fill="${C.steel}" ${ES}`)+poly(sc(vHc(4.5,40,46)),`fill="${C.steelD}" ${ES}`));
+st+=`<g id="dyn"></g><g id="co"></g>`;
+svg.innerHTML=st;
+
+const S={p2:20,x:0.3,rg:'int',dirty:true,ph:0,hold:null,t:0};
+const PARTS=[
+{n:1,name:'Body',c:'#A3ADB7',a:()=>[12,0,-15],does:'Inlet below the orifice, outlet above it.',fails:'Debris trapped at the orifice holds it open.',tip:'Fit a strainer upstream on dirty gas.',spec:'Ductile iron, steel or aluminium; NPT or flanged.'},
+{n:2,name:'Orifice (seat ring)',c:'#8F7518',a:()=>[3.2,0,-3],does:'Replaceable ring the disc seals against. Its size sets the capacity.',fails:'Nicked by debris: the regulator won\'t lock up.',tip:'A smaller orifice gives tighter control on low flows and better lockup.',spec:'Brass or stainless; several sizes per body.'},
+{n:3,name:'Valve disc',c:'#2A2D30',a:()=>[3.2,0,-5.3-S.x*XL],does:'Rubber-faced disc that the stem pushes down away from the orifice to open.',fails:'Insert hardens or cuts: leaks at lockup.',tip:'Lockup test: close the downstream valves; pressure should rise slightly and stop.',spec:'Nitrile or FKM insert.'},
+{n:4,name:'Stem',c:'#C9A227',a:()=>[1,0,4-S.x*XL],does:'Connects the diaphragm to the disc.',fails:'Sticks in its guide: sluggish response.',tip:'—',spec:'—'},
+{n:5,name:'Diaphragm',c:'#2A2D30',a:()=>[-18,0,16.4-S.x*XL*0.3],does:'Flexible sheet that feels outlet pressure underneath and the spring on top.',fails:'Ruptures or hardens with age.',tip:'Gas from the vent can mean a ruptured diaphragm.',spec:'Fabric-reinforced nitrile.'},
+{n:6,name:'Diaphragm plate',c:'#C9A227',a:()=>[9,0,17.5-S.x*XL],does:'Rigid plate that spreads the diaphragm force onto the stem and carries the spring.',fails:'—',tip:'—',spec:'—'},
+{n:7,name:'Spring',c:'#5B6670',a:()=>[-6.6,0,28],does:'Its compression sets the outlet pressure.',fails:'Wrong range fitted: setpoint can\'t be reached.',tip:'Springs come in colour-coded ranges; change the spring to move range.',spec:'Steel, colour-coded.'},
+{n:8,name:'Adjusting screw and cap',c:'#7E8893',a:()=>[2,0,42],does:'Screw in to raise the setpoint; the closing cap protects it.',fails:'Turned by the wrong person, or the cap left off.',tip:'Lock the locknut after adjusting and refit the cap.',spec:'—'},
+{n:9,name:'Spring case',c:'#A3ADB7',a:()=>[-16,0,19.5],does:'Upper casing above the diaphragm, at atmospheric pressure through the vent.',fails:'Fills with gas if the diaphragm ruptures.',tip:'—',spec:'—'},
+{n:10,name:'Lower casing',c:'#A3ADB7',a:()=>[-19,0,13.8],does:'Space under the diaphragm that holds outlet pressure.',fails:'—',tip:'—',spec:'—'},
+{n:11,name:'Vent and screen',c:'#7E8893',a:()=>[24.5,0,20],does:'Lets air in and out above the diaphragm as it moves.',fails:'Blocked by insects, paint or ice: slow, hunting response.',tip:'Point the vent down, and pipe it outdoors from indoor regulators.',spec:'1/4–3/4 in NPT with screen.'},
+{n:12,name:'Registration',c:'#7FA9D6',a:()=>S.rg==='int'?[4,0,9]:[28,-1,12],does:()=>S.rg==='int'?'Internal passage that carries outlet pressure up to the underside of the diaphragm.':'External control line from straight pipe downstream to the lower casing.',fails:'Plugged, valved off or broken: the regulator can\'t feel outlet pressure.',tip:'Never valve off a control line.',spec:'Typically 1/2–3/4 in tubing on external lines.'},
+{n:13,name:'Token relief',c:'#8F7518',a:()=>[-1,0,18.8-S.x*XL],does:'Small relief valve in the diaphragm plate. It vents gas through the vent if outlet pressure rises too far above setpoint.',fails:'Too small to handle a full regulator failure.',tip:'Only for small leaks: real protection needs a separate relief or slam-shut.',spec:'Opens a few psi above setpoint.'},
+{n:14,name:'Flow path',c:'#3E86C9',a:()=>[22,0,3],does:'In low, up through the orifice and out.',fails:'—',tip:'Keep the inlet pressure high enough for the capacity you need.',spec:'—'}
+];
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=1;const tx=v=>typeof v==='function'?v():v;
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:-82,R:94};let co='';const top=-64,bot=44;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){
+    const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+15,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=n;svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));showDetail();}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+document.querySelectorAll('[data-rg]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-rg]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));S.rg=b.dataset.rg;S.dirty=true;showDetail();if(S.rg==='int')$('cl').checked=false;}));
+$('cl').addEventListener('change',()=>{if($('cl').checked){if(S.rg!=='ext'){document.querySelector('[data-rg=ext]').click();$('cl').checked=true;}S.hold=S.p2;}else S.hold=null;});
+
+// ---------- model ----------
+const A=14.7,CG=135,CL=287;
+const F=(pu,pd)=>{const a=pu+A,b=pd+A;if(a<=b)return 0;return a*Math.min(1,1.7*Math.sqrt((a-b)/a))*0.5;};
+const cfg=()=>({ps:+$('ps').value,p1:+$('p1').value,dem:+$('dem').value/100,leak:$('leak').checked,vent:$('vent').checked,cl:$('cl').checked,rup:$('rup').checked});
+const DB=c=>0.15*c.ps+0.5,LO=c=>0.04*c.ps+0.3;
+const xOf=(p2,c)=>Math.max(0,Math.min(1,(c.ps-p2)/DB(c)));
+const qReg=(x,c,p2)=>CG*x*F(c.p1,p2),qLoad=(c,p2)=>CL*c.dem*F(p2,0);
+function steady(c,dem){const cc=Object.assign({},c,{dem});let lo=0,hi=Math.max(c.p1,c.ps+5);for(let i=0;i<40;i++){const m=(lo+hi)/2;const g=qReg(xOf(m,cc),cc,m)-qLoad(cc,m);if(g>0)lo=m;else hi=m;}return lo;}
+function step(dt,c){
+  let sense=S.p2;if(c.cl&&S.rg==='ext')sense=S.hold??S.p2;
+  let xt=c.rup?1:xOf(sense,c);
+  const tau=c.vent?1.6:0.07;S.x+=(xt-S.x)*Math.min(1,dt/tau);
+  let qin=qReg(S.x,c,S.p2);
+  // lockup: below LO above setpoint the disc is on the seat but sealing needs the extra
+  if(S.x<0.002&&!c.rup)qin=0;
+  if(c.leak&&!c.rup)qin+=110*Math.max(0,(c.p1-S.p2))/Math.max(1,c.p1);
+  const qout=qLoad(c,S.p2);
+  const prel=c.ps*1.25+2;S.qrel=(!c.rup&&S.p2>prel)?Math.min(300,120*(S.p2-prel)):0;
+  S.qvent=c.rup?250:S.qrel;
+  S.p2+=(qin-qout-S.qrel)/900*dt*14;S.p2=Math.max(0,Math.min(c.p1,S.p2));
+  S.qin=qin;S.qout=qout;S.t+=dt;
+}
+function chart(c){const x0=52,x1=520,y0=12,y1=176;const qm=6000,pm=Math.max(c.ps*1.6,10),X=q=>x0+q/qm*(x1-x0),Y=p=>y1-Math.min(p,pm)/pm*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let k=0;k<=4;k++){const p=pm*k/4;g+=`<line x1="${x0}" y1="${Y(p)}" x2="${x1}" y2="${Y(p)}" stroke="currentColor" opacity=".07"/><text x="${x0-4}" y="${Y(p)+3}" text-anchor="end">${p.toFixed(0)}</text>`;}
+  for(let q=0;q<=qm;q+=1000)g+=`<text x="${X(q)}" y="${y1+12}" text-anchor="middle">${q/1000}k</text>`;
+  g+=`<text x="${x1}" y="${y1+24}" text-anchor="end" opacity=".7">flow, SCFH</text><text x="${x0}" y="${y0-2}" opacity=".7">outlet psig</text>`;
+  g+=`<line x1="${x0}" y1="${Y(c.ps)}" x2="${x1}" y2="${Y(c.ps)}" stroke="#2E8B57" stroke-dasharray="4 3"/><text x="${x1-2}" y="${Y(c.ps)-3}" text-anchor="end" fill="#2E8B57">setpoint</text>`;
+  const cc=Object.assign({},c,{leak:false,rup:false});let d='';let first=true;
+  for(let k=0;k<=40;k++){const dem=k/40*1.6;const p2=steady(cc,dem);const q=qLoad(Object.assign({},cc,{dem}),p2);if(q>qm)break;d+=(first?'M':'L')+X(q).toFixed(1)+','+Y(p2).toFixed(1);first=false;}
+  d='M'+X(0).toFixed(1)+','+Y(c.ps+LO(c)).toFixed(1)+'L'+d.slice(1);
+  g+=`<path d="${d}" fill="none" stroke="#3E86C9" stroke-width="2.4"/>`;
+  g+=`<circle cx="${X(Math.min(qm,S.qout))}" cy="${Y(S.p2)}" r="4.5" fill="#B4235A" stroke="#fff"/>`;
+  g+=`<g transform="translate(${x0+200},${y0+10})"><line x1="0" y1="0" x2="14" y2="0" stroke="#3E86C9" stroke-width="2.4"/><text x="18" y="3">performance curve at ${c.p1} psig inlet</text><circle cx="7" cy="14" r="4" fill="#B4235A"/><text x="18" y="17">now</text></g>`;
+  $('chart').innerHTML=g+'</g>';}
+let last=performance.now(),uiT=0,coT=0,chT=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ts){const c=cfg();let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;
+  const prev=S.x;for(let k=0;k<10;k++)step(dt/10,c);
+  draw(c,dt);
+  if(ts-coT>150&&(Math.abs(S.x-prev)>0.005||S.dirty)){coT=ts;S.dirty=false;callouts();}
+  if(ts-chT>200){chT=ts;chart(c);}
+  if(ts-uiT>250){uiT=ts;ui(c);}
+  requestAnimationFrame(frame);}
+function draw(c,dt){
+  const L=S.x*XL,ext=S.rg==='ext';
+  let g='';
+  // fluid regions
+  g+=part(14,polyS(Y0([[-30,-13],[-10,-13],[-10,-16],[10,-16],[10,-4],[-10,-4],[-10,-5],[-30,-5]]),`fill="${pc(c.p1)}"`));
+  g+=part(14,polyS(Y0([[-10,-2],[10,-2],[10,-1],[30,-1],[30,7],[10,7],[8,9],[-8,9],[-10,6]]),`fill="${pc(S.p2)}"`));
+  const dz=16-L*0.3;
+  g+=part(10,polyS(Y0([[-21.5,12.6],[21.5,12.6],[21.5,dz],[-21.5,dz]]),`fill="${pc(ext&&c.cl?(S.hold??S.p2):S.p2)}"`));
+  g+=part(9,polyS(Y0([[-21.5,dz+0.8],[21.5,dz+0.8],[8,22.4],[7,22.4],[7,39],[-7,39],[-7,22.4],[-8,22.4]]),`fill="${c.rup?pc(S.p2):'#EEF1F4'}"`));
+  
+  // particles
+  if(!RM)S.ph=(S.ph+dt*Math.min(3,0.2+S.qout/2500))%1;
+  let f='';if(S.qout>20||S.qin>20){const n=Math.min(30,6+Math.round(S.qout/200));for(let k=0;k<n;k++){const u=(S.ph+k/n+((k*37)%11)/110)%1,j=(((k*53)%9)-4)/4;let x,z;
+      if(u<0.4){x=-30+u/0.4*28;z=-9+j*3;}else if(u<0.55){const v=(u-0.4)/0.15;x=j*2.2;z=-9+v*8;}else{const v=(u-0.55)/0.45;x=v*30;z=3+j*3;}
+      const q=P(x*G,0,z*G);f+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r=".85" fill="#fff" opacity=".85"/>`;}}
+  g+=part(14,f);
+  // body cut
+  {const ri=ext?1.2:2.6;g+=part(1,cutS(Y0([[-30,-17],[30,-17],[30,-1],[10,-1],[10,-16],[-10,-16],[-10,-13],[-30,-13]]))+cutS(Y0([[-10,-4],[-3,-4],[-3,-2],[-10,-2]]))+cutS(Y0([[3,-4],[10,-4],[10,-2],[3,-2]]))+cutS(Y0([[-30,-5],[-10,-5],[-10,6],[-8,9],[-8,9.4],[-30,9.4]]))+cutS(Y0([[-8,9],[-1.2,9],[-1.2,12],[-6,12],[-6,9.4],[-8,9.4]]))+cutS(Y0([[ri,9],[8,9],[8,9.4],[6,9.4],[6,12],[ri,12]]))+cutS(Y0([[30,7],[10,7],[8,9],[8,9.4],[30,9.4]])));}
+  g+=part(2,rY(-3.6,-3,-4.4,-2,`fill="${BRD}" ${ES}`)+rY(3,3.6,-4.4,-2,`fill="${BRD}" ${ES}`));
+  // disc
+  const zd=-4.4-L;
+  g+=part(3,polyS(Y0([[-4.4,zd-1.8],[4.4,zd-1.8],[4.4,zd],[-4.4,zd]]),`fill="${BR}" ${ES}`)+rY(-3.8,3.8,zd-0.6,zd,`fill="${RUB}" ${ES}`));
+  // stem
+  g+=part(4,rY(-1,1,zd,dz,`fill="${BR}" ${ES}`)+rY(-1,1,zd,dz,`fill="url(#hatchB)"`));
+  if(!ext)g+=part(12,rY(1.2,2.6,9,12.6,`fill="${pc(S.p2)}"`));
+  // casings cut
+  g+=part(10,cutS(Y0([[-22,11.4],[-6,11.4],[-6,12.6],[-21.5,12.6],[-21.5,16],[-23,16],[-23,11.4]]))+cutS(Y0([[22,11.4],[6,11.4],[6,12.6],[21.5,12.6],[21.5,16],[23,16],[23,11.4]])));
+  g+=part(9,cutS(Y0([[-23,16.8],[-21.5,16.8],[-21.5,dz+0.8],[-8,22.4],[-7,22.4],[-7,39],[-4.6,39],[-4.6,40],[-8.4,40],[-8.4,24],[-23,18]].map(p=>p[1]<16.8?[p[0],16.8]:p)))+cutS(Y0(MX([[-23,16.8],[-21.5,16.8],[-21.5,17.5],[-8,22.4],[-7,22.4],[-7,39],[-4.6,39],[-4.6,40],[-8.4,40],[-8.4,24],[-23,18]]))));
+  // diaphragm
+  const DP=[];for(let k=0;k<=24;k++){const x=-22+44*k/24,u=Math.abs(x)/22;DP.push([x,16+(dz-16)*(1-u*u)]);}
+  const DPt=DP.map(p=>[p[0],p[1]+0.8]);
+  g+=part(5,polyS(Y0(DP.concat(DPt.slice().reverse())),`fill="${RUB}" ${ES}`)+(c.rup?`<path d="${path3([[-12,0,dz+0.2],[-11,0,dz+1.6],[-10,0,dz+0.3]])}" fill="none" stroke="#E55" stroke-width="1"/>`:''));
+  // plate + token relief
+  g+=part(6,polyS(Y0([[-13,dz+0.8],[13,dz+0.8],[13,dz+2],[-13,dz+2]]),`fill="${BR}" ${ES}`));
+  g+=part(13,rY(-1.6,-0.6,dz+2,dz+3.2,`fill="${BRD}" ${ES}`)+rY(0.6,1.6,dz+2,dz+3.2,`fill="${BRD}" ${ES}`));
+  // spring
+  const zb=38-(c.ps-5)/35*7;
+  let sp='';for(const s of [-1,1]){const pts=[];const n=11;for(let k=0;k<=n;k++)pts.push([s*(k%2?6.2:3.2),0,dz+2+(zb-dz-2)*k/n]);sp+=`<path d="${path3(pts)}" fill="none" stroke="#3A4148" stroke-width="1.4"/>`;}
+  g+=part(7,sp+rY(-6.4,6.4,zb,zb+1,`fill="${C.steelL}" ${ES}`));
+  g+=part(8,rY(-2.2,2.2,zb+1,44.5,`fill="${BR}" ${ES}`)+rY(-3.6,3.6,40,41.2,`fill="${BRD}" ${ES}`)+cutS(Y0([[-4.6,41.2],[-3.6,41.2],[-3.6,45.4],[3.6,45.4],[3.6,41.2],[4.6,41.2],[4.6,46.4],[-4.6,46.4]])));
+  // vent
+  g+=part(11,rY(22,25.5,19.2,21,`fill="${C.steelD}" ${ES}`)+rY(25.5,26.5,18.6,21.6,`fill="${c.vent?'#B4235A':'#7E8893'}" ${ES}`));
+  if(S.qvent>5&&!RM){let v='';for(let k=0;k<5;k++){const u=((performance.now()/450)+k/5)%1;const q=P((26.5+u*8)*G,0,(20.1-u*2)*G);v+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${(1.3-u*0.6).toFixed(2)}" fill="#C0506E" opacity=".75"/>`;}g+=part(11,v);}
+  // external control line
+  if(ext){const pts=[[22,0,12],[28,0,12],[28,0,7.2]];g+=part(12,`<path d="${path3(pts)}" fill="none" stroke="#5B6670" stroke-width="2.4"/><path d="${path3(pts)}" fill="none" stroke="${pc(c.cl?(S.hold??S.p2):S.p2)}" stroke-width="1.3"/>`);
+    const q=P(28*G,0,9.6*G);g+=part(12,`<rect x="${r1(q[0]-2.4)}" y="${r1(q[1]-2.4)}" width="4.8" height="4.8" fill="${c.cl?'#B4235A':'#2E8B57'}" stroke="#2A3036" stroke-width=".5"/>`);
+  }
+  g+=`<path d="${path3([[-29,0,-11.5],[-20,0,-11.5]])}" stroke="#fff" stroke-width="1.3" marker-end="url(#ahw)"/>`+tYp(-24.5,0.1,-9.4,'IN',2.3,'#fff');
+  g+=tYp(22,0.1,4.6,'OUT',2.3,'#fff');
+  $('dyn').innerHTML=g;
+}
+function ui(c){
+  $('psV').textContent=c.ps+' psig';$('p1V').textContent=c.p1+' psig';$('demV').textContent=(c.dem*100).toFixed(0)+' %';
+  $('roP').textContent=S.p2.toFixed(1)+' psig';$('roQ').textContent=S.qout.toFixed(0)+' SCFH';$('roL').textContent=(S.x*100).toFixed(0)+' %';
+  $('roD').textContent=(c.ps-S.p2>=0?'−':'+')+Math.abs(c.ps-S.p2).toFixed(1)+' psi';
+  const n=[];let cls='ok';const max=c.ps*1.5;
+  if(c.rup){cls='warn';n.push(`Diaphragm ruptured: nothing opposes the spring, so the valve is wide open and outlet pressure is ${S.p2.toFixed(0)} psig${c.dem<0.4?', heading for inlet pressure':''}. Gas is escaping from the vent. Downstream equipment needs its own relief, monitor or slam-shut.`);}
+  else if(c.cl&&S.rg==='ext'){cls='warn';n.push(`Control line closed: the regulator is still feeling the ${(S.hold??0).toFixed(1)} psig trapped in the line, not the real outlet pressure (${S.p2.toFixed(1)} psig). It no longer regulates.`);}
+  else{
+    if(c.dem<0.01){if(c.leak&&S.p2>c.ps+LO(c)+0.5){cls='warn';n.push(`No flow, but outlet pressure keeps creeping up (${S.p2.toFixed(1)} psig): the seat is leaking, so it never locks up.${S.qrel>0?' The token relief is now venting gas.':''}`);}
+      else n.push(`Locked up: no flow, outlet ${S.p2.toFixed(1)} psig, slightly above the ${c.ps} psig setpoint, which is normal.`);}
+    else{n.push(`Supplying ${S.qout.toFixed(0)} SCFH at ${S.p2.toFixed(1)} psig: ${(c.ps-S.p2).toFixed(1)} psi of droop at ${(S.x*100).toFixed(0)}% lift.`);
+      if(S.x>0.97&&c.ps-S.p2>DB(c)*0.95){cls='warn';n.push(c.p1<c.ps+15?`Wide open and still falling: the inlet pressure (${c.p1} psig) is too low to push this much flow through the orifice. Outlet pressure is following the inlet down.`:'Wide open: the demand is beyond the regulator\'s capacity at this inlet pressure. Use a bigger orifice or body, or a pilot-operated regulator.');}}
+    if(c.vent){cls='warn';n.push('Vent blocked: air can\'t move in and out above the diaphragm, so it responds slowly. Change the demand and watch it overshoot.');}
+  }
+  if(S.p2>max){cls='warn';n.push(`Outlet is ${(S.p2/c.ps*100).toFixed(0)}% of setpoint: overpressure for downstream equipment.`);}
+  $('status').className='status '+cls;$('status').textContent=n.join(' ');}
+requestAnimationFrame(frame);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

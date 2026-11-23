@@ -1,0 +1,171 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Electrical fundamentals · Page 47</div>
+    <h1>Grounding and Bonding: The Fault Path That Trips the Breaker</h1>
+    <p class="lede">Grounding is the most misunderstood part of an electrical system. The breaker doesn't trip because current "goes to ground". It trips because the equipment grounding conductor gives fault current a low-impedance path straight back to the transformer neutral. This page cuts open the conduit, panels and electrodes, lets you put a fault on a pump motor's frame, and shows the fault current, touch voltage and trip time. Each job hides a grounding problem for you to find with a clamp meter and a loop tester before someone touches that frame.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#path">The fault path</a><a href="#terms">Grounding vs bonding</a><a href="#rods">What ground rods do</a><a href="#bond">One bond only</a><a href="#test">Testing</a><a href="#trouble">Fault table</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Grounding system drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-70 -51 144 94" role="img" aria-label="Isometric view of a transformer with its neutral bonded to the enclosure and a ground rod, a feeder to a sub-panel with separate neutral and ground bars, a branch circuit in conduit cut open to show phase, neutral and green grounding conductors, a pump motor with its frame and a local ground rod in the soil, and a clamp meter."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New job</button>
+          <button class="btn" type="button" id="bFault" aria-pressed="false">Simulate winding fault to frame</button>
+        </div>
+        <div class="cfg">
+          <span class="note">Field checks:</span>
+          <button class="btn" type="button" data-ck="clamp">Clamp the green wire (normal running)</button>
+          <button class="btn" type="button" data-ck="loop">Loop impedance tester at the motor</button>
+          <button class="btn" type="button" data-ck="ng">Neutral-to-ground volts at sub-panel</button>
+          <button class="btn" type="button" data-ck="lx">Inspect transformer</button>
+          <button class="btn" type="button" data-ck="lp">Inspect sub-panel</button>
+          <button class="btn" type="button" data-ck="lm">Inspect conduit and motor</button>
+        </div>
+        <div class="cfg">
+          <label for="dg">Diagnosis</label>
+          <select id="dg"><option value="">— choose —</option><option value="G1">Equipment grounding conductor missing (open conduit coupling)</option><option value="G2">Equipment ground connection loose / corroded</option><option value="G3">Neutral bonded to ground at the sub-panel too</option><option value="G4">Main bonding jumper missing at the transformer</option><option value="OK">Grounding is fine</option><option value="X">Drive a deeper ground rod at the motor</option></select>
+          <button class="btn" type="button" id="bFix">Confirm and fix</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Fault current</span><b id="roI">—</b></div>
+          <div class="ro"><span>Touch voltage</span><b id="roV">—</b></div>
+          <div class="ro"><span>Breaker</span><b id="roB">—</b></div>
+          <div class="ro"><span>Job</span><b id="roJ">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 310" width="100%" role="img" aria-label="Fault loop diagram with current in each path, breaker time-current curve with the fault current marked, and the log of findings"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="path">
+      <h2>The fault path</h2>
+      <ol class="steps">
+        <li><p>A winding fails and touches the motor frame. The frame is now connected to a 277 V phase.</p></li>
+        <li><p>The frame is bonded by the green equipment grounding conductor (or metal conduit) back to the panel ground bar.</p></li>
+        <li><p>At the transformer, the main bonding jumper ties the ground system to the neutral (X0), which is the source of the current.</p></li>
+        <li><p>That loop has a fraction of an ohm, so thousands of amps flow and the breaker trips in milliseconds.</p></li>
+        <li><p>While it flows, the frame sits only a few volts above ground because the path is so low in resistance.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="terms">
+      <h2>Grounding vs bonding</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Term</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td>Bonding</td><td>Connecting metal parts together so they stay at the same voltage and form the fault path</td></tr>
+          <tr><td>Equipment grounding conductor (EGC)</td><td>The green or bare wire, or qualifying metal conduit, from equipment to the panel</td></tr>
+          <tr><td>Grounding (earthing)</td><td>Connecting the system to the earth through electrodes</td></tr>
+          <tr><td>Main / system bonding jumper</td><td>The single connection between neutral and ground at the source</td></tr>
+          <tr><td>Grounding electrode conductor</td><td>Wire from the bond to the ground rod, building steel or water pipe</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="rods">
+      <h2>What ground rods do (and don't)</h2>
+      <ul class="tight">
+        <li>Rods connect the system to earth for lightning, surges and static, and to hold the system near earth potential.</li>
+        <li>Earth is a poor conductor: a rod is typically 5–25 Ω or more. 277 V through 25 Ω is about 11 A, far too little to trip a 30 A breaker.</li>
+        <li>So a rod at the motor <b>cannot</b> replace the equipment grounding conductor. Without the EGC, the frame stays live at a lethal voltage and the breaker never trips.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="bond">
+      <h2>One bond only</h2>
+      <ul class="tight">
+        <li>Neutral and ground are bonded at the service or the transformer (separately derived system), and nowhere downstream.</li>
+        <li>In a sub-panel, the neutral bar is isolated and the ground bar is bonded to the enclosure.</li>
+        <li>A second bond lets normal neutral current flow on the grounding conductors, conduit and building steel. That causes shocks between metal parts, magnetic fields, and noise on instrument signals.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="test">
+      <h2>Testing</h2>
+      <ul class="tight">
+        <li><b>Clamp the green wire</b> in normal running: it should read near 0 A. Steady current means a second bond or a neutral-to-ground fault.</li>
+        <li><b>Loop impedance tester</b> at the equipment: reads the fault loop impedance and predicts fault current. Compare with the breaker's instantaneous trip.</li>
+        <li><b>Neutral-to-ground voltage</b> at a sub-panel: a few volts under load is normal; near 0 with load on suggests a bond in that panel.</li>
+        <li><b>Visual:</b> conduit couplings and locknuts, a green bonding screw in a sub-panel, the main bonding jumper at the transformer.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>NEC 250</td><td>Grounding and bonding</td></tr>
+          <tr><td>NEC 250.4(A)(5)</td><td>"The earth shall not be considered an effective ground-fault current path"</td></tr>
+          <tr><td>NEC 250.30</td><td>Separately derived systems (transformers)</td></tr>
+          <tr><td>NEC 250.24(A)(5)</td><td>No neutral-to-ground bond on the load side of the service</td></tr>
+          <tr><td>IEEE 142 (Green Book)</td><td>Industrial grounding practice</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>The grounding problems in this exercise</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Problem</th><th>Complaint</th><th>What the checks show</th><th>If a fault happens</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">EGC missing (open conduit coupling)</td><td>"Got a tingle off the pump"</td><td>Loop impedance very high; inspection finds the separated coupling</td><td>About 9 A, breaker never trips, frame ~230 V</td></tr>
+          <tr><td class="sym">EGC loose / corroded</td><td>Usually none until a fault</td><td>Loop impedance about 2 Ω</td><td>~130 A, trips in seconds; frame at ~260 V meanwhile</td></tr>
+          <tr><td class="sym">Second neutral-ground bond</td><td>Noisy 4–20 mA signals, shocks between machines</td><td>Several amps on the green wire with no fault; N-G volts ≈ 0 at the sub-panel</td><td>Still trips, but ground carries current every day</td></tr>
+          <tr><td class="sym">Main bonding jumper missing</td><td>Nothing obvious</td><td>Loop impedance very high everywhere; neutral-to-ground voltage unstable</td><td>No trip and no alarm: the system is now ungrounded with phase A on the frames; a second fault on another phase is a short through the grounding system</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Ground faults kill. Treat any frame you suspect of being energised as live: test it with a non-contact tester and then a meter before touching it. Fix grounding only with the circuit locked out. Loop impedance testing can trip RCDs/GFCIs and briefly loads the circuit: follow the instrument instructions and your site's procedures.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#2F9E5B"></i>Equipment ground (green or bare)</li>
+        <li><i style="background:#E8E8E8"></i>Neutral (white or grey)</li>
+        <li><i style="background:#C8362A"></i>Fault current</li>
+        <li><i style="background:#8A6B3A"></i>Earth</li>
+      </ul>
+      <div class="pid">
+        <svg width="200" height="70" viewBox="0 0 200 70" aria-label="Ground symbols">
+          <g stroke="currentColor" stroke-width="1.8" fill="none"><line x1="50" y1="10" x2="50" y2="34"/><line x1="34" y1="34" x2="66" y2="34"/><line x1="39" y1="41" x2="61" y2="41"/><line x1="44" y1="48" x2="56" y2="48"/><line x1="150" y1="10" x2="150" y2="34"/><line x1="134" y1="34" x2="166" y2="34"/><line x1="138" y1="34" x2="132" y2="44"/><line x1="150" y1="34" x2="144" y2="44"/><line x1="162" y1="34" x2="156" y2="44"/></g>
+          <g font-size="9" text-anchor="middle" fill="currentColor"><text x="50" y="64">Earth ground</text><text x="150" y="64">Chassis / frame</text></g>
+        </svg>
+        <p>Earth ground (left) and chassis or frame ground (right) symbols on schematics.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A simplified resistive model of a 480Y/277 V system with a 30 A branch breaker. Real fault currents also depend on reactance and arcing; values are illustrative.</p>
+</div>

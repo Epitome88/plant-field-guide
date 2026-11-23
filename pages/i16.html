@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotameter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Flow · Page 16</div>
+    <h1>Rotameter (Variable Area Flowmeter)</h1>
+    <p class="lede">A glass-tube rotameter with a guided float, end fittings cut in half. Flow lifts the float up a tapered tube until the gap around it is just wide enough for the flow to pass. Where the float settles is the reading. The scale is only right for the fluid it was made for, so change the fluid and watch the error appear.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#force">Force balance</a><a href="#liq">Liquid correction</a><a href="#gas">Gas correction</a><a href="#types">Types</a><a href="#specs">Specs</a><a href="#install">Installation</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-104 -186 228 222" role="img" aria-label="Isometric view of a glass-tube rotameter with 11 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="q">Actual flow</label>
+        <div class="ctl-row"><input id="q" type="range" min="0" max="11" step="0.05" value="6"><b class="result" id="qV">—</b></div>
+        <div class="cfg">
+          <label for="fluid">Fluid in the meter <select id="fluid">
+            <option value="998" selected>Water (scale is calibrated for water)</option>
+            <option value="740">Gasoline (740 kg/m³)</option>
+            <option value="1110">Ethylene glycol (1,110 kg/m³)</option>
+            <option value="1200">Brine (1,200 kg/m³)</option>
+            <option value="1840">Sulfuric acid 98 % (1,840 kg/m³)</option>
+          </select></label>
+          <label for="fault">Condition <select id="fault">
+            <option value="ok" selected>Good condition</option>
+            <option value="stuck">Float stuck (dirt on tube)</option>
+            <option value="bounce">Pulsating flow</option>
+            <option value="edge">Read at the wrong edge</option>
+            <option value="tilt">Mounted 10° off vertical</option>
+          </select></label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Actual flow</span><b id="roA">—</b></div>
+          <div class="ro"><span>Scale reading</span><b id="roR">—</b></div>
+          <div class="ro"><span>Error</span><b id="roE">—</b></div>
+          <div class="ro"><span>Float position</span><b id="roP">—</b></div>
+        </div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 5 of 11</div>
+          <h2 id="dName">Float</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Flow enters at the bottom.</b> Fluid comes in through the inlet fitting <button class="ref" data-p="9" type="button">9</button> and flows upward through the tapered tube <button class="ref" data-p="3" type="button">3</button>.</p></li>
+        <li><p><b>The float is lifted.</b> Flow squeezing past the float <button class="ref" data-p="5" type="button">5</button> creates a pressure drop that pushes it up against its own weight.</p></li>
+        <li><p><b>The gap opens as it rises.</b> The tube is wider at the top, so the higher the float goes, the bigger the ring-shaped gap around it.</p></li>
+        <li><p><b>It settles where forces balance.</b> The float stops at the height where the gap passes the flow with exactly the pressure drop that holds it up. More flow, higher float.</p></li>
+        <li><p><b>You read the scale.</b> The reading is taken at the float's reading edge <button class="ref" data-p="6" type="button">6</button> against the scale <button class="ref" data-p="4" type="button">4</button>. No power and no transmitter needed.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="force">
+      <h2>Force balance</h2>
+      <div class="eq">Weight − buoyancy = drag<br>
+      V<sub>f</sub> (ρ<sub>f</sub> − ρ) g = ΔP · A<sub>f</sub><br>
+      Q = C · A<sub>gap</sub> · √( 2 g V<sub>f</sub> (ρ<sub>f</sub> − ρ) / (ρ A<sub>f</sub>) )</div>
+      <ul class="tight">
+        <li>The pressure drop across the float is constant: it is set by the float's weight, not the flow. That is why a rotameter is called a constant-ΔP, variable-area meter.</li>
+        <li>The gap area A<sub>gap</sub> grows almost linearly with height, so the scale is close to linear: a rotameter has a roughly 10:1 range on an evenly spaced scale, unlike an orifice.</li>
+        <li>Because ρ (the fluid density) appears in the equation, a scale is only correct for the density it was made for.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="liq">
+      <h2>Liquid density correction</h2>
+      <div class="eq">Q<sub>actual</sub> = Q<sub>scale</sub> · √( ρ<sub>cal</sub> (ρ<sub>f</sub> − ρ) / (ρ (ρ<sub>f</sub> − ρ<sub>cal</sub>)) )</div>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Fluid</th><th>Density</th><th>Correction factor</th></tr></thead>
+        <tbody id="corrBody"></tbody>
+      </table></div>
+      <p class="note">For a stainless float (ρ<sub>f</sub> ≈ 8,000 kg/m³) on a water scale. Multiply the scale reading by the factor to get actual flow. Viscosity also matters on non-viscosity-immune floats, so check the manufacturer's correction for oils.</p>
+    </section>
+
+    <section class="card stack" id="gas">
+      <h2>Gas correction calculator</h2>
+      <p class="note" style="color:var(--ink)">Gas density changes with pressure and temperature, so a gas rotameter reads correctly only at the pressure, temperature and gas it was calibrated for.</p>
+      <div class="eq">Q<sub>std, actual</sub> = Q<sub>scale</sub> · √( (P₂ · T₁ · SG₁) / (P₁ · T₂ · SG₂) )</div>
+      <div class="form">
+        <label for="gR">Scale reading (SCFH) <input id="gR" type="number" value="40" step="1"></label>
+        <label for="gP1">Cal. pressure (psig) <input id="gP1" type="number" value="0" step="1"></label>
+        <label for="gT1">Cal. temp (°F) <input id="gT1" type="number" value="70" step="1"></label>
+        <label for="gP2">Actual pressure (psig) <input id="gP2" type="number" value="20" step="1"></label>
+        <label for="gT2">Actual temp (°F) <input id="gT2" type="number" value="90" step="1"></label>
+        <label for="gSG">Gas SG (air = 1) <select id="gSG"><option value="1" selected>Air 1.00</option><option value="0.967">Nitrogen 0.97</option><option value="1.105">Oxygen 1.10</option><option value="0.554">Methane 0.55</option><option value="1.519">CO₂ 1.52</option><option value="0.138">Helium 0.14</option></select></label>
+      </div>
+      <div class="eq" id="gOut"></div>
+      <p class="note">P and T in absolute units (psia, °R). Assumes the scale is in standard units for air. Read the meter at its outlet pressure if the control valve is on the outlet, or inlet pressure if it is on the inlet.</p>
+    </section>
+
+    <section class="card stack" id="types">
+      <h2>Types</h2>
+      <ul class="tight">
+        <li><b>Glass tube</b> (shown): see the float directly; cheap; limited pressure and not for hazardous fluids.</li>
+        <li><b>Plastic tube:</b> water and chemicals at low pressure, often with built-in valves.</li>
+        <li><b>Metal tube:</b> a magnet in the float drives an external pointer through the wall. High pressure, hot, opaque or hazardous fluids. Often with a 4–20 mA transmitter and limit switches.</li>
+        <li><b>Purge meters:</b> small rotameters with needle valves that set a steady purge of gas or liquid into bubblers, instrument lines or enclosures.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="specs">
+      <h2>Typical specifications</h2>
+      <div class="tblwrap"><table>
+        <tbody>
+          <tr><td>Accuracy, glass tube</td><td class="m">±2–5 % of full scale</td></tr>
+          <tr><td>Accuracy, metal tube</td><td class="m">±1–2 % of full scale</td></tr>
+          <tr><td>Turndown</td><td class="m">≈ 10:1</td></tr>
+          <tr><td>Repeatability</td><td class="m">±0.25–0.5 % of full scale</td></tr>
+          <tr><td>Pressure, glass</td><td class="m">often ≤ 100–200 psig, less on large sizes</td></tr>
+          <tr><td>Floats</td><td class="m">316 SS, PVDF, PTFE, glass, Hastelloy</td></tr>
+          <tr><td>Pressure drop</td><td class="m">constant, low</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Note that accuracy is a percent of full scale: ±2 % FS on a 10 gpm meter is ±0.2 gpm everywhere, which is ±20 % of a 1 gpm reading.</p>
+    </section>
+
+    <section class="card stack full" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li><b>Vertical, flow upward,</b> inlet at the bottom. A rotameter depends on gravity; a few degrees off vertical shifts the float against the tube wall.</li>
+        <li><b>Isolation valves and a bypass</b> so the tube can be removed and cleaned without stopping the process.</li>
+        <li><b>No pulsation:</b> keep away from reciprocating pumps and on/off valves that make the float bounce.</li>
+        <li><b>Gas service:</b> put the control valve on the outlet so the meter runs at a known, steady pressure, unless the meter is on vacuum service.</li>
+        <li><b>Clean fluid:</b> fit a strainer if solids can stick to the tube or float.</li>
+        <li>No strain from piping on the tube; support the pipes, not the meter.</li>
+      </ul>
+      <p class="warnbox">A glass tube can shatter under pressure, thermal shock or impact. Keep the shields in place, never use glass on toxic or flammable fluids or high pressure, and use an armored metal-tube meter instead.</p>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Float does not move</td><td>Stuck on dirt or the guide rod, closed valve, float jammed at a stop</td><td>Isolate, remove and clean the tube and float</td></tr>
+          <tr><td class="sym">Float bounces</td><td>Pulsating flow, gas compressibility, valve on the wrong side on gas service</td><td>Move the valve to the outlet; add a damper or restriction; check for slugs</td></tr>
+          <tr><td class="sym">Reading wrong but steady</td><td>Different fluid, density or gas pressure than the scale; reading at the wrong edge</td><td>Apply the density or gas correction; check the reading edge marked on the data sheet</td></tr>
+          <tr><td class="sym">Cannot see the float</td><td>Coated or stained glass, dark fluid</td><td>Clean the tube; switch to a metal tube meter with an indicator</td></tr>
+          <tr><td class="sym">Float rubs on one side</td><td>Meter not vertical, bent guide rod</td><td>Plumb the meter; replace the rod</td></tr>
+          <tr><td class="sym">Leaks at the ends</td><td>Tube packing or O-rings, piping strain</td><td>Replace seals; support the piping</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Fittings and frame</li>
+        <li><i style="background:#BFE3F2"></i>Glass tube</li>
+        <li><i style="background:#3E86C9"></i>Process fluid</li>
+        <li><i style="background:#F07C1B"></i>Float</li>
+        <li><i style="background:#BCC3CA;background-image:repeating-linear-gradient(45deg,rgba(30,35,40,.45) 0 1px,transparent 1px 4px)"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="160" height="96" viewBox="0 0 160 96" aria-label="Rotameter FI 116">
+          <line x1="40" y1="92" x2="40" y2="70" stroke="currentColor" stroke-width="2"/><line x1="40" y1="30" x2="40" y2="8" stroke="currentColor" stroke-width="2"/>
+          <path d="M34,70 L30,30 L50,30 L46,70 Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="40" cy="58" r="3" fill="currentColor"/>
+          <line x1="50" y1="50" x2="88" y2="50" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="110" cy="50" r="22" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <text x="110" y="48" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="currentColor">FI</text>
+          <text x="110" y="62" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">116</text>
+        </svg>
+        <p>A variable area meter is drawn as a tapered tube in the line, tagged <b>FI</b> (flow indicator), or <b>FIT</b> / <b>FT</b> on metal-tube meters with a transmitter.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Shown is a generic glass-tube rotameter. Scale range and fault effects are illustrative; check the manufacturer's data and correction tables.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const xHalf=(x0,x1,cz,r)=>{const c=x=>arc(a=>[x,r*Math.cos(a),cz+r*Math.sin(a)],90,270,20);return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};};
+const cone=(cx,cy,r0,z0,r1,z1)=>{const c0=arc(a=>[cx+r0*Math.cos(a),cy+r0*Math.sin(a),z0],0,360,28),c1=arc(a=>[cx+r1*Math.cos(a),cy+r1*Math.sin(a),z1],0,360,28);return {sil:hull(c0.concat(c1)),top:c1};};
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E8F6FC" stop-opacity=".55"/><stop offset=".5" stop-color="#BFE3F2" stop-opacity=".22"/><stop offset="1" stop-color="#8FC6DE" stop-opacity=".45"/></linearGradient>
+<marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker></defs>`;
+const ZB=6,ZT=134,RB=8,RTP=12.5;
+// 10 frame back plate and side bars
+s+=part(10,poly([[-24,-16,-16],[24,-16,-16],[24,-16,156],[-24,-16,156]],`fill="#7E8893" ${ES}`)+box(20,24,-16,-12,-16,156,[C.steelL,C.steel,'#B9C1C9']));
+// 9 inlet pipe and 11 needle valve (back halves, cut)
+{const p=xHalf(-52,-12,-6,5);s+=part(9,poly(p.sil,`fill="${C.steel}" ${ES}`)+cut([[-52,0,-11],[-12,0,-11],[-12,0,-9],[-52,0,-9]])+cut([[-52,0,-3],[-12,0,-3],[-12,0,-1],[-52,0,-1]])+poly([[-52,0,-9],[-12,0,-9],[-12,0,-3],[-52,0,-3]],`fill="#3E86C9"`));
+ s+=part(11,box(-40,-28,-8,8,-14,2,[C.steelL,C.steel,'#B9C1C9'])+box(-35.5,-32.5,-1.5,1.5,2,14,[C.steelL,C.steel,'#B9C1C9'])+poly(cone(-34,0,7,14,7,16.5).sil,`fill="#B4235A" ${ES}`)+poly(cone(-34,0,7,14,7,16.5).top,`fill="#D0457A" ${ES}`));}
+// 9 bottom fitting (sectioned)
+{const f=vHalf(13,-16,ZB);s+=part(9,poly(f.sil,`fill="${C.steel}" ${ES}`)+poly(f.top,`fill="${C.steelL}" ${ES}`)+cut(f.cut)+gY(`<path d="M-13,-9 H-3 Q3,-9 3,-3 V${ZB} H-6 V-3 H-13 Z" fill="#3E86C9"/>`));}
+// 8 lower float stop
+s+=part(8,gY(`<rect x="-6" y="${ZB}" width="12" height="2" fill="#1B1D1F"/>`));
+// 3 glass tube with liquid
+{const t=cone(0,0,RB,ZB,RTP,ZT);s+=part(3,poly(t.sil,`fill="#3E86C9" opacity=".22"`)+poly(t.sil,`fill="url(#glass)" stroke="#7FB4D3" stroke-width=".8"`)+poly(t.top,`fill="none" stroke="#7FB4D3" stroke-width=".6"`));}
+// 7 guide rod
+{const a=P(0,0,ZB+2),b=P(0,0,ZT-2);s+=part(7,`<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="#5E6873" stroke-width="1.2"/>`);}
+// 5 float and 6 reading edge (dynamic)
+s+=`<g id="float"></g>`;
+// 2 upper stop
+s+=part(2,gY(`<rect x="-7" y="${ZT-4}" width="14" height="2" fill="#1B1D1F"/>`));
+// 1 top fitting and outlet pipe (sectioned)
+{const f=vHalf(15,ZT,156);s+=part(1,poly(f.sil,`fill="${C.steel}" ${ES}`)+poly(f.top,`fill="${C.steelL}" ${ES}`)+cut(f.cut)+gY(`<path d="M-6,${ZT} H6 V143 H15 V149 H-3 Q-6,149 -6,146 Z" fill="#3E86C9"/>`));
+ const p=xHalf(15,52,146,5);s+=part(1,poly(p.sil,`fill="${C.steel}" ${ES}`)+poly(p.cap,`fill="${C.steelL}" ${ES}`)+cut([[15,0,141],[52,0,141],[52,0,143],[15,0,143]])+cut([[15,0,149],[52,0,149],[52,0,151],[15,0,151]])+poly([[15,0,143],[52,0,143],[52,0,149],[15,0,149]],`fill="#3E86C9"`));}
+// 4 scale plate (front-left, plane y=4)
+{let g=poly([[-24,4,10],[-14,4,10],[-14,4,130],[-24,4,130]],`fill="#F7F7F2" ${ES}`);
+ const zOf=r=>14+r/10*112;
+ for(let r=0;r<=10;r+=0.5){const z=zOf(r),a=P(-14,4,z),b=P(r%1===0?-18.5:-16.5,4,z);g+=`<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="#15181b" stroke-width="${r%1===0?1:.5}"/>`;if(r%2===0){const q=P(-23,4,z-1.4);g+=`<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" font-family="IBM Plex Mono, monospace" font-size="4.4" font-weight="600" fill="#15181b">${r}</text>`;}}
+ const q=P(-23.5,4,133);g+=`<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" font-family="IBM Plex Sans, sans-serif" font-size="3.6" fill="#15181b">GPM H₂O</text>`;
+ s+=part(4,g);}
+// front shield bar (right)
+
+// arrows
+{const a=P(-56,0,-6),b=P(-44,0,-6),c=P(44,0,146),d=P(58,0,146);s+=`<g class="base"><line x1="${r1(a[0]-14)}" y1="${r1(a[1]-7)}" x2="${r1(b[0]-14)}" y2="${r1(b[1]-7)}" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#fa)"/><text x="${r1(a[0]-14)}" y="${r1(a[1]-12)}" class="figlabel" style="font-size:6px">IN</text><line x1="${r1(c[0])}" y1="${r1(c[1]-8)}" x2="${r1(d[0])}" y2="${r1(d[1]-8)}" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#fa)"/><text x="${r1(d[0]-4)}" y="${r1(d[1]-12)}" class="figlabel" style="font-size:6px">OUT</text></g>`;}
+
+const PARTS=[
+{n:1,name:'Outlet fitting',c:'#A3ADB7',side:'R',a:[15,-8,154],does:'Top end fitting that seals the tube and turns the flow out to the outlet.',fails:'Leaking packing or O-ring, cracked tube end from over-tightening.',tip:'Tighten end fittings evenly; glass cracks from uneven clamping force.',spec:'Brass, 316 SS or PVC; packing glands or O-rings.'},
+{n:2,name:'Upper float stop',c:'#1B1D1F',side:'R',a:[7,0,ZT-3],does:'Stops the float at the top of the tube on over-range or surges.',fails:'Float slamming into it during surges can chip a glass float or tube.',tip:'If the float sits on the top stop, the meter is over-range and the reading means nothing.',spec:'Spider or pin stop.'},
+{n:3,name:'Tapered tube',c:'#BFE3F2',side:'L',a:[-10,-6,90],does:'Glass tube that widens from bottom to top. The gap between float and tube grows as the float rises.',fails:'Coating, staining, cracking from pressure, thermal shock or impact.',tip:'Never use a glass tube on toxic, flammable or high-pressure service; use a metal tube meter.',spec:'Borosilicate glass; taper precision-formed on a mandrel.'},
+{n:4,name:'Scale',c:'#F7F7F2',side:'L',a:[-19,4,70],does:'Graduated in flow units for one fluid at one density (or, for gases, one gas at one pressure and temperature).',fails:'Used for a different fluid without correction.',tip:'Check what the scale says it is for: water, air at 14.7 psia and 70 °F, or a specific product.',spec:'Direct reading or 0–100 % with a correction chart.'},
+{n:5,name:'Float',c:'#F07C1B',side:'R',a:[7,0,80],does:'Rises until its weight, less buoyancy, is balanced by the pressure drop of the flow passing it.',fails:'Sticking from dirt, coating that changes its weight, chipping.',tip:'A float that changes weight (coating, corrosion) shifts the whole scale. Inspect it when cleaning the tube.',spec:'316 SS, PVDF, PTFE, glass; shapes include ball, viscosity-immune and rotating.'},
+{n:6,name:'Reading edge',c:'#B4235A',side:'L',a:[-7,0,82],does:'The marked point on the float where the reading is taken, usually its widest edge.',fails:'Reading at the top or bottom of the float instead gives a fixed error.',tip:'Read at eye level to avoid parallax. Ball floats are read at the center of the ball.',spec:'Shown on the meter’s data plate or float drawing.'},
+{n:7,name:'Guide rod',c:'#5E6873',side:'R',a:[0,0,40],does:'Keeps the float centered so it cannot rub the tube or flutter sideways.',fails:'Bent rods make the float stick; deposits on the rod add friction.',tip:'Larger meters use guide rods; small ones may use tube ribs or a free ball.',spec:'Stainless rod through the float bore.'},
+{n:8,name:'Lower float stop',c:'#1B1D1F',side:'R',a:[6,0,ZB+1],does:'Holds the float at zero when there is no flow.',fails:'Dirt here can trap the float at zero.',tip:'Bottom stops are where debris collects; clean them when the tube comes out.',spec:'Spider or pin stop.'},
+{n:9,name:'Inlet fitting',c:'#A3ADB7',side:'L',a:[-13,0,-10],does:'Bottom end fitting where flow enters and turns upward into the tube.',fails:'Leaks, blockage.',tip:'Inlet is always at the bottom. Flow must go up.',spec:'NPT, flanged or hose connections.'},
+{n:10,name:'Frame and shields',c:'#7E8893',side:'R',a:[22,-14,40],does:'Holds the tube and protects people from the glass.',fails:'Shields removed and not replaced.',tip:'Always keep the shields in place when the meter is under pressure.',spec:'Metal frame with polycarbonate or metal shields.'},
+{n:11,name:'Needle valve',c:'#B4235A',side:'L',a:[-34,0,16],does:'Sets the flow on purge and dosing meters.',fails:'Packing leaks, wear makes fine control hard.',tip:'For gas, put the valve on the outlet so the meter runs at a known pressure; on vacuum service, the inlet.',spec:'Integral or separate needle valve.'}
+];
+const colX={L:-86,R:104};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+22,-178);prev=o.y;});
+  const over=list.length?list[list.length-1].y-28:0;if(over>0)list.forEach(o=>o.y-=over);
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=5;
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);
+  svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',+g.dataset.p===n));
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// physics
+const RF=8000,RW=998;
+const corr=rho=>Math.sqrt(RW*(RF-rho)/(rho*(RF-RW)));
+const zOf=r=>14+Math.max(-0.1,Math.min(10.4,r))/10*112;
+function drawFloat(r,edgeMark){
+  const z=zOf(r);
+  const body=cone(0,0,2.8,z-11,6.8,z),rim=cone(0,0,7.2,z,7.2,z+1.6),top=cone(0,0,7.2,z+1.6,3.5,z+4.5);
+  let g=`<g class="part" data-p="5">${poly(body.sil,`fill="#D2640F" ${ES}`)+poly(rim.sil,`fill="#F07C1B" ${ES}`)+poly(rim.top,`fill="#F59A4A" ${ES}`)+poly(top.sil,`fill="#E0751A" ${ES}`)+poly(top.top,`fill="#F59A4A" ${ES}`)}</g>`;
+  const ze=edgeMark==='top'?z+4.5:z+0.8;const a=P(-7.2,0,ze),b=P(-14,4,ze);
+  g+=`<g class="part" data-p="6"><line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="#B4235A" stroke-width="1.2" stroke-dasharray="2 1.2"/><circle cx="${r1(a[0])}" cy="${r1(a[1])}" r="1.4" fill="#B4235A"/></g>`;
+  $('float').innerHTML=g;
+  $('float').querySelectorAll('.part').forEach(e=>e.classList.toggle('sel',svg.classList.contains('focus')&&+e.dataset.p===sel));
+}
+let stuckAt=null,bounce=0;
+function update(){
+  const q=+$('q').value,rho=+$('fluid').value,f=$('fault').value;
+  const k=corr(rho);let R=q/k; // true float position in scale units
+  if(f==='tilt')R*=0.96;
+  if(f==='stuck'){if(stuckAt===null)stuckAt=R;R=stuckAt;}else stuckAt=null;
+  let Rshow=R+(f==='bounce'?bounce*0.8:0);
+  let read=f==='edge'?Rshow+3.7/112*10:Rshow;
+  const indicated=read*1; // operator reads water scale
+  const err=q>0?(indicated-q)/q*100:0;
+  drawFloat(Rshow,f==='edge'?'top':'rim');
+  $('qV').textContent=q.toFixed(2)+' gpm';
+  $('roA').textContent=q.toFixed(2)+' gpm';
+  $('roR').textContent=(R>10.2?'> 10':indicated.toFixed(2))+' gpm';
+  $('roE').textContent=q>0?(err>=0?'+':'')+err.toFixed(1)+' %':'—';
+  $('roP').textContent=Math.max(0,Math.min(100,R*10)).toFixed(0)+' %';
+  const st=$('status');
+  if(R>10.2){st.className='status warn';st.textContent='Over range: the float is on the top stop. The real flow is unknown; use a larger meter.';}
+  else if(f==='stuck'){st.className='status warn';st.textContent='Float stuck: the reading no longer follows the flow. Move the slider: nothing happens. Clean the tube and float.';}
+  else if(f==='bounce'){st.className='status warn';st.textContent='Pulsating flow makes the float bounce, so a single reading can be off by several percent (illustrative). Average by eye or damp the pulsation.';}
+  else if(f==='edge'){st.className='status warn';st.textContent=`Reading at the top of the float instead of the marked edge adds a fixed offset of about ${(3.7/112*10).toFixed(2)} gpm, which is ${err.toFixed(0)} % here (illustrative), worse at low flow.`;}
+  else if(f==='tilt'){st.className='status warn';st.textContent='Off vertical: the float rides on the tube wall or rod and friction holds it low (illustrative). Plumb the meter.';}
+  else if(rho!==RW){st.className='status warn';st.textContent=`Fluid density ${rho} kg/m³ on a water scale: correction factor ${k.toFixed(3)}. Actual = scale × ${k.toFixed(3)}, so the scale reads ${err>0?'high':'low'} by ${Math.abs(err).toFixed(1)} %.`;}
+  else if(q<1&&q>0){st.className='status warn';st.textContent=`Below about 10 % of scale: accuracy of ±2 % of full scale (±0.2 gpm) is ±${(0.2/q*100).toFixed(0)} % of this reading.`;}
+  else{st.className='status ok';st.textContent='Water on a water scale: the float settles where weight minus buoyancy equals the drag of the flow through the gap.';}
+}
+// correction table
+$('corrBody').innerHTML=[['Water',998],['Gasoline',740],['Diesel',850],['Ethylene glycol',1110],['Brine',1200],['Sulfuric acid 98 %',1840]].map(([n,r])=>`<tr><td>${n}</td><td class="m">${r} kg/m³</td><td class="m">× ${corr(r).toFixed(3)}</td></tr>`).join('');
+// gas calculator
+function gas(){const v=id=>parseFloat($(id).value);const R0=v('gR')||0,P1=(v('gP1')||0)+14.696,P2=(v('gP2')||0)+14.696,T1=(isNaN(v('gT1'))?70:v('gT1'))+459.67,T2=(isNaN(v('gT2'))?70:v('gT2'))+459.67,SG=+$('gSG').value;
+  const f=Math.sqrt((P2*T1*1)/(P1*T2*SG));$('gOut').innerHTML=`Factor = √((${P2.toFixed(1)} × ${T1.toFixed(0)} × 1.00) / (${P1.toFixed(1)} × ${T2.toFixed(0)} × ${SG})) = <b>${f.toFixed(3)}</b><br>Actual flow = ${R0} × ${f.toFixed(3)} = <b>${(R0*f).toFixed(1)} SCFH</b>`;}
+['gR','gP1','gT1','gP2','gT2','gSG'].forEach(id=>{$(id).addEventListener('input',gas);$(id).addEventListener('change',gas);});
+// bounce animation
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=performance.now(),tt=0;
+function tick(now){const dt=Math.min(0.1,(now-last)/1000);last=now;tt+=dt;if($('fault').value==='bounce'){bounce=Math.sin(tt*9)*0.6+Math.sin(tt*23)*0.25;update();}requestAnimationFrame(tick);}
+['q','fluid','fault'].forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update);});
+update();gas();if(!reduce)requestAnimationFrame(tick);
+select(5,false);
+})();
+</script>
+</body>
+</html>

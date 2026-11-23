@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Full Control Loop (PID)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Signals and loops · Page 31</div>
+    <h1>The Full Control Loop (PID)</h1>
+    <p class="lede">A level control loop with every piece from the guide working together: the tank, a level transmitter, a PID controller in the control system and a control valve with positioner on the outlet. Run it live. Change the setpoint, upset the inflow, tune P, I and D, and see what valve stiction, an oversized valve, a slow or noisy transmitter, or a wrong controller action do to the loop.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#pid">PID terms</a><a href="#action">Controller action</a><a href="#tune">Tuning</a><a href="#valves">Valves in loops</a><a href="#dyn">Process dynamics</a><a href="#modes">Modes</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Loop drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-110 -98 222 150" role="img" aria-label="Isometric view of a tank level control loop with transmitter, controller and outlet control valve, 8 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Mode">
+            <button type="button" data-md="auto" aria-pressed="true">Auto</button>
+            <button type="button" data-md="man" aria-pressed="false">Manual</button>
+          </div>
+          <button class="btn" type="button" id="spUp">SP +10 %</button>
+          <button class="btn" type="button" id="spDn">SP −10 %</button>
+          <button class="btn" type="button" id="dist">Inflow upset</button>
+          <button class="btn" type="button" id="rst">Reset</button>
+        </div>
+        <label for="man">Manual output (used in Manual)</label>
+        <div class="ctl-row"><input id="man" type="range" min="0" max="100" step="0.5" value="50"><b class="result" id="manV">—</b></div>
+        <label for="kc">Controller gain K<sub>c</sub></label>
+        <div class="ctl-row"><input id="kc" type="range" min="0.1" max="12" step="0.1" value="2"><b class="result" id="kcV">—</b></div>
+        <label for="ti">Integral time T<sub>i</sub></label>
+        <div class="ctl-row"><input id="ti" type="range" min="2" max="300" step="1" value="40"><b class="result" id="tiV">—</b></div>
+        <label for="td">Derivative time T<sub>d</sub></label>
+        <div class="ctl-row"><input id="td" type="range" min="0" max="20" step="0.5" value="0"><b class="result" id="tdV">—</b></div>
+        <div class="cfg">
+          <label for="wrong"><input id="wrong" type="checkbox"> Wrong controller action</label>
+          <label for="stic"><input id="stic" type="checkbox"> Valve stiction (4 %)</label>
+          <label for="over"><input id="over" type="checkbox"> Valve 4× oversized</label>
+          <label for="slow"><input id="slow" type="checkbox"> Slow transmitter (damping 15 s)</label>
+          <label for="noisy"><input id="noisy" type="checkbox"> Noisy transmitter</label>
+          <label for="fast"><input id="fast" type="checkbox" checked> Run 4× speed</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Setpoint · level (PV)</span><b id="roPV">—</b></div>
+          <div class="ro"><span>Controller output</span><b id="roOP">—</b></div>
+          <div class="ro"><span>Valve position · outflow</span><b id="roV">—</b></div>
+          <div class="ro"><span>Loop health (last 2 min)</span><b id="roH">—</b></div>
+        </div>
+        <svg id="trend" viewBox="0 0 560 220" width="100%" role="img" aria-label="Trend of setpoint, level, controller output and valve position over the last 4 minutes"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 4 of 8</div>
+          <h2 id="dName">Controller</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Measure.</b> The level transmitter <button class="ref" data-p="3" type="button">3</button> sends level (PV) as 4–20 mA (page 28).</p></li>
+        <li><p><b>Compare.</b> The controller <button class="ref" data-p="4" type="button">4</button> calculates error = setpoint − PV (or PV − SP, depending on action).</p></li>
+        <li><p><b>Decide.</b> The PID algorithm turns the error and its history into an output, 0–100 %.</p></li>
+        <li><p><b>Act.</b> The output goes as 4–20 mA to the positioner and control valve <button class="ref" data-p="5" type="button">5</button>, which changes the outflow <button class="ref" data-p="6" type="button">6</button>.</p></li>
+        <li><p><b>Repeat.</b> The tank level responds to inflow <button class="ref" data-p="2" type="button">2</button> minus outflow; the transmitter sees the change and the loop closes.</p></li>
+      </ol>
+      <p class="note">Every instrument in the guide has to work for this to work: a good controller cannot fix a sticking valve, a wrong range or a dead-band transmitter.</p>
+    </section>
+
+    <section class="card stack" id="pid">
+      <h2>PID terms</h2>
+      <div class="eq">OUT = K<sub>c</sub> · [ e + (1/T<sub>i</sub>) ∫ e dt + T<sub>d</sub> · de/dt ] + bias</div>
+      <ul class="tight">
+        <li><b>P (proportional):</b> output moves in proportion to error. On its own it leaves an offset; more gain = less offset, faster, but more oscillation.</li>
+        <li><b>I (integral, reset):</b> keeps moving the output while any error remains, removing offset. Smaller T<sub>i</sub> = stronger integral = more overshoot.</li>
+        <li><b>D (derivative, rate):</b> reacts to how fast the PV changes. Helps slow processes with lag; amplifies noise. Usually applied to PV, not error, so setpoint steps don't kick the output.</li>
+        <li>This page uses the ISA standard form (dependent gains). Some systems use parallel (independent) gains or repeats/min (1/T<sub>i</sub>) and proportional band (PB = 100/K<sub>c</sub>).</li>
+        <li>Output is clamped 0–100 % with anti-windup, so the integral does not keep growing when the valve is saturated.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="action">
+      <h2>Controller action</h2>
+      <ul class="tight">
+        <li><b>Direct action:</b> output rises when PV rises. Here: level up → open the outlet valve more. Correct for this loop.</li>
+        <li><b>Reverse action:</b> output falls when PV rises. Used if the valve were on the inflow.</li>
+        <li>Decide action from the process and the valve's fail position together: an air-to-close valve (fail open) inverts the meaning of the output.</li>
+        <li>Wrong action is positive feedback: the controller drives the valve the wrong way until it saturates. Tick "Wrong controller action" to see it run away.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="tune">
+      <h2>Tuning</h2>
+      <ul class="tight">
+        <li><b>Bump test first:</b> in Manual, step the output 5–10 % and record gain (Δ PV / Δ OUT), dead time and time constant. That's the process model.</li>
+        <li><b>Lambda (IMC) tuning:</b> choose a closed-loop speed λ; for self-regulating loops T<sub>i</sub> = process time constant, K<sub>c</sub> = T / (K<sub>p</sub> · (λ + dead time)). Smooth, no overshoot; common in process plants.</li>
+        <li><b>Ziegler–Nichols:</b> aggressive, quarter-decay response; often detuned in practice.</li>
+        <li><b>Level loops</b> are often tuned slow on purpose (averaging level) so the outflow does not swing and upset downstream units.</li>
+        <li>Change one parameter at a time, by a factor of about 2, and observe at least two settling times.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="valves">
+      <h2>Valves in loops</h2>
+      <ul class="tight">
+        <li>Studies regularly find that a large share of oscillating loops are caused by the final control element, not the tuning.</li>
+        <li><b>Stiction:</b> the valve sticks, the integral winds up, it slips past, and the cycle repeats: a steady sawtooth on output and a square-ish PV wave. Re-tuning cannot cure it; fix the valve (pages 23–26).</li>
+        <li><b>Oversized valve:</b> controls at a few % open where the gain is high and resolution poor; the loop becomes twitchy and sensitive to stiction.</li>
+        <li><b>Deadband and slow positioners</b> add lag and limit how tight control can be.</li>
+        <li>Check: put the loop in Manual. If the oscillation stops, it was a loop problem (valve or tuning); if it continues, it comes from outside the loop.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="dyn">
+      <h2>Process dynamics</h2>
+      <ul class="tight">
+        <li><b>Gain:</b> how much PV changes per % output.</li>
+        <li><b>Time constant (lag):</b> how quickly it gets there. The tank here behaves as a lag because outflow rises slightly with level.</li>
+        <li><b>Dead time:</b> time before any response starts (transport delay, slow sensors). The hardest dynamic to control: limits how fast any tuning can go.</li>
+        <li><b>Integrating processes:</b> levels with pumped (fixed) outflow don't settle on their own; they need different tuning rules.</li>
+        <li>Transmitter damping adds lag to the loop: tick "Slow transmitter" and the same tuning oscillates.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="modes">
+      <h2>Modes and transfers</h2>
+      <ul class="tight">
+        <li><b>Manual:</b> operator sets the output directly; PID is off.</li>
+        <li><b>Auto:</b> PID adjusts the output to hold the operator setpoint.</li>
+        <li><b>Cascade:</b> setpoint comes from another controller (e.g. level master → flow slave).</li>
+        <li><b>Bumpless transfer:</b> switching Manual → Auto initialises the integral so the output does not jump. This page does it; try switching.</li>
+        <li>Setpoint tracking in Manual (SP follows PV) avoids a bump when returning to Auto.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting a loop</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Steady cycling, sawtooth output</td><td>Valve stiction or deadband</td><td>Manual test: small output steps, watch valve travel (page 26 signature)</td></tr>
+          <tr><td class="sym">Smooth oscillation, slowly dying or growing</td><td>Gain too high or T<sub>i</sub> too short; added sensor lag</td><td>Halve gain or double T<sub>i</sub>; check transmitter damping</td></tr>
+          <tr><td class="sym">Output runs to 0 or 100 % and stays</td><td>Wrong action; valve or transmitter failed; out of capacity</td><td>Check action vs valve fail position; check PV quality and valve travel</td></tr>
+          <tr><td class="sym">Slow recovery after upsets</td><td>Gain too low or T<sub>i</sub> too long; valve undersized</td><td>Compare valve position during upsets with its range</td></tr>
+          <tr><td class="sym">Noisy output, valve wearing</td><td>Derivative on a noisy PV; too much gain</td><td>Remove D, add a small PV filter, check transmitter</td></tr>
+          <tr><td class="sym">Loop fine in Manual, oscillates in Auto</td><td>Tuning or valve problem inside the loop</td><td>Bump test, then retune; check valve resolution</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Changing tuning, mode or setpoint changes the real process. Agree changes with operations, make small steps, record old values, and be ready to return to Manual.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>P&amp;ID symbols</h2>
+      <div class="pid">
+        <svg width="260" height="110" viewBox="0 0 260 110" aria-label="Level loop: LT 131 to LIC 131 to LV 131">
+          <rect x="10" y="40" width="50" height="62" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="90" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="90" y="22" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="currentColor">LT</text><text x="90" y="32" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="currentColor">131</text>
+          <path d="M60,50 H75 V36" stroke="currentColor" fill="none"/>
+          <rect x="132" y="8" width="34" height="32" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="149" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="132" y1="24" x2="166" y2="24" stroke="currentColor"/>
+          <text x="149" y="20" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" font-weight="600" fill="currentColor">LIC</text><text x="149" y="34" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="currentColor">131</text>
+          <path d="M105,24 H132" stroke="currentColor" stroke-dasharray="5 2"/><path d="M166,24 H210 V70" stroke="currentColor" stroke-dasharray="5 2" fill="none"/>
+          <path d="M60,96 H190 M230,96 H255" stroke="currentColor" stroke-width="1.4"/><path d="M190,84 L190,108 L230,84 L230,108 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="210" y1="96" x2="210" y2="80" stroke="currentColor"/><path d="M198,80 A12,9 0 0 1 222,80 Z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <text x="236" y="80" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">LV-131</text>
+        </svg>
+        <p>LT (transmitter) → LIC (indicating controller, a shared DCS function: circle in a square) → LV (control valve). Electric signals dashed.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">The simulation is a simplified tank (outflow set mainly by valve opening, only weakly by level; small surge capacity so the loop responds in seconds) with a first-order positioner, transmitter lag and noise, and a stick-slip valve model. Times are simulation seconds; numbers are illustrative.</p>
+</div>
+
+<script>
+(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+const path3=pts=>pts.map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const cylZ=(cx,cy,r,z0,z1,n=24,a0=0,a1=360)=>{const c0=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],a0,a1,n),c1=arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],a0,a1,n);return {sil:hull(c0.concat(c1)),top:c1};};
+const halfX=(x0,x1,r,cz,cy)=>{const c=x=>arc(a=>[x,(cy||0)+r*Math.cos(a),cz+r*Math.sin(a)],0,360,14);return hull(c(x0).concat(c(x1)));};
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x,y,z);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="600" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const wire=(pts,col,w,extra)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1.2}" stroke-linejoin="round" ${extra||''}/>`;
+const TR=22,TH=60,FYc=-22;
+let s=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FA7DA"/><stop offset="1" stop-color="#3E86C9"/></linearGradient></defs>`;
+s+=poly([[-90,-40,0],[95,-40,0],[95,40,0],[-90,40,0]],`fill="currentColor" opacity=".035"`);
+// console (behind)
+s+=part(8,box(36,78,-32,FYc,30,74,['#3B4248','#1B1D1F','#2A2F35'])+poly([[38,FYc+0.05,34],[76,FYc+0.05,34],[76,FYc+0.05,72],[38,FYc+0.05,72]],`fill="#0E1A24"`)+`<g id="face"></g>`);
+s+=part(4,box(36,78,-32,FYc,0,30,['#5DB57A','#2E7A47','#3E9B5C'])+tYp(57,FYc+0.1,14,'LIC-131 · PID',3,'#F4F4F2'));
+// tank back half + interior
+{const half=(z,r)=>arc(a=>[r*Math.cos(a),r*Math.sin(a),z],180,360,30);
+ s+=part(1,poly(hull(half(0,TR+1.5).concat(half(TH,TR+1.5))),`fill="${C.steel}" ${ES}`)+poly([[-TR,0,0],[TR,0,0],[TR,0,TH],[-TR,0,TH]],`fill="#4B545D"`));}
+s+=`<g id="liq"></g><g id="stream"></g>`;
+s+=part(1,cut([[-TR-1.5,0,0],[-TR,0,0],[-TR,0,TH],[-TR-1.5,0,TH]])+cut([[TR,0,0],[TR+1.5,0,0],[TR+1.5,0,TH],[TR,0,TH]])+cut([[-TR-1.5,0,TH],[TR+1.5,0,TH],[TR+1.5,0,TH+1.5],[-TR-1.5,0,TH+1.5]])+cut([[-TR-1.5,0,-1.5],[TR+1.5,0,-1.5],[TR+1.5,0,0],[-TR-1.5,0,0]]));
+// inflow pipe, pump
+s+=part(2,poly(halfX(-74,-TR,2.4,54),`fill="${C.steelL}" ${ES}`)+box(-84,-72,-6,6,44,60,['#5B8FD0','#2F6EA8','#3E86C9'])+poly(cylZ(-78,0,4,60,62,14).sil,`fill="#2F6EA8" ${ES}`)+tYp(-78,6.1,50,'P-131',2.6,'#F4F4F2'));
+// outlet pipe
+s+=part(6,poly(halfX(TR,46,2.4,6),`fill="${C.steelL}" ${ES}`)+poly(halfX(58,90,2.4,6),`fill="${C.steelL}" ${ES}`));
+// control valve
+s+=part(5,box(46,58,-6,6,0,12,[C.steelL,C.steel,'#B9C1C9'])+poly(cylZ(52,0,1,12,22,10).sil,`fill="#C9A227" ${ES}`)+poly(cylZ(52,0,8,22,29,24).sil,`fill="${C.steelL}" ${ES}`)+poly(cylZ(52,0,8,22,29,24).top,`fill="#D8DEE4" ${ES}`)+box(58,64,-3,3,14,22,['#E6E9EC','#AEB7C0','#C8D0D7'])+`<g id="vmark"></g>`);
+// level transmitter (radar head on roof)
+s+=part(3,poly(cylZ(10,-6,2.5,TH+1.5,TH+5,12).sil,`fill="${C.steel}" ${ES}`)+box(5,15,-11,-1,TH+5,TH+13,['#5DB57A','#2E7A47','#3E9B5C'])+tYp(10,-0.9,TH+8,'LT-131',2.2,'#F4F4F2'));
+// signals
+s+=part(7,wire([[10,-6,TH+13],[10,-6,TH+18],[37,FYc+0.2,TH+18],[37,FYc+0.2,24]],'#F2C230',1.3,'stroke-dasharray="4 2"')+wire([[72,FYc+0.2,5],[72,FYc+0.2,1],[61,-3.2,1],[61,-3.2,16]],'#F2C230',1.3,'stroke-dasharray="4 2"'));
+s+=`<g id="dots"></g>`;
+const PARTS=[
+{n:1,name:'Tank (process)',c:'#A3ADB7',side:'L',a:[-TR-1.5,0,30],does:'The process being controlled. Level rises when inflow exceeds outflow.',fails:'Overflow or run-dry if the loop fails.',tip:'Independent high and low level switches back up the control loop.',spec:'Outflow set mainly by the valve.'},
+{n:2,name:'Inflow and pump (load)',c:'#3E86C9',side:'L',a:[-78,0,62],does:'Brings liquid in at a rate the loop does not control: the disturbance.',fails:'Step changes upset the level; the loop must reject them.',tip:'Use "Inflow upset" to test disturbance rejection.',spec:'Nominal 50 % flow, upset 65 %.'},
+{n:3,name:'Level transmitter LT-131',c:'#3E9B5C',side:'L',a:[8,-1,TH+8],does:'Measures level (PV) and sends it to the controller.',fails:'Damping adds lag; noise jitters the output; wrong range offsets everything.',tip:'Keep transmitter damping small relative to the loop; filter in the controller only if needed.',spec:'0–100 %, damping 0.8 s (or 15 s).'},
+{n:4,name:'Controller LIC-131',c:'#3E9B5C',side:'R',a:[78,-27,15],does:'PID algorithm in the DCS: compares PV with SP and computes the valve output.',fails:'Wrong action, poor tuning, integral windup.',tip:'Record tuning before changing it; change one term at a time.',spec:'ISA standard PID, 50 ms execution.'},
+{n:5,name:'Control valve LV-131',c:'#A3ADB7',side:'R',a:[58,0,10],does:'Positioner and valve on the outlet: higher output = more open = more outflow.',fails:'Stiction, deadband, oversizing, slow stroking.',tip:'If the loop cycles, test the valve before re-tuning.',spec:'Linear, fail closed.'},
+{n:6,name:'Outlet pipe (manipulated flow)',c:'#3E86C9',side:'R',a:[80,0,6],does:'Carries the flow the controller manipulates.',fails:'Downstream pressure changes alter valve flow (disturbance).',tip:'For tight level control with variable downstream pressure, cascade to a flow controller.',spec:'—'},
+{n:7,name:'4–20 mA signals',c:'#F2C230',side:'L',a:[10,-6,TH+16.5],does:'PV into the controller, output to the positioner (pages 28–30).',fails:'Wire faults make PV bad or drive the valve to its fail position.',tip:'Controllers should go to Manual or hold on BAD PV.',spec:'—'},
+{n:8,name:'Operator faceplate',c:'#1B1D1F',side:'R',a:[78,-27,55],does:'Shows SP, PV, OUT and mode; operators change setpoint and mode here.',fails:'Operators fighting a bad loop in Manual hides the root cause.',tip:'Loops that live in Manual are a maintenance flag.',spec:'—'}
+];
+const colX={L:-100,R:104};let co='';
+for(const side of ['L','R']){
+  const list=PARTS.filter(p=>p.side===side).map(p=>({p,A:P(...p.a)})).sort((u,v)=>u.A[1]-v.A[1]);
+  let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+22,-86);prev=o.y;});
+  const over=list.length?list[list.length-1].y-44:0;if(over>0)list.forEach(o=>o.y-=over);
+  if(list.length&&list[0].y<-86){const n=list.length;list.forEach((o,i)=>o.y=-86+i*(130/(n-1)));}
+  for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+    co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${o.p.name}"><line class="lead" id="lead${o.p.n}" x1="${r1(bx+dx/L*8.5)}" y1="${r1(by+dy/L*8.5)}" x2="${r1(ax)}" y2="${r1(ay)}" data-bx="${bx}" data-by="${r1(by)}"/><circle class="dot" id="dot${o.p.n}" cx="${r1(ax)}" cy="${r1(ay)}" r="1.6"/><circle cx="${bx}" cy="${r1(by)}" r="12" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="8.6"/><text x="${bx}" y="${r1(by+2.9)}" text-anchor="middle" style="font-size:8.4px">${o.p.n}</text></g>`;}
+}
+s+=co;
+const svg=document.getElementById('rig');svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const leg=$('legend');
+leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
+let sel=4;
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function select(n,dim=true){sel=n;const p=PARTS[n-1];svg.classList.toggle('focus',dim);reSel();
+  leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n?'true':'false'));
+  $('dNum').textContent=`Part ${n} of ${PARTS.length}`;$('dName').textContent=p.name;$('dDoes').textContent=p.does;$('dFails').textContent=p.fails;$('dTip').textContent=p.tip;$('dSpec').textContent=p.spec;}
+svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}));
+$('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+$('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));
+
+// ---------- simulation ----------
+let S;
+function reset(){const over=$('over').checked,Kv=over?4:1;const vp=50/Kv;S={t:0,h:50,pvm:50,pvn:50,sp:50,op:vp,vp,vs:vp,I:vp,pvPrev:50,dpf:0,qin:50,dist:false,mode:S?S.mode:'auto',hist:[],nz:0};}
+reset();
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+function cfg(){return {kc:+$('kc').value,ti:+$('ti').value,td:+$('td').value,man:+$('man').value,wrong:$('wrong').checked,stic:$('stic').checked,over:$('over').checked,slow:$('slow').checked,noisy:$('noisy').checked,fast:$('fast').checked};}
+function step(dt,c){
+  const Kv=c.over?4:1;S.qin=S.dist?65:50;
+  const qout=50*Kv*(S.vp/50)*Math.pow(Math.max(S.h,0)/50,0.15);
+  S.h=Math.max(0,Math.min(100,S.h+(S.qin-qout)/8*dt));S.qout=qout;
+  const tau=c.slow?15:0.8;S.pvm+=(S.h-S.pvm)*dt/tau;
+  S.nz+=((c.noisy?2.2:0.25)*gauss()-S.nz)*Math.min(1,dt/0.15);
+  S.pvn=Math.max(0,Math.min(100,S.pvm+S.nz));
+  // PID (ISA, derivative on PV)
+  const dir=c.wrong?-1:1;const e=dir*(S.pvn-S.sp);
+  const dpv=(S.pvn-S.pvPrev)/dt;S.pvPrev=S.pvn;S.dpf+=(dpv-S.dpf)*Math.min(1,dt/Math.max(0.05,c.td/8));
+  const Pt=c.kc*e,Dt=dir*c.kc*c.td*S.dpf;
+  if(S.mode==='auto'){S.I+=c.kc/c.ti*e*dt;let op=Pt+S.I+Dt;const opc=Math.max(0,Math.min(100,op));if(op!==opc)S.I=opc-Pt-Dt;S.op=opc;}
+  else{S.op=c.man;S.I=S.op-Pt-Dt;}
+  // valve: stiction then positioner lag
+  if(c.stic){if(Math.abs(S.op-S.vs)>4)S.vs=S.op;}else S.vs=S.op;
+  S.vp+=(S.vs-S.vp)*Math.min(1,dt/(c.stic?0.25:1.0));
+  S.t+=dt;
+}
+let last=performance.now(),acc=0,histT=0,uiT=0;
+function frame(ts){const c=cfg();const dtw=Math.min(0.1,(ts-last)/1000);last=ts;acc+=dtw*(c.fast?4:1);
+  while(acc>0.05){step(0.05,c);acc-=0.05;if(S.t-histT>=0.5){histT=S.t;S.hist.push([S.t,S.sp,S.pvn,S.op,S.vp]);while(S.hist.length&&S.hist[0][0]<S.t-240)S.hist.shift();}}
+  draw(c,dtw);if(S.t-uiT>0.4){uiT=S.t;ui(c);}requestAnimationFrame(frame);}
+let ph1=0,ph2=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(c,dt){
+  const z=S.h/100*TH,half=zz=>arc(a=>[TR*Math.cos(a),TR*Math.sin(a),zz],180,360,30);
+  $('liq').innerHTML=part(1,(z>0.2?poly([[-TR,0,0],[TR,0,0],[TR,0,z],[-TR,0,z]],`fill="url(#water)" opacity=".88"`)+poly(half(z),`fill="#7FB4E6" opacity=".8" stroke="#E8F2FB" stroke-width=".5"`):'')+(()=>{const a=P(TR+1.5,0,0.95*TH*S.sp/100),b=P(TR+5,0,0.95*TH*S.sp/100);return `<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="#E0A100" stroke-width="1.6"/>`;})());
+  // inflow stream
+  const st=P(-TR+0.5,0,54),sb=P(-TR+4,0,Math.max(z,1));$('stream').innerHTML=`<path d="M${r1(st[0])},${r1(st[1])} Q${r1(st[0]+3)},${r1(st[1]+4)} ${r1(sb[0])},${r1(sb[1])}" stroke="#6FA7DA" stroke-width="${(1+S.qin/30).toFixed(1)}" fill="none" opacity=".85"/>`;
+  // valve marker
+  const vz=12+10*S.vp/100;$('vmark').innerHTML=box(51,53,-1,1,vz,vz+1,['#B4235A','#8E1B47','#C93D70']);
+  // flow dots
+  if(!RM){ph1=(ph1+dt*S.qin*0.02)%1;ph2=(ph2+dt*(S.qout||0)*0.02)%1;}
+  let d='';for(let k=0;k<6;k++){const u=(ph1+k/6)%1,x=-74+u*52,q=P(x,0,54);d+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r=".9" fill="#E8F2FB"/>`;}
+  if((S.qout||0)>0.5)for(let k=0;k<8;k++){const u=(ph2+k/8)%1,x=TR+u*68,q=P(x,0,6);d+=`<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r=".9" fill="#E8F2FB"/>`;}
+  $('dots').innerHTML=d;
+  // faceplate bars
+  const bar=(x,val,col,lab)=>{const z0=42,z1=68;const zv=z0+(z1-z0)*Math.max(0,Math.min(100,val))/100;return poly([[x,FYc+0.1,z0],[x+5,FYc+0.1,z0],[x+5,FYc+0.1,z1],[x,FYc+0.1,z1]],`fill="#22303C"`)+poly([[x,FYc+0.12,z0],[x+5,FYc+0.12,z0],[x+5,FYc+0.12,zv],[x,FYc+0.12,zv]],`fill="${col}"`)+tYp(x+2.5,FYc+0.1,39.4,lab,2.4,'#C8D0D7');};
+  let f=bar(42,S.pvn,'#3E86C9','PV')+bar(52,S.op,'#3E9B5C','OUT');
+  {const zs=42+26*S.sp/100;f+=wire([[41,FYc+0.13,zs],[48,FYc+0.13,zs]],'#E0A100',1.4);}
+  f+=tYp(66,FYc+0.1,62,S.mode==='auto'?'AUTO':'MAN',3,S.mode==='auto'?'#7CFC9A':'#F2C230')+tYp(66,FYc+0.1,54,'SP '+S.sp.toFixed(0),2.6,'#E0A100')+tYp(66,FYc+0.1,49,'PV '+S.pvn.toFixed(1),2.6,'#7FB4E6')+tYp(66,FYc+0.1,44,'OP '+S.op.toFixed(1),2.6,'#7CFC9A');
+  $('face').innerHTML=f;
+  trend();
+}
+function trend(){
+  const x0=40,x1=525,y0=14,y1=180,X=t=>x0+(t-(S.t-240))/240*(x1-x0),Y=v=>y1-v/100*(y1-y0);
+  let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
+  for(let v=0;v<=100;v+=25)g+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="currentColor" opacity=".08"/><text x="${x0-4}" y="${Y(v)+3}" text-anchor="end">${v}</text>`;
+  for(let k=0;k<=4;k++){const t=S.t-240+k*60;g+=`<text x="${X(t)}" y="${y1+13}" text-anchor="middle" opacity=".7">${k===4?'now':'−'+(4-k)+' min'}</text>`;}
+  const pth=(i,col,w,da)=>{let d='';S.hist.forEach((h,j)=>{d+=(j?'L':'M')+X(h[0]).toFixed(1)+','+Y(h[i]).toFixed(1);});return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" ${da||''}/>`;};
+  g+=pth(4,'#9AA4AE',1.2,'stroke-dasharray="3 3"')+pth(3,'#3E9B5C',1.5)+pth(1,'#E0A100',1.8,'stroke-dasharray="6 3"')+pth(2,'#3E86C9',2);
+  g+=`<g transform="translate(${x0+6},${y1+22})"><line x1="0" y1="0" x2="14" y2="0" stroke="#E0A100" stroke-width="2" stroke-dasharray="6 3"/><text x="18" y="3">SP</text><line x1="50" y1="0" x2="64" y2="0" stroke="#3E86C9" stroke-width="2"/><text x="68" y="3">PV level</text><line x1="140" y1="0" x2="154" y2="0" stroke="#3E9B5C" stroke-width="2"/><text x="158" y="3">controller output</text><line x1="270" y1="0" x2="284" y2="0" stroke="#9AA4AE" stroke-width="1.5" stroke-dasharray="3 3"/><text x="288" y="3">valve position</text></g>`;
+  g+=`</g>`;$('trend').innerHTML=g;
+}
+function health(){
+  const h=S.hist.filter(r=>r[0]>S.t-120);if(h.length<20)return {iae:0,osc:false,per:0,sat:false,amp:0};
+  let iae=0,cross=[],sgn=0,amp=0,mn=1e9,mx=-1e9;
+  h.forEach(r=>{const e=r[2]-r[1];iae+=Math.abs(e);mn=Math.min(mn,r[2]);mx=Math.max(mx,r[2]);const sg=e>0.6?1:e<-0.6?-1:0;if(sg&&sg!==sgn){if(sgn)cross.push(r[0]);sgn=sg;}});
+  const sat=h.slice(-40).every(r=>r[3]<=0.01||r[3]>=99.99);
+  const osc=cross.length>=4;const per=osc?2*(cross[cross.length-1]-cross[0])/(cross.length-1):0;
+  return {iae:iae/h.length,osc,per,sat,amp:mx-mn,spConst:h.every(r=>r[1]===h[0][1])};
+}
+function ui(c){
+  $('manV').textContent=c.man.toFixed(1)+' %';$('kcV').textContent=c.kc.toFixed(1)+' (PB '+(100/c.kc).toFixed(0)+' %)';$('tiV').textContent=c.ti+' s';$('tdV').textContent=c.td.toFixed(1)+' s';
+  $('roPV').textContent=S.sp.toFixed(0)+' % · '+S.pvn.toFixed(1)+' %';$('roOP').textContent=S.op.toFixed(1)+' % '+(S.mode==='auto'?'AUTO':'MAN');
+  $('roV').textContent=S.vp.toFixed(1)+' % · '+(S.qout||0).toFixed(0)+(S.dist?' (in 65)':' (in 50)');
+  const H=health();
+  $('roH').textContent=H.sat?'saturated':H.osc?`cycling ≈ ${H.per.toFixed(0)} s`:`avg error ${H.iae.toFixed(2)} %`;
+  const st=$('status'),n=[];let cls='ok';
+  n.push(`${S.mode==='auto'?'Auto':'Manual'}: SP ${S.sp.toFixed(0)} %, level ${S.pvn.toFixed(1)} %, output ${S.op.toFixed(1)} %, valve ${S.vp.toFixed(1)} %. Inflow ${S.qin}, outflow ${(S.qout||0).toFixed(1)}.`);
+  if(c.wrong&&S.mode==='auto'){cls='warn';n.push('Wrong action: when the level rises the controller closes the outlet, which makes the level rise more. Positive feedback drives the output to a limit; the tank overflows or runs dry.');}
+  if(H.sat&&!c.wrong&&S.mode==='auto'){cls='warn';n.push('Output saturated at a limit: the valve cannot pass enough (or little enough) flow, or the action is wrong.');}
+  if(H.osc&&!H.sat){cls='warn';
+    if(c.stic)n.push(`Limit cycle ≈ ${H.per.toFixed(0)} s from valve stiction: the integral winds up while the valve sticks, then it jumps past. Look for the sawtooth output and stepped valve trace. Re-tuning only changes the period; fix the valve.`);
+    else if(c.slow)n.push(`Oscillating ≈ ${H.per.toFixed(0)} s: the 15 s transmitter damping adds lag, so tuning that was fine now overshoots. Reduce damping, or lower gain / lengthen T_i.`);
+    else n.push(`Oscillating ≈ ${H.per.toFixed(0)} s with amplitude ${H.amp.toFixed(1)} %: gain too high or T_i too short for this loop. Halve K_c or double T_i.`);}
+  if(c.over){n.push(`Oversized valve: it controls at ${S.vp.toFixed(1)} % open, where a 1 % move changes flow 4× more than the normal valve. The loop is twitchier and much more sensitive to stiction.`);if(cls==='ok'&&H.osc)cls='warn';}
+  if(c.noisy&&c.td>0){cls='warn';n.push('Derivative on a noisy PV: the output jitters and wears the valve. Remove D or filter the PV.');}
+  else if(c.noisy)n.push('Noisy PV: high gain passes the noise straight to the valve.');
+  if(S.mode==='man')n.push('Manual: PID is off and its integral tracks the output, so switching to Auto is bumpless.');
+  if(!H.osc&&!H.sat&&S.mode==='auto'&&!c.wrong&&H.iae<1.5)n.push('Loop is settled and stable.');
+  st.className='status '+cls;st.textContent=n.join(' ');reSel();
+}
+document.querySelectorAll('[data-md]').forEach(b=>b.addEventListener('click',()=>{S.mode=b.dataset.md;if(S.mode==='man')$('man').value=S.op.toFixed(1);document.querySelectorAll('[data-md]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));}));
+$('spUp').addEventListener('click',()=>{S.sp=Math.min(90,S.sp+10);});
+$('spDn').addEventListener('click',()=>{S.sp=Math.max(10,S.sp-10);});
+$('dist').addEventListener('click',()=>{S.dist=!S.dist;$('dist').textContent=S.dist?'Remove inflow upset':'Inflow upset';});
+$('rst').addEventListener('click',()=>{reset();histT=0;uiT=0;$('dist').textContent='Inflow upset';});
+$('over').addEventListener('change',()=>{reset();histT=0;uiT=0;});
+requestAnimationFrame(frame);
+select(4,false);
+})();
+</script>
+</body>
+</html>

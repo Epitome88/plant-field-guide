@@ -1,0 +1,183 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant scenarios · Capstone · Page 42</div>
+    <h1>Whole-Plant Troubleshooting: Heater Unit 100</h1>
+    <p class="lede">One small unit tying the guides together: a feed tank, strainer and pump, a flow control loop, a steam-heated exchanger with a temperature loop, and the PLC/HMI that runs it. Each shift a fault develops, and the operator calls you with a guess, which is often wrong. Read the HMI, walk the unit checking gauges and equipment, find the root cause and fix it before the process upsets get worse.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#unit">The unit</a><a href="#method">Method</a><a href="#guess">Why the guess is wrong</a><a href="#readings">Reading the clues</a><a href="#links">Related pages</a><a href="#trouble">Fault table</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Heater unit drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-66 -50 146 88" role="img" aria-label="Isometric view of Heater Unit 100: feed tank with level transmitter and sight glass, suction strainer with differential gauge, centrifugal pump and motor with suction and discharge gauges, magnetic flowmeter, flow control valve with positioner, shell-and-tube heat exchanger heated by steam through a temperature control valve with a steam trap on the condensate outlet, outlet temperature transmitter and local dial thermometer, and the PLC and HMI panel."></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bNew">New shift (new fault)</button>
+          <span class="note" id="call"></span>
+        </div>
+        <div class="cfg" id="checks">
+          <button class="btn" type="button" data-c="hmi">HMI faceplates</button>
+          <button class="btn" type="button" data-c="pg">Pump gauges</button>
+          <button class="btn" type="button" data-c="str">Strainer dP</button>
+          <button class="btn" type="button" data-c="lis">Listen to pump</button>
+          <button class="btn" type="button" data-c="amp">Motor amps</button>
+          <button class="btn" type="button" data-c="fv">FV-101 stem and air</button>
+          <button class="btn" type="button" data-c="ft">FT-101 diagnostics</button>
+          <button class="btn" type="button" data-c="ti">TI-101 local gauge</button>
+          <button class="btn" type="button" data-c="trap">Steam trap test</button>
+          <button class="btn" type="button" data-c="lg">Tank sight glass</button>
+        </div>
+        <div class="cfg">
+          <label for="dg">Repair</label>
+          <select id="dg">
+            <option value="">— choose —</option>
+            <option value="A">Clean the suction strainer</option>
+            <option value="B">Replace the failed steam trap</option>
+            <option value="C">Recalibrate / replace TT-101</option>
+            <option value="D">Restore FV-101 instrument air</option>
+            <option value="E">Replace the blown starter fuse (single phasing)</option>
+            <option value="F">Blow down the LT-101 impulse line</option>
+            <option value="X1">Replace flowmeter FT-101</option>
+            <option value="X2">Replace pump P-101 (worn)</option>
+            <option value="X3">Retune the loops</option>
+          </select>
+          <button class="btn" type="button" id="bFix">Do it</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Flow (HMI)</span><b id="roQ">—</b></div>
+          <div class="ro"><span>Outlet (HMI)</span><b id="roT">—</b></div>
+          <div class="ro"><span>Checks</span><b id="roC">—</b></div>
+          <div class="ro"><span>Off-spec time</span><b id="roS">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 400" width="100%" role="img" aria-label="Operator HMI: trends of flow, outlet temperature and tank level with setpoints and controller outputs, controller faceplates, active alarms, and your field log"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="unit">
+      <h2>The unit</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Tag</th><th>What</th><th>Normal</th></tr></thead>
+        <tbody>
+          <tr><td>T-100 / LT-101</td><td>Feed tank and level</td><td>60 %</td></tr>
+          <tr><td>P-101</td><td>Centrifugal pump, 20 hp</td><td>Suction ~10 psig, discharge ~75 psig</td></tr>
+          <tr><td>FIC-101 / FT-101 / FV-101</td><td>Flow loop</td><td>200 gpm, valve ~55 %</td></tr>
+          <tr><td>E-101</td><td>Steam-heated exchanger</td><td>70 → 160 °F</td></tr>
+          <tr><td>TIC-101 / TT-101 / TV-101</td><td>Temperature loop</td><td>160 °F, valve ~60 %</td></tr>
+          <tr><td>ST-101</td><td>F&amp;T steam trap</td><td>Discharges condensate, outlet hot</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="method">
+      <h2>Method</h2>
+      <ol class="steps">
+        <li><p><b>Hear the complaint, but don't adopt the guess.</b> Write down what the operator actually saw.</p></li>
+        <li><p><b>Read the HMI:</b> compare each controller's output with its measurement. A controller at 100 % that can't reach setpoint points at the final element or the process, not the controller.</p></li>
+        <li><p><b>Pick the system, then the component.</b> Is it the pump side, the flow loop, the steam side or the measurement?</p></li>
+        <li><p><b>Verify with an independent reading:</b> a local gauge, a sight glass, a clamp meter, a stem position. Never confirm an instrument with itself.</p></li>
+        <li><p><b>Fix the cause</b>, watch the unit settle, and write it up.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="guess">
+      <h2>Why the first guess is often wrong</h2>
+      <ul class="tight">
+        <li>The operator sees the <b>effect</b> on the screen: a noisy flow, a low temperature. The cause is often one system upstream.</li>
+        <li>Instruments get blamed first because they're what the operator is looking at.</li>
+        <li>A loop can hide a problem: the controller works harder (output climbs) and the PV looks fine until it runs out of room.</li>
+        <li>A wrong measurement looks perfect on the screen. Only an independent reading catches it.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="readings">
+      <h2>Reading the clues</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Clue</th><th>Points to</th></tr></thead>
+        <tbody>
+          <tr><td>Controller output high, PV low</td><td>Final element, supply or process limit</td></tr>
+          <tr><td>Output high, stem position low</td><td>Valve, actuator or air supply</td></tr>
+          <tr><td>Suction pressure low, noisy flow</td><td>Suction side: strainer, level, NPSH</td></tr>
+          <tr><td>HMI value normal, local gauge different</td><td>The transmitter or its connection</td></tr>
+          <tr><td>Amps high and unequal</td><td>Electrical supply: lost phase, unbalance</td></tr>
+          <tr><td>Steam valve wide open, exchanger banging</td><td>Condensate not draining</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="links">
+      <h2>Related pages</h2>
+      <ul class="tight">
+        <li>Pump, NPSH and strainers: plant equipment 01, 02, 27</li>
+        <li>Motor and starter: plant equipment 23, 24</li>
+        <li>Steam traps and exchangers: plant equipment 13, 14</li>
+        <li>Magmeter, temperature, level and DP: instruments 06, 08, 11, 19</li>
+        <li>Control valve, positioner and PID: instruments 23, 26, 31</li>
+        <li>PLC troubleshooting and HMI: plant equipment 39, 41</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>The six faults in this scenario</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Root cause</th><th>Operator says</th><th>HMI shows</th><th>Field check that proves it</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Suction strainer plugging</td><td>"Flowmeter's bad"</td><td>Flow noisy and low, FIC output climbing</td><td>Strainer dP high, suction low, pump crackling</td></tr>
+          <tr><td class="sym">Steam trap failed closed</td><td>"TT-101 is reading low"</td><td>Temp low, TV-101 at 100 %</td><td>Trap cold and silent, exchanger hammering</td></tr>
+          <tr><td class="sym">TT-101 drifted low</td><td>"Lab says it's hot"</td><td>160 °F, all normal</td><td>TI-101 reads ~25 °F higher</td></tr>
+          <tr><td class="sym">FV-101 low instrument air</td><td>"Pump's worn"</td><td>FIC 100 %, flow ~140 gpm</td><td>Stem stuck ~40 %, supply gauge low; discharge pressure high</td></tr>
+          <tr><td class="sym">Starter fuse blown (single phasing)</td><td>"It keeps tripping"</td><td>Pump trip, alarm flood</td><td>One phase near zero amps, others high</td></tr>
+          <tr><td class="sym">LT-101 impulse line plugged</td><td>"Pump sounds rough"</td><td>Level flat at 60 %</td><td>Sight glass falling; suction pressure dropping</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">This is a simplified training model. On a real unit, coordinate with operations before changing anything, lock out before opening a strainer, replacing a trap or a fuse, isolate and bleed impulse lines before blowing down, and use rated meters and PPE for energised measurements.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and symbols</h2>
+      <ul class="keys">
+        <li><i style="background:#3E86C9"></i>Process water</li>
+        <li><i style="background:#D9DCDF"></i>Steam</li>
+        <li><i style="background:#8FB7DA"></i>Condensate</li>
+        <li><i style="background:#E0533A"></i>Fault location (shown once fixed)</li>
+      </ul>
+      <div class="pid">
+        <svg width="220" height="70" viewBox="0 0 220 70" aria-label="Flow control loop symbols">
+          <g stroke="currentColor" stroke-width="1.6" fill="none"><line x1="0" y1="55" x2="220" y2="55"/><circle cx="40" cy="22" r="14"/><line x1="26" y1="22" x2="54" y2="22"/><circle cx="110" cy="22" r="14"/><line x1="96" y1="22" x2="124" y2="22"/><path d="M160 47 l20 8 l-20 8 z M200 47 l-20 8 l20 8 z"/><path d="M168 30 q12 -12 24 0 z"/><line x1="180" y1="30" x2="180" y2="55"/><line x1="40" y1="36" x2="40" y2="55" stroke-dasharray="4 3"/><line x1="54" y1="22" x2="96" y2="22" stroke-dasharray="4 3"/><line x1="124" y1="22" x2="168" y2="34" stroke-dasharray="4 3"/></g>
+          <g font-size="9" text-anchor="middle" fill="currentColor"><text x="40" y="20">FT</text><text x="40" y="32">101</text><text x="110" y="20">FIC</text><text x="110" y="32">101</text></g>
+        </svg>
+        <p>FT-101 measures flow, FIC-101 in the PLC compares it to setpoint, and FV-101 throttles. The dashed lines are electrical signals. The temperature loop is the same shape: TT-101 → TIC-101 → TV-101.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">A simplified training model of a generic unit. Numbers are illustrative, and each fault is shown in an exaggerated, easy-to-recognise form.</p>
+</div>

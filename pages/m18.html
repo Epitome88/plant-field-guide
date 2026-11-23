@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Directional Valves and Cylinders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: technical datasheet. Drawing card first, part detail beside it on wide screens, reference sections below. */
+:root{
+  --bg:#EDF0F3;
+  --panel:#FFFFFF;
+  --paper:#E2E7EC;
+  --ink:#15202B;
+  --muted:#586573;
+  --line:#D2D9E0;
+  --accent:#B4235A;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --panel:#182027; --paper:#131A20; --ink:#E5EBF0; --muted:#9AA7B3; --line:#2B3640; --accent:#F0679A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+h2{font-size:22px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.main{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.figure{background:var(--paper);border-radius:8px;overflow:hidden}
+#rig{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+#rig *{vector-effect:non-scaling-stroke}
+#rig .part,#rig .base{transition:opacity .2s}
+#rig.focus .part:not(.sel),#rig.focus .base{opacity:.28}
+#rig .part{cursor:pointer}
+.callout{cursor:pointer}
+.callout .bub{fill:var(--ink)}
+.callout text{fill:var(--panel);font-family:var(--mono);font-size:9px;font-weight:600}
+.callout .lead{stroke:var(--muted);stroke-width:.8}
+.callout .dot{fill:var(--ink)}
+.callout.sel .bub,.callout.sel .dot{fill:var(--accent)}
+.callout.sel .lead{stroke:var(--accent);stroke-width:1.4}
+.callout:focus{outline:none}
+.callout:focus-visible .bub{stroke:var(--accent);stroke-width:2.5}
+.figlabel{fill:var(--ink);font-family:var(--mono);font-size:8px}
+.controls{display:grid;gap:10px;padding:14px 4px 2px}
+.controls label{font-weight:600;font-size:15px}
+.ctl-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-height:32px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.ref:focus-visible,.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--paper);border-radius:6px;padding:8px 10px}
+.ro span{display:block;font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+.status{font-size:14px;padding:6px 10px;border-radius:999px;justify-self:start;border:1px solid var(--line)}
+.status.ok{background:color-mix(in srgb,#3E9B5C 14%,transparent);border-color:color-mix(in srgb,#3E9B5C 45%,transparent)}
+.status.warn{background:color-mix(in srgb,#E0A100 18%,transparent);border-color:color-mix(in srgb,#E0A100 55%,transparent)}
+.detail{display:grid;gap:12px;border-left:4px solid var(--accent)}
+.detail .num{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail dd{margin:2px 0 0;max-width:65ch}
+.navrow{display:flex;gap:8px}
+.side{display:grid;gap:20px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:1fr}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--ink);color:var(--panel)}
+.legend button[aria-pressed="true"] .chip{background:var(--accent)}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;margin-left:auto}
+.grid2{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:s}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center}
+ol.steps p{margin:0;max-width:65ch}
+.ref{border:none;background:var(--ink);color:var(--panel);font-family:var(--mono);font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;cursor:pointer;margin:0 1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:14px}
+.keys i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:block}
+.note{font-size:14px;color:var(--muted);max-width:75ch;margin:0}
+.warnbox{border-left:4px solid #E0A100;padding:8px 12px;background:color-mix(in srgb,#E0A100 10%,transparent);border-radius:0 6px 6px 0;font-size:15px;margin:0}
+.pid{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pid svg{flex:none}
+.pid p{margin:0;max-width:52ch}
+.stack{display:grid;gap:12px;align-content:start}
+.secnav{display:flex;flex-wrap:wrap;gap:6px}
+.secnav a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px}
+.secnav a:hover{border-color:var(--ink)}
+.readouts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.readouts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.cfg label,.form label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;font-family:var(--mono);font-size:15px;width:84px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{justify-content:space-between;background:var(--paper);border-radius:6px;padding:6px 10px}
+.eq{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.7}
+.result{font-family:var(--mono);font-size:15px}
+.tblwrap{overflow-x:auto}
+td.sym{font-weight:600}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.full{grid-column:1/-1}
+@media (prefers-reduced-motion: reduce){#rig .part,#rig .base{transition:none}}
+</style>
+<style>.main>*,.grid2>*,.stack>*,.side>*,.card,.controls{min-width:0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cfg>*,.controls>*{min-width:0;max-width:100%}.cfg label{flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Plant equipment · Hydraulics · Page 18</div>
+    <h1>Directional Valves and Cylinders</h1>
+    <p class="lede">A solenoid directional valve sends pump flow to one end of a cylinder and lets the other end drain to tank. Its spool's centre position decides what happens when nothing is energised: hold, unload the pump or let the load float. Lift and lower a load on a vertical cylinder, set a meter-out flow control, add a pilot-operated check or counterbalance valve, and see drift, runaway loads, pressure intensification and the faults that cause them.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#centers">Spool centres</a><a href="#speed">Speed control</a><a href="#hold">Holding a load</a><a href="#cyl">Cylinders</a><a href="#std">Standards</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Directional valve and cylinder drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-105 -68 192 136" role="img" aria-label="Isometric half-section of a 4/3 solenoid directional valve with spool, solenoids and centring springs, piped through a flow control and a load-holding valve to a vertical double-acting cylinder lifting a load, with pressure gauges on both cylinder ports"></svg>
+      </div>
+      <div class="controls">
+        <div class="cfg">
+          <button class="btn" type="button" id="bA">Raise (energise A)</button>
+          <button class="btn" type="button" id="bO">Release (centre)</button>
+          <button class="btn" type="button" id="bB">Lower (energise B)</button>
+        </div>
+        <div class="cfg">
+          <div class="seg" role="group" aria-label="Spool centre">
+            <button type="button" data-ce="closed" aria-pressed="true">Closed centre</button>
+            <button type="button" data-ce="tandem" aria-pressed="false">Tandem centre</button>
+            <button type="button" data-ce="float" aria-pressed="false">Float centre</button>
+          </div>
+          <div class="seg" role="group" aria-label="Load holding">
+            <button type="button" data-lh="none" aria-pressed="false">No holding valve</button>
+            <button type="button" data-lh="poc" aria-pressed="false">Pilot-operated check</button>
+            <button type="button" data-lh="cb" aria-pressed="true">Counterbalance valve</button>
+          </div>
+        </div>
+        <label for="wt">Load</label>
+        <div class="ctl-row"><input id="wt" type="range" min="0" max="30000" step="500" value="10000"><b class="result" id="wtV">—</b></div>
+        <label for="fc">Meter-out flow control (cap-end line)</label>
+        <div class="ctl-row"><input id="fc" type="range" min="5" max="100" step="1" value="60"><b class="result" id="fcV">—</b></div>
+        <div class="cfg">
+          <label for="ps"><input id="ps" type="checkbox"> Piston seal bypassing</label>
+          <label for="sw"><input id="sw" type="checkbox"> Spool worn (leaks in centre)</label>
+          <label for="st"><input id="st" type="checkbox"> Spool sticking (varnish)</label>
+          <label for="cb"><input id="cb" type="checkbox"> Solenoid A coil burned out</label>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Position · speed</span><b id="roX">—</b></div>
+          <div class="ro"><span>Cap end (A) pressure</span><b id="roA">—</b></div>
+          <div class="ro"><span>Rod end (B) pressure</span><b id="roB">—</b></div>
+          <div class="ro"><span>Pump</span><b id="roP">—</b></div>
+        </div>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Trends of cylinder position and of cap-end and rod-end pressures, with the valve state shown along the bottom"></svg>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1</div>
+          <h2 id="dName">Body</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Spool valve.</b> A ground spool <button class="ref" data-p="2" type="button">2</button> slides in a bore with ports P (pump), T (tank), A and B. Its lands open and close the paths between them.</p></li>
+        <li><p><b>Solenoids</b> <button class="ref" data-p="3" type="button">3</button> push the spool one way or the other; springs <button class="ref" data-p="5" type="button">5</button> centre it when both are off.</p></li>
+        <li><p><b>Raise:</b> P→A fills the cap end, B→T drains the rod end. <b>Lower:</b> P→B, A→T.</p></li>
+        <li><p><b>Force</b> = pressure × area. The cap end has the full bore area; the rod end loses the rod's area, so it pushes less but moves faster for the same flow.</p></li>
+        <li><p><b>Speed</b> = flow ÷ area: 10 gpm into a 4 in bore is about 3 in/s.</p></li>
+      </ol>
+    </section>
+
+    <section class="card stack" id="centers">
+      <h2>Spool centres</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Centre</th><th>In neutral</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Closed</td><td>All ports blocked</td><td>Holds the cylinder; pump flow goes over the relief (or a PC pump de-strokes)</td></tr>
+          <tr><td>Tandem</td><td>P→T, A and B blocked</td><td>Unloads a fixed pump at low pressure while holding</td></tr>
+          <tr><td>Float</td><td>A and B → T, P blocked</td><td>Lets a motor coast or a cylinder be moved by hand; a vertical load falls</td></tr>
+          <tr><td>Open</td><td>All connected</td><td>Unloads pump; nothing held</td></tr>
+        </tbody>
+      </table></div>
+      <p>A spool always leaks a little across its lands, so spools alone never hold a load for long.</p>
+    </section>
+
+    <section class="card stack" id="speed">
+      <h2>Speed control</h2>
+      <ul class="tight">
+        <li><b>Meter-in</b> restricts flow into the cylinder; fine for loads that resist motion.</li>
+        <li><b>Meter-out</b> restricts flow leaving it; controls loads that try to run away (lowering, overrunning).</li>
+        <li>Meter-out on the rod end of a cylinder can <b>intensify</b> pressure: cap area ÷ annulus area × supply pressure can exceed the rating of the rod-end seals and hoses.</li>
+        <li>Flow controls have a free-flow check so they only restrict in one direction.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="hold">
+      <h2>Holding a load</h2>
+      <ul class="tight">
+        <li><b>Pilot-operated check:</b> leak-tight check valve in the cylinder line, opened by pilot pressure from the other line. Holds well but lowering can be jerky.</li>
+        <li><b>Counterbalance valve:</b> a pilot-assisted relief set above the load-induced pressure; it meters the oil out smoothly while lowering and holds when stopped.</li>
+        <li>Mount load-holding valves directly on the cylinder port: a burst hose then can't drop the load.</li>
+        <li>Neither saves you from a leaking piston seal on a cylinder with a load that can push oil across the piston.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="cyl">
+      <h2>Cylinders</h2>
+      <ul class="tight">
+        <li>Tie-rod (NFPA) and welded/mill-type construction; cushions slow the piston at the ends of stroke.</li>
+        <li>Seals: piston seals, rod seal, wiper (scraper) and bearing/wear bands.</li>
+        <li>Side loads and misalignment wear the rod bearing; use clevis or trunnion mounts that let it pivot.</li>
+        <li>Check rod straightness and chrome for pits that cut seals.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="std">
+      <h2>Standards</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>ISO 4401 (NFPA D03, D05…)</td><td>Valve mounting interfaces</td></tr>
+          <tr><td>ISO 1219</td><td>Graphic symbols</td></tr>
+          <tr><td>ISO 6020 / 6022, NFPA T3.6.7</td><td>Cylinder dimensions</td></tr>
+          <tr><td>ISO 4413</td><td>Safety, including load holding</td></tr>
+          <tr><td>EN ISO 13849</td><td>Safety-related control of hydraulic machines</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Cylinder drifts down in neutral</td><td>Piston seal bypass; spool leakage (no holding valve); holding valve leaking</td><td>Block the ports and watch; bypass test</td></tr>
+          <tr><td class="sym">Load drops or jerks when lowering</td><td>No counterbalance; flow control wide open; PO check chattering</td><td>Holding valve type and setting</td></tr>
+          <tr><td class="sym">Won't move one way</td><td>Coil dead or no voltage; spool stuck; flow control shut</td><td>Manual override; coil resistance</td></tr>
+          <tr><td class="sym">Slow under load, fine empty</td><td>Pump or relief worn; seal bypass</td><td>Pressure at the cylinder</td></tr>
+          <tr><td class="sym">Rod-end hose bursts</td><td>Pressure intensification with meter-out on the rod side</td><td>Calculate the area ratio</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Never work under a load held only by hydraulics: lower it or block it mechanically. Pressure can be trapped between a load-holding valve and a cylinder even with the pump off; bleed it through the right port before loosening fittings. Don't put your hand near a pressurised leak.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#E0533A"></i>Pressure</li>
+        <li><i style="background:#3E86C9"></i>Tank / return</li>
+        <li><i style="background:#E8B04A"></i>Trapped oil</li>
+        <li><i style="background:#C9A227"></i>Energised coil</li>
+      </ul>
+      <div class="pid">
+        <svg width="240" height="100" viewBox="0 0 240 100" aria-label="ISO 1219 4/3 closed-centre solenoid valve symbol">
+          <rect x="40" y="30" width="50" height="40" fill="none" stroke="currentColor" stroke-width="2"/><rect x="90" y="30" width="50" height="40" fill="none" stroke="currentColor" stroke-width="2"/><rect x="140" y="30" width="50" height="40" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M52,70 L52,30 M78,70 L78,30" stroke="currentColor" stroke-width="1.4"/><path d="M52,30 l-3,6 h6 Z M78,70 l-3,-6 h6 Z" fill="currentColor"/>
+          <path d="M102,40 h8 M106,40 v10 M128,40 h8 M132,40 v10 M102,62 h8 M106,62 v-10 M128,62 h8 M132,62 v-10" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M152,70 L178,30 M178,70 L152,30" stroke="currentColor" stroke-width="1.4"/>
+          <rect x="20" y="40" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M22,58 L38,42" stroke="currentColor" stroke-width="1.2"/><rect x="190" y="40" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M192,58 L208,42" stroke="currentColor" stroke-width="1.2"/>
+          <text x="104" y="92" font-size="9" fill="currentColor">P  T</text><text x="104" y="24" font-size="9" fill="currentColor">A  B</text>
+        </svg>
+        <p>ISO 1219: one box per spool position, arrows for flow paths, T-bars for blocked ports, solenoid boxes at each end and springs for centring.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">4 in bore, 2 in rod, 24 in stroke; 10 gpm at 2,000 psi supply; cylinder and hoses rated 3,000 psi. Figures are illustrative.</p>
+</div>
+<script>(function(){
+const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
+const D=Math.PI/180,K=0.8660254;
+const P=(x,y,z)=>[(x-y)*K,(x+y)*0.5-z];
+const r1=n=>Math.round(n*10)/10;
+const toS=a=>a.map(p=>{const q=p.length===3?P(p[0],p[1],p[2]):p;return r1(q[0])+','+r1(q[1]);}).join(' ');
+const ES='stroke="#2a2f35" stroke-width=".5" stroke-linejoin="round"';
+const poly=(a,at)=>`<polygon points="${toS(a)}" ${at||''}/>`;
+const arc=(fn,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++)o.push(fn((a0+(a1-a0)*i/n)*D));return o;};
+function hull(p3){
+  const p=p3.map(q=>q.length===3?P(q[0],q[1],q[2]):q).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+const cut=a=>poly(a,`fill="${C.cut}"`)+poly(a,`fill="url(#hatch)" ${ES}`);
+const rectY=(x0,x1,z0,z1)=>[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]];
+const gY=inner=>`<g transform="matrix(${K},0.5,0,-1,0,0)">${inner}</g>`;
+const gZ=(z0,inner)=>`<g transform="matrix(${K},0.5,${-K},0.5,0,${-z0})">${inner}</g>`;
+const tY=(x,z,txt,at)=>{const q=P(x,0,z);return `<text transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})" ${at||''}>${txt}</text>`;};
+const part=(n,inner)=>`<g class="part" data-p="${n}">${inner}</g>`;
+function vHalf(r,z0,z1,extra){
+  const a0=arc(a=>[r*Math.cos(a),r*Math.sin(a),z0],180,360,28),a1=arc(a=>[r*Math.cos(a),r*Math.sin(a),z1],180,360,28);
+  return {sil:hull(a0.concat(a1,extra||[])),top:a1,cut:rectY(-r,r,z0,z1)};
+}
+function xFull(x0,x1,cy,cz,r){
+  const c=x=>arc(a=>[x,cy+r*Math.cos(a),cz+r*Math.sin(a)],0,360,24);
+  return {sil:hull(c(x0).concat(c(x1))),cap:c(x1)};
+}
+function box(x0,x1,y0,y1,z0,z1,cols){
+  return poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[0]}" ${ES}`)+poly([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]],`fill="${cols[1]}" ${ES}`)+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],`fill="${cols[2]}" ${ES}`);
+}
+
+
+const G=3.0;
+const sc=pts=>pts.map(p=>p.map(v=>v*G));
+const tYp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const tXp=(x,y,z,t,sz,fill,anc)=>{const q=P(x*G,y*G,z*G);return `<text x="0" y="0" font-family="IBM Plex Mono, monospace" font-size="${sz}" font-weight="700" fill="${fill}" text-anchor="${anc||'middle'}" transform="matrix(${K},-0.5,0,1,${r1(q[0])},${r1(q[1])})">${t}</text>`;};
+const path3=pts=>sc(pts).map((p,i)=>{const q=P(...p);return (i?'L':'M')+r1(q[0])+','+r1(q[1]);}).join('');
+const polyS=(pts,at)=>poly(sc(pts),at),cutS=pts=>cut(sc(pts));
+const Y0=pts=>pts.map(p=>[p[0],0,p[1]]);
+const rY=(x0,x1,z0,z1,at)=>polyS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],at);
+const rYm=(x0,x1,z0,z1,at)=>rY(x0,x1,z0,z1,at)+rY(x0,x1,-z1,-z0,at);
+const cutY=(x0,x1,z0,z1)=>cutS([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+const cutYm=(x0,x1,z0,z1)=>cutY(x0,x1,z0,z1)+cutY(x0,x1,-z1,-z0);
+const boxS=(x0,x1,y0,y1,z0,z1,c)=>box(x0*G,x1*G,y0*G,y1*G,z0*G,z1*G,c);
+const xH=(x0,x1,r,cz)=>hull(arc(a=>[x0,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22).concat(arc(a=>[x1,-r*Math.sin(a),(cz||0)+r*Math.cos(a)],0,180,22)));
+const zH=(cx,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z0],180,360,22).concat(arc(a=>[cx+r*Math.cos(a),r*Math.sin(a),z1],180,360,22)));
+const xCyl=(x0,x1,yc,zc,r)=>hull(arc(a=>[x0,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20).concat(arc(a=>[x1,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20)));
+const zCyl=(cx,cy,r,z0,z1)=>hull(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z0],0,360,22).concat(arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z1],0,360,22)));
+const yCyl=(cx,cz,r,y0,y1)=>hull(arc(a=>[cx+r*Math.cos(a),y0,cz+r*Math.sin(a)],0,360,20).concat(arc(a=>[cx+r*Math.cos(a),y1,cz+r*Math.sin(a)],0,360,20)));
+const xEnd=(x,yc,zc,r)=>arc(a=>[x,yc+r*Math.cos(a),zc+r*Math.sin(a)],0,360,20);
+const zEnd=(cx,cy,z,r)=>arc(a=>[cx+r*Math.cos(a),cy+r*Math.sin(a),z],0,360,22);
+const circ=(cx,cz,r,n)=>arc(a=>[cx+r*Math.cos(a),0,cz+r*Math.sin(a)],0,360,n||14);
+const pipe=(pts,col,w)=>`<path d="${path3(pts)}" fill="none" stroke="#2a2f35" stroke-width="${(w||2.4)+0.9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flow=(pts,col,w,ph)=>`<path d="${path3(pts)}" fill="none" stroke="${col}" stroke-width="${w||1}" stroke-dasharray="2 3" stroke-dashoffset="${-(ph||0)}" opacity=".85"/>`;
+const $=id=>document.getElementById(id);
+const lerpC=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const STEEL3=['#C8D0D7','#A3ADB7','#B9C1C9'],DARK3=['#8E99A4','#5B6670','#6E7F90'],BLUE3=['#6E9BC9','#3D6A99','#4E7DB0'],GREEN3=['#5FBF85','#24804A','#2F9E5B'],YEL3=['#E2C25A','#B08D1C','#C9A227'],RED3=['#E87A62','#B4235A','#C8566F'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('rig');
+function initSvg(plate){let st=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="rgba(30,35,40,.42)" stroke-width=".9"/></pattern></defs>`;
+  if(plate)st+=polyS(plate,`fill="currentColor" opacity=".04"`);st+=`<g id="dyn"></g><g id="co"></g>`;svg.innerHTML=st;}
+const leg=$('legend');const tx=v=>typeof v==='function'?v():v;const nm=p=>tx(p.name);let sel=1,PARTS=[],coDue=true,CO={L:-80,R:80,top:-60,bot:60,gap:17};
+function legend(){leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="${p.n===sel}"><span class="chip">${p.n}</span><span>${nm(p)}</span><span class="sw" style="background:${tx(p.c)};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');}
+const PA=p=>P(...p.a().map(v=>v*G));
+function callouts(){const colX={L:CO.L,R:CO.R};let co='';const top=CO.top,bot=CO.bot;
+  const all=PARTS.map(p=>({p,A:PA(p)})).sort((u,v)=>u.A[0]-v.A[0]);const half=Math.floor(all.length/2);
+  all.forEach((o,i)=>o.side=i<half?'L':'R');
+  for(const side of ['L','R']){const list=all.filter(o=>o.side===side).sort((u,v)=>u.A[1]-v.A[1]);
+    let prev=-1e9;list.forEach(o=>{o.y=Math.max(o.A[1],prev+CO.gap,top);prev=o.y;});
+    const over=list.length?list[list.length-1].y-bot:0;if(over>0)list.forEach(o=>o.y-=over);
+    if(list.length>1&&list[0].y<top){const n=list.length;list.forEach((o,i)=>o.y=top+i*((bot-top)/(n-1)));}
+    {const bx0=colX[side],X=(p,q,r,t)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,t)<0&&d(r,t,p)*d(r,t,q)<0;};
+      for(let it=0;it<12;it++){let sw=false;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const A=list[i],B=list[j];if(X([bx0,A.y],A.A,[bx0,B.y],B.A)){const t=A.y;A.y=B.y;B.y=t;sw=true;}}if(!sw)break;}}
+    for(const o of list){const bx=colX[side],by=o.y,ax=o.A[0],ay=o.A[1],dx=ax-bx,dy=ay-by,L=Math.hypot(dx,dy)||1;
+      co+=`<g class="callout" data-p="${o.p.n}" tabindex="0" role="button" aria-label="Part ${o.p.n}: ${nm(o.p)}"><line class="lead" x1="${r1(bx+dx/L*7)}" y1="${r1(by+dy/L*7)}" x2="${r1(ax)}" y2="${r1(ay)}"/><circle class="dot" cx="${r1(ax)}" cy="${r1(ay)}" r="1.3"/><circle cx="${bx}" cy="${r1(by)}" r="9" fill="transparent"/><circle class="bub" cx="${bx}" cy="${r1(by)}" r="6.9"/><text x="${bx}" y="${r1(by+2.5)}" text-anchor="middle" style="font-size:7px">${o.p.n}</text></g>`;}}
+  $('co').innerHTML=co;reSel();}
+function reSel(){svg.querySelectorAll('.part,.callout').forEach(g=>g.classList.toggle('sel',svg.classList.contains('focus')&&+g.dataset.p===sel));}
+function showDetail(){const p=PARTS[sel-1];if(!p)return;$('dNum').textContent=`Part ${sel} of ${PARTS.length}`;$('dName').textContent=nm(p);$('dDoes').textContent=tx(p.does);$('dFails').textContent=tx(p.fails);$('dTip').textContent=tx(p.tip);$('dSpec').textContent=tx(p.spec);}
+function select(n,dim=true){sel=Math.max(1,Math.min(n,PARTS.length));svg.classList.toggle('focus',dim);reSel();leg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===sel?'true':'false'));showDetail();}
+function wireUI(){svg.addEventListener('click',e=>{const g=e.target.closest('.callout,.part');if(g)select(+g.dataset.p);else{svg.classList.remove('focus');svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));}});
+  svg.addEventListener('keydown',e=>{const g=e.target.closest('.callout');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.p);}});
+  leg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.p);});
+  document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{select(+b.dataset.p);$('detail').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}));
+  $('prev').addEventListener('click',()=>select(sel>1?sel-1:PARTS.length));
+  $('next').addEventListener('click',()=>select(sel<PARTS.length?sel+1:1));}
+function seg(attr,fn){document.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));fn(b.getAttribute(attr));}));}
+function setStatus(n,cls){$('status').className='status '+cls;$('status').textContent=n.join(' ');}
+function trend(g,arr,x0,x1,y0,y1,vmin,vmax,col,w){if(arr.length<2)return g;const N=arr.length;let d='';arr.forEach((v,i)=>{const X=x0+i/(N-1)*(x1-x0),Y=y1-(Math.max(vmin,Math.min(vmax,v))-vmin)/(vmax-vmin)*(y1-y0);d+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1);});return g+`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}"/>`;}
+function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0,chT=0;
+  function frame(ts){let dt=Math.max(0,Math.min(0.05,(ts-last)/1000));last=ts;const n=substeps||4;for(let k=0;k<n;k++)step(dt/n);draw();if(coDue){coDue=false;callouts();}
+    if(ts-chT>200){chT=ts;chart();}if(ts-uiT>250){uiT=ts;ui();}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+
+const PRS='#E0533A',TNK='#3E86C9',TRP='#E8B04A',OIL0='#F2D27A';
+initSvg([[-26,-8,-17],[20,-8,-17],[20,8,-17],[-26,8,-17]]);
+CO={L:-95,R:77,top:-62,bot:62,gap:15};
+const AC=12.57,AN=9.42,PS=2000,QP=10,STR=24;
+const S={cmd:0,sp:0,spT:0,x:6,v:0,PA:800,PB:0,ce:'closed',lh:'cb',t:0,tr:{X:[],A:[],B:[],M:[]},trT:0,chat:0,pump:''};
+const cfg=()=>({wt:+$('wt').value,fc:+$('fc').value,ps:$('ps').checked,sw:$('sw').checked,st:$('st').checked,cb:$('cb').checked});
+PARTS=[
+{n:1,name:'Valve body',c:'#A3ADB7',a:()=>[-8,0,10.8],does:'Cast or steel body with the spool bore and the P, T, A and B passages, bolted to a subplate.',fails:'—',tip:'Most industrial valves use the ISO 4401 (D03/D05) mounting pattern.',spec:'D05, 3,000 psi.'},
+{n:2,name:'Spool',c:'#C8D0D7',a:()=>[-8+S.sp*1.5,0,8],does:'Ground steel spool whose lands open and close the paths between ports.',fails:'Worn: leaks across the lands. Varnished: sticks.',tip:'Clean oil is what keeps spools working.',spec:'Clearance about 0.0005 in.'},
+{n:3,name:'Solenoid A',c:'#C9A227',a:()=>[-18,0,9],does:'Pushes the spool to connect P→A (raise).',fails:'Burned coil from low voltage, a stuck spool or heat.',tip:'Check resistance and voltage; use the manual override pin to test the valve.',spec:'24 VDC wet-pin.'},
+{n:4,name:'Solenoid B',c:'#C9A227',a:()=>[2,0,9],does:'Pushes the spool to connect P→B (lower).',fails:'—',tip:'—',spec:'—'},
+{n:5,name:'Centring springs',c:'#5B6670',a:()=>[-14,0,7.4],does:'Return the spool to centre when both solenoids are off.',fails:'Broken spring: spool doesn\'t centre.',tip:'—',spec:'—'},
+{n:6,name:'Meter-out flow control',c:'#5D8BBB',a:()=>[3.2,0,-1.6],does:'Needle restriction on the cap line with a free-flow check: controls lowering speed.',fails:'Wide open: nothing controls a falling load.',tip:'Lock the setting once adjusted.',spec:'—'},
+{n:7,name:()=>({none:'(no load-holding valve)',poc:'Pilot-operated check valve',cb:'Counterbalance valve'})[S.lh],c:'#2F9E5B',a:()=>[6.4,0,-12],does:()=>({none:'Without one, only the spool lands hold the load.',poc:'Leak-tight check; the B-line pilot opens it for lowering.',cb:'Pilot-assisted relief set above the load pressure: holds it and meters it down smoothly.'})[S.lh],fails:'Dirt on the seat: drift. Wrong setting: chatter or drops.',tip:'Mount it directly on the cylinder port.',spec:()=>S.lh==='cb'?'Set 1.3× load pressure, 3:1 pilot.':'4:1 pilot.'},
+{n:8,name:'Cylinder barrel',c:'#A3ADB7',a:()=>[12.4,0,-8],does:'Honed tube the piston runs in; end caps held by tie rods or welds.',fails:'Scored bore from dirt.',tip:'—',spec:'4 in bore, 24 in stroke.'},
+{n:9,name:'Piston and seals',c:'#5B6670',a:()=>[10,0,pz()],does:'Separates cap and rod ends; seals and wear bands.',fails:'Seal bypass: drift and slow, hot.',tip:'Bypass test: bottom out, open the other port, look for flow.',spec:'—'},
+{n:10,name:'Rod, rod seal and wiper',c:'#D3D9DE',a:()=>[10,0,4.6],does:'Chrome rod; the gland seals it and wipes dirt off on retraction.',fails:'Pitted or bent rod cuts the seals: weeping oil.',tip:'—',spec:'2 in rod.'},
+{n:11,name:'Pressure gauges',c:'#F4F1EA',a:()=>[6.2,0,-6],does:'Show cap-end and rod-end pressure: the quickest way to diagnose a cylinder circuit.',fails:'—',tip:'Fit test points (minimess) on both ports.',spec:'0–5,000 psi.'},
+{n:12,name:'Load',c:'#8E99A4',a:()=>[10,-3,rt()+2],does:'Weight being lifted: pushes oil out of the cap end when lowering.',fails:'—',tip:'Never work under a hydraulically held load.',spec:'—'},
+{n:13,name:'Supply and tank lines',c:PRS,a:()=>[-20,0,2.4],does:'Pressure and return lines from the power unit.',fails:'—',tip:'—',spec:'10 gpm at 2,000 psi.'}];
+const pz=()=>-12.6+S.x/STR*13.5;const rt=()=>pz()+17;
+wireUI();legend();
+seg('data-ce',v=>{S.ce=v;});seg('data-lh',v=>{S.lh=v;legend();showDetail();});
+$('bA').addEventListener('click',()=>{S.cmd=1;S.spT=S.t;});$('bB').addEventListener('click',()=>{S.cmd=-1;S.spT=S.t;});$('bO').addEventListener('click',()=>{S.cmd=0;S.spT=S.t;});
+// ---------- model ----------
+function step(dt){const c=cfg();S.t+=dt;const W=c.wt;
+  // spool position
+  let tgt=S.cmd;if(S.cmd===1&&c.cb)tgt=0;
+  if(c.st){if(S.t-S.spT>1.5)S.sp+=(tgt*(tgt===0?0:1)-S.sp)*Math.min(1,dt*3);if(tgt===0&&Math.abs(S.sp)<0.3&&Math.abs(S.sp)>0.05){}/* stays slightly off */}
+  else S.sp+=(tgt-S.sp)*Math.min(1,dt*15);
+  if(c.st&&tgt===0&&S.t-S.spT>1.5)S.sp=S.sp*0.0+Math.sign(S.sp||0)*0.15;
+  const vp=QP*231/AC/60,vr=QP*231/AN/60,vfc=(c.fc/100)*15*231/AC/60;const pl=W/AC;
+  let v=0,PA=pl,PB=0,pump='',chat=false,run=false;
+  const m=Math.abs(S.sp)>0.6?Math.sign(S.sp):0;
+  if(m===1){if(pl+40>PS){v=0;PA=PS;PB=0;pump='stalled: over relief';}else if(S.x>=STR){v=0;PA=PS;pump='end of stroke: over relief';}else{v=vp*(c.ps?0.85:1);PA=pl+40;PB=40;pump='to cap end';}}
+  else if(m===-1){
+    if(S.x<=0){v=0;PB=PS;PA=pl;pump='end of stroke: over relief';}
+    else if(S.lh==='cb'){const set=1.3*pl+150;v=Math.min(vr,vfc);PA=set;PB=Math.max(150,(set-pl)*AC/AN/3+50);if(vfc<vr)PB=Math.min(PS,PB+(PS-PB)*(1-vfc/vr));pump='to rod end';}
+    else{if(vfc>vr&&W>0){v=vfc;PB=0;PA=pl;pump='rod end starving';run=true;if(S.lh==='poc'){chat=true;v=vfc*(0.4+0.6*Math.abs(Math.sin(S.t*9)));}}else{v=vfc;PB=PS;PA=pl+PS*AN/AC;pump='over relief (meter-out)';}}
+    v=-v;}
+  else{// centre
+    let d=0;const hold=S.lh!=='none';
+    if(S.ce==='float'&&!hold)d=W>0?vfc:0;else if(!hold)d=(c.sw?0.12:0.004)*W/10000;
+    if(c.ps)d+=0.035*W/10000;if(c.st&&Math.abs(S.sp)>0.1&&!hold)d+=0.15*W/10000;
+    v=-d;PA=pl;PB=c.ps?Math.min(PS*1.4,pl*AC/AN*0.3):0;pump=S.ce==='tandem'?'unloaded to tank (tandem)':S.ce==='float'?'blocked (float)':'over relief (closed centre)';}
+  S.x=Math.max(0,Math.min(STR,S.x+v*dt));S.v=v;S.PA=PA;S.PB=PB;S.pump=pump;S.chat=chat;S.run=run;S.m=m;
+  if(S.t-S.trT>0.15){S.trT=S.t;for(const [k,val] of [['X',S.x],['A',PA],['B',PB],['M',m]]){S.tr[k].push(val);if(S.tr[k].length>140)S.tr[k].shift();}}}
+// ---------- chart ----------
+function chart(){let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;const x0=50,x1=500;
+  g=trend(g,S.tr.X,x0,x1,14,74,0,24,'#2F9E5B',2);g+=`<text x="${x0}" y="10" fill="#2F9E5B">position, in (0 = down, 24 = up)</text>`;
+  const y0=96,y1=176,PM=4500,Y=p=>y1-Math.min(PM,p)/PM*(y1-y0);g+=`<line x1="${x0}" y1="${Y(3000)}" x2="${x1}" y2="${Y(3000)}" stroke="#B4235A" stroke-dasharray="3 3"/><text x="${x1+4}" y="${Y(3000)+3}" fill="#B4235A">3,000 rating</text>`;
+  g=trend(g,S.tr.A,x0,x1,y0,y1,0,PM,PRS,2);g=trend(g,S.tr.B,x0,x1,y0,y1,0,PM,'#8E6FC1',2);g+=`<text x="${x0}" y="${y0-4}"><tspan fill="${PRS}">cap (A)</tspan> <tspan fill="#8E6FC1">rod (B)</tspan> psi</text>`;
+  let s='';S.tr.M.forEach((m,i)=>{const X=x0+i/139*(x1-x0);if(m)s+=`<rect x="${X.toFixed(1)}" y="186" width="3.3" height="10" fill="${m>0?'#2F9E5B':'#3E86C9'}"/>`;});g+=s+`<text x="${x0}" y="212">valve: <tspan fill="#2F9E5B">raise</tspan> / <tspan fill="#3E86C9">lower</tspan></text>`;
+  $('chart').innerHTML=g+'</g>';}
+// ---------- drawing ----------
+function draw(){const c=cfg();let g='';const m=S.m,pc=p=>lerpC(OIL0,PRS,Math.min(1,p/2500));
+  // which ports connect
+  const conn=m===1?{P:'A',B:'T'}:m===-1?{P:'B',A:'T'}:S.ce==='tandem'?{P:'T'}:S.ce==='float'?{A:'T',B:'T'}:{};
+  const colPort={P:PRS,T:TNK,A:pc(S.PA),B:pc(S.PB)};
+  // lines from HPU
+  g+=part(13,pipe([[-24,0,3],[-8,0,3],[-8,0,6.2]],PRS,1.6)+pipe([[-24,0,1.4],[-12.4,0,1.4],[-12.4,0,6.2]],TNK,1.6)+pipe([[-12.4,0,1.4],[-3.6,0,1.4],[-3.6,0,6.2]],TNK,1.6)+tYp(-24,0.1,4.2,'P FROM HPU',1.2,'currentColor','start')+tYp(-24,0.1,0.2,'T',1.2,'currentColor','start'));
+  // valve body
+  g+=part(1,boxS(-15.6,-0.4,-3,0,6.2,11,STEEL3)+cutY(-15.6,-0.4,6.2,11));
+  // chambers: T1 x -13.4..-11.4, B x -11..-9, P x -9..-7, A x -7..-5, T2 x -4.6..-2.6 (bore z 7.6..9.6)
+  const ch=[['T',-13.4,-11.4],['B',-10.8,-9.2],['P',-8.8,-7.2],['A',-6.8,-5.2],['T',-4.6,-3]];
+  for(const [p,a,b] of ch)g+=part(1,rY(a,b,7.6,9.6,`fill="${colPort[p]}"`));
+  // spool lands
+  const so=S.sp*1.5;let sp=rY(-14.6+so,-1.4+so,8.3,8.9,`fill="#C8D0D7" ${ES}`);
+  for(const [a,b] of [[-15,-13.6],[-11.3,-10.7],[-9.3,-8.7] ,[-7.3,-6.7],[-5.1,-4.5],[-2.9,-1.5]]){}
+  for(const [a,b] of [[-11.6,-10.4],[-7.6,-6.4],[-4.4,-3.2]].map(([a,b])=>[a+so,b+so]))sp+=rY(a,b,7.6,9.6,`fill="#C8D0D7" ${ES}`);
+  // open path highlights
+  for(const [f,t] of Object.entries(conn)){const xf=ch.find(q=>q[0]===f),xt=ch.find(q=>q[0]===t);if(xf&&xt)sp+=`<path d="${path3([[(xf[1]+xf[2])/2,0,9.2],[(xt[1]+xt[2])/2,0,9.2]])}" stroke="${colPort[f]}" stroke-width="1.6" stroke-dasharray="2 2" opacity=".9"/>`;}
+  g+=part(2,sp);
+  g+=part(5,`<path d="${path3([[-15.6,0,8.6],[-15,0,9.2],[-14.6,0,8],[-14.2,0,9.2],[-13.8,0,8.6]])}" stroke="#5B6670" stroke-width=".7" fill="none"/>`);
+  const coil=(x0,x1,on,dead)=>boxS(x0,x1,-2.8,-0.2,6.6,10.6,dead?['#9A8C7A','#5A4A3A','#6E5E4E']:on?YEL3:DARK3);
+  g+=part(3,coil(-20,-15.6,S.cmd===1,c.cb)+tYp(-17.8,-0.15,8.2,c.cb?'DEAD':S.cmd===1?'ON':'A',1.3,'#fff'));
+  g+=part(4,coil(-0.4,4,S.cmd===-1,false)+tYp(1.8,-0.15,8.2,S.cmd===-1?'ON':'B',1.3,'#fff'));
+  // lines to cylinder
+  const aCol=pc(S.PA),bCol=pc(S.PB);
+  g+=part(6,pipe([[-6,0,11],[-6,0,12.6],[3.2,0,12.6],[3.2,0,-11.8],[7.6,0,-11.8]],aCol,1.6)+boxS(2.4,4,-0.8,0.8,-3,-0.2,BLUE3)+tYp(3.2,0.85,-1.4,c.fc+'%',1.1,'#fff'));
+  g+=part(7,S.lh==='none'?'':boxS(5.4,7.6,-0.9,0.9,-13,-10.6,GREEN3)+tYp(6.5,0.95,-11.8,S.lh==='cb'?'CB':'POC',1.1,'#fff')+pipe([[6.5,-0.9,-10.6],[6.5,-0.9,-9],[13.2,-0.9,-9]],'#8E99A4',0.6));
+  g+=pipe([[-10,0,11],[-10,0,14],[13.6,0,14],[13.6,0,3.6],[12.4,0,3.6]],bCol,1.6);
+  // gauges
+  const gg=(x,z,p)=>polyS(arc(a=>[x+1.2*Math.cos(a),0.2,z+1.2*Math.sin(a)],0,360,16),`fill="#F4F1EA" ${ES}`)+(()=>{const f=Math.min(1,p/5000),a=(225-270*f)*D;return `<path d="${path3([[x,0.3,z],[x+0.95*Math.cos(a),0.3,z+0.95*Math.sin(a)]])}" stroke="${p>3000?'#B4235A':'#2a2f35'}" stroke-width=".8"/>`;})()+tYp(x,0.3,z-1.9,Math.round(p),1.1,p>3000?'#B4235A':'currentColor');
+  g+=part(11,gg(5.6,-6.4,S.PA)+gg(15.6,1.6,S.PB));
+  // cylinder
+  const z0=-14,z1=4,P=pz(),R=2.2;
+  g+=part(8,polyS(zH(10,R+0.3,z0,z1),`fill="${C.steel}" ${ES}`)+rY(10-R,10+R,z0,P-0.6,`fill="${pc(S.PA)}"`)+rY(10-R,10+R,P+0.6,z1,`fill="${pc(S.PB)}"`)+cutY(10-R-0.3,10-R,z0,z1)+cutY(10+R,10+R+0.3,z0,z1)+cutY(10-R-0.3,10+R+0.3,z0-0.6,z0)+cutY(10-R-0.3,10-1,z1,z1+0.8)+cutY(10+1,10+R+0.3,z1,z1+0.8));
+  g+=part(9,rY(10-R,10+R,P-0.6,P+0.6,`fill="#8E99A4" ${ES}`)+rY(10-R,10-R+0.3,P-0.4,P+0.4,`fill="${c.ps?'#B4235A':'#2A2D30'}"`)+rY(10+R-0.3,10+R,P-0.4,P+0.4,`fill="${c.ps?'#B4235A':'#2A2D30'}"`));
+  g+=part(10,rY(9,11,P+0.6,rt(),`fill="#D3D9DE" ${ES}`)+rY(9,9.2,z1,z1+0.8,`fill="#2A2D30"`)+rY(10.8,11,z1,z1+0.8,`fill="#2A2D30"`));
+  const w=Math.min(1,c.wt/30000);g+=part(12,boxS(7.2-1.5*w,12.8+1.5*w,-3-1.5*w,1.5*w+0.5,rt(),rt()+2+2*w,DARK3)+tYp(10,1.5*w+0.55,rt()+0.8,Math.round(c.wt/1000)+'k lb',1.3,'#fff'));
+  if(S.run)g+=tYp(10,0.1,rt()+5,'LOAD RUNNING AWAY',1.5,'#B4235A');
+  $('dyn').innerHTML=g;}
+function ui(){const c=cfg();$('wtV').textContent=c.wt.toLocaleString()+' lb ('+Math.round(c.wt/AC)+' psi on the cap end)';$('fcV').textContent=c.fc+'% open';
+  $('roX').textContent=S.x.toFixed(1)+' in · '+(S.v>=0?'+':'')+S.v.toFixed(2)+' in/s';$('roA').textContent=Math.round(S.PA)+' psi';$('roB').textContent=Math.round(S.PB)+' psi';$('roP').textContent=S.pump;
+  const n=[];let cls='ok';const pl=c.wt/AC;
+  if(S.cmd===1&&c.cb){cls='warn';n.push('Solenoid A is dead: the spool doesn\'t shift and nothing moves. Check the coil (open circuit), then use the manual override to prove the valve.');}
+  if(c.st&&S.cmd!==0&&S.t-S.spT<1.5)n.push('Spool sticking: it shifts late…');
+  if(c.st&&S.cmd===0){cls='warn';n.push('Varnished spool hasn\'t fully centred: it\'s still slightly open, so the cylinder creeps.');}
+  if(S.m===1&&pl+40>PS){cls='warn';n.push(`Too heavy: the load needs ${Math.round(pl)} psi on the cap end but the relief is at 2,000. The cylinder stalls and the pump dumps over the relief.`);}
+  if(S.m===-1&&S.run){cls='warn';n.push(S.lh==='poc'?'Lowering with a pilot-operated check and the flow control wide open: the load falls faster than the pump fills the rod end, pilot pressure collapses, the check slams shut, then reopens: violent chatter.':'Load running away: the flow control is too far open, so the load falls faster than the pump can fill the rod end. Nothing but that restriction is controlling it. Close the flow control or fit a counterbalance valve.');}
+  if(S.PA>3000||S.PB>3000){cls='warn';n.push(`Pressure intensification: ${Math.round(Math.max(S.PA,S.PB))} psi, above the 3,000 psi rating of the cylinder and hoses. Meter-out with the pump forcing against a restriction multiplies pressure by the area ratio.`);}
+  if(S.m===0){const d=-S.v;
+    if(d>0.05&&S.ce==='float'&&S.lh==='none'){cls='warn';n.push('Float centre with no holding valve: A is open to tank, so the load just drops.');}
+    else if(d>0.003){cls='warn';n.push(`Drifting down ${(d*60).toFixed(1)} in/min in neutral: ${c.ps?'oil is bypassing the piston seal (a holding valve can\'t stop that)':c.sw&&S.lh==='none'?'the worn spool leaks across its lands; a pilot-operated check or counterbalance valve on the cylinder would stop it':'leakage'}.`);}
+    else n.push(`Holding at ${S.x.toFixed(1)} in with ${Math.round(S.PA)} psi trapped in the cap end${S.lh!=='none'?' behind the '+(S.lh==='cb'?'counterbalance valve':'pilot-operated check'):''}. Pump: ${S.pump}.`);}
+  if(S.m===1&&!n.length&&S.x>=STR-0.01)n.push('At the top of the stroke: the cylinder has stopped, so the pump flow is going over the relief at 2,000 psi (heat). Release the valve.');
+  if(S.m===1&&!n.length)n.push(`Raising at ${S.v.toFixed(1)} in/s: ${QP} gpm into the cap end; cap pressure ${Math.round(S.PA)} psi = load ÷ bore area.`);
+  if(S.m===-1&&!S.run&&!n.length)n.push(S.lh==='cb'?`Lowering smoothly at ${Math.abs(S.v).toFixed(1)} in/s: the counterbalance valve meters cap oil out against its setting, with ${Math.round(S.PB)} psi of pilot pressure in the rod end.`:`Lowering at ${Math.abs(S.v).toFixed(1)} in/s, controlled by the meter-out flow control.`);
+  setStatus(n,cls);}
+startLoop(step,draw,chart,ui,2);
+select(1,false);
+})();
+
+</script>
+</body>
+</html>

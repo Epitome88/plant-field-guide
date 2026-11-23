@@ -1,0 +1,231 @@
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrumentation guide · Analytical · Page 34</div>
+    <h1>Dissolved Oxygen Measurement</h1>
+    <p class="lede">Two dissolved oxygen (DO) sensors hang in an aeration basin, both cut in half: a membrane-covered amperometric (Clark) sensor on the left and an optical (luminescent) sensor on the right. Run the basin: change the air flow, the oxygen demand, the temperature, the elevation and the salinity. Then air-calibrate and see what fouling, low flow, worn caps and wrong transmitter settings do to the reading.</p>
+    <nav class="secnav" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#sat">Saturation</a><a href="#select">Clark vs optical</a><a href="#cal">Calibration</a><a href="#ctrl">DO control</a><a href="#install">Installation</a><a href="#maint">Maintenance</a><a href="#trouble">Troubleshooting</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Dissolved oxygen sensors drawing">
+      <div class="figure">
+        <svg id="rig" viewBox="-80 -80 196 152" role="img" aria-label="Isometric cutaway of an aeration basin with an amperometric and an optical dissolved oxygen sensor, transmitter and diffusers, 12 numbered parts"></svg>
+      </div>
+      <div class="controls">
+        <label for="air">Air flow to the diffusers</label>
+        <div class="ctl-row"><input id="air" type="range" min="0" max="100" step="1" value="50"><b class="result" id="airV">—</b></div>
+        <label for="our">Oxygen uptake rate (biological load)</label>
+        <div class="ctl-row"><input id="our" type="range" min="0" max="60" step="1" value="30"><b class="result" id="ourV">—</b></div>
+        <label for="tc">Water temperature</label>
+        <div class="ctl-row"><input id="tc" type="range" min="5" max="35" step="1" value="20"><b class="result" id="tcV">—</b></div>
+        <label for="elev">Site elevation</label>
+        <div class="ctl-row"><input id="elev" type="range" min="0" max="2500" step="50" value="0"><b class="result" id="elevV">—</b></div>
+        <label for="sal">Salinity of the water</label>
+        <div class="ctl-row"><input id="sal" type="range" min="0" max="35" step="1" value="0"><b class="result" id="salV">—</b></div>
+        <div class="cfg">
+          <label for="sens">Transmitter reads <select id="sens">
+            <option value="o" selected>Optical sensor (right)</option>
+            <option value="c">Clark sensor (left)</option>
+          </select></label>
+          <label for="pent">Pressure entered <select id="pent">
+            <option value="act" selected>Actual (from elevation)</option>
+            <option value="sea">Sea level, 760 mmHg</option>
+          </select></label>
+          <label for="sent">Salinity entered <select id="sent">
+            <option value="act" selected>Actual</option>
+            <option value="zero">0 ‰ (fresh water)</option>
+          </select></label>
+        </div>
+        <div class="cfg">
+          <label for="foul"><input id="foul" type="checkbox"> Fouled membrane / cap</label>
+          <label for="noflow"><input id="noflow" type="checkbox"> No water movement past the sensor</label>
+          <label for="elec"><input id="elec" type="checkbox"> Clark electrolyte exhausted</label>
+          <label for="age"><input id="age" type="checkbox"> Optical cap past its life</label>
+          <label for="fast"><input id="fast" type="checkbox" checked> Run 10× speed</label>
+        </div>
+        <div class="cfg">
+          <button class="btn" type="button" id="cal">Air calibration (100 % saturation)</button>
+          <button class="btn" type="button" id="zero">Zero check (sulfite solution)</button>
+          <button class="btn" type="button" id="rst">Reset basin</button>
+        </div>
+        <div class="readouts four">
+          <div class="ro"><span>Sensor raw signal</span><b id="roR">—</b></div>
+          <div class="ro"><span>Saturation (read · true)</span><b id="roS">—</b></div>
+          <div class="ro"><span>DO reading · true</span><b id="roM">—</b></div>
+          <div class="ro"><span>Saturation limit C<sub>s</sub></span><b id="roC">—</b></div>
+        </div>
+        <svg id="trend" viewBox="0 0 560 200" width="100%" role="img" aria-label="Trend of true dissolved oxygen, the transmitter reading and the air flow over the last 10 minutes"></svg>
+        <svg id="satChart" viewBox="0 0 560 190" width="100%" role="img" aria-label="Oxygen saturation concentration against temperature for the current elevation and salinity, with the operating point"></svg>
+        <div class="status ok" id="calres" role="status">No calibration run yet: both sensors use their factory calibration.</div>
+        <div class="status ok" id="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card detail" id="detail" aria-live="polite">
+        <div>
+          <div class="num" id="dNum">Part 1 of 12</div>
+          <h2 id="dName">Membrane</h2>
+        </div>
+        <dl>
+          <div><dt>What it does</dt><dd id="dDoes"></dd></div>
+          <div><dt>What goes wrong</dt><dd id="dFails"></dd></div>
+          <div><dt>Tech tip</dt><dd id="dTip"></dd></div>
+          <div><dt>Typical specs</dt><dd id="dSpec"></dd></div>
+        </dl>
+        <div class="navrow">
+          <button class="btn" id="prev" type="button">← Previous part</button>
+          <button class="btn" id="next" type="button">Next part →</button>
+        </div>
+      </section>
+      <section class="card stack">
+        <h2>Parts</h2>
+        <ol class="legend" id="legend"></ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card stack" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><p><b>Sensors see partial pressure.</b> Both sensors respond to the oxygen partial pressure (pO₂) in the water, not directly to mg/L. The transmitter converts with the saturation curve.</p></li>
+        <li><p><b>Clark (amperometric).</b> Oxygen diffuses through the membrane <button class="ref" data-p="1" type="button">1</button> and is reduced at the gold cathode <button class="ref" data-p="2" type="button">2</button> (O₂ + 2H₂O + 4e⁻ → 4OH⁻). The silver anode <button class="ref" data-p="3" type="button">3</button> in the electrolyte <button class="ref" data-p="4" type="button">4</button> completes the cell. The current (nA) is proportional to pO₂.</p></li>
+        <li><p><b>Optical (luminescent).</b> A blue LED <button class="ref" data-p="7" type="button">7</button> excites a dye in the sensing cap <button class="ref" data-p="6" type="button">6</button>. The dye glows red; oxygen quenches it, shortening the glow. The photodiode <button class="ref" data-p="8" type="button">8</button> measures the phase delay of the red light, which falls as pO₂ rises.</p></li>
+        <li><p><b>Compensate.</b> The temperature sensor <button class="ref" data-p="5" type="button">5</button> corrects the membrane or dye response (about 2–4 %/°C) and the saturation curve.</p></li>
+        <li><p><b>Convert.</b> mg/L = (% saturation / 100) × C<sub>s</sub>(temperature, pressure, salinity). The transmitter <button class="ref" data-p="12" type="button">12</button> outputs mg/L or % saturation on 4–20 mA, often to an aeration control loop.</p></li>
+      </ol>
+      <p class="note">Amperometric sensors consume oxygen, so they need water moving past the membrane. Optical sensors don't consume oxygen and don't need flow.</p>
+    </section>
+
+    <section class="card stack" id="sat">
+      <h2>Saturation: how much oxygen water can hold</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Temperature</th><th>Fresh water, sea level</th><th>Seawater (35 ‰)</th><th>Fresh water, 1 500 m</th></tr></thead>
+        <tbody>
+          <tr><td>0 °C</td><td class="m">14.62 mg/L</td><td class="m">11.45</td><td class="m">12.19</td></tr>
+          <tr><td>10 °C</td><td class="m">11.29</td><td class="m">9.02</td><td class="m">9.40</td></tr>
+          <tr><td>20 °C</td><td class="m">9.09</td><td class="m">7.40</td><td class="m">7.55</td></tr>
+          <tr><td>25 °C</td><td class="m">8.26</td><td class="m">6.77</td><td class="m">6.85</td></tr>
+          <tr><td>30 °C</td><td class="m">7.56</td><td class="m">6.24</td><td class="m">6.25</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="tight">
+        <li>Henry's law: dissolved O₂ is proportional to pO₂. Air is 20.95 % O₂, so pO₂ falls with altitude and barometric pressure.</li>
+        <li>Warmer water and saltier water hold less oxygen.</li>
+        <li>Values from the Benson–Krause equations used in Standard Methods 4500-O (the page calculates them live).</li>
+        <li>Supersaturation (over 100 %) happens with algae in sunlight, pure-oxygen systems or rapid warming.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="select">
+      <h2>Clark vs optical</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Amperometric (Clark)</th><th>Optical (luminescent)</th></tr></thead>
+        <tbody>
+          <tr><td>Signal</td><td>Current, nA</td><td>Phase shift or lifetime of luminescence</td></tr>
+          <tr><td>Flow needed</td><td>Yes, about 0.3 m/s past the membrane</td><td>No</td></tr>
+          <tr><td>Warm-up</td><td>Polarographic: polarise 15 min–hours; galvanic: none</td><td>Seconds</td></tr>
+          <tr><td>Maintenance</td><td>Membrane and electrolyte every 1–6 months</td><td>Sensing cap every 1–2 years</td></tr>
+          <tr><td>Drift</td><td>Moderate; recalibrate monthly</td><td>Low</td></tr>
+          <tr><td>Interferences</td><td>H₂S poisons the electrodes; Cl₂ reads as O₂</td><td>Some solvents, strong light on old caps</td></tr>
+          <tr><td>Typical use</td><td>Boiler feedwater (ppb trace sensors), legacy plants</td><td>Wastewater aeration, rivers, aquaculture</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card stack" id="cal">
+      <h2>Calibration</h2>
+      <ul class="tight">
+        <li><b>Air calibration:</b> hold the clean sensor in water-saturated air (just above water, or in a calibration sleeve with a wet sponge), out of direct sun and wind, at a stable temperature. The transmitter sets 100 % saturation for the barometric pressure entered.</li>
+        <li><b>Enter the barometric pressure first.</b> Use the actual station pressure (not sea-level corrected weather pressure). If the pressure is wrong, every reading after the calibration has the same percentage error.</li>
+        <li><b>Zero:</b> a fresh sodium sulfite solution removes all oxygen. Mostly needed for low-DO and trace measurements; many optical sensors don't need a zero.</li>
+        <li><b>Verification:</b> compare with a calibrated portable meter at the same spot and depth, or a Winkler titration in the lab.</li>
+        <li>Calibrate after membrane or cap replacement, and after cleaning if the reading changed.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="ctrl">
+      <h2>DO control in aeration</h2>
+      <ul class="tight">
+        <li>Aeration blowers are often half or more of a treatment plant's electricity. Holding DO at about 1.5–2 mg/L instead of 4 mg/L saves a lot of energy.</li>
+        <li>Oxygen transfer is driven by the deficit (C<sub>s</sub> − C): near saturation, extra air adds very little oxygen.</li>
+        <li>Typical scheme: a DO controller sets an air flow setpoint for each zone (cascade to flow control on the air valve), and the blower follows the header pressure.</li>
+        <li>The loop is slow (minutes) and the load (oxygen uptake) changes through the day. Try raising the load here and watch the DO fall at fixed air flow.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="install">
+      <h2>Installation</h2>
+      <ul class="tight">
+        <li>Place the sensor where the basin is well mixed, about 0.5–1 m deep, away from diffuser bubble plumes hitting the tip and away from dead corners.</li>
+        <li>Angle the tip about 45° from vertical so bubbles don't sit on the membrane or cap.</li>
+        <li>Mount on a pole or chain from the handrail so the sensor can be lifted out for cleaning without entering the basin.</li>
+        <li>Clark sensors need water flow across the membrane; in still water use a sensor with a stirrer or choose optical.</li>
+        <li>Keep cables strain-relieved and the transmitter out of direct sun and spray.</li>
+      </ul>
+    </section>
+
+    <section class="card stack" id="maint">
+      <h2>Maintenance</h2>
+      <ul class="tight">
+        <li>Clean weekly to monthly in wastewater: rinse, soft brush or sponge. Automatic air-blast or water-jet cleaning cuts this down.</li>
+        <li><b>Clark:</b> replace membrane and electrolyte together; no wrinkles or bubbles under the membrane; clean the anode if it's dark. Polarise before calibrating.</li>
+        <li><b>Optical:</b> replace the sensing cap at the end of its rated life (the transmitter often counts it down); enter the new cap's calibration code if required. Don't scratch or wipe the dye with solvent.</li>
+        <li>Store Clark sensors with the cap moist; store optical caps out of the light.</li>
+      </ul>
+    </section>
+
+    <section class="card stack full" id="trouble">
+      <h2>Troubleshooting</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">Slow response, reading low</td><td>Fouled membrane or cap (biofilm, grease)</td><td>Clean, then compare with a portable meter</td></tr>
+          <tr><td class="sym">Clark reads low in still water</td><td>Sensor consumes oxygen faster than it is replaced</td><td>Water movement; stirrer; switch to optical</td></tr>
+          <tr><td class="sym">Clark reading drifts down over weeks</td><td>Electrolyte exhausted, anode coated</td><td>Replace electrolyte and membrane; recalibrate</td></tr>
+          <tr><td class="sym">Readings high by a constant %</td><td>Wrong barometric pressure at air calibration; sensor not equilibrated</td><td>Enter station pressure; recalibrate</td></tr>
+          <tr><td class="sym">mg/L wrong but % saturation right</td><td>Wrong salinity or temperature in conversion</td><td>Salinity setting; temperature against a reference</td></tr>
+          <tr><td class="sym">Optical reading drifts up slowly</td><td>Sensing cap at end of life (photobleaching)</td><td>Cap age diagnostic; replace cap</td></tr>
+          <tr><td class="sym">Noisy, spiking</td><td>Bubbles on the sensor; torn membrane; cable damage</td><td>Mounting angle; membrane; cable</td></tr>
+        </tbody>
+      </table></div>
+      <p class="warnbox">Aeration basins are a drowning hazard: the bubbles reduce buoyancy and you can't swim in aerated water. Work from the handrail, use fall protection where required, and never enter a basin. Wastewater is a biological hazard: gloves and eye protection, and wash hands.</p>
+    </section>
+
+    <section class="card stack full">
+      <h2>Color code and P&amp;ID symbol</h2>
+      <ul class="keys">
+        <li><i style="background:#A3ADB7"></i>Housings, pole, rail</li>
+        <li><i style="background:#F4F1E1"></i>Membrane</li>
+        <li><i style="background:#D4AF37"></i>Gold cathode</li>
+        <li><i style="background:#D9DDE1"></i>Silver anode</li>
+        <li><i style="background:#E9B949"></i>Electrolyte</li>
+        <li><i style="background:#D0457A"></i>Luminescent dye</li>
+        <li><i style="background:#F07C1B"></i>Temperature element</li>
+        <li><i style="background:#3E86C9"></i>Process water</li>
+        <li><i style="background:#3E9B5C"></i>Electronics</li>
+        <li><i style="background:#BCC3CA"></i>Cut surface</li>
+      </ul>
+      <div class="pid">
+        <svg width="250" height="100" viewBox="0 0 250 100" aria-label="DO analyzer AIT 160 controlling air flow FIC 161">
+          <rect x="10" y="60" width="100" height="34" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="60" cy="28" r="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <text x="60" y="26" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">AIT</text>
+          <text x="60" y="37" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">160</text>
+          <line x1="60" y1="44" x2="60" y2="70" stroke="currentColor"/>
+          <text x="80" y="12" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">DO</text>
+          <rect x="146" y="12" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="162" cy="28" r="15" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="146" y1="28" x2="178" y2="28" stroke="currentColor"/>
+          <text x="162" y="24" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" font-weight="600" fill="currentColor">AIC</text><text x="162" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="currentColor">160</text>
+          <line x1="76" y1="28" x2="146" y2="28" stroke="currentColor" stroke-dasharray="5 2"/>
+          <line x1="178" y1="28" x2="230" y2="28" stroke="currentColor" stroke-dasharray="5 2"/><text x="200" y="20" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">SP → FIC-161</text>
+        </svg>
+        <p>AIT (analyzer transmitter) with "DO" beside it, feeding a DCS controller AIC whose output becomes the air-flow setpoint of FIC-161 (cascade).</p>
+      </div>
+    </section>
+  </div>
+  <p class="note">Saturation values use the Benson–Krause equations with salinity and pressure corrections (Standard Methods 4500-O). The basin is a single well-mixed tank: dC/dt = k<sub>L</sub>a·(C<sub>s</sub> − C) − OUR. Sensor signal levels, response times and fault magnitudes are illustrative.</p>
+</div>
