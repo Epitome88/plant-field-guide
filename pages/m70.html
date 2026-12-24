@@ -168,7 +168,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         </div>
         <div class="stack" id="cFall" hidden>
           <div class="cfg"><label for="an">Anchor</label><select id="an"><option value="7">Beam clamp overhead (7 ft above deck)</option><option value="5">Column strap at D-ring height (5 ft)</option><option value="0">Eye bolt at foot level (0 ft)</option></select></div>
-          <div class="cfg"><label for="cn">Connector</label><select id="cn"><option value="lan">6 ft shock-absorbing lanyard</option><option value="srl">Self-retracting lifeline (Class A)</option></select></div>
+          <div class="cfg"><label for="cn">Connector</label><select id="cn"><option value="lan">6 ft shock-absorbing lanyard</option><option value="srl">Self-retracting lifeline (Class 1)</option></select></div>
         </div>
         <div class="cfg"><button class="btn pri" type="button" id="bChk">Check it</button></div>
         <div class="readouts four">
@@ -225,7 +225,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <li><b>4 to 1</b>: one foot out for every 4 ft of working length (about 75½°). Stand at the feet with your toes at the rails and arms straight out: your hands should reach the rung.</li>
         <li><b>3 ft above</b> the landing, and secured at the top. An extension ladder's sections overlap at least 3 ft (up to 36 ft), so a 20 ft ladder reaches about 17 ft.</li>
         <li><b>Duty rating</b> covers you, your clothes, tools and materials: Type III 200, II 225, I 250, IA 300, IAA 375 lb.</li>
-        <li>Three points of contact; face the ladder; don't carry loads in your hands. Never stand on the top two rungs of an extension ladder or the top cap or step of a stepladder.</li>
+        <li>Three points of contact; face the ladder; don't carry loads in your hands. Never stand on the top three rungs of an extension ladder or the top cap or step of a stepladder.</li>
         <li>Fiberglass near electrical; aluminum conducts. Inspect before each use; tag out bent rails, loose rungs and missing feet.</li>
       </ul>
     </section>
@@ -246,9 +246,9 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
     <section class="card stack" id="clr">
       <h2>Fall clearance</h2>
       <ul class="tight">
-        <li>Below the anchor you need: free fall + deceleration (up to 3.5 ft for a shock pack) + D-ring to feet (about 5 ft) + harness stretch (about 1 ft) + a safety margin (2 ft or more).</li>
+        <li>Below the anchor you need: lanyard length + deceleration (up to 3.5 ft for a shock pack) + D-ring to feet (about 5 ft) + harness stretch (about 1 ft) + a safety margin (2 ft or more).</li>
         <li>A 6 ft lanyard on an overhead anchor 7 ft up needs about <b>10½ ft</b> below the deck. The same lanyard tied at D-ring height needs about <b>12½ ft</b>.</li>
-        <li>An SRL locks within inches, so it needs far less, about <b>5 ft</b> with an overhead anchor. That's why SRLs are used on low decks.</li>
+        <li>An SRL locks within inches, so it needs far less, about <b>6½ ft</b> with an overhead anchor. That's why SRLs are used on low decks.</li>
         <li>Tied off at your feet, a 6 ft lanyard gives 11 ft of free fall. That's over the 6 ft limit, so you'd need gear rated for 12 ft free fall, and a lot more clearance.</li>
         <li>Swing fall: an anchor off to one side swings you into whatever is below. Keep the anchor overhead.</li>
       </ul>
@@ -401,7 +401,7 @@ const LX=-9,WY=-1;
 function ladGeom(){const b=val('bd'),H=S.H,Lw=Math.hypot(H,b),nom=val('ll'),reach=nom-3,ext=Math.min(reach,Math.max(Lw+3,nom/2+1.5)),u=[0,-b/Lw,H/Lw];return {b,H,Lw,reach,ext,u,above:ext-Lw,ang:Math.atan2(H,b)/D,ratio:Lw/b};}
 function fallCalc(){const A=val('an'),srl=$('cn').value==='srl';
   if(srl){if(A<5)return {A,srl,bad:'An SRL anchored below the D-ring isn\'t rated for that unless it\'s a leading-edge type: the line drags over the edge and locks late.',ff:5-A,need:null};
-    return {A,srl,ff:0,dec:2,str:1,dr:5,sf:2,need:5};}
+    return {A,srl,ff:0,dec:3.5,str:1,dr:5,sf:2,need:6.5};}
   const ff=6+5-A,need=6+3.5+1+5+2-A;return {A,srl,ff,dec:3.5,str:1,dr:5,sf:2,need,bad:ff>6?`Free fall would be ${ff} ft: over the 6 ft limit. A shock pack rated for 6 ft can tear out or let the arrest force go over 1,800 lb.`:null};}
 PARTS=[
 {n:1,name:'Extension ladder',c:'#E2C25A',a:()=>{const g=ladGeom(),t=Math.min(g.reach,g.Lw)*0.55;return [LX-0.75,WY+g.b+g.u[1]*t,g.u[2]*t];},does:'Two sections that slide and lock with rung locks. Fiberglass rails don\'t conduct.',fails:'Bent rails, cracked fiberglass, missing feet, worn rung locks.',tip:'Inspect before each use and tag out a damaged ladder.',spec:()=>$('ll').value+' ft nominal, reaches about '+(val('ll')-3)+' ft.'},
@@ -409,7 +409,7 @@ PARTS=[
 {n:3,name:'Top and tie-off',c:'#3D6A99',a:()=>[LX-0.75,WY,S.H+0.6],does:'The ladder extends 3 ft past the roof edge so you have something to hold stepping off; a strap ties it to the structure.',fails:'Too short: you climb onto the top rungs. Untied: it slides sideways.',tip:'Tie off the top before working from it.',spec:'3 ft above the landing.'},
 {n:4,name:'Duty rating label',c:'#C8362A',a:()=>[LX-1.6,WY+val('bd')*0.75,S.H*0.22],does:'Shows the type and the most the ladder may carry: you, clothes, tools and materials.',fails:'A 200 lb ladder under a 260 lb worker with a toolbag.',tip:'Weigh yourself with your gear once; remember the number.',spec:()=>$('dr').selectedOptions[0].text+'.'},
 {n:5,name:'Overhead beam anchor',c:'#3D6A99',a:()=>[7,2,S.C+7],does:'Beam clamp on structural steel, rated as an anchorage connector.',fails:'Clamped on a beam that wasn\'t checked; on pipe, conduit or handrail.',tip:'Overhead and directly above the work keeps free fall short and stops swing.',spec:'5,000 lb per person, or designed by a qualified person (safety factor 2).'},
-{n:6,name:()=>$('cn').value==='srl'?'Self-retracting lifeline':'Shock-absorbing lanyard',c:'#C8362A',a:()=>{const A=val('an');return [7.4,A===7?3:A===5?-1:5.4,S.C+(A===0?2.4:5.6)];},does:()=>$('cn').value==='srl'?'A spring drum that pays out and reels in, and locks within inches when you fall, like a seat belt.':'6 ft of webbing with a tear-out pack that limits arrest force to 900 lb average while it opens up to 3.5 ft.',fails:()=>$('cn').value==='srl'?'Anchored below the D-ring or run over a sharp edge (unless leading-edge rated).':'Too long for the clearance below; deployed pack not taken out of service.',tip:'Inspect before each use: webbing cuts, burns, deployed indicators, gate action.',spec:()=>$('cn').value==='srl'?'Class A: arrest distance ≤ 24 in.':'6 ft; deceleration ≤ 3.5 ft; free fall ≤ 6 ft.'},
+{n:6,name:()=>$('cn').value==='srl'?'Self-retracting lifeline':'Shock-absorbing lanyard',c:'#C8362A',a:()=>{const A=val('an');return [7.4,A===7?3:A===5?-1:5.4,S.C+(A===0?2.4:5.6)];},does:()=>$('cn').value==='srl'?'A spring drum that pays out and reels in, and locks within inches when you fall, like a seat belt.':'6 ft of webbing with a tear-out pack that limits arrest force to 900 lb average while it opens up to 3.5 ft.',fails:()=>$('cn').value==='srl'?'Anchored below the D-ring or run over a sharp edge (unless leading-edge rated).':'Too long for the clearance below; deployed pack not taken out of service.',tip:'Inspect before each use: webbing cuts, burns, deployed indicators, gate action.',spec:()=>$('cn').value==='srl'?'Class 1: arrest distance up to 42 in (older Class A: 24 in). Use the maker\'s chart.':'6 ft; deceleration ≤ 3.5 ft; free fall ≤ 6 ft.'},
 {n:7,name:'Harness D-ring',c:'#F2C230',a:()=>[7,4.4,S.C+5],does:'Dorsal D-ring between the shoulder blades. The fall load goes through the leg and chest straps.',fails:'Loose leg straps; D-ring too low on the back.',tip:'Chest strap mid-chest; flat hand under the leg straps.',spec:'About 5 ft above the feet.'},
 {n:8,name:'Guardrail',c:'#2F9E5B',a:()=>[11.8,2,S.C+3.4],does:'Passive protection: top rail, midrail and toeboard on open sides.',fails:'Missing on the side you\'re working, or removed to land material and not put back.',tip:'Where the guardrail is open, tie off.',spec:'Top rail 42 in ±3; midrail at about 21 in; 200 lb load; toeboard 3½ in.'},
 {n:9,name:'Platform deck and open edge',c:'#A3ADB7',a:()=>[3,6,S.C],does:()=>`Work surface ${S.C} ft above the floor, open on the front edge.`,fails:'Holes and open edges without covers or rails.',tip:'Covers over holes must take twice the load and be marked HOLE or COVER.',spec:()=>S.C+' ft to the level below.'},
@@ -481,7 +481,7 @@ function chart(){const nar=$('chart').clientWidth<520;$('chart').setAttribute('v
     const ay=deck-f.A*k;g+=`<rect x="${x0-6}" y="${ay-4}" width="12" height="4" fill="#3D6A99"/><text x="${x0+12}" y="${ay}">anchor +${f.A} ft</text>`;
     if(!f.bad||f.need){const segs=f.srl?[['SRL arrest',f.dec,'#C8566F'],['Stretch',f.str,'#E2C25A'],['D-ring to feet',f.dr,'#8E99A4'],['Safety',f.sf,'#2F9E5B']]:[['Lanyard (free fall '+f.ff+')',6,'#C8362A'],['Shock pack',f.dec,'#E87A62'],['Stretch',f.str,'#E2C25A'],['D-ring to feet',f.dr,'#8E99A4'],['Safety',f.sf,'#2F9E5B']];
       let y=f.srl?deck-5*k:ay;segs.forEach(([l,v,c])=>{g+=`<rect x="${x0-6}" y="${y}" width="12" height="${v*k}" fill="${c}"/><text x="${nar?x0+12:x0+150}" y="${y+v*k/2+3}">${l}: ${v} ft</text>`;y+=v*k;});
-      const need=f.srl?5:f.need;g+=`<line x1="${x0-24}" y1="${deck+need*k}" x2="${x0+18}" y2="${deck+need*k}" stroke="${need>S.C?'#C8362A':'#2F9E5B'}" stroke-width="2" stroke-dasharray="4 2"/>`;
+      const need=f.need;g+=`<line x1="${x0-24}" y1="${deck+need*k}" x2="${x0+18}" y2="${deck+need*k}" stroke="${need>S.C?'#C8362A':'#2F9E5B'}" stroke-width="2" stroke-dasharray="4 2"/>`;
       g+=`<text x="${nar?10:340}" y="${nar?290:190}" font-weight="700" fill="${need>S.C?'#C8362A':'#2F9E5B'}">Need ${need.toFixed(1)} ft below the deck; have ${S.C} ft</text>`;}
     if(f.bad)g+=`<text x="${nar?10:340}" y="${nar?275:175}" font-weight="700" fill="#C8362A">${f.srl?'SRL below the D-ring':'Free fall over 6 ft'}</text>`;}
   $('chart').innerHTML=g+'</g>';}

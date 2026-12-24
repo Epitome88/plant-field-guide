@@ -108,7 +108,7 @@
         <tbody>
           <tr><td>Open (vented) tank</td><td>Open to atmosphere</td><td class="m">SG·γ·(L + h)</td><td>Tank at atmospheric pressure</td><td>Blocked or wet vent; a gauge transmitter or level transmitter alone would also work</td></tr>
           <tr><td>Closed, dry leg</td><td>Piped to the vapor space, line kept empty</td><td class="m">SG·γ·(L + h)</td><td>Non-condensing vapor</td><td>Condensate collecting in the leg: reads low. Slope the leg and drain it, or use a condensate pot</td></tr>
-          <tr><td>Closed, wet leg</td><td>Leg kept full of a fill liquid</td><td class="m">SG·γ·(L + h) − SG<sub>f</sub>·γ·(H + h)</td><td>Condensing vapors, steam drums, or where a dry leg will not stay dry</td><td>Leg losing fill (leak, evaporation): reads high. DP is negative at low level, and the transmitter is reverse-acting in effect</td></tr>
+          <tr><td>Closed, wet leg</td><td>Leg kept full of a fill liquid</td><td class="m">SG·γ·(L + h) − SG<sub>f</sub>·γ·(H + h)</td><td>Condensing vapors, steam drums, or where a dry leg will not stay dry</td><td>Leg losing fill (leak, evaporation): reads high. DP is negative but still rises with level, so the transmitter stays direct-acting</td></tr>
         </tbody>
       </table></div>
       <p class="note">L = level above lower tap, h = transmitter below lower tap, H = distance between taps, SG<sub>f</sub> = reference fill SG. Gas weight in a dry leg is ignored.</p>
@@ -165,7 +165,7 @@
         <li><b>Manifold:</b> a 3- or 5-valve manifold for isolation, equalizing and venting.</li>
         <li><b>Lower tap position:</b> above any sediment level, but low enough for the measured range. Do not put it in the outlet nozzle where flow causes dynamic pressure.</li>
       </ul>
-      <p class="warnbox">Impulse lines and legs are at tank pressure and may contain hot, toxic or corrosive process. Follow the site isolation and vent procedure, open the equalizing valve before isolating, and never open a leg drain on a pressurized tank without checking where it discharges.</p>
+      <p class="warnbox">Impulse lines and legs are at tank pressure and may contain hot, toxic or corrosive process. Follow the site isolation and vent procedure, close the high-side block valve before opening the equalizing valve, never have the equalizer open while both block valves are open, and never open a leg drain on a pressurized tank without checking where it discharges.</p>
     </section>
 
     <section class="card stack full" id="cal">
@@ -188,7 +188,7 @@
           <tr><td class="sym">Reads high, drifting up (wet leg)</td><td>Wet leg losing fill (leak, evaporation)</td><td>Refill to the fill tee; look for leaks at fittings and manifold</td></tr>
           <tr><td class="sym">Reading moves with tank pressure</td><td>LP side open to atmosphere or isolated; reference leg blocked</td><td>Check manifold valve positions and the upper root valve</td></tr>
           <tr><td class="sym">Constant percentage error</td><td>Product SG different from ranging SG; temperature change</td><td>Sample SG; re-range or use density compensation</td></tr>
-          <tr><td class="sym">Stuck at 0 % with liquid in tank</td><td>Level below lower tap; plugged HP tap; equalizer open</td><td>Close the equalizing valve; rod out or blow down the tap</td></tr>
+          <tr><td class="sym">Stuck at 0 % with liquid in tank</td><td>Level below lower tap; plugged HP tap; equalizer open (on a wet leg, an open equalizer reads full instead)</td><td>Close the equalizing valve; rod out or blow down the tap</td></tr>
           <tr><td class="sym">Noisy reading</td><td>Agitation, tap near inlet or outlet, gas in liquid lines</td><td>Move taps; vent the HP line; increase damping</td></tr>
         </tbody>
       </table></div>

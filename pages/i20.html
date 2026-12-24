@@ -217,7 +217,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <li><p><b>Rotation becomes a signal.</b> A rod inside the torque tube brings the rotation out through the pressure boundary to the transmitter <button class="ref" data-p="1" type="button">1</button>, which senses it magnetically or with a Hall sensor.</p></li>
         <li><p><b>Range = displacer length.</b> 0 % is the displacer bottom, 100 % is its top. Nothing outside that band is measured.</p></li>
       </ol>
-      <p class="note">The displacer barely moves (a few millimetres), so it does not need room to travel. It measures buoyancy, which means it really measures level × density.</p>
+      <p class="note">The displacer moves very little (about 15 mm over full range with the arm shown), so it needs only a small clearance. It measures buoyancy, which means it really measures level × density.</p>
     </section>
 
     <section class="card stack" id="phys">
@@ -239,7 +239,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <li>A thin-walled tube, closed at the arm end and sealed to the head flange. It is the pressure boundary: there is no packing or gland.</li>
         <li>The arm twists the closed end; a rod welded inside it carries the twist out to the instrument. The tube acts as a precise torsion spring.</li>
         <li>Rotation is proportional to net load, typically ≈ 4.4° from dry to fully submerged at the rated SG.</li>
-        <li>Tube material and wall thickness are chosen for the load and temperature: thin-wall for low SG spans, heavy-wall for high pressure. Spring rate drops at high temperature, and the instrument must be compensated or calibrated at temperature.</li>
+        <li>Tube material and wall thickness are chosen for the load and temperature: thin-wall for small buoyancy spans (more rotation per newton), heavy-wall for heavy displacers. Spring rate drops at high temperature, and the instrument must be compensated or calibrated at temperature.</li>
         <li>Travel stops limit arm movement so an empty cage or overload does not over-twist the tube.</li>
       </ul>
     </section>
@@ -263,8 +263,8 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <thead><tr><th>Displacer length</th><th>Range</th><th>Typical volume</th></tr></thead>
         <tbody>
           <tr><td>14 in (356 mm)</td><td>0–356 mm</td><td class="m">≈ 1.6 L (3 in dia)</td></tr>
-          <tr><td>32 in (813 mm)</td><td>0–813 mm</td><td class="m">≈ 2.5–3.7 L</td></tr>
-          <tr><td>48 in (1219 mm)</td><td>0–1219 mm</td><td class="m">≈ 3.9–5.6 L</td></tr>
+          <tr><td>32 in (813 mm)</td><td>0–813 mm</td><td class="m">≈ 1.6 L (2 in dia), larger diameters to ≈ 3.7 L</td></tr>
+          <tr><td>48 in (1219 mm)</td><td>0–1219 mm</td><td class="m">≈ 1.6 L (1⅝ in dia), larger diameters to ≈ 5.6 L</td></tr>
           <tr><td>60–120 in</td><td>up to ≈ 3 m</td><td class="m">long, heavy; needs tall cages</td></tr>
         </tbody>
       </table></div>
@@ -318,14 +318,15 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
         <tbody>
           <tr><td class="sym">Reading reads low and drifts lower over months</td><td>Buildup adding weight to the displacer</td><td>Isolate, drain and inspect; clean; consider steam-out or a GWR replacement</td></tr>
-          <tr><td class="sym">Stuck at 0 % or below, does not respond</td><td>Leaking displacer filled with liquid; displacer resting on the cage bottom</td><td>Pull and weigh the displacer against the nameplate mass</td></tr>
+          <tr><td class="sym">Stuck at 0 % or below, does not respond</td><td>Leaking displacer filled with liquid; arm resting on its lower travel stop</td><td>Pull and weigh the displacer against the nameplate mass</td></tr>
+          <tr><td class="sym">Stuck at 100 % or above, does not respond</td><td>Displacer has fallen off its hanger or rests on the cage bottom, so the arm carries no load</td><td>Compare with the gauge glass; isolate, drain and check the hanger</td></tr>
           <tr><td class="sym">Reading frozen while vessel level changes</td><td>Displacer rubbing or wedged; plugged connection; closed block valve</td><td>Check cage valves; check cage is plumb; blow down connections</td></tr>
           <tr><td class="sym">Constant percentage error</td><td>Process SG different from calibration SG; temperature</td><td>Sample SG at temperature; recalibrate</td></tr>
           <tr><td class="sym">Noisy or swinging output</td><td>Turbulence in the cage; boiling liquid</td><td>Increase damping; check lower connection location</td></tr>
           <tr><td class="sym">Disagrees with gauge glass</td><td>Glass and cage on different connections or temperatures; density difference</td><td>Compare elevations; SG in a cooler glass is higher than in the vessel</td></tr>
         </tbody>
       </table></div>
-      <p class="warnbox">Cages are at vessel pressure and temperature. Isolate both block valves, vent and drain to a safe location, and confirm zero energy before removing the head or pulling a displacer. Displacers are heavy and long: plan the lift.</p>
+      <p class="warnbox">Cages are at vessel pressure and temperature. Isolate both block valves, vent and drain to a safe location, and confirm zero energy before removing the head or pulling a displacer. A leaking displacer can hold pressure or hazardous liquid even after the cage is drained: treat it as pressurized and follow the maker’s instructions. Displacers are heavy and long: plan the lift.</p>
     </section>
 
     <section class="card stack full">

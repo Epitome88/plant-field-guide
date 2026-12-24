@@ -26,7 +26,7 @@ $('pt').innerHTML=Object.entries(PT).map(([k,v])=>`<option value="${k}">${v}</op
 $('pt').addEventListener('change',()=>{S.pt=$('pt').value;});
 seg('data-fn',v=>{S.fn=v;});seg('data-jk',v=>{S.jk=v;});
 $('bDisc').addEventListener('click',()=>{S.disc=!S.disc;$('bDisc').setAttribute('aria-pressed',S.disc);$('bDisc').textContent='Disconnect '+(S.disc?'ON':'OFF (locked)');S.seq=[];addLog(S.disc?'Disconnect switched ON.':'Disconnect OFF and locked. Now prove it dead: live-dead-live.');});
-const JOBS={J1:'Prove motor bucket MCC-3 dead (live-dead-live)',J2:'Check the 24 VDC sensor supply',J3:'Read the 4–20 mA loop at TB5',J4:'Is fuse FU3 good?',J5:'Is spare wire W17 live?'};
+const JOBS={J1:'Prove load side of bucket MCC-3 dead (live-dead-live)',J2:'Check the 24 VDC sensor supply',J3:'Read the 4–20 mA loop at TB5',J4:'Is fuse FU3 good?',J5:'Is spare wire W17 live?'};
 function newJob(){Object.assign(S,{fMA:true,fA:true,done:{},mist:0,seq:[],back:Math.random()<0.4,fuseBad:Math.random()<0.5,disp:'—',flash:0});S.job++;S.log=['Five jobs today. The meter came back from the last tech with the red lead in the 10 A jack.'];
   S.jk='A';document.querySelectorAll('[data-jk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.jk==='A'));
   S.disc=true;$('bDisc').setAttribute('aria-pressed','true');$('bDisc').textContent='Disconnect ON';}
@@ -52,7 +52,7 @@ function measure(){const p=S.pt,s=src(p),fn=S.fn,jk=S.jk;let d='—';const live=
     else d=s.z==='none'&&LOADS.includes(p)?'OL Ω':'OL Ω';
     if(!live&&p!=='fuse')addLog(`Ω on ${PT[p]}: ${d}`);S.disp=d;return;}
   if(fn==='MA'||fn==='A'){const ok=jk==='MA'?S.fMA:S.fA;if(!ok){d='0.00';addLog(`Reads 0: the ${jk==='MA'?'mA':'10 A'} fuse is blown. Replace it with the correct HRC fuse.`);S.disp=d;return;}
-    if(p==='loop'){d=fn==='MA'?'12.42 mA':'0.01 A';if(fn==='MA'&&jk==='MA'){S.done.J3=1;addLog('In series at TB5: 12.42 mA (≈ 52 % of range). Put the link back afterwards.');}else addLog('0.01 A on the 10 A range: too coarse for a 4–20 mA loop. Use mA.');}
+    if(p==='loop'){d=fn==='MA'?'12.42 mA':'0.01 A';if(fn==='MA'&&jk==='MA'){S.done.J3=1;addLog('In series at TB5: 12.42 mA (≈ 53 % of range). Put the link back afterwards.');}else addLog('0.01 A on the 10 A range: too coarse for a 4–20 mA loop. Use mA.');}
     else{d='0.00';addLog(`Current function on ${PT[p]}: nothing flowing through the meter.`);}S.disp=d;return;}
   // voltage functions, red lead in VΩ
   let v=0,unit=fn==='VDC'?'V⎓':'V~';
@@ -72,7 +72,7 @@ function ldl(){const s=S.seq;const fi=s.findIndex(x=>LOADS.includes(x[0]));const
 $('bDead').addEventListener('click',()=>{if(S.disc){mistake('The disconnect is still ON.');return;}const L=ldl();
   if(S.back){if(L.live){addLog('You saw voltage on the load side but declared it dead anyway.');}mistake('Declared dead, but L1 and L2 are backfed at 480 V from a control transformer on another circuit. Someone would have been working on a live bucket.');return;}
   if(!L.before||!L.after||L.seen.length<6){mistake(`Declared dead without a full live-dead-live: ${!L.before?'no proving before, ':''}${L.seen.length<6?(6-L.seen.length)+' combinations untested, ':''}${!L.after?'no proving after':''}. It happened to be dead this time.`);S.done.J1=1;return;}
-  S.done.J1=1;addLog('✔ Verified dead: proved on a known source, all six combinations at 0, proved again. Safe to work, under your lock.');});
+  S.done.J1=1;addLog('✔ Verified dead: proved on a known source, all six combinations at 0, proved again. The load side is safe to work on, under your lock. The line side of the disconnect is still live at 480 V: keep its cover on and stay clear.');});
 $('chart').addEventListener('click',e=>{const t=e.target.closest('[data-rep]');if(t&&!S.disc&&S.back){const L=ldl();if(L.live){S.done.J1=1;addLog('✔ Reported: load side still live with the disconnect off (backfeed on L1–L2). Locked out the other source after finding it on the drawings. Good catch.');}else addLog('You haven\'t measured anything live on the load side yet.');}});
 newJob();
 // ---------- chart ----------

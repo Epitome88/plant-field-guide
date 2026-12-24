@@ -223,7 +223,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <thead><tr><th>Check</th><th>Take it out of service if</th></tr></thead>
         <tbody>
           <tr><td>Upper limit switch</td><td>Hook doesn't stop when raised slowly (test with no load)</td></tr>
-          <tr><td>Hook</td><td>Throat opened over 5% (max 1/4 in), twisted over 10°, cracks, latch missing or broken</td></tr>
+          <tr><td>Hook</td><td>Throat opened over 5% (max 1/4 in), any visible bend or twist, cracks, latch missing or broken</td></tr>
           <tr><td>Wire rope</td><td>12 broken wires in one lay, or 4 in one strand in one lay; kinks, birdcaging, crushing</td></tr>
           <tr><td>Pendant</td><td>Buttons stick or are unmarked; stop button doesn't kill power</td></tr>
           <tr><td>Brakes</td><td>Load drifts after you let go</td></tr>
@@ -263,7 +263,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <tr><td>ASME B30.2 / B30.10 / B30.16</td><td>Overhead cranes; hooks; overhead hoists</td></tr>
           <tr><td>OSHA 1910.178</td><td>Powered industrial trucks (forklifts)</td></tr>
           <tr><td>ANSI/ITSDF B56.1</td><td>Safety standard for low and high lift trucks</td></tr>
-          <tr><td>ANSI A92 / OSHA 1910.67</td><td>Aerial work platforms and scissor lifts</td></tr>
+          <tr><td>ANSI A92</td><td>Aerial work platforms, including scissor lifts</td></tr><tr><td>OSHA 1910.67</td><td>Vehicle-mounted aerial lifts (not scissor lifts)</td></tr>
         </tbody>
       </table></div>
     </section>
@@ -403,7 +403,7 @@ PARTS=[
 {n:2,name:'Bridge girder',c:'#E2C25A',a:()=>[BX,-3,RZ+0.8],does:'Spans the bay and carries the trolley. Rated capacity is marked on both sides.',fails:'Overloaded: the girder deflects and the rating is no longer trusted.',tip:'Read the capacity on the bridge before every unusual lift.',spec:'Rated 5 ton (10,000 lb).'},
 {n:3,name:'Trolley and hoist',c:'#C9A227',a:()=>[BX,1.6,RZ+0.4],does:'Runs across the bridge; the hoist drum winds the wire rope.',fails:'Two-blocking: the hook block hits the drum and parts the rope if the upper limit fails.',tip:'Test the upper limit slowly, once a shift, with no load.',spec:'Hoist speed 20 ft/min.'},
 {n:4,name:'Wire rope',c:'#8E99A4',a:()=>[BX,0,(RZ+S.hz)/2],does:'Reeved through the hook block sheaves, so each part carries a share of the load.',fails:'Broken wires, kinks, birdcaging, crushing on the drum.',tip:'Look hardest at the drum end and around the sheaves.',spec:'Remove: 12 broken wires in one lay or 4 in one strand.'},
-{n:5,name:'Hook and latch',c:'#E2C25A',a:()=>[BX+0.6,0,S.hz-0.6],does:'Forged hook with a safety latch that keeps slings from jumping out.',fails:'Throat opened from overload, twisted, latch missing.',tip:'Punch two marks across the throat when new and measure between them.',spec:'Remove: throat opened over 5% (max 1/4 in), twist over 10°.'},
+{n:5,name:'Hook and latch',c:'#E2C25A',a:()=>[BX+0.6,0,S.hz-0.6],does:'Forged hook with a safety latch that keeps slings from jumping out.',fails:'Throat opened from overload, twisted, latch missing.',tip:'Punch two marks across the throat when new and measure between them.',spec:'Remove: throat opened over 5% (max 1/4 in), or any visible bend or twist.'},
 {n:6,name:'Pendant',c:'#3D6A99',a:()=>[BX-1.4,2.4,4.2],does:'Push-button station: up, down, east, west, north, south and a red stop.',fails:'Sticking buttons, damaged cord, missing direction labels.',tip:'Press stop first if anything feels wrong.',spec:'Stop button kills main power.'},
 {n:7,name:'Load',c:'#3D6A99',a:()=>[BX+1,1.6,1.8+S.lift],does:()=>S.md==='crane'&&S.done?'The lift for this shift.':'The load being lifted.',fails:'Unknown weight; center of gravity off the hook line.',tip:'Know the weight before you lift; lift 2 in and check.',spec:()=>S.f?'Tag: '+(S.f==='tag'?'11,200':'7,400')+' lb.':'—'},
 {n:8,name:'Forklift',c:'#C9A227',a:()=>[12,1.6,3.5],does:'Counterbalanced truck: the weight behind the front axle balances the load on the forks.',fails:'Tips forward when the load moment beats the counterweight.',tip:'Read the data plate; it changes with attachments.',spec:()=>'Plate: '+(+$('fk').value).toLocaleString()+' lb at 24 in.'},
@@ -431,7 +431,7 @@ document.querySelectorAll('[data-ck]').forEach(b=>b.addEventListener('click',()=
 const WHY={limit:'the upper limit switch failed: next time the hook block hits the drum and parts the rope',latch:'the hook latch is broken: slings can jump off the hook',throat:'the hook throat has opened 10% (1/4 in): over the 5% limit, a sign it was overloaded',rope:'13 broken wires in one lay is over the 12-wire limit, and the rope is crushed',pend:'a sticking UP button can drive the load where you don\'t want it',brake:'a brake that lets the load creep can\'t be trusted to hold',tag:'the load is 11,200 lb on a 10,000 lb crane'};
 function decide(go){if(S.md!=='crane'||S.done)return;const n=Object.keys(S.res).length;if(n<CKS.length){S.msg=`Finish the checklist first: ${n} of ${CKS.length} done.`;return;}
   S.done=true;S.n++;const bad=S.f!=='none',ok=go!==bad;if(ok)S.score++;
-  S.msg=(ok?'✔ ':'✘ ')+(bad?(go?'Don\'t use it: ':'Right to tag it out: ')+WHY[S.f]+'. Lock and tag the disconnect and report it.':(go?'Right: everything is inside the limits. Two broken wires and a throat opened 2½% are fine.':'Nothing here is over a limit (2 broken wires and 2½% throat opening are acceptable). Tagging it out stops production for nothing.'));
+  S.msg=(ok?'✔ ':'✘ ')+(bad?(go?'Don\'t use it: ':'Right to tag it out: ')+WHY[S.f]+(S.f==='tag'?'. The crane itself is fine: refuse this lift and get a bigger crane or a lighter load.':'. Lock and tag the disconnect and report it.'):(go?'Right: everything is inside the limits. Two broken wires and a throat opened 2½% are fine.':'Nothing here is over a limit (2 broken wires and 2½% throat opening are acceptable). Tagging it out stops production for nothing.'));
   if(go&&!bad)S.lift=1.5;coDue=true;}
 $('bGo').addEventListener('click',()=>decide(true));$('bTag').addEventListener('click',()=>decide(false));
 const cap=R=>Math.min(R,Math.floor(R*(24+16)/(S.load.lc+16)/10)*10);

@@ -257,7 +257,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <h2>Split range</h2>
       <ul class="tight">
         <li>Two valves share one controller output: one strokes on 4–12 mA, the other on 12–20 mA (heating/cooling, small/large valve).</li>
-        <li>Configured in each positioner as an input range, not by changing the controller.</li>
+        <li>Configured in each positioner as an input range, or in the DCS as a splitter with one 4–20 mA output per valve. Check which one the loop uses before you change a positioner range.</li>
         <li>Leave a small overlap or gap deliberately depending on the process, and document it on the loop sheet.</li>
         <li>Change the input range in the simulation and move the signal through 12 mA.</li>
       </ul>
@@ -269,7 +269,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <li><b>Valve signature:</b> slowly ramp actuator pressure up and down and plot travel against pressure. The slope shows the bench set and spring rate; the width of the loop shows friction (friction ≈ width × area ÷ 2).</li>
         <li><b>Step response:</b> small and large steps show deadband, resolution, overshoot and stroking time.</li>
         <li><b>Online:</b> smart positioners trend travel deviation, cycles, travel accumulated and supply pressure, and alert before failure.</li>
-        <li>Compare signatures over time: rising friction means packing or guide problems; a shifted start pressure means the spring or bench set changed; a sloping top means the actuator is leaking.</li>
+        <li>Compare signatures over time: rising friction means packing or guide problems; a shifted start pressure means the spring or bench set changed; a changed slope means the spring rate changed, for example a broken spring.</li>
       </ul>
       <p class="note">"Run valve signature" ramps the actuator pressure open-loop from 0 to supply and back, and plots the result below the trend.</p>
     </section>
@@ -293,7 +293,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <tr><td>Minimum current</td><td class="m">≈ 3.6–3.8 mA to operate</td></tr>
           <tr><td>Supply</td><td class="m">20–100 psig, clean dry air (ISA 7.0.01)</td></tr>
           <tr><td>Resolution</td><td class="m">≈ 0.1–0.25 % of span</td></tr>
-          <tr><td>Steady-state air use</td><td class="m">low bleed ≈ 0.1–0.5 scfm</td></tr>
+          <tr><td>Steady-state air use</td><td class="m">low-bleed relay under ≈ 0.1 scfm; standard relay ≈ 0.2–0.8 scfm</td></tr>
           <tr><td>Travel sensing</td><td class="m">Hall effect (non-contact) or potentiometer</td></tr>
         </tbody>
       </table></div>
@@ -319,7 +319,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <tr><td class="sym">Valve hunts or cycles at steady signal</td><td>Gain too high; high friction; loose linkage</td><td>Check friction (signature); re-tune; tighten linkage</td></tr>
           <tr><td class="sym">Travel offset from setpoint, stable</td><td>Feedback arm slipped; calibration lost</td><td>Compare travel scale with positioner reading; recalibrate</td></tr>
           <tr><td class="sym">Cannot reach full travel</td><td>Supply too low; travel limits set; actuator leak</td><td>Check supply and output gauges at 100 %</td></tr>
-          <tr><td class="sym">Output pressure high at steady travel, hissing</td><td>Leak in tubing or diaphragm; relay leak</td><td>Soap test; look at "relay" or "air mass" diagnostics</td></tr>
+          <tr><td class="sym">High air use or hissing at steady travel</td><td>Leak in tubing or diaphragm; relay leak</td><td>Soap test; look at "relay" or "air mass" diagnostics</td></tr>
           <tr><td class="sym">Slow response</td><td>Low gain; small tubing; plugged relay</td><td>Step test; check supply filter</td></tr>
           <tr><td class="sym">Dead, no movement</td><td>Loop current below minimum; supply off; I/P blocked</td><td>Measure mA and terminal voltage; check supply</td></tr>
         </tbody>
@@ -434,7 +434,7 @@ const PARTS=[
 {n:6,name:'Supply and output gauges',c:'#F4F4F2',side:'R',a:[44,-2,53],does:'Show supply pressure and the pressure being sent to the actuator.',fails:'Broken or stuck gauges mislead troubleshooting.',tip:'Output pressure at a steady position tells you the force the valve needs right now.',spec:'0–60 psig.'},
 {n:7,name:'Travel sensor',c:'#B4235A',side:'L',a:[23.3,FY,19.5],does:'Non-contact Hall sensor (or potentiometer) that reads the feedback shaft angle.',fails:'Magnet misaligned after mounting; worn potentiometer track gives noisy travel.',tip:'Calibrate travel after any change to the linkage.',spec:'Resolution ≈ 0.1 %.'},
 {n:8,name:'Feedback arm and pin',c:BR,side:'L',a:[14,7,24],does:'Links the stem connector to the positioner shaft so the positioner sees actual travel.',fails:'A slipped arm or worn pin gives an offset or lost motion.',tip:'Set the arm horizontal at 50 % travel for best linearity.',spec:'Slotted lever with follower pin.'},
-{n:9,name:'Output tubing',c:'#C87533',side:'L',a:[26,-6,64],does:'Carries positioner output air to the actuator.',fails:'Leaking fittings make the positioner work constantly.',tip:'Soap test fittings; a leak shows as rising output pressure at steady travel.',spec:'¼ or ⅜ in tubing.'},
+{n:9,name:'Output tubing',c:'#C87533',side:'L',a:[26,-6,64],does:'Carries positioner output air to the actuator.',fails:'Leaking fittings make the positioner work constantly.',tip:'Soap test fittings; a leak shows as higher air use at steady travel, while output pressure stays about the same.',spec:'¼ or ⅜ in tubing.'},
 {n:10,name:'Actuator',c:'#A3ADB7',side:'L',a:[-30,0,70],does:'Reverse-acting spring-and-diaphragm actuator (page 25): air to open, spring to close.',fails:'Diaphragm leaks, weak springs.',tip:'The positioner hides actuator problems until they become large; look at its diagnostics.',spec:'69 in², 3–15 psig bench set.'},
 {n:11,name:'Stem connector',c:BR,side:'L',a:[-4,0,30],does:'Joins actuator and valve stems; carries the feedback pin.',fails:'Loose connector changes travel calibration.',tip:'Recheck travel calibration whenever the stem connector is reset.',spec:'—'},
 {n:12,name:'Yoke and mounting bracket',c:'#A3ADB7',side:'R',a:[24,-2,20],does:'Holds the positioner rigidly on the actuator yoke.',fails:'A flexible bracket vibrates and adds travel noise.',tip:'Use the manufacturer’s mounting kit for the actuator size and travel.',spec:'NAMUR / IEC 60534-6 mounting.'},

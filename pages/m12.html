@@ -229,7 +229,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <div class="tblwrap"><table>
         <thead><tr><th>Type</th><th>PDP</th><th>Cost to run</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>Refrigerated</td><td>35–40 °F</td><td>About 1% of compressor power</td><td>Can't go below freezing; sensitive to inlet temperature and room heat</td></tr>
+          <tr><td>Refrigerated</td><td>35–40 °F</td><td>About 3–5% of compressor power, including its pressure drop</td><td>Can't go below freezing; sensitive to inlet temperature and room heat</td></tr>
           <tr><td>Heatless desiccant</td><td>−40 °F</td><td>Purge 15–20% of rated flow</td><td>Simple, but expensive in purge air; use dew-point demand controls</td></tr>
           <tr><td>Heated / blower purge desiccant</td><td>−40 °F</td><td>Heater or blower, 0–7% purge</td><td>Higher first cost, lower running cost</td></tr>
           <tr><td>Membrane</td><td>Down to −40 °F</td><td>Sweep air 15–25%</td><td>Small flows, point of use</td></tr>
@@ -241,8 +241,8 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
     <section class="card stack" id="filters">
       <h2>Filters</h2>
       <ul class="tight">
-        <li><b>Particulate (general purpose)</b>, about 1 µm: dust and pipe scale; usually before the dryer for desiccant and after for coalescing.</li>
-        <li><b>Coalescing</b>, 0.01 µm: catches oil aerosol, which merges into drops and drains away.</li>
+        <li><b>Particulate (general purpose)</b>, about 1 µm: dust and pipe scale. Fit one after a desiccant dryer to catch desiccant dust, and one ahead of a coalescing filter.</li>
+        <li><b>Coalescing</b>, 0.01 µm: catches oil aerosol, which merges into drops and drains away. Fit one before a desiccant dryer to keep oil off the beads.</li>
         <li><b>Activated carbon</b>: oil vapour and odour for breathing air (with other controls) and food use.</li>
         <li>Change elements on pressure drop (about 6–10 psi) or yearly; each 2 psi of drop costs about 1% of compressor power.</li>
       </ul>
@@ -306,7 +306,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <tr><td class="sym">Desiccant dryer dew point rising</td><td>Towers not switching; purge valve stuck; desiccant oil-fouled</td><td>Pre-filter; valves</td></tr>
         </tbody>
       </table></div>
-      <p class="warnbox">Depressurise and lock out before opening filter housings or drains; a bowl under pressure can blow off. Never point compressed air at people or use it to clean skin or clothes. Breathing air needs its own purification and CO monitoring.</p>
+      <p class="warnbox">Depressurise and lock out before opening filter housings or drains; a bowl under pressure can blow off. Never point compressed air at people or use it to clean skin or clothes. To clean parts, OSHA 1910.242(b) allows air only below 30 psi, with chip guarding and PPE. Breathing air needs its own purification and CO monitoring.</p>
     </section>
 
     <section class="card stack full">

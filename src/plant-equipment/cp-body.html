@@ -86,7 +86,7 @@
         <li>A centrifugal pump makes <b>head</b> (feet of liquid), not a fixed flow. Head is highest at shutoff (no flow) and falls as flow rises.</li>
         <li>The <b>system curve</b> is the head the piping needs: static lift plus friction, which rises with flow squared. The pump runs where the two curves cross.</li>
         <li>Closing the discharge valve steepens the system curve, moving the point left. A VFD shifts the whole pump curve down instead.</li>
-        <li><b>Affinity laws:</b> flow ∝ speed, head ∝ speed², power ∝ speed³. At 80% speed you get 80% flow, 64% head and about 51% power.</li>
+        <li><b>Affinity laws:</b> flow ∝ speed, head ∝ speed², power ∝ speed³. At 80% speed you get 80% flow, 64% head and about 51% power if the system is all friction. With static lift the flow falls more.</li>
         <li>Head is the same for any liquid; pressure isn't. Pressure (psi) = head (ft) × specific gravity ÷ 2.31.</li>
         <li>Brake horsepower = flow (gpm) × head (ft) × SG ÷ (3960 × efficiency).</li>
       </ul>
@@ -96,7 +96,7 @@
       <h2>NPSH and cavitation</h2>
       <ul class="tight">
         <li><b>NPSH available</b> is how far the pressure at the suction is above the liquid's vapour pressure, in feet: atmosphere + suction tank height − suction friction − vapour pressure.</li>
-        <li><b>NPSH required</b> is what the pump needs to stop the liquid boiling in the eye. It comes from the maker's curve and rises with flow.</li>
+        <li><b>NPSH required</b> comes from the maker's curve and rises with flow. It is the point where cavitation has already cut the head by 3%, so the pump needs more than this.</li>
         <li>If NPSHa falls below NPSHr, vapour bubbles form in the eye and collapse further along the vanes. That's <b>cavitation</b>: a gravel-like noise, vibration, falling head and pitted vanes.</li>
         <li>Allow margin: NPSHa at least 1.1–1.5× NPSHr, or 3–5 ft more (more on hot water and hydrocarbons).</li>
         <li>Fixes: raise the suction level, cool the liquid, shorten or enlarge the suction line, clean the strainer, or slow the pump.</li>
@@ -147,7 +147,7 @@
       <div class="tblwrap"><table>
         <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
         <tbody>
-          <tr><td>ASME B73.1 / ISO 2858</td><td>Chemical process end-suction pumps (dimensions interchangeable)</td></tr>
+          <tr><td>ASME B73.1 / ISO 2858</td><td>Chemical process end-suction pumps. Dimensions match between makers within each standard, but not between the two</td></tr>
           <tr><td>API 610 / ISO 13709</td><td>Pumps for petroleum, petrochemical and gas industries</td></tr>
           <tr><td>ANSI/HI 9.6.3</td><td>Allowable operating region</td></tr>
           <tr><td>ANSI/HI 9.6.1</td><td>NPSH margin</td></tr>
@@ -181,7 +181,7 @@
           <tr><td class="sym">Seal leaks soon after repair</td><td>Running dry; misalignment; wrong flush; operating far from BEP</td><td>Seal flush plan and operating point</td></tr>
         </tbody>
       </table></div>
-      <p class="warnbox">Lock out the motor and close and drain both suction and discharge valves before opening a pump. Hot liquid can flash to steam when the casing is opened. Never run a pump with both valves closed: the trapped liquid heats until it boils and can burst the casing. Keep guards on couplings.</p>
+      <p class="warnbox">Lock out the motor. Close and lock the suction and discharge valves. Then vent and drain the casing, and check it has no pressure, before opening a pump. Hot liquid can flash to steam when the casing is opened. Never run a pump with both valves closed: the trapped liquid heats until it boils and can burst the casing. Keep guards on couplings.</p>
     </section>
 
     <section class="card stack full">
@@ -204,5 +204,5 @@
       </div>
     </section>
   </div>
-  <p class="note">A 3×2-10 class pump at 1,780 rpm: about 300 gpm at 100 ft at the best efficiency point (78%), 125 ft at shutoff, on a 15 hp motor. The system has 40 ft of static lift. NPSHr is about 13 ft at BEP. Dead-head heating is sped up about 10 times. Numbers are illustrative.</p>
+  <p class="note">A 3×2-10 class pump at 1,780 rpm: about 300 gpm at 100 ft at the best efficiency point (78%), 125 ft at shutoff, on a 15 hp motor. The system has 40 ft of static lift. NPSHr is about 13 ft at BEP. Dead-head heating is sped up about 60 times. Numbers are illustrative.</p>
 </div>

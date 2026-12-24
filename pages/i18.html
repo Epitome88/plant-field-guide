@@ -242,9 +242,9 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       Interface level L<sub>I</sub> = L<sub>total</sub> − t</div>
       <ul class="tight">
         <li><b>Upper εr low:</b> usually below about 10, so most of the pulse gets through to the interface.</li>
-        <li><b>Big εr difference:</b> lower product εr should be at least about 10 higher. Water under hydrocarbon is the classic case.</li>
+        <li><b>Big εr difference:</b> lower product εr must be well above the upper: at least 6 to 10 higher, depending on the model. Check the datasheet. Water under hydrocarbon is the classic case.</li>
         <li><b>Upper εr must be known:</b> it is entered in the configuration. A 25 % error in εr gives about an 11 % error in upper layer thickness, all of it in the interface reading.</li>
-        <li><b>Minimum thickness:</b> the upper layer must be thick enough for the two echoes to separate (about 0.05–0.1 m with coax, more with single rod).</li>
+        <li><b>Minimum thickness:</b> the upper layer must be thick enough for the two echoes to separate (roughly 0.03–0.15 m, depending on the model and probe; check the datasheet).</li>
         <li><b>Clean interface:</b> an emulsion (rag) layer spreads and weakens the interface echo, sometimes until it is lost.</li>
         <li><b>Coaxial or twin probes</b> are preferred for interface, because they concentrate the signal.</li>
       </ul>
@@ -296,7 +296,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <h2>Installation</h2>
       <ul class="tight">
         <li><b>Clearance:</b> keep a single rod probe away from walls, ladders, heating coils and inlets (typically 100–300 mm or more, see the manual). The field around a single rod reaches out from it.</li>
-        <li><b>Nozzles:</b> single rod probes want a short, wide nozzle; in tall or narrow nozzles the rod sees the nozzle wall and makes a false echo. Coaxial probes are not affected.</li>
+        <li><b>Nozzles:</b> single rod probes want a short nozzle inside the maker's diameter limits. In tall or narrow nozzles the rod sees the nozzle wall and makes a false echo; a very wide nozzle also causes trouble (one maker recommends 6 in and says to avoid 10 in or larger). Coaxial probes are not affected.</li>
         <li><b>Anchoring:</b> fix or weight the probe end so it cannot swing into the wall or touch the agitator. Long cables use a centering weight <button class="ref" data-p="4" type="button">4</button>.</li>
         <li><b>Bypass chambers (cages):</b> GWR is the common replacement for displacers. The chamber acts like the outer tube of a coaxial probe. Keep the probe centered and size the chamber per the manual.</li>
         <li><b>Cutting probes:</b> rod and cable probes may be cut to length; update the probe length in the configuration.</li>

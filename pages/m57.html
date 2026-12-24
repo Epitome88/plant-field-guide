@@ -214,12 +214,12 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <ol class="steps">
         <li><p><b>Get permission</b>: the operator puts the loop in manual, and any trip it feeds is bypassed under the plant's procedure.</p></li>
         <li><p><b>Isolate with the manifold</b>: close the high side, open the equalizer, close the low side. Vent.</p></li>
-        <li><p><b>Connect</b> the calibrator to the high side test port (low side vented to atmosphere) and a meter on the loop.</p></li>
+        <li><p><b>Close the equalizer</b>, then connect the calibrator to the high side test port (low side vented to atmosphere) and a meter on the loop.</p></li>
         <li><p><b>As-found</b>: apply 0, 25, 50, 75 and 100 % and record the output at each point before touching anything.</p></li>
         <li><p><b>Judge</b> against the tolerance (here ±0.25 % of span, ±0.04 mA).</p></li>
         <li><p><b>Adjust only if needed</b>: sensor trim with the calibrator as the reference.</p></li>
         <li><p><b>As-left</b>: repeat the five points and record them.</p></li>
-        <li><p><b>Return to service</b>: open the high side, close the equalizer, open the low side. Compare with the DCS, then hand the loop back.</p></li>
+        <li><p><b>Return to service</b>: close the vents and open the equalizer again. Then open the high side, close the equalizer, open the low side. Compare with the DCS, then hand the loop back.</p></li>
       </ol>
     </section>
 
@@ -228,8 +228,9 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <ul class="tight">
         <li>Two block valves (high and low side) and an equalizing valve between them.</li>
         <li>The rule: <b>never let the transmitter see full static pressure on one side only</b>, and never let the process flow through the manifold from one tap to the other.</li>
-        <li>Out of service: close high, open equalizer, close low.</li>
-        <li>Back in service: with the equalizer open, open high, close equalizer, open low.</li>
+        <li>Out of service: close high, open equalizer, close low. Vent both sides.</li>
+        <li>For the test: close the equalizer before you apply pressure. If it stays open, no differential pressure can form.</li>
+        <li>Back in service: close the vents, open the equalizer again, open high, close equalizer, open low.</li>
         <li>Five-valve manifolds add vent valves; the order of the block and equalizer valves is the same.</li>
       </ul>
     </section>
@@ -265,7 +266,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <thead><tr><th>Mistake</th><th>What it does</th><th>Instead</th></tr></thead>
         <tbody>
           <tr><td class="sym">Adjusting before recording as-found</td><td>The history shows no drift; nobody knows how long it was wrong</td><td>Record first, always</td></tr>
-          <tr><td class="sym">Closing the low side first</td><td>Full static on one side: overrange, shifted zero</td><td>High side first, then equalize</td></tr>
+          <tr><td class="sym">Venting one side before equalizing</td><td>Full static on one side: overrange, shifted zero</td><td>Close one block, open the equalizer, close the other block, then vent</td></tr>
           <tr><td class="sym">Opening the equalizer with both blocks open</td><td>Process flows through the manifold; impulse lines can drain or blow down</td><td>Close high first</td></tr>
           <tr><td class="sym">Re-ranging to hide an error</td><td>Transmitter and DCS ranges disagree</td><td>Sensor trim</td></tr>
           <tr><td class="sym">Calibrating while the loop is in auto</td><td>The valve moves and the process upsets</td><td>Operator puts it in manual first</td></tr>
@@ -432,8 +433,8 @@ const outNow=()=>mA(S.P);
 PARTS=[
 {n:1,name:'DP sensor module',c:'#C8D0D7',a:()=>[1.8,0,8.3],does:'Measures the difference between the high and low side pressures with a capacitance or silicon sensor.',fails:'Overrange from one-sided pressure shifts the zero; drift over time.',tip:'Sensor trim corrects its reading against a reference.',spec:'Range 0–100 inH₂O; ±0.065 % reference accuracy typical.'},
 {n:2,name:'Electronics housing and display',c:'#5A86B8',a:()=>[2.6,0,11.6],does:'Converts the reading to 4–20 mA and HART. The display shows mA or engineering units.',fails:'Water in the terminal side; loose loop wiring.',tip:'Keep the covers tight in hazardous areas.',spec:'4–20 mA, HART.'},
-{n:3,name:'High-side block valve (H)',c:()=>S.hp?'#2F9E5B':'#C8362A',a:()=>[-1.5,1.9,6.9],does:'Isolates the high-pressure impulse line.',fails:'Closed after the low side: one-sided pressure.',tip:'First to close, first to open.',spec:'—'},
-{n:4,name:'Equalizing valve (E)',c:()=>S.eq?'#2F9E5B':'#C8362A',a:()=>[0,1.9,6.9],does:'Connects the high and low sides so the sensor sees zero differential.',fails:'Opened with both blocks open: process flows through the manifold.',tip:'Open only with the high side closed.',spec:'—'},
+{n:3,name:'High-side block valve (H)',c:()=>S.hp?'#2F9E5B':'#C8362A',a:()=>[-1.5,1.9,6.9],does:'Isolates the high-pressure impulse line.',fails:'Leaking or left open while the low side is vented: one-sided pressure.',tip:'First to close, first to open.',spec:'—'},
+{n:4,name:'Equalizing valve (E)',c:()=>S.eq?'#2F9E5B':'#C8362A',a:()=>[0,1.9,6.9],does:'Connects the high and low sides so the sensor sees zero differential.',fails:'Opened with both blocks open: process flows through the manifold.',tip:'Never open it with both blocks open. Close it before you apply test pressure.',spec:'—'},
 {n:5,name:'Low-side block valve (L)',c:()=>S.lp?'#2F9E5B':'#C8362A',a:()=>[1.5,1.9,6.9],does:'Isolates the low-pressure impulse line.',fails:'Opened before the equalizer is closed.',tip:'Last to close, last to open.',spec:'—'},
 {n:6,name:'Impulse lines and orifice taps',c:'#3E86C9',a:()=>[-1.5,-4,8.6],does:'Carry the pressure from each side of the orifice plate to the manifold.',fails:'Plugged, leaking, or gas trapped in a liquid line (page i10).',tip:'Blow down only with the transmitter isolated.',spec:'1/2 in tube.'},
 {n:7,name:'Hand pump and pressure calibrator',c:'#E2C25A',a:()=>[6.5,4,1.6],does:'Generates and measures the test pressure: the reference.',fails:'Out of cert, or not accurate enough for the tolerance.',tip:'4:1 accuracy ratio; check the cert date.',spec:'±0.025 % of reading.'},
@@ -458,14 +459,14 @@ procInit([
   go:()=>{S.man=true;},rec:'Operator placed FIC-210 in manual; low-flow trip bypassed under permit.'},
 {t:'Isolate the transmitter',ctx:'The three-valve manifold has H (high-side block), E (equalizer) and L (low-side block). H and L are open, E is closed.',opts:[
   {t:'Close H, open E, close L, then vent through the test ports',ok:true,why:'The sensor never sees pressure on one side only, and the process never flows through the manifold.'},
-  {t:'Close L first, then H',why:'With L closed and H still open, the full static pressure can land on one side of the sensor: overrange and a shifted zero.'},
+  {t:'Close L and H, then vent, with E still closed',why:'Pressure is trapped on each side of the sensor. Vent one side first and the full static pressure sits on the other: overrange and a shifted zero. Open E before you close the second block.'},
   {t:'Open E first, then close H and L',why:'With both blocks open, E connects the two orifice taps: process flows through the manifold, and the impulse lines can drain or flash.'}],
   go:()=>{seq([[()=>S.hp=false,0.7],[()=>S.eq=true,0.7],[()=>S.lp=false,0.7],[()=>{S.vent=true;S.Pt=0;},0.5]]);},wait:()=>S.q.length>0,waitT:'Operating the manifold…',rec:'Isolated: H closed, E opened, L closed; vented.'},
 {t:'Connect the test equipment',ctx:'The transmitter reads 0 inH₂O with both sides vented.',opts:[
-  {t:'Calibrator hose to the high-side test port, low side left vented; meter on the test terminals and the HART communicator on the loop',ok:true,why:'Pressure on the high side with the low side at atmosphere is a true differential, and the test terminals read the loop current without opening it.'},
+  {t:'Close E, calibrator hose to the high-side test port, low side left vented; meter on the test terminals and the HART communicator on the loop',ok:true,why:'E must be closed: if it is open, the pressure goes to both sides and out of the low side vent. Pressure on the high side with the low side at atmosphere is a true differential, and the test terminals read the loop current without opening it.'},
   {t:'Calibrator hose to the low-side test port',why:'Pressure on the low side is negative differential: the output goes below 4 mA.'},
   {t:'Use shop air through a regulator and read the regulator gauge',why:'A shop gauge is good to 1–2 %: it can\'t check a ±0.25 % tolerance. The reference needs to be about four times better (4:1).'}],
-  go:()=>{S.cal=true;S.meter=true;coDue=true;},rec:'Calibrator (cert in date, ±0.025 %) on the high-side port, low side vented; meter on the test terminals; HART communicator connected.'},
+  go:()=>{S.eq=false;S.cal=true;S.meter=true;coDue=true;},rec:'Equalizer closed for the test. Calibrator (cert in date, ±0.025 %) on the high-side port, low side vented; meter on the test terminals; HART communicator connected.'},
 {t:'As-found',ctx:'Tolerance is ±0.25 % of span: ±0.04 mA.',opts:[
   {t:'Apply 0, 25, 50, 75 and 100 % and record the output at each point before adjusting anything',ok:true,why:'That\'s the as-found: what the plant was really getting. It goes in the record whatever you do next.'},
   {t:'Check zero only: if it reads 4.00 mA, it\'s good',why:'Zero can be perfect while the span is off: 100 % could still read wrong.'},
@@ -489,11 +490,11 @@ procInit([
   {t:'Skip it: the trim fixed it',why:'A trim done at the wrong pressure or with a leak in the hose looks fine until you check. No as-left, no proof.'},
   {t:'Check 50 % only',why:'One point can\'t show zero or span.'}],
   go:()=>{S.al=[];runPts('al');},wait:()=>!!S.run,waitT:'Running the five points…',rec:()=>'As-left (mA): '+S.al.map(fm).join(', ')+'.'},
-{t:'Return to service',ctx:'Calibrator and meter are off, vents closed. Now the manifold: H, E and L are closed, open and closed.',opts:[
-  {t:'Open H, close E, open L',ok:true,why:'E is still open as H pressurizes both sides equally. Then E closes and L opens: no one-sided pressure, no flow through the manifold.'},
-  {t:'Close E, open H, then open L',why:'With E and L closed, opening H puts full static pressure on one side of the sensor.'},
-  {t:'Open H and L, then close E',why:'With both blocks open and E open, process flows through the manifold from tap to tap.'}],
-  go:()=>{S.cal=false;S.meter=false;S.vent=false;coDue=true;seq([[()=>S.hp=true,0.7],[()=>S.eq=false,0.7],[()=>{S.lp=true;S.Pt=62;},0.7]]);},wait:()=>S.q.length>0,waitT:'Operating the manifold…',rec:'Returned to service: H opened, E closed, L opened; no leaks at the test ports.'},
+{t:'Return to service',ctx:'Calibrator and meter are off, vents closed. Now the manifold: H, E and L are all closed.',opts:[
+  {t:'Open E, open H, close E, open L',ok:true,why:'E is open, so H pressurizes both sides equally. Then E closes and L opens: no one-sided pressure, no flow through the manifold.'},
+  {t:'Leave E closed, open H, then open L',why:'With E and L closed, opening H puts full static pressure on one side of the sensor.'},
+  {t:'Open E, H and L, then close E',why:'With both blocks open and E open, process flows through the manifold from tap to tap.'}],
+  go:()=>{S.cal=false;S.meter=false;S.vent=false;coDue=true;seq([[()=>S.eq=true,0.7],[()=>S.hp=true,0.7],[()=>S.eq=false,0.7],[()=>{S.lp=true;S.Pt=62;},0.7]]);},wait:()=>S.q.length>0,waitT:'Operating the manifold…',rec:'Returned to service: E opened, H opened, E closed, L opened; no leaks at the test ports.'},
 {t:'Hand it back',ctx:()=>`FT-210 reads ${fm(outNow())} mA, about 62 % DP.`,opts:[
   {t:'Compare with the DCS reading, then tell the operator it\'s back; they return FIC-210 to auto and remove the trip bypass',ok:true,why:'Operations control the process and close the bypass, so they know the trip is live again.'},
   {t:'Put FIC-210 back in auto yourself',why:'Control moves belong to the operator, who knows what the process is doing right now.'},

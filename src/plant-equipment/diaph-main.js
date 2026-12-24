@@ -105,7 +105,7 @@ function step(dt,c){S.t+=dt;
     if(c.ice&&S.run){S.ice+=dt;const cyc=S.ice%5;if(cyc>3.3)stall=true;}
     const Qt=stall?0:r.Q;S.Q+=(Qt-S.Q)*Math.min(1,dt/0.5);
     S.Pm+=((S.run?(stall&&c.dv<0.02?c.pa:r.Pd):0)-S.Pm)*Math.min(1,dt/0.6);
-    S.cpm=S.Q/0.18;S.scfm=S.run&&!stall?0.0138*S.cpm*(c.pa+14.7)/14.7+(c.rup?2:0):0;
+    S.cpm=S.Q/0.18;S.scfm=S.run&&!stall?0.0241*S.cpm*(c.pa+14.7)/14.7+(c.rup?2:0):0;
     if(S.cpm>0.5){S.s+=S.dir*S.cpm*4/60*dt;if(S.s>1){S.s=1;S.dir=-1;}if(S.s<-1){S.s=-1;S.dir=1;}}
     const f=Math.sin(Math.PI*(S.s+1)/2),amp=(c.damp?0.12:0.55)*S.Pm;S.Pi=S.cpm>0.5?S.Pm+amp*(f-0.64):S.Pm;
   }else{const run=S.run;const Lf=c.sl;

@@ -6,11 +6,11 @@
   "m44",
   "Electrical",
   [
+   "Wears the PPE the label calls for, from before the first live check",
    "Checks the meter is rated for the circuit (CAT, voltage) and leads are undamaged",
    "Proves the meter on a known live source",
    "Tests every phase-to-phase and phase-to-ground combination",
-   "Re-proves the meter on the known source",
-   "Wears the PPE the label calls for"
+   "Re-proves the meter on the known source"
   ],
   12
  ],
@@ -81,7 +81,7 @@
   "m09",
   "Millwright",
   [
-   "Checks and corrects soft foot first",
+   "Locks out both machines, then checks and corrects soft foot first",
    "Takes rim-and-face or laser readings with correct setup",
    "Calculates and makes the moves at the feet",
    "Gets within the tolerance for the speed",
@@ -124,7 +124,7 @@
   "m55",
   "Millwright",
   [
-   "Removes the old bearing through the inner ring",
+   "Locks out, drains and vents the pump, then removes the old bearing through the inner ring",
    "Measures the seat and judges it",
    "Checks the new bearing number and every suffix",
    "Heats to about 230 °F with a probe, never over 257 °F",
@@ -139,7 +139,7 @@
   "m56",
   "Millwright",
   [
-   "Checks shaft runout and endplay",
+   "Locks out, drains and vents the pump, then checks shaft runout and endplay",
    "Lubricates O-rings with the compatible lubricant",
    "Slides the cartridge on with clips in",
    "Tightens the gland evenly",
@@ -185,7 +185,7 @@
   "Electrical",
   [
    "Reads the schematic: line numbers, wire numbers, cross-references",
-   "Measures voltage along the rung to find the open point",
+   "Wears the PPE the label calls for and measures voltage along the rung to find the open point",
    "Confirms the cause before replacing anything",
    "Tests the circuit after the repair"
   ],
@@ -269,7 +269,7 @@
   "m58",
   "Instruments",
   [
-   "Takes it out of service on the bypass with the operator",
+   "Takes it out of service on the bypass with the operator, locks the block valves, and drains and vents the body to zero",
    "Locks off and vents the actuator",
    "Breaks the bonnet joint with nuts still engaged",
    "Fits matched trim, new gaskets and packing in the right orientation",

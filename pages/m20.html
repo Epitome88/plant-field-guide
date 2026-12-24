@@ -509,7 +509,7 @@ function ui(){const c=cfg(),r=S.r;if(!r)return;$('ldV').textContent=c.ld+'%';
     if(c.hi){cls='warn';n.push('Overfilled: the gears churn the oil, wasting power and making heat; oil foams and leaks at the seals.');}
     if(c.wo){cls='warn';n.push(hel?'Oil too thin: the film between the teeth breaks down under load, leading to scuffing and pitting.':'Wrong oil for a worm gear: efficiency drops and the bronze wheel wears fast.');}
     if(S.leak>0.2){cls='warn';n.push('Breather plugged: the hot oil has pressurised the housing and is pushing oil out past the shaft seals.');}
-    if(c.pt&&!S.brk){cls='warn';n.push('Worn, pitted teeth: gear mesh frequencies and their harmonics are up, with sidebands at the gear\'s shaft speed.');}
+    if(c.pt&&!S.brk){cls='warn';n.push('Worn, pitted teeth: gear mesh frequencies and their harmonics are up, with sidebands spaced at the gear\'s shaft speed (drawn wider apart here so you can see them).');}
     if(!n.length)n.push(`${Math.round(r.nout)} rpm at ${Math.round(r.T).toLocaleString()} lb·ft. ${Math.round(r.pout/r.pin*100)}% efficient: ${r.loss.toFixed(1)} hp becomes heat in the oil${hel?'':' (worm gears slide, so they lose much more than helical gears)'}.`);}
   else n.push('Stopped. Start the motor and set the load.');
   setStatus(n,cls);}

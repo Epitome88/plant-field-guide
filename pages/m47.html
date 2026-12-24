@@ -214,8 +214,8 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <li><p>A winding fails and touches the motor frame. The frame is now connected to a 277 V phase.</p></li>
         <li><p>The frame is bonded by the green equipment grounding conductor (or metal conduit) back to the panel ground bar.</p></li>
         <li><p>At the transformer, the main bonding jumper ties the ground system to the neutral (X0), which is the source of the current.</p></li>
-        <li><p>That loop has a fraction of an ohm, so thousands of amps flow and the breaker trips in milliseconds.</p></li>
-        <li><p>While it flows, the frame sits only a few volts above ground because the path is so low in resistance.</p></li>
+        <li><p>That loop has a fraction of an ohm, so hundreds to thousands of amps flow (about 900 A in this model) and the breaker trips in milliseconds.</p></li>
+        <li><p>While it flows, the frame is not safe to touch. The voltage drop in the grounding conductor can put about 100 V or more on the frame until the breaker opens (about 110 V in this model). Fast clearing is what protects people.</p></li>
       </ol>
     </section>
 
@@ -269,7 +269,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <tr><td>NEC 250</td><td>Grounding and bonding</td></tr>
           <tr><td>NEC 250.4(A)(5)</td><td>"The earth shall not be considered an effective ground-fault current path"</td></tr>
           <tr><td>NEC 250.30</td><td>Separately derived systems (transformers)</td></tr>
-          <tr><td>NEC 250.24(A)(5)</td><td>No neutral-to-ground bond on the load side of the service</td></tr>
+          <tr><td>NEC 250.24(B) (250.24(A)(5) before the 2023 edition)</td><td>No neutral-to-ground bond on the load side of the service</td></tr>
           <tr><td>IEEE 142 (Green Book)</td><td>Industrial grounding practice</td></tr>
         </tbody>
       </table></div>
@@ -280,8 +280,8 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <div class="tblwrap"><table>
         <thead><tr><th>Problem</th><th>Complaint</th><th>What the checks show</th><th>If a fault happens</th></tr></thead>
         <tbody>
-          <tr><td class="sym">EGC missing (open conduit coupling)</td><td>"Got a tingle off the pump"</td><td>Loop impedance very high; inspection finds the separated coupling</td><td>About 9 A, breaker never trips, frame ~230 V</td></tr>
-          <tr><td class="sym">EGC loose / corroded</td><td>Usually none until a fault</td><td>Loop impedance about 2 Ω</td><td>~130 A, trips in seconds; frame at ~260 V meanwhile</td></tr>
+          <tr><td class="sym">EGC missing (open conduit coupling)</td><td>"Got a tingle off the pump"</td><td>Loop impedance very high; inspection finds the separated coupling</td><td>About 9 A, breaker never trips, frame ~195 V to nearby earth</td></tr>
+          <tr><td class="sym">EGC loose / corroded</td><td>Usually none until a fault</td><td>Loop impedance about 2 Ω</td><td>~130 A, trips in seconds; frame at ~250 V meanwhile</td></tr>
           <tr><td class="sym">Second neutral-ground bond</td><td>Noisy 4–20 mA signals, shocks between machines</td><td>Several amps on the green wire with no fault; N-G volts ≈ 0 at the sub-panel</td><td>Still trips, but ground carries current every day</td></tr>
           <tr><td class="sym">Main bonding jumper missing</td><td>Nothing obvious</td><td>Loop impedance very high everywhere; neutral-to-ground voltage unstable</td><td>No trip and no alarm: the system is now ungrounded with phase A on the frames; a second fault on another phase is a short through the grounding system</td></tr>
         </tbody>

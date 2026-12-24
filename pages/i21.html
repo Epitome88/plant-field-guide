@@ -426,7 +426,7 @@ const PARTS=[
 {n:8,name:'Upper connection',c:'#A3ADB7',side:'L',a:[-27,0,136],does:'Vents the chamber to the vessel vapor space.',fails:'Plugged: the chamber level stops following the vessel.',tip:'Blow down top and bottom connections during PMs.',spec:'With block valve.'},
 {n:9,name:'Lower connection',c:'#A3ADB7',side:'L',a:[-27,0,Z0],does:'Lets liquid in and out of the chamber. Level zero here.',fails:'Sediment plugs it.',tip:'Keep it below the lowest level of interest.',spec:'With block valve.'},
 {n:10,name:'Vessel',c:'#A3ADB7',side:'L',a:[-50,0,90],does:'The vessel whose level the chamber follows.',fails:'Density in a cold chamber can differ from the vessel.',tip:'Insulate and trace the chamber with the vessel.',spec:'—'},
-{n:11,name:'Bottom spring stop',c:'#5E6873',side:'R',a:[0,0,3],does:'Cushions the float and stops it below the measuring range.',fails:'A float resting on the stop reads bottom regardless of level.',tip:'If readings never go below a certain point, the float may be on the stop with liquid above it (sunk float).',spec:'—'},
+{n:11,name:'Bottom spring stop',c:'#5E6873',side:'R',a:[0,0,3],does:'Cushions the float and stops it below the measuring range.',fails:'A float resting on the stop reads bottom regardless of level.',tip:'If the reading stays at the bottom while the vessel has level, the float may be on the stop with liquid above it (sunk float).',spec:'—'},
 {n:12,name:'Bottom flange and drain',c:'#A3ADB7',side:'R',a:[0,0,-15],does:'Removable to pull the float; drain valve for emptying the chamber.',fails:'Leaking drain lowers chamber level.',tip:'The float comes out the bottom: leave headroom below the chamber.',spec:'Flanged.'}
 ];
 const colX={L:-92,R:108};let co='';

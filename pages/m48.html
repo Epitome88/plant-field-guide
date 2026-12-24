@@ -168,7 +168,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         </div>
         <div class="cfg">
           <label for="dg">Your call</label>
-          <select id="dg"><option value="">— choose —</option><option value="none">No arc flash PPE needed</option><option value="1">PPE category 1 (≥ 4 cal/cm²)</option><option value="2">PPE category 2 (≥ 8 cal/cm²)</option><option value="3">PPE category 3 (≥ 25 cal/cm²)</option><option value="4">PPE category 4 (≥ 40 cal/cm²)</option><option value="deen">De-energise: don't do this live</option></select>
+          <select id="dg"><option value="">— choose —</option><option value="none">No arc flash PPE needed</option><option value="1">Arc-rated PPE, 4 cal/cm² or more</option><option value="2">Arc-rated PPE, 8 cal/cm² or more</option><option value="3">Arc-rated PPE, 25 cal/cm² or more</option><option value="4">Arc-rated PPE, 40 cal/cm² or more</option><option value="deen">De-energise: don't do this live</option></select>
           <button class="btn" type="button" id="bFix">Submit</button>
         </div>
         <div class="readouts four">
@@ -249,7 +249,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <tr><td>4</td><td>40 cal/cm²</td><td>Heavier flash suit, hood, AR gloves</td></tr>
         </tbody>
       </table></div>
-      <p class="note">When a label gives incident energy, choose PPE with an arc rating at least equal to it. Many sites don't allow energised work above 40 cal/cm²: treat it as a task to de-energise.</p>
+      <p class="note">Use this table only when the label gives a PPE category. When a label gives incident energy, do not use the categories. Choose PPE with an arc rating at least equal to the incident energy. From 1.2 to 12 cal/cm² you need a face shield and balaclava, or a hood. Above 12 cal/cm² you need an arc flash suit hood. Many sites don't allow energised work above 40 cal/cm²: treat it as a task to de-energise.</p>
     </section>
 
     <section class="card stack" id="bound">
@@ -257,7 +257,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <div class="tblwrap"><table>
         <thead><tr><th>Boundary</th><th>Distance</th><th>Who can cross</th></tr></thead>
         <tbody>
-          <tr><td>Arc flash</td><td>From the label</td><td>Anyone wearing arc-rated PPE for the task</td></tr>
+          <tr><td>Arc flash</td><td>From the label</td><td>Qualified people wearing arc-rated PPE for the task; unqualified people only with that PPE and close supervision by a qualified person</td></tr>
           <tr><td>Limited approach (fixed parts)</td><td>3 ft 6 in</td><td>Qualified people, or unqualified people escorted by one</td></tr>
           <tr><td>Restricted approach</td><td>1 ft</td><td>Qualified people with shock protection (rubber gloves, insulated tools)</td></tr>
         </tbody>
@@ -287,8 +287,8 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <tr><td class="sym">Doing repair work live because shutting down is inconvenient</td><td>Not a valid justification; de-energise and lock out</td></tr>
           <tr><td class="sym">Leaving maintenance mode on, or never turning it on</td><td>Use it for the work, then restore normal settings for selectivity</td></tr>
           <tr><td class="sym">Trusting an old label after a system change</td><td>Incident energy depends on the upstream equipment; re-study after changes</td></tr>
-          <tr><td class="sym">Cotton or synthetic clothing under the suit</td><td>Synthetics melt into skin; layers must be non-melting or arc-rated</td></tr>
-          <tr><td class="sym">Standing square in front of the door</td><td>Stand to the hinge side and keep as much distance as the task allows</td></tr>
+          <tr><td class="sym">Nylon, polyester or other synthetic clothing under the suit</td><td>Synthetics melt into skin; layers must be non-melting (such as cotton or wool) or arc-rated</td></tr>
+          <tr><td class="sym">Standing square in front of the door</td><td>Stand to one side, out of line with the door, and keep as much distance as the task allows. Do not count on the hinge side to protect you</td></tr>
         </tbody>
       </table></div>
       <p class="warnbox">The incident energy model on this page is a simplified Lee-type estimate for teaching, not an IEEE 1584 calculation. Use the label on the equipment, produced by a qualified engineering study, your site's electrical safety programme, and NFPA 70E training. Only qualified, trained people work inside the arc flash boundary.</p>
@@ -445,13 +445,14 @@ $('bNew').addEventListener('click',()=>newJob());
 $('bArc').addEventListener('click',()=>{S.arc=1;const e=Ecur();addLog(`What-if: an arc in bucket 3B. ${(iarc()).toFixed(0)} kA arcing, cleared in ${(clr()*1000).toFixed(0)} ms; ${e.toFixed(1)} cal/cm² at ${S.wd} in. Burns possible out to ${afb().toFixed(0)} in.`);});
 const addLog=m=>{S.log.push(m);if(S.log.length>7)S.log.shift();};
 const need=()=>{const e=Ecur();if(e>40)return 'deen';if(e<=1.2)return 'low';return e<=4?'1':e<=8?'2':e<=25?'3':'4';};
-const catOf=e=>e>40?'over 40: no PPE category':e<=1.2?'below 1.2 (inside working distance)':e<=4?'1':e<=8?'2':e<=25?'3':'4';
+const RAT={1:4,2:8,3:25,4:40};
+const catOf=e=>e>40?'over 40: no live work':(e<=4?4:e<=8?8:e<=25?25:40)+' cal/cm²';
 $('bFix').addEventListener('click',()=>{const d=$('dg').value;if(!d||S.done)return;const t=S.task,e=Ecur();let ok=false,why='';
   if(t==='T2'){ok=d==='deen';why=ok?'Right: production pressure is not a justification for energised work. Schedule the shutdown, lock out, then tighten it.':'Repair work like tightening a lug is not a justified energised task. It must be de-energised and locked out, whatever PPE you\'d wear.';}
   else if(t==='T3'||t==='T4'){ok=d==='none';why=ok?`Right: ${t==='T3'?'normal operation of a properly installed and maintained, closed and latched bucket':'scanning through an IR window with the door closed'} isn't likely to cause an arc, so no arc flash PPE is required beyond normal work clothing (NFPA 70E 130.5).`:`Over-dressing isn't dangerous, but ${t==='T3'?'normal operation with the door closed, equipment maintained,':'a scan through an IR window'} doesn't need arc flash PPE. If the equipment showed signs of failure (noise, heat, smell), it would.`;}
-  else{const n=need();if(n==='deen'){ok=d==='deen';why=ok?`Right: ${e.toFixed(1)} cal/cm² is above 40. Reduce it first (maintenance mode, fuses) or de-energise.`:`${e.toFixed(1)} cal/cm² is above what category 4 protects against. Reduce the energy or de-energise.`;}
-    else if(n==='low'){ok=d==='1'||d==='none';why=ok?`Acceptable: ${e.toFixed(2)} cal/cm² at ${S.wd} in is below 1.2. Most sites still require category 1 minimum with the door open.`:'At this energy, category 1 is plenty.';}
-    else{ok=d===n;const dn=+d;why=ok?`Right: ${e.toFixed(1)} cal/cm² needs at least category ${n}.`:dn&&dn>+n?`Category ${d} protects you, but ${e.toFixed(1)} cal/cm² only needs ${n}: heavier PPE means more heat stress and less dexterity.`:d==='none'||d==='deen'?(d==='deen'?`De-energising is always valid, but this task (${t==='T1'?'testing for absence of voltage':'live troubleshooting'}) is a justified energised task at ${e.toFixed(1)} cal/cm²: category ${n}.`:`The door is open: ${e.toFixed(1)} cal/cm² needs category ${n}.`):`Not enough: ${e.toFixed(1)} cal/cm² needs at least category ${n}.`;
+  else{const n=need();if(n==='deen'){ok=d==='deen';why=ok?`Right: ${e.toFixed(1)} cal/cm² is above 40. Reduce it first (maintenance mode, fuses) or de-energise.`:`${e.toFixed(1)} cal/cm² is above the highest PPE rating in this list (40). Reduce the energy or de-energise.`;}
+    else if(n==='low'){ok=d==='1';const hb=`${e.toFixed(2)} cal/cm² is the energy at ${S.wd} in, but the arc flash boundary is still ${afb().toFixed(0)} in from the arc. Your hands and arms go inside it.`;why=ok?`Right: ${hb} Wear arc-rated clothing, gloves and face protection.`:d==='none'?`${hb} You need arc-rated PPE with the door open.`:'At this energy, the 4 cal/cm² PPE is enough for this task.';}
+    else{ok=d===n;const dn=+d;why=ok?`Right: ${RAT[n]} cal/cm² PPE is rated above the ${e.toFixed(1)} cal/cm² on the label.`:dn&&dn>+n?`${RAT[d]} cal/cm² PPE protects you, but ${RAT[n]} cal/cm² is enough for ${e.toFixed(1)}: heavier PPE means more heat stress and less dexterity.`:d==='none'||d==='deen'?(d==='deen'?`De-energising is always valid, but this task (${t==='T1'?'testing for absence of voltage':'live troubleshooting'}) is a justified energised task at ${e.toFixed(1)} cal/cm² with ${RAT[n]} cal/cm² PPE.`:`The door is open: ${e.toFixed(1)} cal/cm² needs PPE rated ${RAT[n]} cal/cm² or more.`):`Not enough: ${e.toFixed(1)} cal/cm² needs PPE rated ${RAT[n]} cal/cm² or more.`;
       if(d==='deen')ok=true;}
     if(ok&&S.dv!=='cb')why+=' Lowering the energy with '+(S.dv==='mm'?'the maintenance mode switch':'current-limiting fuses')+' first was good practice.';}
   if(ok){S.done=true;addLog('✔ '+why);}else{S.wrong++;addLog('✘ '+why);}});
@@ -463,7 +464,7 @@ function chart(){let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" 
   g+=`<rect x="8" y="8" width="230" height="168" rx="6" fill="#FFFFFF" stroke="#2A3036" stroke-width="1.5"/><rect x="8" y="8" width="230" height="30" rx="6" fill="${danger?'#C8362A':'#E08A2A'}"/><text x="123" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="${danger?'#FFFFFF':'#15202B'}">${danger?'⚠ DANGER':'⚠ WARNING'}</text>`;
   const L=(y,a,b,big)=>`<text x="16" y="${y}" fill="#15202B" font-size="${big?10:8.5}">${a}</text><text x="230" y="${y}" text-anchor="end" fill="#15202B" font-size="${big?12:8.5}" font-weight="700">${b}</text>`;
   g+=`<text x="123" y="52" text-anchor="middle" fill="#15202B" font-size="9" font-weight="700">Arc flash and shock hazard</text>`;
-  g+=L(72,'Incident energy',e.toFixed(1)+' cal/cm²',true)+L(88,'at working distance',S.wd+' in')+L(104,'Arc flash boundary',afb().toFixed(0)+' in')+L(120,'PPE category',catOf(e))+L(136,'Shock hazard','480 VAC')+L(150,'Limited / restricted','3 ft 6 in / 1 ft')+L(166,'Equipment','MCC-1 bucket 3B');
+  g+=L(72,'Incident energy',e.toFixed(1)+' cal/cm²',true)+L(88,'at working distance',S.wd+' in')+L(104,'Arc flash boundary',afb().toFixed(0)+' in')+L(120,'Min. PPE arc rating',catOf(e))+L(136,'Shock hazard','480 VAC')+L(150,'Limited / restricted','3 ft 6 in / 1 ft')+L(166,'Equipment','MCC-1 bucket 3B');
   // E vs Ibf
   const x0=280,x1=548,y0=18,y1=170;const lx=i=>x0+(i-5)/60*(x1-x0),ly=v=>y1-(Math.log10(Math.max(0.1,v))+1)/(Math.log10(60)+1)*(y1-y0);
   g+=`<text x="${x0}" y="12" font-weight="700">Incident energy vs available fault current</text><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="none" stroke="#A3ADB7"/>`;

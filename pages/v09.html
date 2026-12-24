@@ -231,7 +231,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <thead><tr><th></th><th>Mechanical</th><th>Air-operated</th></tr></thead>
         <tbody>
           <tr><td>Closing force</td><td>Screw thrust on pinch bars</td><td>Air pressure on the whole sleeve</td></tr>
-          <tr><td>Air needed</td><td>None</td><td>About line pressure + 15–30 psi to close</td></tr>
+          <tr><td>Air needed</td><td>None</td><td>Line pressure + a closing margin: often 15–35 psi, up to about 65 psi for stiff sleeves. Use the maker's table</td></tr>
           <tr><td>Speed</td><td>Slow</td><td>Fast; easy to automate with a solenoid</td></tr>
           <tr><td>Position</td><td>Positive, any position</td><td>On/off, or throttling with a positioner and a pressure regulator</td></tr>
           <tr><td>Weak spot</td><td>Bars wear the sleeve at the pinch</td><td>Can't close if air pressure is too low; worn sleeve lets air into the line</td></tr>
@@ -399,7 +399,7 @@ const PARTS=[
 {n:5,name:'Pinch bars',c:'#C9A227',show:mech,a:()=>[3,-4,hOf(0,S.g)+T+2.4],does:'Round bars that squeeze the sleeve from top and bottom so it closes on the centreline.',fails:'Rough or sharp bars cut the sleeve.',tip:'Double-acting bars keep wear even top and bottom.',spec:'Steel, rounded.'},
 {n:6,name:'Stem and yoke nut',c:'#C9A227',show:mech,a:()=>[2,0,hOf(0,S.g)+T+12],does:'Screw that drives the bars; the yoke nut in the top crossbar takes the thrust.',fails:'Dry or dirty threads.',tip:'Fit a travel stop so it can\'t over-pinch the sleeve.',spec:'Stainless stem, bronze nut.'},
 {n:7,name:'Handwheel',c:'#3A4148',show:mech,a:()=>[10,-6,40],does:'Turns the yoke nut.',fails:'Forced past closed, over-pinching the sleeve.',tip:'Close until the stop, no further.',spec:'Counter-clockwise opens.'},
-{n:8,name:'Air port and solenoid',c:'#7E8893',show:()=>!mech(),a:()=>[2,0,26],does:'Supplies air to the housing to close and vents it to open, usually through a 3-way solenoid valve.',fails:'Undersized line or regulator set low: the valve won\'t close against line pressure.',tip:'Housing air must be about line pressure + 15–30 psi to close.',spec:'1/4–1/2 in NPT; 3-way solenoid.'},
+{n:8,name:'Air port and solenoid',c:'#7E8893',show:()=>!mech(),a:()=>[2,0,26],does:'Supplies air to the housing to close and vents it to open, usually through a 3-way solenoid valve.',fails:'Undersized line or regulator set low: the valve won\'t close against line pressure.',tip:'Housing air must be line pressure plus the maker\'s closing margin, often 15–35 psi and more for stiff sleeves.',spec:'1/4–1/2 in NPT; 3-way solenoid.'},
 {n:9,name:'Housing air space',c:'#B9AEDB',show:()=>!mech(),a:()=>[-8,0,17.5],does:'Air here presses all round the sleeve and collapses it.',fails:'Fills with process if the sleeve bursts.',tip:'If housing air turns up in the line, the sleeve is worn through.',spec:'—'},
 {n:10,name:'Mating flanges and bolts',c:'#7E8893',a:()=>[-31,0,19],does:'The pipe flanges each side.',fails:'Uneven bolting distorts the sleeve flange.',tip:'Check flange drilling (ASME, AWWA, ISO) before ordering.',spec:'—'},
 {n:11,name:'Flow path',c:'#3E86C9',a:()=>[36,0,-5],does:'Straight, smooth bore with nothing in the way when open.',fails:'Throttling near closed wears the sleeve at the pinch.',tip:'Keep slurry velocity moderate.',spec:'K about 0.3 fully open.'}

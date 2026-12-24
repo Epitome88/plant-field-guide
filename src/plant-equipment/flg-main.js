@@ -140,7 +140,7 @@ function ui(){const c=cfg();const g=GK[S.gk];$('tqV').textContent=c.tq+' ft·lb 
   const smin=Math.min(...S.sig);$('roG').textContent=Math.round(smin)+' / '+Math.round(Math.max(g.m*c.pr,0))+' psi';
   $('roP').textContent=Math.round((S.gap[0]||g.t0)*1000)+' / '+Math.round((S.gap[4]||g.t0)*1000)+' mils';
   const nl=S.leak.filter(x=>x).length;$('roL').textContent=c.pr<=5?(mx<0.3?'Open':'Not pressurised'):(nl?'LEAKING ('+nl+' of 8)':'Tight');
-  const ns=[];let cls='ok';const rate=c.hot?600:740;
+  const ns=[];let cls='ok';const rate=c.hot?605:740;
   if(S.q.length)ns.push(`Tightening bolt ${S.act+1}: ${S.lastPass} pass.`);
   if(S.relaxMsg>0)ns.push(S.gk==='sh'?'24 hours later: the fibre sheet gasket has crept and relaxed, and bolt load has dropped about 20%'+(c.hot?' (more when hot)':'')+'.':'24 hours later: spiral-wound gaskets relax only a little (about 5%).');
   if(mx<0.3&&!S.q.length)ns.push(`Joint open with a new ${g.name} gasket. Make it up in passes: 30%, 70%, 100%, then a check pass.`);
@@ -148,7 +148,7 @@ function ui(){const c=cfg();const g=GK[S.gk];$('tqV').textContent=c.tq+' ft·lb 
   if(S.crushed){cls='warn';ns.push(`Gasket crushed: stress went over ${g.crush} psi. ${S.gk==='sh'?'The sheet has extruded and lost its resilience.':'The windings have collapsed.'}`);}
   if(mx>=TGT*0.5&&!S.q.length){const spread=(mx-mn)/Math.max(1,mx);if(spread>0.25){cls='warn';ns.push(`Bolt loads uneven (${mn.toFixed(1)}–${mx.toFixed(1)} kips): the bolts tightened first were unloaded by their neighbours${S.pt==='circ'?', and going round the circle pulls the flange over toward one side':''}. Another circular check pass at 100% evens them out.`);}
     else if(mn<TGT*0.8&&S.lb!=='moly'){cls='warn';ns.push(`Low preload: ${c.tq} ft·lb with ${S.lb==='dry'?'dry threads (K 0.20)':'rusty threads (K about 0.30)'} only makes ${Ft(c.tq).toFixed(1)} kips. Most of the torque is lost to friction.`);}}
-  if(c.pr>rate){cls='warn';ns.push(`${c.pr} psig is above the class 300 rating (${rate} psig at ${c.hot?'500':'100'} °F). That's only OK as a hydrotest (up to 1,110 psig).`);}
+  if(c.pr>rate){cls='warn';ns.push(`${c.pr} psig is above the class 300 rating (${rate} psig at ${c.hot?'500':'100'} °F). That's only OK as a hydrotest (up to 1,125 psig).`);}
   if(c.pr>5){if(nl){cls='warn';const why=[];S.leak.forEach((l,i)=>{if(!l)return;if(c.scr&&i===0)why.push('a radial scratch at bolt 1 gives a straight leak path');else if(S.seat[i]<S.yNeed)why.push(`sector ${i+1} was never seated (needs ${Math.round(S.yNeed)} psi)`);else if(S.crushed)why.push('the gasket is crushed');else why.push(`sector ${i+1} unloaded below m × P`);});
       ns.push(`Leaking at ${c.pr} psig: ${[...new Set(why)].slice(0,3).join('; ')}.`+(c.old?' A used gasket has already taken its set and won\'t reseat.':'')+(c.mis?' Misalignment pulls the joint open near bolt 5.':''));}
     else ns.push(`Tight at ${c.pr} psig: lowest gasket stress ${Math.round(smin)} psi, above the ${Math.round(g.m*c.pr)} psi needed (m ${g.m} × P).`);}

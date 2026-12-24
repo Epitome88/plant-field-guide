@@ -166,7 +166,7 @@ function ui(c){
   else if(h.a<0.03)n.push(`Unseating takes about ${rf.F.toFixed(0)} lbf on the rim.`);
   if(c.lock&&h.a>=0.03)n.push('Pressure locking only matters when the valve is closed with liquid trapped in the bonnet.');
   if(c.bind&&h.a>=0.03)n.push('Thermal binding only bites at the seat; once unseated the wedge moves freely.');
-  if(c.pack){if(atBack)n.push('Stem shoulder is on the backseat: the packing is isolated from the process and the leak stops.');else{cls='warn';n.push('Stem leaking past worn packing. Tighten the gland evenly, or backseat and repack per site rules.');}}
+  if(c.pack){if(atBack)n.push('Stem shoulder is on the backseat: the packing is isolated from the process and the leak stops.');else{cls='warn';n.push('Stem leaking past worn packing. Tighten the gland evenly. If that does not stop it, isolate and depressurise the valve, then repack. Do not rely on the backseat to repack under pressure.');}}
   $('status').className='status '+cls;$('status').textContent=n.join(' ');
 }
 $('close').addEventListener('click',()=>{$('turns').value=0;});

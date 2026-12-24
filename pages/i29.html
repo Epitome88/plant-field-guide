@@ -261,7 +261,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <tr><td>Start delimiter</td><td class="m">1</td><td>02 master→slave, 06 slave→master (short frame); 82/86 long frame</td></tr>
           <tr><td>Address</td><td class="m">1 or 5</td><td>Short: polling address 0–15 (63 in HART 6+); long: unique ID from command 0</td></tr>
           <tr><td>Command</td><td class="m">1</td><td>What to do</td></tr>
-          <tr><td>Byte count</td><td class="m">1</td><td>Number of data bytes that follow</td></tr>
+          <tr><td>Byte count</td><td class="m">1</td><td>Number of status and data bytes that follow (checksum not counted)</td></tr>
           <tr><td>Status</td><td class="m">2</td><td>Response only: communication and device status</td></tr>
           <tr><td>Data</td><td class="m">0–25+</td><td>Floats are IEEE 754, units are code numbers</td></tr>
           <tr><td>Checksum</td><td class="m">1</td><td>XOR of all bytes from the delimiter on</td></tr>
@@ -462,7 +462,7 @@ function link(c){
   return {mv,RC:RC*1e6,att,noise,ok,why};
 }
 function frames(c,addr){
-  const A=analog(c);const pa=0x80|addr;
+  const A=analog(c);const pa=addr;
   const req=[0x02,pa,c.cmd,0x00];req.push(req.reduce((a,b)=>a^b,0));
   let data=[],fields=[];
   if(c.cmd===0){data=[254,0x26,0x0A,5,7,1,2,3,0x0C,0x00,0x21,0x4F];fields=['254 expansion','mfr 0x26','device type','min preambles 5','HART rev 7','device rev 1','sw rev 2','hw rev 3','flags','device ID ×3'];}
@@ -557,7 +557,7 @@ function showResult(t){
   if(t.fail==='nodev'||t.fail==='marginal'){L=['No device found','','Check loop resistance','and connection point.'];}
   else if(t.fail==='noise'){L=['Communication error','(checksum / parity)','after 3 retries','','Check noise and shielding.'];}
   else{const hdr=c.md?'PT-129  addr 2':'PT-129  addr 0';
-    if(c.cmd===0)L=[hdr,'Mfr 0x26  Type 0x0A','HART rev 7  Dev rev 1','Device ID 0C0021…','Preambles 5'];
+    if(c.cmd===0)L=[hdr,'Mfr 0x26  Type 0x0A','HART rev 7  Dev rev 1','Device ID 00214F','Preambles 5'];
     else if(c.cmd===1)L=[hdr,'PV  '+A.pvb.toFixed(3)+' bar'];
     else if(c.cmd===3)L=[hdr,'AO  '+A.I.toFixed(3)+' mA','PV  '+A.pvb.toFixed(3)+' bar','SV  24.70 °C (sensor)'];
     else L=[hdr,'Status OK'+(c.fix?'':''),c.fix?'Loop current FIXED':'No device alarms',c.fix?'(command 40 active)':''];

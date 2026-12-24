@@ -67,14 +67,14 @@
 ],
 "m42": [
 [
-"Unit 100's heater outlet temperature is low and the fuel valve is wide open. What's a likely fault?",
-"Low fuel supply pressure or a fouled burner",
+"Unit 100's outlet temperature is low, steam valve TV-101 is wide open and the exchanger is banging. What's a likely fault?",
+"The steam trap has failed closed and condensate is flooding the exchanger",
 [
-"Too much fuel",
+"Too much steam",
 "The setpoint is too low",
 "The flow meter reads high"
 ],
-"Valve wide open with low output means it can't get enough fuel or heat transfer."
+"Valve wide open with low temperature means the heat isn't getting through. Banging points to condensate that can't drain."
 ],
 [
 "During troubleshooting you're tempted to swap several parts at once. What's the problem?",
@@ -562,13 +562,13 @@
 ],
 [
 "The low-water alarm sounds. What's first?",
-"Check the drum level and feedwater supply",
+"Check the gauge glass. If no water shows, shut off the burner and don't add water",
 [
 "Ignore",
 "Raise firing",
 "Blowdown"
 ],
-"Low water is dangerous."
+"Cold water on hot, dry metal can make a boiler explode. If water still shows in the glass, check the feedwater supply."
 ]
 ],
 "m65": [

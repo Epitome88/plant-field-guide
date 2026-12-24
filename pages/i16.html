@@ -253,7 +253,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <label for="gSG">Gas SG (air = 1) <select id="gSG"><option value="1" selected>Air 1.00</option><option value="0.967">Nitrogen 0.97</option><option value="1.105">Oxygen 1.10</option><option value="0.554">Methane 0.55</option><option value="1.519">CO₂ 1.52</option><option value="0.138">Helium 0.14</option></select></label>
       </div>
       <div class="eq" id="gOut"></div>
-      <p class="note">P and T in absolute units (psia, °R). Assumes the scale is in standard units for air. Read the meter at its outlet pressure if the control valve is on the outlet, or inlet pressure if it is on the inlet.</p>
+      <p class="note">P and T in absolute units (psia, °R). Assumes the scale is in standard units for air. Use the pressure inside the tube. That is the inlet (supply) pressure if the control valve is on the outlet, or the outlet pressure if the valve is on the inlet.</p>
     </section>
 
     <section class="card stack" id="types">
@@ -288,11 +288,11 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <li><b>Vertical, flow upward,</b> inlet at the bottom. A rotameter depends on gravity; a few degrees off vertical shifts the float against the tube wall.</li>
         <li><b>Isolation valves and a bypass</b> so the tube can be removed and cleaned without stopping the process.</li>
         <li><b>No pulsation:</b> keep away from reciprocating pumps and on/off valves that make the float bounce.</li>
-        <li><b>Gas service:</b> put the control valve on the outlet so the meter runs at a known, steady pressure, unless the meter is on vacuum service.</li>
+        <li><b>Gas service:</b> put the control valve on the outlet if the meter feeds a vacuum or a varying pressure, so the tube stays at a known, steady pressure. Put it on the inlet if the gas leaves at atmospheric pressure and the scale is for atmospheric pressure.</li>
         <li><b>Clean fluid:</b> fit a strainer if solids can stick to the tube or float.</li>
         <li>No strain from piping on the tube; support the pipes, not the meter.</li>
       </ul>
-      <p class="warnbox">A glass tube can shatter under pressure, thermal shock or impact. Keep the shields in place, never use glass on toxic or flammable fluids or high pressure, and use an armored metal-tube meter instead.</p>
+      <p class="warnbox">A glass tube can shatter under pressure, thermal shock or impact. Keep the shields in place, never use glass on toxic or flammable fluids, high pressure, or fluids that attack glass (steam, water above 140 °F, alkalis, hydrofluoric acid), and use an armored metal-tube meter instead.</p>
     </section>
 
     <section class="card stack full" id="trouble">
@@ -420,7 +420,7 @@ const PARTS=[
 {n:8,name:'Lower float stop',c:'#1B1D1F',side:'R',a:[6,0,ZB+1],does:'Holds the float at zero when there is no flow.',fails:'Dirt here can trap the float at zero.',tip:'Bottom stops are where debris collects; clean them when the tube comes out.',spec:'Spider or pin stop.'},
 {n:9,name:'Inlet fitting',c:'#A3ADB7',side:'L',a:[-13,0,-10],does:'Bottom end fitting where flow enters and turns upward into the tube.',fails:'Leaks, blockage.',tip:'Inlet is always at the bottom. Flow must go up.',spec:'NPT, flanged or hose connections.'},
 {n:10,name:'Frame and shields',c:'#7E8893',side:'R',a:[22,-14,40],does:'Holds the tube and protects people from the glass.',fails:'Shields removed and not replaced.',tip:'Always keep the shields in place when the meter is under pressure.',spec:'Metal frame with polycarbonate or metal shields.'},
-{n:11,name:'Needle valve',c:'#B4235A',side:'L',a:[-34,0,16],does:'Sets the flow on purge and dosing meters.',fails:'Packing leaks, wear makes fine control hard.',tip:'For gas, put the valve on the outlet so the meter runs at a known pressure; on vacuum service, the inlet.',spec:'Integral or separate needle valve.'}
+{n:11,name:'Needle valve',c:'#B4235A',side:'L',a:[-34,0,16],does:'Sets the flow on purge and dosing meters.',fails:'Packing leaks, wear makes fine control hard.',tip:'For gas that feeds a vacuum or a varying pressure, put the valve on the outlet. If the gas leaves at atmospheric pressure, put it on the inlet.',spec:'Integral or separate needle valve.'}
 ];
 const colX={L:-86,R:104};let co='';
 for(const side of ['L','R']){

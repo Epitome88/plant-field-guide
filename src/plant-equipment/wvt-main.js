@@ -51,7 +51,7 @@ function judge(acc){if(S.done)return;const r=verdict(S.w);if(Object.keys(S.found
 // ---------- preheat ----------
 const STEELS=['A36','A572 Gr 50'];const THK=[0.375,1,1.75,3];
 function reqPre(p){const A=[32,150,225,300],B=[32,50,150,225];const i=p.t<=0.75?0:p.t<=1.5?1:p.t<=2.5?2:3;return (p.lowH?B:A)[i];}
-function newPre(){S.pre={steel:STEELS[Math.floor(Math.random()*2)],t:THK[Math.floor(Math.random()*4)],lowH:Math.random()<0.6,cold:Math.random()<0.25};S.done=false;S.msg='';S.heat=0;$('pIn').value='';coDue=true;}
+function newPre(){const st=STEELS[Math.floor(Math.random()*2)];S.pre={steel:st,t:THK[Math.floor(Math.random()*4)],lowH:st!=='A36'||Math.random()<0.4,cold:Math.random()<0.25};S.done=false;S.msg='';S.heat=0;$('pIn').value='';coDue=true;}
 $('bPre').addEventListener('click',()=>{if(S.done)return;const v=parseFloat($('pIn').value);if(isNaN(v))return;const p=S.pre;let r=reqPre(p);if(p.cold&&r<70)r=70;S.done=true;S.n++;S.heat=v;
   const ok=v>=r&&v<=r+150;if(ok)S.score++;S.msg=(ok?'✔ ':'✘ ')+`Minimum preheat is ${r===32?'none above 32 °F':r+' °F'}${p.cold&&reqPre(p)<70?' (the steel is below 32 °F, so it must be warmed to at least 70 °F)':''}: ${p.t} in ${p.steel}, ${p.lowH?'low-hydrogen process (Category B)':'E6010, not low-hydrogen (Category A)'}.${v>r+150?' You went far above it: that wastes time and can hurt toughness on some steels.':''}`;});
 seg('data-md',v=>{S.mode=v;$('cVT').hidden=v!=='vt';$('cPre').hidden=v!=='pre';S.msg='';S.done=false;if(v==='vt')newVT();else newPre();});

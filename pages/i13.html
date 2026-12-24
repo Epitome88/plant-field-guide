@@ -162,7 +162,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
             <option value="850">Diesel (850 kg/m³)</option>
             <option value="1260">Glycerin (1,260 kg/m³)</option>
             <option value="1400">Slurry (1,400 kg/m³)</option>
-            <option value="8.2">Air at 100 psig (8.2 kg/m³)</option>
+            <option value="9.4">Air at 100 psig (9.4 kg/m³)</option>
           </select></label>
           <label for="fault">Condition <select id="fault">
             <option value="ok" selected>Correct, zeroed in place</option>
@@ -226,9 +226,9 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       f = (1/2π) · √(k / (m<sub>tube</sub> + ρ·V<sub>fluid</sub>))<br>
       ρ = K₁ / f² − K₂</div>
       <ul class="tight">
-        <li><b>Δt₀</b> is the zero: the time difference with no flow. It depends on installation (stress, mounting, temperature), which is why every meter must be zeroed in place.</li>
+        <li><b>Δt₀</b> is the zero: the time difference with no flow. The factory sets it. Installation (stress, mounting, temperature) can shift it, so verify the zero in place and re-zero only if it is out of specification.</li>
         <li><b>K<sub>flow</sub></b> (the flow calibration factor) and the density constants K₁, K₂ come from the factory calibration and are stamped on the tag.</li>
-        <li>Mass flow is measured directly. Viscosity, profile, temperature and pressure have little effect. Volume flow is calculated as ṁ / ρ.</li>
+        <li>Mass flow is measured directly. Viscosity and profile have little effect, and the transmitter corrects for tube temperature. High pressure stiffens the tubes and makes the reading low (about 0.5 % at 1,000 psi on some meters), so meters of 2 in and larger can need pressure compensation. Volume flow is calculated as ṁ / ρ.</li>
         <li>This page scales Δt to about 20 µs at 400 lb/min and the drive frequency to about 80 Hz with water; real meters differ by model.</li>
       </ul>
     </section>
@@ -270,7 +270,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
     <section class="card stack" id="cal">
       <h2>Zero and verification</h2>
       <ul class="tight">
-        <li><b>Zero in place:</b> after installation, with the meter full of process fluid at operating temperature and pressure, close a downstream valve and then an upstream valve so there is truly no flow, then run the zero routine.</li>
+        <li><b>Verify the zero in place:</b> after installation, with the meter full of process fluid at operating temperature and pressure, close a downstream valve and then an upstream valve so there is truly no flow, then check the zero. The factory zero is often the best one. Run the zero routine only if the check fails or the site procedure calls for it.</li>
         <li>Never zero with flow present, a partly empty meter, or gas in the tubes. A bad zero is an error at every flow rate, worst at low flow.</li>
         <li><b>Meter verification</b> measures tube stiffness against the factory baseline. A change means coating, erosion or corrosion of the tubes.</li>
         <li><b>Density check:</b> compare against a lab sample or a known fluid. Air and water give two easy reference points.</li>
@@ -295,9 +295,9 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <div class="tblwrap"><table>
         <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
         <tbody>
-          <tr><td class="sym">Shows flow with valves closed</td><td>Zero not done in place, pipe stress, temperature change since zeroing</td><td>Re-zero at process conditions with no flow and full tubes</td></tr>
+          <tr><td class="sym">Shows flow with valves closed</td><td>Zero shifted by installation, pipe stress, temperature change, or a valve that leaks</td><td>Make sure the valves hold and the tubes are full. Fix pipe stress. Verify the zero at process conditions, and re-zero if it is out of specification</td></tr>
           <tr><td class="sym">Erratic flow, density low, drive gain high</td><td>Entrained gas or flashing; partly empty meter</td><td>Check upstream for gas sources; raise back pressure; reorient the meter</td></tr>
-          <tr><td class="sym">Density shifting over months</td><td>Tube coating (reads high) or erosion/corrosion (reads low)</td><td>Run meter verification; inspect or clean the tubes</td></tr>
+          <tr><td class="sym">Density shifting over months</td><td>Tube coating or tube wall loss from erosion or corrosion. Both can make density read high. Wall loss also makes mass flow read high.</td><td>Run meter verification; inspect or clean the tubes</td></tr>
           <tr><td class="sym">Noisy at low flow</td><td>Vibration, cross-talk from a nearby meter, zero instability</td><td>Check supports; increase damping; compare with valves closed</td></tr>
           <tr><td class="sym">Reads backwards</td><td>Flow direction set wrong or meter installed against the arrow</td><td>Check the arrow and the flow direction parameter</td></tr>
           <tr><td class="sym">"Sensor failure" alarm</td><td>Open pickoff or drive coil, cable fault, tube cracked</td><td>Measure coil resistances against the datasheet; check the case for process</td></tr>
@@ -474,7 +474,7 @@ function update(){
   $('lcd').textContent=r.mInd.toFixed(0);
   state.tw=Math.min(1.6,r.m/400*1.2);state.phi=Math.min(0.5,r.m/400*0.4);
   const base=`Drive ${r.freq.toFixed(1)} Hz, drive gain ${r.gain}.`;
-  if(r.f==='zero'){st.className='status warn';st.textContent=`Zero not trimmed: a ${(0.15).toFixed(2)} µs offset reads as ${(0.15/DT_FS*400).toFixed(1)} lb/min of flow even with valves shut. Small at full flow, large at low flow. Zero in place with the meter full and flow stopped. `+base;}
+  if(r.f==='zero'){st.className='status warn';st.textContent=`Zero not trimmed: a ${(0.15).toFixed(2)} µs offset reads as ${(0.15/DT_FS*400).toFixed(1)} lb/min of flow even with valves shut. Small at full flow, large at low flow. Verify the zero with the meter full and flow stopped, and re-zero if it is out of specification. `+base;}
   else if(r.f==='gas'){st.className='status warn';st.textContent=`Entrained gas: the fluid sloshes inside the tubes, damping them. Drive gain jumps, density reads low and mass flow becomes noisy and biased (illustrative). Fix the gas source or the meter orientation. `+base;}
   else if(r.f==='stress'){st.className='status warn';st.textContent='Pipe stress changes how the tubes vibrate, so the zero shifts and wanders with temperature (illustrative). Support and align the piping, then re-zero. '+base;}
   else if(r.f==='coat'){st.className='status warn';st.textContent='Coating adds mass to the tubes: density reads high and meter verification shows a stiffness change (illustrative). Clean the tubes. '+base;}

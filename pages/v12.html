@@ -236,7 +236,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <h2>Installation</h2>
       <ul class="tight">
         <li>Follow the arrow. In horizontal lines, fit the hinge pin <b>vertical</b> so both plates behave the same. In vertical lines, flow must be upward.</li>
-        <li>Allow straight pipe upstream, typically about 3–5 diameters after elbows, pumps and reducers, or the plates flutter in the uneven flow.</li>
+        <li>Allow straight pipe upstream, at least 5 pipe diameters after elbows, pumps and reducers, or the plates flutter in the uneven flow.</li>
         <li>The open plates stick out past the downstream face. Check that they clear lined or heavy-wall pipe, reducers and the disc of an adjacent butterfly valve.</li>
         <li>Centre the wafer on the flange bolts and use the gaskets the maker specifies.</li>
       </ul>
@@ -380,7 +380,7 @@ const PARTS=[
 {n:6,name:'Torsion springs',c:'#5B6670',a:()=>[PX+1.6,0,5],does:'Coiled round the hinge pin; their legs push the plates closed.',fails:'Break or lose tension: the plates close late and slam.',tip:'Replace springs as a set.',spec:'Stainless or Inconel.'},
 {n:7,name:'Pin retainers',c:'#7E8893',a:()=>[4,0,19.6],does:'Plugs in the body that hold the pins on retainer-type valves.',fails:'Seal weeps: an external leak path.',tip:'Retainerless designs have no holes through the body at all.',spec:'Threaded plugs with seals.'},
 {n:8,name:'Mating flanges and bolts',c:'#7E8893',a:()=>[-10.3,0,20],does:'Clamp the wafer body between them.',fails:'Uneven bolting distorts the body.',tip:'Use the gaskets the maker specifies.',spec:'ASME B16.5.'},
-{n:9,name:'Flow path',c:'#3E86C9',a:()=>[28,0,-6],does:'Through the two half-moon openings either side of the plates.',fails:'—',tip:'Keep a few diameters of straight pipe upstream.',spec:'K about 1.5–2 fully open.'}
+{n:9,name:'Flow path',c:'#3E86C9',a:()=>[28,0,-6],does:'Through the two half-moon openings either side of the plates.',fails:'—',tip:'Keep at least 5 diameters of straight pipe upstream.',spec:'K about 1.5–2 fully open.'}
 ];
 const leg=$('legend');
 leg.innerHTML=PARTS.map(p=>`<li><button type="button" data-p="${p.n}" aria-pressed="false"><span class="chip">${p.n}</span><span>${p.name}</span><span class="sw" style="background:${p.c};border:1px solid rgba(0,0,0,.2)"></span></button></li>`).join('');
@@ -494,7 +494,7 @@ function ui(c){const d=SP[S.sp];
   const n=[];let cls='ok';
   if(S.run){n.push(`Pump running: ${S.V.toFixed(1)} ft/s, plates ${(S.f*THMAX).toFixed(0)}° open, costing ${dP.toFixed(1)} psi.`);
     if(c.tight){cls='warn';n.push('The plates hit the small-bore (lined) pipe at about 50° and can\'t open fully: pressure drop is several times normal and the plate edges get damaged. Fit a spacer or check clearance.');}
-    if(S.flut){cls='warn';n.push(c.elbow?'Uneven flow from the elbow right upstream makes the plates flap and hammer the stop pin. Allow 3–5 diameters of straight pipe.':`Below the ${d.vfull} ft/s needed to hold the plates fully open with ${d.name}: they chatter.`);}}
+    if(S.flut){cls='warn';n.push(c.elbow?'Uneven flow from the elbow right upstream makes the plates flap and hammer the stop pin. Allow at least 5 diameters of straight pipe.':`Below the ${d.vfull} ft/s needed to hold the plates fully open with ${d.name}: they chatter.`);}}
   else{if(S.t<1)n.push('Pump stopped. Press Start pump, let it settle, then trip it.');
     else if(S.f>0.01||S.V>0.05)n.push(`Pump tripped: plates closing (${(S.f*THMAX).toFixed(0)}°).`);
     else{n.push('Closed: both plates on the seat.');

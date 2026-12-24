@@ -22,7 +22,7 @@
         </div>
         <div class="cfg">
           <span class="note">Test voltage</span>
-          <div class="seg" role="group" aria-label="Test voltage"><button type="button" data-tv="250" aria-pressed="false">250 V</button><button type="button" data-tv="500" aria-pressed="false">500 V</button><button type="button" data-tv="1000" aria-pressed="true">1000 V</button><button type="button" data-tv="2500" aria-pressed="false">2500 V</button></div>
+          <div class="seg" role="group" aria-label="Test voltage"><button type="button" data-tv="250" aria-pressed="false">250 V</button><button type="button" data-tv="500" aria-pressed="true">500 V</button><button type="button" data-tv="1000" aria-pressed="false">1000 V</button><button type="button" data-tv="2500" aria-pressed="false">2500 V</button></div>
         </div>
         <div class="cfg">
           <span class="note">Connect to</span>
@@ -118,7 +118,7 @@
           <tr><td>Test voltage, motor rated &lt; 1000 V</td><td>500 V DC</td></tr>
           <tr><td>Test voltage, 1000–2500 V</td><td>500–1000 V DC</td></tr>
           <tr><td>Minimum IR₁ at 40 °C, random-wound under 1 kV</td><td>5 MΩ</td></tr>
-          <tr><td>Minimum IR₁ at 40 °C, most windings after 1970</td><td>100 MΩ</td></tr>
+          <tr><td>Minimum IR₁ at 40 °C, form-wound windings built after about 1970 (1 kV and up)</td><td>100 MΩ</td></tr>
           <tr><td>Minimum PI, class B, F, H insulation</td><td>2.0</td></tr>
         </tbody>
       </table></div>
@@ -146,7 +146,7 @@
           <tr><td class="sym">High IR, rising steadily, PI ≥ 2</td><td>Clean and dry</td><td>Return to service; record it</td></tr>
           <tr><td class="sym">Low IR, flat curve, PI ~1.2</td><td>Moisture</td><td>Dry out (heaters, low-voltage current, oven), then retest</td></tr>
           <tr><td class="sym">Low IR, flat, stays low after drying</td><td>Contamination (oil, carbon, conductive dust)</td><td>Clean, dry, revarnish; retest</td></tr>
-          <tr><td class="sym">Near zero on one phase</td><td>Ground fault in the winding</td><td>Send for rewind or repair</td></tr>
+          <tr><td class="sym">Near zero from any lead to ground</td><td>Ground fault in the winding</td><td>Send for rewind or repair</td></tr>
           <tr><td class="sym">Low reading with the drive connected</td><td>Testing the cable and drive, not the motor (and maybe damaging the drive)</td><td>Lift the leads and retest</td></tr>
         </tbody>
       </table></div>

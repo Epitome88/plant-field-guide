@@ -164,7 +164,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <label for="ext">Extension wire <select id="ext">
             <option value="ok" selected>Type KX, correct polarity</option>
             <option value="cu">Copper (wrong)</option>
-            <option value="rev">Type KX, swapped at the head</option>
+            <option value="rev">Type KX, swapped at both ends</option>
           </select></label>
           <label for="cjc"><input id="cjc" type="checkbox" checked> Cold junction compensation</label>
           <label for="open"><input id="open" type="checkbox"> Broken thermocouple</label>
@@ -262,7 +262,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       </svg>
       <ul class="tight">
         <li><b>Grounded</b> (shown in the drawing): welded to the sheath tip. Fastest response, but the sheath ties the circuit to ground, so it can pick up ground loops and noise.</li>
-        <li><b>Ungrounded:</b> isolated from the sheath by the MgO. Slightly slower, but electrically isolated. The usual choice with isolated transmitters and in noisy plants.</li>
+        <li><b>Ungrounded:</b> isolated from the sheath by the MgO. Slightly slower, but electrically isolated. The usual choice with non-isolated inputs and in noisy plants.</li>
         <li><b>Exposed:</b> bead sticks out of the sheath. Fastest of all, but unprotected. Gas temperature only, never liquids or corrosive service.</li>
       </ul>
     </section>
@@ -289,7 +289,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <li><b>Sensor check:</b> compare against a reference probe in a dry-block or bath. Thermocouples cannot be adjusted; if one is out, replace it.</li>
         <li><b>Continuity:</b> a healthy MI thermocouple measures a few ohms to tens of ohms loop resistance, depending on length and wire size. Open circuit means a broken element.</li>
         <li><b>Insulation:</b> for an ungrounded junction, test leads to sheath with a low-voltage insulation tester. Low readings mean moisture in the MgO.</li>
-        <li><b>Polarity check:</b> warm the tip by hand or with a heat gun. The reading must go up. If it goes down, a pair is reversed somewhere.</li>
+        <li><b>Polarity check:</b> warm the tip by hand or with a heat gun. The reading must go up. If it goes down, a pair is reversed somewhere. If it goes up, still check the wire colors at every splice: a pair reversed at both ends also reads upward, but with an error.</li>
       </ul>
     </section>
 
@@ -301,7 +301,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <tr><td class="sym">Reads upscale or downscale fixed</td><td>Open thermocouple; the transmitter's burnout detection drives the output to its alarm</td><td>Measure loop resistance at the head; check terminal screws</td></tr>
           <tr><td class="sym">Reads backwards (falls when heated)</td><td>Polarity reversed at one splice or terminal</td><td>Heat test; check red is − (ANSI) at every termination</td></tr>
           <tr><td class="sym">Error that changes with head temperature</td><td>Copper or wrong-type extension wire; mismatched connector</td><td>Check the extension wire type and color; use TC-alloy connectors</td></tr>
-          <tr><td class="sym">Error of about twice the head temperature effect</td><td>Extension wire reversed at one end</td><td>Swap the extension pair at the head</td></tr>
+          <tr><td class="sym">Error of about twice the head temperature effect</td><td>Extension wire reversed at both ends (head and instrument)</td><td>Check wire colors at both ends and correct both. If you swap only one end, the reading runs backwards</td></tr>
           <tr><td class="sym">Noisy or jumpy</td><td>Grounded junction plus grounded input (ground loop), shield grounded at both ends, run next to power cable</td><td>Use an isolated transmitter or ungrounded junction; ground shield at one end; separate from power</td></tr>
           <tr><td class="sym">Slowly drifts low over months</td><td>Thermoelectric drift; type K "green rot" in reducing atmospheres</td><td>Replace; consider type N or a protective well</td></tr>
           <tr><td class="sym">Slow response</td><td>Large sheath or well, sensor not touching the well bottom</td><td>Check spring-loading and immersion; use a smaller sheath</td></tr>
@@ -564,7 +564,7 @@ function update(){
   const es=(e>=0?'+':'')+e.toFixed(1)+' °C';
   if(ext==='ok'&&cjc){st.className='status ok';st.textContent='Correct: the head temperature cancels out and CJC adds back the terminal temperature. Error '+es+'.';}
   else if(ext==='cu'){st.className='status warn';st.textContent=`Error ${es}. With copper from the head, the head becomes the cold junction, but the instrument compensates for its own terminals. The error is roughly the instrument temperature minus the head temperature.`;}
-  else if(ext==='rev'){st.className='status warn';st.textContent=`Error ${es}. A reversed extension pair subtracts the head-to-instrument voltage instead of adding it, so the error is about twice that span. It changes as the head heats and cools, which makes it hard to spot.`;}
+  else if(ext==='rev'){st.className='status warn';st.textContent=`Error ${es}. The extension pair is swapped at both the head and the instrument, so it subtracts the head-to-instrument voltage instead of adding it. The error is about twice that span. The reading still rises with heat, which makes the fault hard to spot. (Swapped at one end only, the reading would run backwards.)`;}
   else{st.className='status warn';st.textContent=`Error ${es}. Without CJC the instrument assumes its terminals are at 0 °C, so it reads low by about the terminal temperature.`;}
   if(ext!=='ok'&&!cjc)st.textContent+=' CJC is also off.';
 }

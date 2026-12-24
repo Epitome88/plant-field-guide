@@ -8,15 +8,15 @@ const osc=(m,a,p)=>t=>m+a*Math.sin(t*2*Math.PI/p);
 const VARS=[
 {k:'P',name:'Steam pressure',unit:'psig',lo:80,hi:150,sp:125,norm:125,col:'#2A5F8F',noise:0.8},
 {k:'L',name:'Drum level (screen)',unit:'%',lo:0,hi:100,sp:50,norm:50,col:'#3E86C9',noise:3,tau:2},
-{k:'T',name:'Stack temperature',unit:'°F',lo:200,hi:650,norm:380,col:'#E08A2A',noise:3,tau:6},
+{k:'T',name:'Stack temperature',unit:'°F',lo:200,hi:650,norm:440,col:'#E08A2A',noise:3,tau:6},
 {k:'O',name:'Flue O₂',unit:'%',lo:0,hi:10,norm:3,col:'#B4235A',noise:0.15,tau:3,dp:1},
 {k:'C',name:'Boiler water conductivity',unit:'µS/cm',lo:0,hi:8000,sp:5000,norm:3000,col:'#2F9E5B',noise:40,tau:8},
 {k:'F',name:'Firing rate',unit:'%',lo:0,hi:100,norm:60,col:'#C9A227',noise:1,tau:5}];
 const FAULTS={
-A:{name:'Blowdown valve not cycling: high TDS, foaming',call:'"The process dryers upstream are getting slugs of water in the steam, and the boiler level is jumping around."',tgt:{C:7300,L:osc(50,14,5)},alarms:['AT-110 CONDUCTIVITY HIGH',['LT-110 LEVEL DEVIATION',()=>Math.abs(SN.v.L-50)>10]]},
+A:{name:'Blowdown valve not cycling: high TDS, foaming',call:'"The process dryers downstream are getting slugs of water in the steam, and the boiler level is jumping around."',tgt:{C:7300,L:osc(50,14,5)},alarms:['AT-110 CONDUCTIVITY HIGH',['LT-110 LEVEL DEVIATION',()=>Math.abs(SN.v.L-50)>10]]},
 B:{name:'Feed pump P-112 worn: can\'t keep up on load swings',call:'"The boiler alarmed LOW WATER twice this morning when the plant picked up load."',tgt:{L:wave(50,24,25),P:wave(125,117,25),F:wave(60,78,25)},alarms:[['LSL-110 LOW WATER',()=>SN.v.L<30]]},
-C:{name:'Fireside tubes sooted',call:'"Gas use is up about 6 % for the same steam load. Can you look at the boiler?"',tgt:{T:560,F:66},alarms:['TT-115 STACK TEMPERATURE HIGH']},
-D:{name:'Burner air linkage slipped: excess air',call:'"The combustion tech\'s monthly check says O₂ is high, and gas use is up."',tgt:{O:7.6,T:425,F:66},alarms:['AT-116 FLUE O2 HIGH']},
+C:{name:'Fireside tubes sooted',call:'"Gas use is up about 6 % for the same steam load. Can you look at the boiler?"',tgt:{T:620,F:64},alarms:['TT-115 STACK TEMPERATURE HIGH']},
+D:{name:'Burner air linkage slipped: excess air',call:'"The combustion tech\'s monthly check says O₂ is high, and gas use is up."',tgt:{O:7.6,T:485,F:66},alarms:['AT-116 FLUE O2 HIGH']},
 E:{name:'Deaerator steam pressure valve failed closed',call:'"The lab found oxygen pitting in a feedwater line, and we\'ve doubled the oxygen scavenger."',tgt:{},alarms:['DA PRESSURE LOW']},
 F:{name:'Water column and probes fouled: level indication stuck',call:'"Level on the screen has been dead steady at 50 % for hours. That seems odd."',tgt:{L:50},quiet:['L'],alarms:[]}};
 const V=k=>SN.v[k];
@@ -33,11 +33,11 @@ stk:{label:'Combustion analyzer at the stack',txt:()=>scF('D')?`Stack: O₂ ${V(
 tubes:{label:'Look at the tubes (rear door)',txt:()=>scF('C')?'With the boiler down and cooled: tubes coated with soot, some nearly half blocked.':'Tubes clean, light dust.'}};
 const REPAIRS=[['A','Repair the blowdown valve actuator and restore TDS control'],['B','Switch to standby feed pump P-113 and rebuild P-112'],['C','Brush the fireside tubes, then re-tune'],['D','Re-set the burner linkage and do a combustion tune'],['E','Repair the deaerator steam pressure control valve'],['F','Shut down, clean the water column and probes, test the low-water cutoffs'],
 ['X1','Raise the steam pressure setpoint','Steam pressure up 10 psi: more fuel, same problem.'],['X2','Increase the chemical feed','Chemicals up and costs up. The cause is still there.'],['X3','Replace the level transmitter','A new transmitter shows the same thing. The problem isn\'t the transmitter.']];
-const OFFSPEC=v=>v.C>5000||v.L<30||v.T>480||v.O>5||scF('E')||scF('F');
+const OFFSPEC=v=>v.C>5000||v.L<30||v.T>540||v.O>5||scF('E')||scF('F');
 PARTS=[
 {n:1,name:'Firetube boiler',c:'#B9C1C9',a:()=>[0,0,7.4],does:'Hot gas passes through tubes surrounded by water. 300 hp, 125 psig.',fails:()=>scF('C')?'Sooted tubes: heat goes up the stack.':'Soot, scale, tube leaks.',tip:'Stack temperature is a running check on how clean the tubes are.',spec:'300 bhp.'},
 {n:2,name:'Burner and air linkage',c:'#E08A2A',a:()=>[-8,0,6],does:'Mixes gas and air in the right ratio across the firing range.',fails:()=>scF('D')?'Air linkage slipped open: too much air.':'Linkage slip, dirty fan, worn parts.',tip:'Mark linkage positions after each tune.',spec:'O₂ 2.5–3.5 %.'},
-{n:3,name:'Stack, O₂ analyzer and stack thermometer',c:'#8E99A4',a:()=>[7.4,0,15],does:'Carries flue gas out; O₂ and temperature show combustion and heat transfer.',fails:'—',tip:'Every 40 °F of extra stack temperature is about 1 % efficiency.',spec:'~380 °F.'},
+{n:3,name:'Stack, O₂ analyzer and stack thermometer',c:'#8E99A4',a:()=>[7.4,0,15],does:'Carries flue gas out; O₂ and temperature show combustion and heat transfer.',fails:'—',tip:'Every 40 °F of extra stack temperature is about 1 % efficiency.',spec:'~440 °F.'},
 {n:4,name:'Water column, gauge glass and LWCO',c:'#3E86C9',a:()=>[-2,3.6,7],does:'Shows level and trips the burner on low water.',fails:()=>scF('F')?'Fouled with sludge: the reading sticks and the cutoff may not trip.':'Sludge in the column if not blown down.',tip:'Blow down the column every shift as the plant requires.',spec:'Two independent LWCOs.'},
 {n:5,name:'Steam header and valve',c:'#A3ADB7',a:()=>[3,0,11],does:'Main steam to the plant.',fails:'—',tip:'—',spec:'125 psig.'},
 {n:6,name:'Deaerator',c:'#A3ADB7',a:()=>[0,-8,10],does:'Heats feedwater with steam to drive out oxygen and CO₂.',fails:()=>scF('E')?'Steam valve shut: too cold to strip oxygen.':'Vent closed, low pressure.',tip:'Saturation temperature at its pressure: 5 psig = 227 °F.',spec:'5 psig.'},

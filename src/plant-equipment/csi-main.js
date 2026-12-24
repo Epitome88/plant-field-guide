@@ -53,7 +53,7 @@ procInit([
   {t:'Set the impeller clearance first, then lock the seal collar',ok:true,why:'Adjusting the impeller moves the shaft axially. Lock the collar after that, so the faces stay at their set length.'},
   {t:'Lock the seal collar now so nothing moves, then set the impeller',why:'When the impeller adjustment moves the shaft, the locked sleeve goes with it and crushes or opens the faces.'}],
   go:()=>{S.ix=11;S.ixT=IX;},wait:()=>Math.abs(S.ix-IX)>0.05,waitT:'Fitting the impeller…',rec:'Impeller fitted; clearance to be set before locking the seal.'},
-{t:'Set the impeller clearance',ctx:'The manual gives the open impeller\'s front clearance as 0.015 in ±0.003 in. You set it with the bearing housing adjusting bolts and a feeler gauge.',
+{t:'Set the impeller clearance',ctx:'The back pull-out is bolted into the casing on a new gasket. The manual gives the open impeller\'s front clearance as 0.015 in ±0.003 in. You set it with the bearing housing adjusting bolts and a feeler gauge.',
   num:{label:'Clearance',unit:'in',good:0.015,check:v=>{if(v>=0.012&&v<=0.018)return [true,`${v} in is inside 0.012–0.018 in. Jam nuts locked.`];
     return v<0.012?[false,`${v} in is too tight: the impeller can rub the casing as things grow with temperature.`]:[false,`${v} in is too open: fluid slips back across the vanes, losing head and efficiency.`];}},
   go:()=>{S.clr=+$('pIn').value;},rec:()=>`Impeller front clearance set to ${S.clr} in, jam nuts locked.`},

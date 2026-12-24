@@ -423,7 +423,7 @@ PARTS=[
 {n:9,name:'Cold nozzles',c:CLD,a:()=>[-19,3,-6],does:'Cold in at the bottom, out at the top: counterflow.',fails:'Connected co-current by mistake: far less duty.',tip:'—',spec:'—'},
 {n:10,name:'Leak telltales',c:'#3E86C9',a:()=>{const p=pk();return [p.x0+p.L*0.3,0,-9.2];},does:'Drain holes between the double port gaskets: a port gasket leak drips here instead of mixing.',fails:'—',tip:'A drip at a telltale = change that port gasket.',spec:'—'},
 {n:11,name:'Support column',c:'#4E7DB0',a:()=>[20.5,-2,0],does:'Holds the far end of the bars.',fails:'—',tip:'—',spec:'—'},
-{n:12,name:'Thermometers',c:'#F4F1EA',a:()=>[-21.8,0,12],does:'Inlet and outlet temperatures of both streams.',fails:'—',tip:'A falling approach-temperature trend means fouling.',spec:'—'}];
+{n:12,name:'Thermometers',c:'#F4F1EA',a:()=>[-21.8,0,12],does:'Inlet and outlet temperatures of both streams.',fails:'—',tip:'A rising approach-temperature trend at the same flows means fouling.',spec:'—'}];
 wireUI();legend();
 ['np','ad'].forEach(id=>$(id).addEventListener('input',()=>{coDue=true;}));
 $('bClean').addEventListener('click',()=>{S.rf=0.00005;});

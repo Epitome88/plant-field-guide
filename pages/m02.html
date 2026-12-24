@@ -329,7 +329,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       </div>
     </section>
   </div>
-  <p class="note">Each pump is the page 01 pump: 300 gpm at 100 ft BEP, 125 ft shutoff, 15 hp. Pipe and fittings friction gives about 38 ft at 300 gpm (double when fouled). Power assumes 93% motor and 97% drive efficiency, 8,000 h/yr at $0.12/kWh. Numbers are illustrative.</p>
+  <p class="note">Each pump is the page 01 pump: 300 gpm at 100 ft BEP, 125 ft shutoff, 15 hp. Pipe friction and the open control valve take about 38 ft at 300 gpm (about 60 ft when the pipe is fouled). Power assumes 93% motor and 97% drive efficiency, 8,000 h/yr at $0.12/kWh. Numbers are illustrative.</p>
 </div><script>(function(){
 const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
 const D=Math.PI/180,K=0.8660254;
@@ -391,7 +391,7 @@ const PARTS=[
 {n:4,name:'Pump B',c:'#A3ADB7',a:()=>[-12,4,-10.5],does:'Second pump: standby, parallel duty or series booster.',fails:'A weaker pump gets dead-headed in parallel.',tip:'Rotate duty and standby to even out wear.',spec:'Identical to A.'},
 {n:5,name:'Check valves',c:'#5B6670',a:()=>[-10.5,4,-5.4],does:'Stop backflow through an idle pump.',fails:'Stuck open: flow recirculates through the idle pump.',tip:'Page 12 covers non-slam check valves for pump discharges.',spec:'Dual-plate or swing.'},
 {n:6,name:'Discharge isolation valves',c:'#5B6670',a:()=>[-10.5,-6,-1.4],does:'Isolate each pump for maintenance.',fails:'Used to throttle: wear and waste.',tip:'Close only after the pump has stopped.',spec:'Gate or butterfly.'},
-{n:7,name:'Pressure gauges',c:'#F4F1EA',a:()=>[-8.6,-6,-6.6],does:'Discharge pressure on each pump.',fails:'Plugged snubber: reading frozen.',tip:'Discharge minus suction pressure × 2.31 = head; find it on the curve.',spec:'0–100 psi.'},
+{n:7,name:'Pressure gauges',c:'#F4F1EA',a:()=>[-8.6,-6,-6.6],does:'Discharge pressure on each pump.',fails:'Plugged snubber: reading frozen.',tip:'(Discharge − suction pressure) × 2.31 = head in feet of water; find it on the curve.',spec:'0–100 psi.'},
 {n:8,name:'Flow meter',c:'#2F9E5B',a:()=>[4,-1,4],does:'Measures the total flow for control.',fails:'See the Instrumentation guide (magnetic flowmeter).',tip:'Straight pipe before it for accuracy.',spec:'Magmeter.'},
 {n:9,name:'Control valve',c:'#5B6670',a:()=>[12,-1,4.4],does:'Throttles flow by adding resistance.',fails:'Wastes energy when the pump is oversized.',tip:'If it lives below 30% open, the pump is too big.',spec:'Globe or V-ball.'},
 {n:10,name:'VFD',c:'#3A4148',a:()=>[5,11,-9],does:'Changes motor speed so the pump makes only the head needed.',fails:'Minimum speed set too low: no flow against the static head.',tip:'On high-static systems the savings are smaller than the cube law suggests.',spec:'Variable frequency drive, 15 hp each.'},

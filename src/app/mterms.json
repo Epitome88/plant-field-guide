@@ -23,7 +23,7 @@
  ],
  [
   "NPSH (available / required)",
-  "Net positive suction head: margin above vapour pressure at the pump suction (available) vs what the pump needs to avoid cavitation (required).",
+  "Net positive suction head: margin above vapour pressure at the pump suction (available) vs the maker's figure where cavitation has already cut the head by 3% (required). Available must be higher.",
   [
    "m01"
   ]
@@ -1145,7 +1145,7 @@
  ],
  [
   "Voltage unbalance",
-  "Difference between phase voltages; 1% unbalance gives roughly 6 to 10% current unbalance.",
+  "Largest difference between one line voltage and the average, as a percent of the average; 1% unbalance gives roughly 6 to 10% current unbalance.",
   [
    "m23"
   ]
@@ -1306,7 +1306,7 @@
  ],
  [
   "Hydrostatic end force",
-  "Pressure times gasket area, pushing the flanges apart.",
+  "Pressure times the area inside the gasket, pushing the flanges apart.",
   [
    "m26"
   ]
@@ -1488,7 +1488,7 @@
  ],
  [
   "Operating ratio",
-  "Normal operating pressure divided by marked burst pressure.",
+  "Maximum operating pressure divided by marked burst pressure.",
   [
    "m29"
   ]
@@ -2069,7 +2069,7 @@
  ],
  [
   "High-performance HMI",
-  "ISA-101 display style: grey normal, colour only for abnormal, analog indicators and trends.",
+  "Display style often used to meet ISA-101: grey normal, colour only for abnormal, analog indicators and trends. ISA-101 itself does not set the colours.",
   [
    "m39"
   ]
@@ -2146,7 +2146,7 @@
  ],
  [
   "DLR / MRP",
-  "Device Level Ring and Media Redundancy Protocol: rings that recover from a single break in milliseconds.",
+  "Device Level Ring and Media Redundancy Protocol: rings that recover from a single break (DLR about 3 ms, MRP up to 200 ms).",
   [
    "m40"
   ]
@@ -2972,7 +2972,7 @@
  ],
  [
   "PQ index",
-  "A magnetic measure of the mass of large ferrous wear particles in an oil sample.",
+  "A magnetic measure of all the iron wear debris in an oil sample, whatever its size. High PQ with low iron ppm points to large particles.",
   [
    "m60"
   ]
@@ -3287,7 +3287,7 @@
  ],
  [
   "Flashback arrestor",
-  "A device at the regulator that stops a flame running back into the hose and cylinder.",
+  "A device that stops a flame running back. At the regulator it protects the regulator and cylinder, not the hose; another can be fitted at the torch.",
   [
    "m69"
   ]
@@ -3371,7 +3371,7 @@
  ],
  [
   "Fire watch",
-  "A person who watches for fires during hot work and for at least 30 minutes after.",
+  "A person who watches for fires during hot work and for at least 60 minutes after (NFPA 51B; OSHA minimum 30).",
   [
    "m72"
   ]

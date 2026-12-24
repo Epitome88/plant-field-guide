@@ -66,7 +66,7 @@
  [
   "Pump runs hot or overheats with low flow",
   "Pumps",
-  "Is the discharge closed or nearly closed? Check minimum-flow line and recirculation.",
+  "If it may be running with both valves closed, keep clear and stop it from a distance: the casing can burst. Then check for a closed discharge, and check the minimum-flow line and recirculation.",
   [
    [
     "Dead-heading or running below minimum flow",
@@ -216,7 +216,7 @@
  [
   "Motor won't start, hums",
   "Motors and drives",
-  "Check all three phases at the motor, the starter contacts, and whether the load is locked.",
+  "Switch it off at once: a stalled motor overheats fast. Check all three phases and the starter contacts, then lock out before you check for a jammed load.",
   [
    [
     "Single phasing",
@@ -417,7 +417,7 @@
  [
   "Boiler low water trip or pressure swings",
   "Steam and heat",
-  "Blow down the gauge glass and LWCO, check feed pump and level control.",
+  "Look at the gauge glass first. No water showing: shut off the fuel, let it cool, and never add feedwater. If water shows, blow down the gauge glass and LWCO, then check the feed pump and level control.",
   [
    [
     "Feed pump or level control fault",
@@ -461,7 +461,7 @@
  [
   "Cylinder drifts down or creeps",
   "Hydraulics",
-  "Block the circuit to isolate: valve spool leakage or cylinder piston seal bypass.",
+  "Lower the load or block it mechanically first, and stay out from under it. Then isolate the circuit in steps to tell spool leakage from piston seal bypass.",
   [
    [
     "Piston seal bypass",
@@ -566,7 +566,7 @@
  [
   "Control valve won't close or leaks through",
   "Valves",
-  "Is the signal there? Is air reaching the actuator? Stroke it and watch the stem.",
+  "Is the signal there? Is air reaching the actuator? With operations' agreement, stroke it and watch the stem; keep hands clear.",
   [
    [
     "Bench set or spring wrong",
@@ -703,7 +703,7 @@
  [
   "Reading stuck high or over-range",
   "Instruments and loops",
-  "Is the transmitter driving above 20.5 mA (failure alarm)? Check impulse lines and sensor.",
+  "Is the transmitter driving 21 mA or more (failure alarm)? Check impulse lines and sensor.",
   [
    [
     "Transmitter failed high / burnout",
@@ -811,7 +811,7 @@
  [
   "Control loop cycles or won't hold setpoint",
   "Instruments and loops",
-  "Put it in manual: if it stops cycling, it's tuning or the loop; if it keeps cycling, it's the process or the valve.",
+  "Tell operations, then put it in manual. If it stops cycling, the cause is in the loop: tuning or a sticking valve. If it keeps cycling, the upset comes from outside the loop.",
   [
    [
     "Tuning too aggressive",
@@ -1029,7 +1029,7 @@
  [
   "Flange leaking",
   "Piping",
-  "Check bolt loads, gasket type and condition, flange alignment and face damage.",
+  "Keep clear and tell operations. Don't tighten a leaking joint under pressure: isolate, depressurise and lock out first. Then check bolt loads, gasket type and condition, alignment and face damage.",
   [
    [
     "Uneven or low bolt load",
@@ -1317,7 +1317,7 @@
  [
   "Load tilts or a sling is overloaded on a lift",
   "Rigging",
-  "Find the CG, check sling angles and every component's rating.",
+  "Stop, keep everyone clear and set the load down. Then find the CG and check the sling angles and every component's rating.",
   [
    [
     "CG off centre",

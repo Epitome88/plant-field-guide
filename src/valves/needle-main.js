@@ -79,7 +79,7 @@ const cfg=()=>({turns:+$('turns').value,p1:+$('p1').value,dmg:$('dmg').checked,p
 function nhyd(tv,c){const x=tv/TURNS;let Cv=0.3*Math.pow(x,1.15);let leak=0;
   if(x<=0.001){if(c.dmg)leak=0.0035;else if(S.tp==='metal'&&c.p1>2000)leak=0;}
   const CvE=Math.max(Cv,leak);const Q=CvE*Math.sqrt(c.p1);
-  const lift=x*0.125,ann=Math.PI*0.08*lift*0.17+(leak>0?0.0002:0);const v=ann>0?Q*0.3208/ann:0;
+  const lift=x*0.125,ann=Math.PI*0.08*lift*0.26+(leak>0?0.0002:0);const v=ann>0?Q*0.3208/ann:0;
   return {Cv:CvE,Q,v,lift,closed:x<=0.001};}
 let last=performance.now(),uiT=0,coT=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function frame(ts){const c=cfg();const dt=Math.max(0,Math.min(0.1,(ts-last)/1000));last=ts;
@@ -141,7 +141,7 @@ function ui(c){
     else n.push(`Closed and tight against ${c.p1} psi. ${S.tp==='metal'?'Firm hand force is all a metal tip needs.':'The soft insert seals with light force.'}`);}
   else{n.push(`${c.turns.toFixed(2)} turns open: Cv ${h.Cv.toFixed(3)}, ${h.Q.toFixed(2)} gpm to drain.`);
     if(h.v>150&&c.turns<1.5){cls='warn';n.push(`Throttling ${c.p1} psi through a tiny gap: about ${h.v.toFixed(0)} ft/s past the tip. Over time it wire-draws the tip and seat, and it won't shut off. Throttle with a valve sized for it, or drop the pressure in stages.`);}
-    else n.push('Fine control: about a quarter of the flow per turn.');
+    else n.push('Fine control: about a fifth of full flow per turn.');
     if(S.tp==='soft'&&c.p1>2000)n.push('Check the soft-seat pressure and temperature rating for this service.');}
   if(c.turns>=4.99)n.push('Fully open: the stem shoulder is against the bonnet. Stop turning.');
   if(c.pack&&!h.closed){cls='warn';n.push('Packing weeping while open. Snug the packing nut.');}

@@ -49,9 +49,9 @@ function step(dt){S.t+=dt;S.ph+=dt*8;
   const Lread=F('F')?60:S.L+0.6*Math.sin(S.t*0.7)+0.3*Math.sin(S.t*2.1);const makeup=Math.max(0,Math.min(400,S.Q+(60-Lread)*20));
   if(F('F'))S.L=Math.max(4,S.L-dt*0.6);else S.L+=(makeup-S.Q)*dt*0.004;S.L=Math.max(2,Math.min(98,S.L));S.Lread=Lread;
   // motor
-  if(S.run){S.n+=((F('E')?0.93:1)-S.n)*dt*2;}else S.n=Math.max(0,S.n-dt*0.6);
+  if(S.run){S.n+=((F('E')?(S.trips?0:0.93):1)-S.n)*dt*2;}else S.n=Math.max(0,S.n-dt*0.6);
   const load=S.run?S.Q/200:0;const sp=F('E');
-  S.amps=S.run?(sp?[0.3,38*load+6,36*load+6]:[22*load+3,22.4*load+3,21.8*load+3]):[0,0,0];
+  S.amps=S.run?(sp?(S.trips?[0.3,125,123]:[0.3,38*load+6,36*load+6]):[22*load+3,22.4*load+3,21.8*load+3]):[0,0,0];
   if(S.run){S.heat+=dt*(Math.max(...S.amps)/24>1.15?0.05*(Math.max(...S.amps)/24-1):-0.02);S.heat=Math.max(0,S.heat);if(S.heat>1){S.run=false;S.trips++;S.resetT=4;addLog('P-101 tripped on overload.');}}
   else if(S.resetT>0){S.resetT-=dt;if(S.resetT<=0&&S.trips<3){S.run=true;S.heat=0.55;addLog('Operator reset P-101 and restarted it.');}}
   hydraulics();

@@ -217,7 +217,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <li><p><b>Lubricate the O-rings</b> with the lubricant supplied with the seal, compatible with the elastomer.</p></li>
         <li><p><b>Slide the cartridge on</b> with its setting clips in place, over taped keyways and threads.</p></li>
         <li><p><b>Fit the seal chamber cover</b>, then bring the gland up and tighten its nuts evenly, a little at a time, across.</p></li>
-        <li><p><b>Fit the impeller and set its clearance</b> to the manual.</p></li>
+        <li><p><b>Fit the impeller</b>, bolt the back pull-out into the casing on a new gasket, <b>and set the impeller clearance</b> to the manual.</p></li>
         <li><p><b>Then lock the drive collar</b>: tighten the set screws evenly to torque.</p></li>
         <li><p><b>Remove the setting clips</b> and keep them with the pump.</p></li>
         <li><p><b>Connect the flush</b> as the seal drawing shows (here API Plan 11).</p></li>
@@ -476,7 +476,7 @@ procInit([
   {t:'Set the impeller clearance first, then lock the seal collar',ok:true,why:'Adjusting the impeller moves the shaft axially. Lock the collar after that, so the faces stay at their set length.'},
   {t:'Lock the seal collar now so nothing moves, then set the impeller',why:'When the impeller adjustment moves the shaft, the locked sleeve goes with it and crushes or opens the faces.'}],
   go:()=>{S.ix=11;S.ixT=IX;},wait:()=>Math.abs(S.ix-IX)>0.05,waitT:'Fitting the impeller…',rec:'Impeller fitted; clearance to be set before locking the seal.'},
-{t:'Set the impeller clearance',ctx:'The manual gives the open impeller\'s front clearance as 0.015 in ±0.003 in. You set it with the bearing housing adjusting bolts and a feeler gauge.',
+{t:'Set the impeller clearance',ctx:'The back pull-out is bolted into the casing on a new gasket. The manual gives the open impeller\'s front clearance as 0.015 in ±0.003 in. You set it with the bearing housing adjusting bolts and a feeler gauge.',
   num:{label:'Clearance',unit:'in',good:0.015,check:v=>{if(v>=0.012&&v<=0.018)return [true,`${v} in is inside 0.012–0.018 in. Jam nuts locked.`];
     return v<0.012?[false,`${v} in is too tight: the impeller can rub the casing as things grow with temperature.`]:[false,`${v} in is too open: fluid slips back across the vanes, losing head and efficiency.`];}},
   go:()=>{S.clr=+$('pIn').value;},rec:()=>`Impeller front clearance set to ${S.clr} in, jam nuts locked.`},

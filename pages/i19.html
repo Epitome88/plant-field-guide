@@ -247,7 +247,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <tbody>
           <tr><td>Open (vented) tank</td><td>Open to atmosphere</td><td class="m">SG·γ·(L + h)</td><td>Tank at atmospheric pressure</td><td>Blocked or wet vent; a gauge transmitter or level transmitter alone would also work</td></tr>
           <tr><td>Closed, dry leg</td><td>Piped to the vapor space, line kept empty</td><td class="m">SG·γ·(L + h)</td><td>Non-condensing vapor</td><td>Condensate collecting in the leg: reads low. Slope the leg and drain it, or use a condensate pot</td></tr>
-          <tr><td>Closed, wet leg</td><td>Leg kept full of a fill liquid</td><td class="m">SG·γ·(L + h) − SG<sub>f</sub>·γ·(H + h)</td><td>Condensing vapors, steam drums, or where a dry leg will not stay dry</td><td>Leg losing fill (leak, evaporation): reads high. DP is negative at low level, and the transmitter is reverse-acting in effect</td></tr>
+          <tr><td>Closed, wet leg</td><td>Leg kept full of a fill liquid</td><td class="m">SG·γ·(L + h) − SG<sub>f</sub>·γ·(H + h)</td><td>Condensing vapors, steam drums, or where a dry leg will not stay dry</td><td>Leg losing fill (leak, evaporation): reads high. DP is negative but still rises with level, so the transmitter stays direct-acting</td></tr>
         </tbody>
       </table></div>
       <p class="note">L = level above lower tap, h = transmitter below lower tap, H = distance between taps, SG<sub>f</sub> = reference fill SG. Gas weight in a dry leg is ignored.</p>
@@ -304,7 +304,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <li><b>Manifold:</b> a 3- or 5-valve manifold for isolation, equalizing and venting.</li>
         <li><b>Lower tap position:</b> above any sediment level, but low enough for the measured range. Do not put it in the outlet nozzle where flow causes dynamic pressure.</li>
       </ul>
-      <p class="warnbox">Impulse lines and legs are at tank pressure and may contain hot, toxic or corrosive process. Follow the site isolation and vent procedure, open the equalizing valve before isolating, and never open a leg drain on a pressurized tank without checking where it discharges.</p>
+      <p class="warnbox">Impulse lines and legs are at tank pressure and may contain hot, toxic or corrosive process. Follow the site isolation and vent procedure, close the high-side block valve before opening the equalizing valve, never have the equalizer open while both block valves are open, and never open a leg drain on a pressurized tank without checking where it discharges.</p>
     </section>
 
     <section class="card stack full" id="cal">
@@ -327,7 +327,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <tr><td class="sym">Reads high, drifting up (wet leg)</td><td>Wet leg losing fill (leak, evaporation)</td><td>Refill to the fill tee; look for leaks at fittings and manifold</td></tr>
           <tr><td class="sym">Reading moves with tank pressure</td><td>LP side open to atmosphere or isolated; reference leg blocked</td><td>Check manifold valve positions and the upper root valve</td></tr>
           <tr><td class="sym">Constant percentage error</td><td>Product SG different from ranging SG; temperature change</td><td>Sample SG; re-range or use density compensation</td></tr>
-          <tr><td class="sym">Stuck at 0 % with liquid in tank</td><td>Level below lower tap; plugged HP tap; equalizer open</td><td>Close the equalizing valve; rod out or blow down the tap</td></tr>
+          <tr><td class="sym">Stuck at 0 % with liquid in tank</td><td>Level below lower tap; plugged HP tap; equalizer open (on a wet leg, an open equalizer reads full instead)</td><td>Close the equalizing valve; rod out or blow down the tap</td></tr>
           <tr><td class="sym">Noisy reading</td><td>Agitation, tap near inlet or outlet, gas in liquid lines</td><td>Move taps; vent the HP line; increase damping</td></tr>
         </tbody>
       </table></div>
@@ -420,7 +420,7 @@ const PARTS=[
 {n:1,name:'Transmitter electronics',c:'#3E9B5C',side:'R',a:[TR+22,5,0],does:'Converts the measured DP into a 4–20 mA level signal using the LRV and URV you set.',fails:'Wrong LRV/URV for the real elevations or SG is the most common DP level error.',tip:'Write the calculation (elevations, SGs, LRV, URV) on the data sheet and in the transmitter tag description so the next tech can check it.',spec:'4–20 mA HART; ±0.04–0.1 % of span.'},
 {n:2,name:'High-pressure (H) side',c:'#F07C1B',side:'R',a:[XH,0,0],does:'Sees tank pressure plus the head of liquid above the lower tap, plus the head in the impulse line down to the transmitter.',fails:'Gas trapped in the H line changes the head; a plugged tap freezes the reading.',tip:'Vent the H side at the manifold until only liquid comes out.',spec:'Process isolating diaphragm, oil filled to the sensor.'},
 {n:3,name:'Low-pressure (L) side',c:'#F07C1B',side:'R',a:[XL,0,0],does:'Sees the vapor-space pressure (closed tank) or atmosphere (open tank), plus the head of any liquid in the reference leg.',fails:'Left vented on a closed tank, the reading rises and falls with tank pressure.',tip:'On an open tank, protect the L port vent from rain and insects; a wet or plugged vent shifts zero.',spec:'Same sensor module as H side.'},
-{n:4,name:'3-valve manifold',c:'#A3ADB7',side:'R',a:[TR+22,4,0],does:'Isolates the transmitter and equalizes the H and L sides for zero checks.',fails:'A leaking equalizing valve bypasses DP and reads low; wrong valve sequence can shock the sensor or drain a wet leg.',tip:'Isolate: open equalizer first, then close H and L block valves. Return to service: open H, close equalizer, open L.',spec:'3- or 5-valve, rated for tank pressure.'},
+{n:4,name:'3-valve manifold',c:'#A3ADB7',side:'R',a:[TR+22,4,0],does:'Isolates the transmitter and equalizes the H and L sides for zero checks.',fails:'A leaking equalizing valve pulls DP toward zero: it reads low on an open tank or dry leg, and high on a wet leg; wrong valve sequence can shock the sensor or drain a wet leg.',tip:'Isolate: close the H block valve, open the equalizer, then close the L block valve. Never open the equalizer with both block valves open. Return to service: open H, close equalizer, open L.',spec:'3- or 5-valve, rated for tank pressure.'},
 {n:5,name:'Lower tap and root valve',c:'#A3ADB7',side:'R',a:[XV,0,ZL],does:'Connects the H side to the liquid. The level zero (LRV) is set here.',fails:'Sediment plugs it; a tap in a flowing outlet adds velocity effects.',tip:'Nothing below the lower tap is measured. Know the tank volume under it.',spec:'Here 0.5 m above the tank bottom.'},
 {n:6,name:'Upper tap and root valve',c:'#A3ADB7',side:'R',a:[XV,0,ZU],does:'Connects the L side to the vapor space on a closed tank.',fails:'Liquid reaching this tap (overfill) floods a dry leg.',tip:'Must be above the highest level you will ever measure.',spec:'Here 6.0 m above the bottom; H = 5.5 m between taps.'},
 {n:7,name:'Impulse line (H side)',c:PROC,side:'R',a:[XH,0,0],does:'Carries liquid head to the H side. Its vertical drop adds to DP at all levels (zero suppression).',fails:'Gas pockets, freezing, plugging.',tip:'Slope continuously down to the transmitter; heat-trace where it can freeze.',spec:'½ in tubing typical.'},
@@ -554,9 +554,9 @@ function update(){
   // status
   const st=$('status'),err=m.Lind-Math.min(5.5,Math.max(0.5,m.lv));let cls='ok',msg='';
   const notes=[];
-  if(m.vent)notes.push(`The L side is vented while the tank is at ${m.pv} kPa. Tank pressure now pushes only on the H side, adding ${(m.pv/(m.sg*GW)).toFixed(2)} m of false level.`);
-  if(m.cond)notes.push(`1.5 m of condensate in the dry leg adds ${(GW*1.5).toFixed(1)} kPa to the L side, so the reading drops by ${(1.5/m.sg).toFixed(2)} m.`);
-  if(m.drain)notes.push(`The wet leg is 1.5 m short of fill, so the L side is ${(GW*1.5).toFixed(1)} kPa low and the reading rises by ${(1.5/m.sg).toFixed(2)} m.`);
+  if(m.vent)notes.push(`The L side is vented while the tank is at ${m.pv} kPa. Tank pressure now pushes only on the H side${cfg==='wet'?', and the fill head on the L side is lost':''}. This adds ${((m.pv+(cfg==='wet'?SGF*GW*(Hm+m.h):0))/(m.sgr*GW)).toFixed(2)} m of false level, up to the output limit.`);
+  if(m.cond)notes.push(`1.5 m of condensate in the dry leg adds ${(GW*1.5).toFixed(1)} kPa to the L side, so the reading drops by ${(1.5/m.sgr).toFixed(2)} m.`);
+  if(m.drain)notes.push(`The wet leg is 1.5 m short of fill, so the L side is ${(GW*1.5).toFixed(1)} kPa low and the reading rises by ${(1.5/m.sgr).toFixed(2)} m.`);
   if(!m.rng&&m.sg!==1)notes.push(`Ranged for water (SG 1.00) but the product SG is ${m.sg.toFixed(2)}: level above the tap reads ${((m.sg-1)*100).toFixed(0)} % ${m.sg>1?'high':'low'}${m.h>0?', and the fixed impulse-line head also comes out wrong':''}.`);
   if(m.lv<0.5)notes.push('Level is below the lower tap. The transmitter cannot see it and reads 0 % (the impulse line stays full).');
   if(m.mAraw>20.5)notes.push('DP is above URV: output saturates at 20.5 mA (NAMUR NE43).');

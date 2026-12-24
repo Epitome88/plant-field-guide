@@ -227,8 +227,8 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <li><b>Wedge gates and globes close on torque:</b> the torque switch stops the motor when the wedge is driven into the seats hard enough to seal. The close limit switch is set just before that, for the lights.</li>
         <li><b>Parallel-slide gates, butterflies and balls close on limit:</b> they seal by position; torque seating would jam them or damage the seat.</li>
         <li><b>Opening is always on limit.</b> The torque switch still protects the rest of the stroke.</li>
-        <li><b>Torque bypass:</b> breaking a wedge out of its seat takes more torque than seating it, so a limit contact bypasses the open torque switch for the first few percent of travel. Without it, the actuator trips the moment it tries to open.</li>
-        <li><b>Inertia:</b> after the torque switch opens, the motor coasts and adds more torque (hammer blow). Set the switch with margin below the valve's weak link.</li>
+        <li><b>Torque bypass:</b> breaking a wedge out of its seat can take more torque than seating it, so a limit contact bypasses the open torque switch for the first few percent of travel. Without it, the actuator trips the moment it tries to open.</li>
+        <li><b>Inertia:</b> after the torque switch opens, the motor coasts and adds more torque (inertia overshoot). Set the switch with margin below the valve's weak link.</li>
       </ul>
     </section>
 
@@ -292,10 +292,10 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <tr><td class="sym">Runs the wrong way</td><td>Phase rotation reversed</td><td>Stop immediately; swap two phases at the actuator</td></tr>
           <tr><td class="sym">Hums, doesn't start, trips overload</td><td>Lost phase; seized valve; low voltage</td><td>Voltage on all three phases</td></tr>
           <tr><td class="sym">Closed light on, valve leaks</td><td>Closing on limit with a wedge gate; torque set too low to seat</td><td>Closing mode; torque setting</td></tr>
-          <tr><td class="sym">Bent stem or cracked yoke</td><td>Torque set too high; hammer blow; reversed phases into the seat</td><td>Torque setting vs valve weak link</td></tr>
+          <tr><td class="sym">Bent stem or cracked yoke</td><td>Torque set too high; inertia overshoot; reversed phases into the seat</td><td>Torque setting vs valve weak link</td></tr>
         </tbody>
       </table></div>
-      <p class="warnbox">Lock out the actuator power and the control circuit before opening covers or using the handwheel near moving parts. Actuators can start remotely without warning. Don't open switch compartments in hazardous areas without a hot-work permit or gas test.</p>
+      <p class="warnbox">Lock out the actuator power and the control circuit before opening covers or using the handwheel near moving parts. Actuators can start remotely without warning. In hazardous areas, open a switch compartment only when the power is off and locked out, a gas test shows no explosive gas, and the site permit allows it.</p>
     </section>
 
     <section class="card stack full">
@@ -393,9 +393,9 @@ const PARTS=[
 {n:6,name:'Worm',c:STL,a:()=>[2,WY,WZ+2.4],does:'Driven by the motor; free to slide along its splined shaft against the spring pack.',fails:'Wear; seized on its splines (torque switch stops working).',tip:'The worm sliding is how torque is measured.',spec:'Hardened steel.'},
 {n:7,name:'Worm gear',c:BRZ,a:()=>[-4.6,-2.4,3],does:'Bronze wheel that turns the drive sleeve.',fails:'Tooth wear and breakage.',tip:'—',spec:'Bronze.'},
 {n:8,name:'Drive sleeve and stem nut',c:BRZ,a:()=>[1.6,1.6,5.6],does:'Sleeve turned by the worm gear; the bronze stem nut inside it is threaded on the stem.',fails:'Worn stem nut threads.',tip:'The stem nut is a wear part: check its backlash.',spec:'Aluminium bronze nut.'},
-{n:9,name:'Spring pack',c:'#5B6670',a:()=>[-6.4,WY,WZ+2.4],does:'Stack of disc springs the worm pushes against; deflection = output torque.',fails:'Grease-packed (hydraulic lock) gives false high torque.',tip:'Diagnostic testing checks spring pack calibration.',spec:'Belleville washers.'},
-{n:10,name:'Torque switch',c:'#D64545',a:()=>[-13,-9.5,3.3],does:'Opens the open or close circuit when the spring pack deflects to the set torque.',fails:'Set too low: mid-stroke trips. Too high: damage.',tip:'Set below the valve weak link, allowing for hammer blow.',spec:'Dial settings 1–5.'},
-{n:11,name:'Limit switch',c:'#3A4148',a:()=>[-13,-3,5],does:'Geared counter that opens contacts at set positions: limits, lights, torque bypass.',fails:'Slipped setting: stops short or overtravels.',tip:'Set limits by counting handwheel turns from the seat.',spec:'4-train, 2 rotors each.'},
+{n:9,name:'Spring pack',c:'#5B6670',a:()=>[-6.4,WY,WZ+2.4],does:'Stack of disc springs the worm pushes against; deflection = output torque.',fails:'Grease-packed (hydraulic lock): it can\'t compress, so the torque switch may not open and the real torque goes too high.',tip:'Diagnostic testing checks spring pack calibration.',spec:'Belleville washers.'},
+{n:10,name:'Torque switch',c:'#D64545',a:()=>[-13,-9.5,3.3],does:'Opens the open or close circuit when the spring pack deflects to the set torque.',fails:'Set too low: mid-stroke trips. Too high: damage.',tip:'Set below the valve weak link, allowing for inertia overshoot.',spec:'Dial settings 1–5.'},
+{n:11,name:'Limit switch',c:'#3A4148',a:()=>[-13,-3,5],does:'Geared counter that opens contacts at set positions: limits, lights, torque bypass.',fails:'Slipped setting: stops short or overtravels.',tip:'Set limits by counting handwheel turns from the seat.',spec:'2-train (2 rotors) or 4-train (4 rotors); 4 contacts per rotor.'},
 {n:12,name:'Handwheel and declutch',c:HW,a:()=>[5.4,9.6,4.4],does:'Pull the declutch lever and turn the handwheel to operate by hand.',fails:'Declutch stuck: motor drives the handwheel.',tip:'The motor re-engages automatically when it starts.',spec:'—'},
 {n:13,name:'Stem cover',c:'#A3ADB7',a:()=>[-1.6,0,18],does:'Protects the rising stem above the actuator; sight marks show position.',fails:'Missing: debris on the threads.',tip:'Never put your hand on the stem cover while it can run.',spec:'—'},
 {n:14,name:'Local control station',c:'#3A4148',a:()=>[-8.6,9.6,-4],does:'Open, Stop and Close buttons, a Local/Off/Remote selector, and red (open) and green (closed) lights.',fails:'Left in Local: remote control doesn\'t work.',tip:'Check direction mid-travel with Open and Stop.',spec:'—'}
@@ -584,7 +584,7 @@ function ui(c){
   $('roS').textContent=st;
   const n=[];let cls='ok';
   if(S.msg&&S.t-S.msgT<12){n.push(S.msg);cls='warn';}
-  if(S.damage){cls='warn';n.push(`Torque reached ${Math.max(S.maxT,S.peak).toFixed(0)} ft·lbf, over the valve's ${TWEAK} ft·lbf limit: expect a bent stem, damaged yoke or galled stem nut.`+(c.rev?' With two phases swapped, the motor ran the opposite way to the button, so the limit and torque switches in that button\'s circuit never saw it.':c.ts>230?' The torque switch is set too high, and the hammer blow after it opens adds more.':''));}
+  if(S.damage){cls='warn';n.push(`Torque reached ${Math.max(S.maxT,S.peak).toFixed(0)} ft·lbf, over the valve's ${TWEAK} ft·lbf limit: expect a bent stem, damaged yoke or galled stem nut.`+(c.rev?' With two phases swapped, the motor ran the opposite way to the button, so the limit and torque switches in that button\'s circuit never saw it.':c.ts>230?' The torque switch is set too high, and motor inertia after it opens adds more.':''));}
   if(c.rev&&S.run!==0&&!S.damage){cls='warn';n.push(`Phases swapped: the ${S.cmd>0?'Open':'Close'} button is driving the valve ${S.run>0?'open':'closed'}. Press Stop. The limit and torque switches for this circuit won't stop it.`);}
   if(c.sph&&S.cmd!==0){cls='warn';n.push('Single phasing: one phase lost, so the 3-phase motor has no starting torque. It hums and draws locked-rotor current until the overload trips.');}
   if(S.ts&&S.x>0.03&&S.run===0){cls='warn';const need=trun(S.x,c);n.push(`Stopped on torque at ${(S.x*100).toFixed(0)}% open: the valve needs about ${need.toFixed(0)} ft·lbf to keep moving, above the ${c.ts} ft·lbf setting.`+(c.dry?' Dry stem threads raise the torque needed for the same thrust.':''));}

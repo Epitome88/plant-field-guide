@@ -6,7 +6,7 @@ const HOT='#E0533A',LIQ='#E08A2A',MIX='#9FC7E8',SUC='#3E86C9';
 const S={t:0,r:null,ph:0};
 const cfg=()=>({ta:+$('ta').value,tr:+$('tr').value,ch:+$('ch').value/100,sp:+$('sp').value,dc:$('dc').checked,cf:$('cf').checked,lo:$('lo').checked,bl:$('bl').checked,lb:$('lb').checked,rd:$('rd').checked,nc:$('nc').checked,cv:$('cv').checked});
 const Psat=T=>Math.exp(13.5-4797/(T+460));const Tsat=Pa=>4797/(13.5-Math.log(Pa))-460;
-const hf=T=>24.7+0.33*(T-40)+0.0017*Math.pow(Math.max(0,T-100),2),hg=T=>108.6+0.17*(T-40)-0.0039*Math.pow(Math.max(0,T-120),2);
+const hf=T=>24.7+0.33*(T-40)+0.0017*Math.pow(Math.max(0,T-100),2),hg=T=>108.6+0.144*(T-40)-0.00035*Math.pow(Math.max(0,T-40),2)-0.0046*Math.pow(Math.max(0,T-150),2);
 PARTS=[
 {n:1,name:'Scroll compressor',c:'#4E7DB0',a:()=>[-1.5,1.6,3.2],does:'Two interleaved spirals: one orbits, squeezing pockets of vapour toward the centre discharge port. Cutaway window shows the scrolls.',fails:'Liquid floodback washes out oil; overheating from high superheat or high head; worn tips leak (low capacity).',tip:'Discharge line temperature over about 225 °F, 6 in from the compressor, means trouble for the oil.',spec:'3 ton, 230 V, about 15 A.'},
 {n:2,name:'Condenser coil',c:'#B9C1C9',a:()=>[8,2,4.8],does:'Finned coil where hot gas gives its heat to outdoor air and condenses.',fails:'Dirt, cottonwood or grease on the fins: high head pressure, high amps, low capacity.',tip:'Clean from the inside out with low-pressure water and coil cleaner.',spec:'Condensing about 25 °F above outdoor air.'},

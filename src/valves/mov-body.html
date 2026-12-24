@@ -88,8 +88,8 @@
         <li><b>Wedge gates and globes close on torque:</b> the torque switch stops the motor when the wedge is driven into the seats hard enough to seal. The close limit switch is set just before that, for the lights.</li>
         <li><b>Parallel-slide gates, butterflies and balls close on limit:</b> they seal by position; torque seating would jam them or damage the seat.</li>
         <li><b>Opening is always on limit.</b> The torque switch still protects the rest of the stroke.</li>
-        <li><b>Torque bypass:</b> breaking a wedge out of its seat takes more torque than seating it, so a limit contact bypasses the open torque switch for the first few percent of travel. Without it, the actuator trips the moment it tries to open.</li>
-        <li><b>Inertia:</b> after the torque switch opens, the motor coasts and adds more torque (hammer blow). Set the switch with margin below the valve's weak link.</li>
+        <li><b>Torque bypass:</b> breaking a wedge out of its seat can take more torque than seating it, so a limit contact bypasses the open torque switch for the first few percent of travel. Without it, the actuator trips the moment it tries to open.</li>
+        <li><b>Inertia:</b> after the torque switch opens, the motor coasts and adds more torque (inertia overshoot). Set the switch with margin below the valve's weak link.</li>
       </ul>
     </section>
 
@@ -153,10 +153,10 @@
           <tr><td class="sym">Runs the wrong way</td><td>Phase rotation reversed</td><td>Stop immediately; swap two phases at the actuator</td></tr>
           <tr><td class="sym">Hums, doesn't start, trips overload</td><td>Lost phase; seized valve; low voltage</td><td>Voltage on all three phases</td></tr>
           <tr><td class="sym">Closed light on, valve leaks</td><td>Closing on limit with a wedge gate; torque set too low to seat</td><td>Closing mode; torque setting</td></tr>
-          <tr><td class="sym">Bent stem or cracked yoke</td><td>Torque set too high; hammer blow; reversed phases into the seat</td><td>Torque setting vs valve weak link</td></tr>
+          <tr><td class="sym">Bent stem or cracked yoke</td><td>Torque set too high; inertia overshoot; reversed phases into the seat</td><td>Torque setting vs valve weak link</td></tr>
         </tbody>
       </table></div>
-      <p class="warnbox">Lock out the actuator power and the control circuit before opening covers or using the handwheel near moving parts. Actuators can start remotely without warning. Don't open switch compartments in hazardous areas without a hot-work permit or gas test.</p>
+      <p class="warnbox">Lock out the actuator power and the control circuit before opening covers or using the handwheel near moving parts. Actuators can start remotely without warning. In hazardous areas, open a switch compartment only when the power is off and locked out, a gas test shows no explosive gas, and the site permit allows it.</p>
     </section>
 
     <section class="card stack full">

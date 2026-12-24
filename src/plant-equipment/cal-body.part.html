@@ -58,12 +58,12 @@
       <ol class="steps">
         <li><p><b>Get permission</b>: the operator puts the loop in manual, and any trip it feeds is bypassed under the plant's procedure.</p></li>
         <li><p><b>Isolate with the manifold</b>: close the high side, open the equalizer, close the low side. Vent.</p></li>
-        <li><p><b>Connect</b> the calibrator to the high side test port (low side vented to atmosphere) and a meter on the loop.</p></li>
+        <li><p><b>Close the equalizer</b>, then connect the calibrator to the high side test port (low side vented to atmosphere) and a meter on the loop.</p></li>
         <li><p><b>As-found</b>: apply 0, 25, 50, 75 and 100 % and record the output at each point before touching anything.</p></li>
         <li><p><b>Judge</b> against the tolerance (here ±0.25 % of span, ±0.04 mA).</p></li>
         <li><p><b>Adjust only if needed</b>: sensor trim with the calibrator as the reference.</p></li>
         <li><p><b>As-left</b>: repeat the five points and record them.</p></li>
-        <li><p><b>Return to service</b>: open the high side, close the equalizer, open the low side. Compare with the DCS, then hand the loop back.</p></li>
+        <li><p><b>Return to service</b>: close the vents and open the equalizer again. Then open the high side, close the equalizer, open the low side. Compare with the DCS, then hand the loop back.</p></li>
       </ol>
     </section>
 
@@ -72,8 +72,9 @@
       <ul class="tight">
         <li>Two block valves (high and low side) and an equalizing valve between them.</li>
         <li>The rule: <b>never let the transmitter see full static pressure on one side only</b>, and never let the process flow through the manifold from one tap to the other.</li>
-        <li>Out of service: close high, open equalizer, close low.</li>
-        <li>Back in service: with the equalizer open, open high, close equalizer, open low.</li>
+        <li>Out of service: close high, open equalizer, close low. Vent both sides.</li>
+        <li>For the test: close the equalizer before you apply pressure. If it stays open, no differential pressure can form.</li>
+        <li>Back in service: close the vents, open the equalizer again, open high, close equalizer, open low.</li>
         <li>Five-valve manifolds add vent valves; the order of the block and equalizer valves is the same.</li>
       </ul>
     </section>
@@ -109,7 +110,7 @@
         <thead><tr><th>Mistake</th><th>What it does</th><th>Instead</th></tr></thead>
         <tbody>
           <tr><td class="sym">Adjusting before recording as-found</td><td>The history shows no drift; nobody knows how long it was wrong</td><td>Record first, always</td></tr>
-          <tr><td class="sym">Closing the low side first</td><td>Full static on one side: overrange, shifted zero</td><td>High side first, then equalize</td></tr>
+          <tr><td class="sym">Venting one side before equalizing</td><td>Full static on one side: overrange, shifted zero</td><td>Close one block, open the equalizer, close the other block, then vent</td></tr>
           <tr><td class="sym">Opening the equalizer with both blocks open</td><td>Process flows through the manifold; impulse lines can drain or blow down</td><td>Close high first</td></tr>
           <tr><td class="sym">Re-ranging to hide an error</td><td>Transmitter and DCS ranges disagree</td><td>Sensor trim</td></tr>
           <tr><td class="sym">Calibrating while the loop is in auto</td><td>The valve moves and the process upsets</td><td>Operator puts it in manual first</td></tr>

@@ -249,7 +249,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <li>A flow control is a needle valve with a check valve. Air flows freely one way and is throttled the other.</li>
         <li><b>Meter-out</b> (throttle the air leaving the cylinder) is the normal choice: the trapped back-pressure cushions the piston and gives smooth, load-independent speed.</li>
         <li><b>Meter-in</b> (throttle the air entering) lets the piston stick and jump (stick-slip), especially with light or overrunning loads.</li>
-        <li>The arrow on the body shows the free-flow direction. Fitted backwards, a meter-out control becomes meter-in.</li>
+        <li>Check what the arrow on the body means: on the parts here it shows free flow, but some makers mark the controlled flow. Follow the symbol or the data sheet. Fitted backwards, a meter-out control becomes meter-in.</li>
       </ul>
     </section>
 
@@ -434,7 +434,7 @@ PARTS=[
 {n:4,name:'5/2 solenoid valve',c:'#3A4048',a:()=>[-5,-1,7.6],does:'Switches supply to port A (extend) or B (retract) and exhausts the other.',fails:'Sticking spool from water or varnish; burned coil.',tip:'Manual override buttons let you shift it by hand for testing, with the area clear.',spec:'24 VDC solenoids, Cv 1.0.'},
 {n:5,name:'Solenoids',c:'#E2C25A',a:()=>[-7.2,-1,7.6],does:'Shift the valve on PLC outputs. Single: spring returns it. Double: it stays.',fails:'—',tip:'—',spec:'—'},
 {n:6,name:'Exhaust mufflers',c:'#5B6670',a:()=>[-4,0.4,6.2],does:'Quiet the exhaust air.',fails:'Plugged with oil and dirt: the exhausting side can\'t empty, so the cylinder slows.',tip:'Feel the exhaust: weak and long means plugged.',spec:'Sintered bronze.'},
-{n:7,name:'Flow controls',c:'#C9A227',a:()=>[0.4,0.9,4.4],does:'Needle plus check: throttle air leaving the cylinder (meter-out).',fails:'Fitted backwards becomes meter-in: jerky motion.',tip:'Arrow shows free flow: it should point into the cylinder.',spec:'Right-angle banjo type.'},
+{n:7,name:'Flow controls',c:'#C9A227',a:()=>[0.4,0.9,4.4],does:'Needle plus check: throttle air leaving the cylinder (meter-out).',fails:'Fitted backwards becomes meter-in: jerky motion.',tip:'On this one the arrow shows free flow, so it should point into the cylinder. Some makers mark the controlled flow instead: check the data sheet.',spec:'Right-angle banjo type.'},
 {n:8,name:'Cylinder barrel (cutaway)',c:'#C8D0D7',a:()=>[4,0,4.6],does:'2 in bore × 8 in stroke, double acting, with air cushions.',fails:'Scored barrel, worn seals.',tip:'—',spec:'ISO 15552 profile.'},
 {n:9,name:'Piston and seals',c:'#3E86C9',a:()=>[0,0,3],does:'Separates the two chambers; carries a magnet for the reed switches.',fails:'Worn seals let air bypass: slow, weak, and constant exhaust hiss when held.',tip:'Hold it at the end of stroke and listen at the other port\'s exhaust.',spec:'—'},
 {n:10,name:'Piston rod and gate',c:'#E8E8E8',a:()=>[10,0,3],does:'Pushes the gate against the load.',fails:'Bent rod, worn rod seal (leak at the gland).',tip:'—',spec:'5/8 in rod.'},

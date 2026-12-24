@@ -266,7 +266,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <ul class="tight">
         <li><b>Thin film:</b> platinum laid down in a pattern on a ceramic chip and trimmed to 100 Ω. Small, fast, tough against vibration, and low cost. Typical range up to about 500–600 °C.</li>
         <li><b>Wire-wound:</b> fine platinum wire coiled inside a ceramic or glass body. More stable and better for high accuracy and wider ranges.</li>
-        <li><b>Self-heating:</b> the measuring current heats the element by I²R. At 1 mA in a Pt100 that is only 0.1 mW, but in still air or a small sensor it can still read a few tenths of a degree high. Keep excitation low.</li>
+        <li><b>Self-heating:</b> the measuring current heats the element by I²R. At 1 mA in a Pt100 that is only 0.1 mW, typically a few hundredths of a degree. It is worse in still air, and it rises with the square of the current. Keep excitation low.</li>
       </ul>
     </section>
 
@@ -320,9 +320,10 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
         <tbody>
           <tr><td class="sym">Reads high, steady offset</td><td>2-wire connection with long leads; transmitter configured 2-wire</td><td>Calculate lead resistance; rewire 3- or 4-wire or head-mount the transmitter</td></tr>
-          <tr><td class="sym">Reads high and wanders</td><td>Loose, corroded or dirty terminal on one lead of a 3-wire circuit</td><td>Measure each lead pair; clean and retighten terminals</td></tr>
+          <tr><td class="sym">Reads high or low and wanders</td><td>Loose, corroded or dirty terminal on one lead of a 3-wire circuit</td><td>Measure each lead pair; clean and retighten terminals</td></tr>
           <tr><td class="sym">Upscale or downscale alarm</td><td>Open element or lead (upscale); shorted leads (downscale)</td><td>Measure across the element and between same-color pairs</td></tr>
-          <tr><td class="sym">Reads about 10 % off across the range</td><td>Wrong curve configured (0.00392 vs 0.00385), or Pt1000 set as Pt100</td><td>Check the sensor tag against the transmitter configuration</td></tr>
+          <tr><td class="sym">Reads about 2 % off, worse at high temperature</td><td>Wrong curve configured (0.00392 vs 0.00385)</td><td>Check the sensor tag against the transmitter configuration</td></tr>
+          <tr><td class="sym">Far over range or upscale alarm, but the sensor is good</td><td>Pt1000 set as Pt100 (about 1,000 Ω at 0 °C). The opposite mix-up reads far below range</td><td>Measure the element: about 100 Ω or about 1,000 Ω at 0 °C</td></tr>
           <tr><td class="sym">Erratic, noisy</td><td>Moisture in the sensor, cable run with power, shield problems</td><td>Insulation test; reroute; shield grounded at one end</td></tr>
           <tr><td class="sym">Reads low and slow</td><td>Sensor not bottomed in the thermowell; air gap</td><td>Check spring-loading and immersion length</td></tr>
           <tr><td class="sym">Shift after vibration or a shock</td><td>Strained or cracked element</td><td>Bath check; use a thin-film element or vibration-rated sensor</td></tr>
@@ -577,7 +578,7 @@ function update(){
   $('roC').textContent=Rm.toFixed(2)+' Ω';$('roD').textContent=rd.toFixed(2)+' °C';
   const es=(err>=0?'+':'')+err.toFixed(2)+' °C';
   if(wires===2){st.className=Math.abs(err)>0.5?'status warn':'status ok';st.textContent=`2-wire: both leads (${(2*RL).toFixed(2)} Ω total) add straight to the element, ${es} of error at ${per.toFixed(3)} Ω/°C.`+(R0===100&&Math.abs(err)>0.5?' Try Pt1000, 3-wire, or a shorter run.':'');}
-  else if(wires===3){st.className=loose>0?'status warn':'status ok';st.textContent=loose>0?`3-wire is unbalanced: the extra ${loose} Ω on one lead is not cancelled, ${es} of error.`:`3-wire: equal leads cancel. Error ${es}. Lead resistance of ${RL.toFixed(2)} Ω per wire does not matter while all three are equal.`;}
+  else if(wires===3){st.className=loose>0?'status warn':'status ok';st.textContent=loose>0?`3-wire is unbalanced: the extra ${loose} Ω on one lead is not cancelled, ${es} of error. On the opposite lead, the same fault would make it read low.`:`3-wire: equal leads cancel. Error ${es}. Lead resistance of ${RL.toFixed(2)} Ω per wire does not matter while all three are equal.`;}
   else{st.className='status ok';st.textContent=`4-wire: the sense leads carry almost no current, so lead and terminal resistance drop out. Error ${es}.`;}
 }
 document.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>{wires=+b.dataset.w;document.querySelectorAll('[data-w]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));update();}));

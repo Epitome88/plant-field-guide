@@ -83,8 +83,8 @@
       <ul class="tight">
         <li>Rule of thumb for energy storage: precharge about 90% of the minimum working pressure.</li>
         <li>Never below a quarter of the maximum pressure (4:1 compression), or the bladder is crushed and folds.</li>
-        <li>Too high: the accumulator only takes oil near the top of the range and stores little.</li>
-        <li>Too low: more stored at the top, but at the bottom of each cycle the bladder slams into the poppet.</li>
+        <li>Too high: the accumulator only takes oil near the top of the range and stores little. The bladder also hits the poppet valve at the bottom of each cycle.</li>
+        <li>Too low: less usable oil, and at full pressure the bladder is crushed up into the top of the shell and can split.</li>
         <li>Check precharge with the oil side drained to zero: gas pressure reads correctly only then.</li>
         <li>Use only dry nitrogen. Never oxygen or air: oil and compressed oxygen can explode.</li>
       </ul>
@@ -151,7 +151,7 @@
         <tbody>
           <tr><td class="sym">Pump loads and unloads very rapidly</td><td>Precharge lost (bladder ruptured, gas valve leaking)</td><td>Precharge</td></tr>
           <tr><td class="sym">Cylinder slows mid-stroke</td><td>Precharge too high or too low; accumulator too small; isolation valve shut</td><td>Precharge vs minimum pressure</td></tr>
-          <tr><td class="sym">Banging at the accumulator</td><td>Bladder hitting the poppet; low precharge</td><td>Precharge vs 25% of max</td></tr>
+          <tr><td class="sym">Banging at the accumulator</td><td>Bladder hitting the poppet; precharge too high</td><td>Precharge vs minimum pressure</td></tr>
           <tr><td class="sym">Pressure still on after shutdown</td><td>Dump valve failed or not fitted</td><td>Gauge; manual bleed</td></tr>
         </tbody>
       </table></div>
@@ -168,9 +168,9 @@
       </ul>
       <div class="pid">
         <svg width="140" height="110" viewBox="0 0 140 110" aria-label="ISO 1219 gas-loaded accumulator symbol">
-          <rect x="50" y="10" width="40" height="70" rx="20" fill="none" stroke="currentColor" stroke-width="2"/><line x1="50" y1="42" x2="90" y2="42" stroke="currentColor" stroke-width="1.6"/><path d="M70,18 l-6,10 h12 Z" fill="currentColor"/><line x1="70" y1="80" x2="70" y2="105" stroke="currentColor" stroke-width="2"/>
+          <rect x="50" y="10" width="40" height="70" rx="20" fill="none" stroke="currentColor" stroke-width="2"/><line x1="50" y1="42" x2="90" y2="42" stroke="currentColor" stroke-width="1.6"/><path d="M70,18 l-6,10 h12 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="70" y1="80" x2="70" y2="105" stroke="currentColor" stroke-width="2"/>
         </svg>
-        <p>An oval vessel with a separating line and a filled triangle (gas) on top.</p>
+        <p>An oval vessel with a separating line and an open triangle (gas) on top.</p>
       </div>
     </section>
   </div>

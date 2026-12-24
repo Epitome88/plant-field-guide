@@ -180,7 +180,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <label for="nt"><input id="nt" type="checkbox"> RS-485 terminator missing</label>
           <label for="ws"><input id="ws" type="checkbox"> Float word order swapped</label>
           <label for="lap"><input id="lap" type="checkbox"> Infected laptop plugged in</label>
-          <label for="fw"><input id="fw" type="checkbox" checked> Firewall between plant and control network</label>
+          <label for="fw"><input id="fw" type="checkbox" checked> Plant firewall and locked switch ports</label>
         </div>
         <div class="readouts four">
           <div class="ro"><span>Remote I/O connection</span><b id="roIO">—</b></div>
@@ -222,7 +222,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <h2>How it works</h2>
       <ol class="steps">
         <li><p><b>Connections.</b> The PLC opens a connection to each I/O adapter and drive and agrees on an update rate (RPI).</p></li>
-        <li><p><b>Cyclic data.</b> Inputs and outputs are exchanged every RPI as small UDP packets (implicit messaging). Inputs are often multicast.</p></li>
+        <li><p><b>Cyclic data.</b> Inputs and outputs are exchanged every RPI as small packets. EtherNet/IP uses UDP (implicit messaging), and inputs are often multicast. PROFINET RT sends raw Ethernet frames with no IP or UDP.</p></li>
         <li><p><b>Timeout.</b> If no packet arrives within the timeout (typically 4 × RPI, minimum 100 ms), the connection faults and the I/O goes to its configured fault state.</p></li>
         <li><p><b>Explicit messages</b> (HMI reads, configuration) are request/response over TCP, and less time-critical.</p></li>
       </ol>
@@ -248,7 +248,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <ul class="tight">
         <li><b>Star:</b> each device on its own switch port. Simple, but one cable or port loses that device.</li>
         <li><b>Linear:</b> devices with two-port embedded switches daisy-chained. A break isolates everything downstream.</li>
-        <li><b>Ring (DLR, MRP):</b> close the line into a loop. A supervisor blocks one port and opens it within milliseconds if the ring breaks.</li>
+        <li><b>Ring (DLR, MRP):</b> close the line into a loop. A supervisor blocks one port and opens it if the ring breaks: about 3 ms for DLR, up to 200 ms for MRP. With MRP, set the I/O watchdog longer than that.</li>
         <li>Use <b>managed switches</b> with IGMP snooping so multicast I/O traffic only goes where it's wanted, plus VLANs and port diagnostics.</li>
       </ul>
     </section>
@@ -518,8 +518,8 @@ function ui(){const c=cfg();$('rpiV').textContent=c.rpi+' ms';$('nmV').textConte
   const fs=flt32(S.val,c.ws);$('roV').textContent=c.ws?(Math.abs(fs.dec)>1e6||Math.abs(fs.dec)<1e-3?fs.dec.toExponential(2):fs.dec.toFixed(1)):S.val.toFixed(1)+' kW';
   const ns=[];let cls='ok';
   if(c.cb){if(S.tp==='ring')ns.push('Cable cut, but the ring supervisor unblocked its standby port within milliseconds: the remote I/O never missed a packet. Ring fault alarm: no redundancy left until it\'s repaired.');else{cls='warn';ns.push(`Cable cut in a star: no packets for over ${Math.round(S.to)} ms, so the connection timed out. The remote I/O has gone to its fault state (outputs off) and the PLC shows an I/O fault.`);}}
-  if(S.storm){cls='warn';ns.push('Infected laptop on a flat network: about 50,000 broadcast packets a second swamp the PLC\'s comm module, and I/O connections and the HMI start dropping. A firewall and segmented network would have kept it out.');}
-  else if(c.lap)ns.push('Laptop plugged in, but the firewall and segmentation keep its traffic off the control network. Still: unknown laptops don\'t belong on control networks.');
+  if(S.storm){cls='warn';ns.push('Infected laptop on a flat network: about 50,000 broadcast packets a second swamp the PLC\'s comm module, and I/O connections and the HMI start dropping. Locked switch ports would have kept it out. A firewall alone does not stop a laptop that is plugged in behind it.');}
+  else if(c.lap)ns.push('Laptop plugged in, but the locked switch port keeps its traffic off the control network. Still: unknown laptops don\'t belong on control networks.');
   if(c.dip){cls='warn';ns.push('Duplicate IP: the HMI and PLC both claim 192.168.1.10, so switches and devices keep relearning which port it\'s on. Connections drop at random and the HMI freezes.');}
   if(S.load>80&&!S.storm){cls='warn';ns.push(`RPI ${c.rpi} ms is pushing the comm module to ${Math.round(S.load)}%: packets are being dropped. Use the slowest RPI the process allows.`);}
   if(S.sw==='un'&&c.rpi<10){cls='warn';ns.push(`Unmanaged switch: multicast input data (${Math.round(3000/c.rpi)} packets/s) floods every port, including the HMI's. Use managed switches with IGMP snooping.`);}

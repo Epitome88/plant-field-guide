@@ -236,7 +236,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <ol class="steps">
         <li><p><b>Gas reaches the sensor.</b> Leaking gas drifts with the wind and rises or sinks with its density. It diffuses through the weather guard <button class="ref" data-p="10" type="button">10</button> and the sintered flame arrestor <button class="ref" data-p="1" type="button">1</button>.</p></li>
         <li><p><b>Catalytic bead.</b> The heated active bead <button class="ref" data-p="2" type="button">2</button> (about 450–550 °C) burns combustible gas on its catalyst and gets hotter; its resistance rises. The inactive compensator <button class="ref" data-p="3" type="button">3</button> sees the same ambient conditions but doesn't burn gas. In a Wheatstone bridge their difference is the signal, in % LEL.</p></li>
-        <li><p><b>Point infrared.</b> Hydrocarbons absorb infrared light near 3.3 µm. A lamp shines through the gas onto a measuring detector and a reference detector; the ratio gives the concentration. No oxygen needed, no poisoning, but it can't see hydrogen.</p></li>
+        <li><p><b>Point infrared.</b> Hydrocarbons absorb infrared light near 3.3 µm. A lamp shines through the gas onto a measuring detector and a reference detector; the ratio gives the concentration. No oxygen needed, no poisoning, but it can't see hydrogen, and most units can't see acetylene.</p></li>
         <li><p><b>Electrochemical H₂S.</b> H₂S diffuses through the capillary and membrane <button class="ref" data-p="6" type="button">6</button> and is oxidised at the sensing electrode <button class="ref" data-p="7" type="button">7</button>; the counter electrode <button class="ref" data-p="8" type="button">8</button> completes the reaction through the electrolyte <button class="ref" data-p="9" type="button">9</button>. The current is proportional to ppm.</p></li>
         <li><p><b>Transmit and alarm.</b> The explosion-proof transmitter <button class="ref" data-p="5" type="button">5</button> sends 4–20 mA (0–100 % LEL, 0–50 ppm here) to the safety system, which drives beacons and horns <button class="ref" data-p="12" type="button">12</button>, ventilation and shutdowns.</p></li>
       </ol>
@@ -281,7 +281,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <ul class="tight">
         <li>Detectors are usually calibrated on one gas (often methane). Other gases give a different signal for the same % LEL.</li>
         <li>Catalytic calibrated on methane typically reads propane at about 0.5–0.7 of its true % LEL: it under-reads. Set alarms or the response factor for the gas you expect, or calibrate on it.</li>
-        <li>IR detectors are very gas-specific: propane can read much higher than methane on a methane calibration, and hydrogen not at all.</li>
+        <li>IR detectors are very gas-specific: propane can read much higher than methane on a methane calibration, and hydrogen not at all. Most IR units also miss acetylene.</li>
         <li>Use the manufacturer's response-factor table for the exact sensor; the values on this page are illustrative.</li>
       </ul>
     </section>
@@ -292,7 +292,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <li><b>Lighter gases</b> (methane, hydrogen): high, near the source and above it, in roof apexes and under canopies where gas can collect.</li>
         <li><b>Heavier gases</b> (propane, butane, H₂S): low, about 0.3–0.5 m above grade, and in pits, trenches and low points.</li>
         <li><b>Toxic gases for personnel protection:</b> often in the breathing zone (about 1.2–1.8 m), close to where people work.</li>
-        <li>Consider wind and ventilation: detectors downwind of likely leak points (flanges, seals, valves, compressors), not in dead-air corners or right in a fan blast.</li>
+        <li>Consider wind and ventilation: detectors downwind of likely leak points (flanges, seals, valves, compressors), but not right in a fan blast. Also cover corners, pockets and still air where gas can collect.</li>
         <li>Mount sensors pointing down so water and dust don't collect; keep cal ports reachable. Follow a gas mapping study or IEC 60079-29-2 / ISA-RP12.13 guidance.</li>
       </ul>
     </section>

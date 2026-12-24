@@ -78,7 +78,7 @@
       <ul class="tight">
         <li><b>Transverse resonance</b> (side to side, the big one) happens when f<sub>s</sub> ≈ f<sub>n</sub>.</li>
         <li><b>In-line resonance</b> (back and forth with the flow) happens when f<sub>s</sub> ≈ f<sub>n</sub>/2, because the drag pulses twice per shedding cycle.</li>
-        <li><b>ASME PTC 19.3 TW-2016</b> requires f<sub>s</sub> &lt; 0.8 f<sub>n</sub>. Operating above 0.4 f<sub>n</sub> means passing through in-line resonance, which is allowed only if the stress and Scruton-number checks pass.</li>
+        <li><b>ASME PTC 19.3 TW-2016</b> requires f<sub>s</sub> &lt; 0.8 f<sub>n</sub>. Operating above 0.4 f<sub>n</sub> means passing through in-line resonance, which is allowed only if the stress and Scruton-number checks pass. Do not run steadily inside the in-line resonance band, about 0.4 to 0.6 of the natural frequency.</li>
       </ul>
       <p class="note">This page uses a simplified model: a straight hollow cylinder at the average diameter, fixed rigidly at the root, 316 SS (E = 193 GPa, ρ = 8,000 kg/m³). A real PTC 19.3 calculation adds taper, mounting compliance, fluid added mass, sensor mass and the stress checks. Use it to understand the trends, then run the real calculation with the manufacturer's tool.</p>
       <p class="note"><b>The levers:</b> natural frequency rises with stiffness and falls with length squared. A shorter or thicker-rooted well is far safer. A support collar to stop vibration is no longer recommended by PTC 19.3, because its fit is unreliable.</p>
@@ -97,7 +97,7 @@
         </tbody>
       </table></div>
       <ul class="tight">
-        <li><b>Straight:</b> same diameter full length. Strong but slow, and stiffer per unit length is not as high as a taper.</li>
+        <li><b>Straight:</b> same diameter full length. Simple and strong, but slower to respond and with a lower natural frequency than a taper with the same root.</li>
         <li><b>Tapered</b> (shown): thick at the root for strength, thin at the tip for response. The best wake-frequency performance.</li>
         <li><b>Stepped:</b> thick upper section, thin tip. Fast response, but the step is a stress point.</li>
       </ul>
@@ -126,7 +126,7 @@
           <tr><td class="sym">Noisy reading at high flow</td><td>Well vibrating near resonance</td><td>Run a wake-frequency calculation for actual flow; consider a shorter well</td></tr>
         </tbody>
       </table></div>
-      <p class="note">During shutdowns, inspect wells in erosive or corrosive service for wall loss at the tip and cracks at the root. Root cracks usually start on the upstream and downstream faces.</p>
+      <p class="note">During shutdowns, inspect wells in erosive or corrosive service for wall loss at the tip and cracks at the root. Check all the way around the root. In-line vibration cracks start on the upstream and downstream faces; side-to-side vibration loads the two sides most.</p>
     </section>
 
     <section class="card stack full" id="install">

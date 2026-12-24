@@ -231,7 +231,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <ul class="tight">
         <li>EU = (raw − raw<sub>min</sub>) ÷ (raw<sub>max</sub> − raw<sub>min</sub>) × (EU<sub>max</sub> − EU<sub>min</sub>) + EU<sub>min</sub>.</li>
         <li>At 12 mA (half scale): 16,000 counts → 100 in.</li>
-        <li>Use REAL (floating point) math. In integer math, 16,000 ÷ 32,000 = 0, so the answer is 0 until the input reaches full scale. Multiply first, or convert to REAL.</li>
+        <li>Use REAL (floating point) math. In integer math, 16,000 ÷ 32,000 = 0, so the answer is 0 until the input reaches full scale. Convert to REAL, or multiply first in a 32-bit integer (16,000 × 200 overflows a 16-bit INT).</li>
         <li>A card set to 0–20 mA while the program assumes 4–20 mA reads 20% of span high at the bottom of the range.</li>
       </ul>
     </section>
@@ -287,7 +287,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <div class="tblwrap"><table>
         <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
         <tbody>
-          <tr><td class="sym">HMI reads high or low by a fixed amount</td><td>Card 0–20 vs 4–20; zero offset; EU range wrong</td><td>Read mA at the card and compare to the expected value</td></tr>
+          <tr><td class="sym">HMI reads off by a fixed amount, or most at the bottom of the range</td><td>Fixed amount: zero offset or wrong EU minimum. Most at the bottom, none at 20 mA: card 0–20 vs 4–20</td><td>Read mA at the card and compare to the expected value</td></tr>
           <tr><td class="sym">Reads high by a percentage</td><td>Transmitter URV and program EU max disagree</td><td>Transmitter range (HART) vs scaling</td></tr>
           <tr><td class="sym">Value jumps in big steps</td><td>Integer math; wrong data type</td><td>Tag data types in the scaling rung</td></tr>
           <tr><td class="sym">Shows 0 (or −25%)</td><td>Open loop, no loop power</td><td>Loop current; bad-quality flag</td></tr>

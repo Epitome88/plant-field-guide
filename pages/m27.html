@@ -151,7 +151,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
   <div class="main">
     <section class="card" aria-label="Pump suction line drawing">
       <div class="figure">
-        <svg id="rig" viewBox="-114 -56 216 112" role="img" aria-label="Isometric half-section of a 6 inch pump suction line: main anchor, pipe guide, metal bellows expansion joint with tie rods, intermediate anchor, basket strainer with removable cover, basket, differential pressure gauge and drain, and the pump suction nozzle. The pipe moves with temperature, the bellows compresses or stretches, debris builds in the basket, and an arrow shows the load on the pump nozzle."></svg>
+        <svg id="rig" viewBox="-114 -56 216 112" role="img" aria-label="Isometric half-section of a 6 inch pump suction line: main anchor, pipe guide, metal bellows expansion joint with tie rods, second main anchor, basket strainer with removable cover, basket, differential pressure gauge and drain, and the pump suction nozzle. The pipe moves with temperature, the bellows compresses or stretches, debris builds in the basket, and an arrow shows the load on the pump nozzle."></svg>
       </div>
       <div class="controls">
         <div class="cfg">
@@ -265,7 +265,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <tbody>
           <tr><td>Effective area</td><td>About 36 in²</td><td>At 150 psig, thrust ≈ 5,400 lbf</td></tr>
           <tr><td>Axial spring rate</td><td>About 1,500 lbf/in</td><td>1 in compression ≈ 1,500 lbf</td></tr>
-          <tr><td>Pump suction nozzle allowable (API 610, axial)</td><td>About 1,500 lbf</td><td>Far below the pressure thrust</td></tr>
+          <tr><td>Pump suction nozzle allowable (API 610, 6 in end suction, axial)</td><td>About 700 lbf</td><td>Far below the pressure thrust</td></tr>
           <tr><td>First guide</td><td>Within 4 pipe diameters of the joint</td><td>About 2 ft</td></tr>
           <tr><td>Second guide</td><td>14 diameters from the first</td><td>About 7 ft</td></tr>
         </tbody>
@@ -424,22 +424,22 @@ function startLoop(step,draw,chart,ui,substeps){let last=performance.now(),uiT=0
 const LIQ='#9FC7E8',STL=['#C8D0D7','#8E99A4','#A3ADB7'];
 initSvg(null);
 CO={L:-104,R:92,top:-48,bot:46,gap:13.5};
-const AEFF=36,KB=1500,ALLOW=1500,ALPHA=6.5e-6,EX=4;
+const AEFF=36,KB=1500,ALLOW=700,ALPHA=6.5e-6,EX=4;
 const S={run:true,clog:0.05,col:false,dmg:0,T:70,an:'anch',db:'nm',t:0,trD:[],trA:[],trR:[],trT:0,sq:0,F:{p:0,s:0,g:0,tot:0},del:0};
 const cfg=()=>({q:+$('q').value,tp:+$('tp').value,pr:+$('pr').value,fm:$('fm').checked,gd:$('gd').checked,ship:$('ship').checked});
 PARTS=[
 {n:1,name:'Main anchor',c:'#6E7F90',a:()=>[-27,-1.2,1.6],does:'Fixes the pipe completely, so growth goes toward the expansion joint and the anchor takes pressure thrust plus spring force.',fails:'Undersized anchor or one built as a plain support: the thrust slides the pipe.',tip:'An anchor is welded or clamped to steel that can take thousands of pounds. A U-bolt is not an anchor.',spec:'Rated for 1.5 × pressure thrust.'},
 {n:2,name:'Pipe guide',c:'#8E99A4',a:()=>[-21,-1.6,1.4],does:'Lets the pipe slide along its axis but not sideways, so the bellows stays straight.',fails:'Missing or too far away: the bellows bows sideways under pressure (squirm).',tip:'First guide within 4 diameters of the joint, the second 14 diameters further on.',spec:'Sliding guide with a PTFE pad.'},
 {n:3,name:'Bellows',c:'#C8D0D7',a:()=>[-15,0,1.75],does:'Thin stainless convolutions that flex to take axial movement.',fails:'Fatigue cracks from too many cycles or over-travel; squirm; chloride stress cracking; arc strikes.',tip:'Never weld near it without covering it. Check the movement indicator against the design.',spec:'321 SS, ±0.75 in axial, 1,500 lbf/in.'},
-{n:4,name:'End flanges and liner',c:'#A3ADB7',a:()=>[-17.8,-1.6,2.1],does:'Flanged ends bolt into the line. An internal liner protects the convolutions from flow turbulence and erosion.',fails:'Liner installed backwards (it must point with the flow).',tip:'A flow arrow is stamped on the joint.',spec:'Class 150 flanges.'},
+{n:4,name:'End flanges and liner',c:'#A3ADB7',a:()=>[-17.8,-1.6,2.1],does:'Flanged ends bolt into the line. An internal liner protects the convolutions from flow turbulence and erosion.',fails:'Liner installed backwards (it must point with the flow).',tip:'A flow arrow is stamped on the joint.',spec:'Class 300 flanges.'},
 {n:5,name:'Tie rods / shipping bars',c:'#E2C25A',a:()=>[-15,-2.25,1.6],does:'Tie rods take the pressure thrust so the joint can only move laterally. Shipping bars (yellow) hold the length during installation.',fails:'Tie rods on an axial-growth joint block the movement. Shipping bars left on make the joint rigid.',tip:'Remove the shipping bars after the anchors and guides are in, before the pressure test.',spec:'Tie rods sized for test pressure thrust.'},
-{n:6,name:'Intermediate anchor',c:'#6E7F90',a:()=>[-9,-1.2,1.6],does:'Separates the pump from the pressure thrust and from the growth of the pipe on the other side of the joint.',fails:'Left out to save cost: the pump nozzle becomes the anchor.',tip:'Pump nozzles are for flow, not for holding pipe.',spec:'Anchor within a few diameters of the joint.'},
-{n:7,name:'Strainer body',c:'#7E8893',a:()=>[-4.6,-1.4,2.2],does:'Pressure-rated body with a removable cover; flow enters, passes through the basket and leaves.',fails:'Cover gasket leaks; corrosion; drain plugged with debris.',tip:'Isolate, drain and vent before you open the cover.',spec:'6 in class 150 basket strainer, cast steel.'},
+{n:6,name:'Main anchor (pump side)',c:'#6E7F90',a:()=>[-9,-1.2,1.6],does:'Separates the pump from the pressure thrust and from the growth of the pipe on the other side of the joint.',fails:'Left out to save cost: the pump nozzle becomes the anchor.',tip:'Pump nozzles are for flow, not for holding pipe.',spec:'Rated for full pressure thrust, like part 1. An intermediate anchor is not.'},
+{n:7,name:'Strainer body',c:'#7E8893',a:()=>[-4.6,-1.4,2.2],does:'Pressure-rated body with a removable cover; flow enters, passes through the basket and leaves.',fails:'Cover gasket leaks; corrosion; drain plugged with debris.',tip:'Isolate, drain and vent before you open the cover.',spec:'6 in class 300 basket strainer, cast steel.'},
 {n:8,name:'Basket',c:'#B9C1C9',a:()=>[-3,0,1.4],does:'Perforated plate (1/8 in holes), sometimes with a mesh liner for finer particles.',fails:'Fills with debris, then collapses when dP goes past its rating and dumps everything into the pump.',tip:'Clean at 5 psi over clean dP. A fine mesh liner catches more but fills faster.',spec:'Collapse rating 15 psi.'},
 {n:9,name:'Cover and closure',c:'#5B6670',a:()=>[-3,-1.2,3.4],does:'Bolted or quick-opening cover for basket removal.',fails:'Opened under pressure: violent release.',tip:'Crack the vent first and check for zero pressure.',spec:'O-ring seal, swing bolts.'},
 {n:10,name:'Differential pressure gauge',c:'#F2F0EA',a:()=>[-3,0,5.2],does:'Reads inlet minus outlet pressure: how clogged the basket is.',fails:'Plugged sensing lines read zero while the basket is full.',tip:'Note the clean dP after each cleaning; that is your baseline.',spec:'0–20 psid.'},
 {n:11,name:'Drain valve',c:'#C9A227',a:()=>[-3,0,-4.1],does:'Drains the body before you open it, and blows down sludge.',fails:'Plugged with sludge, so the body stays full when you open it.',tip:'Put a pail under it and expect it to be dirty.',spec:'3/4 in ball valve.'},
-{n:12,name:'Pump suction nozzle',c:'#3E86C9',a:()=>[3.9,-1.4,1.6],does:'Where the pipe meets the pump. Allowable forces are small (API 610 tables).',fails:'Pipe forces distort the casing and misalign the coupling: bearing and seal failures.',tip:'Unbolt the suction flange with the line at operating temperature: the faces should stay parallel and not jump.',spec:'Axial allowable about 1,500 lbf.'}
+{n:12,name:'Pump suction nozzle',c:'#3E86C9',a:()=>[3.9,-1.4,1.6],does:'Where the pipe meets the pump. Allowable forces are small (API 610 tables).',fails:'Pipe forces distort the casing and misalign the coupling: bearing and seal failures.',tip:'Check pipe strain with the line cold, drained and locked out: loosen the suction flange and watch a dial indicator on the coupling. The faces should stay parallel and not jump. Recheck coupling alignment after warm-up.',spec:'Axial allowable about 700 lbf (API 610, 6 in end suction).'}
 ];
 wireUI();legend();
 seg('data-an',v=>{S.an=v;coDue=true;});seg('data-db',v=>{S.db=v;});
@@ -459,8 +459,8 @@ function step(dt){const c=cfg();S.t+=dt;S.clnMsg=Math.max(0,(S.clnMsg||0)-dt);S.
   // thermal and forces
   const dT=Math.max(0,S.T-70);const gL=ALPHA*240*dT,gR=ALPHA*120*dT,gA=ALPHA*72*dT;S.gL=gL;S.gR=gR;
   const thrust=c.pr*AEFF;const rigid=S.an==='tie'||c.ship;let Fp=0,Fs=0,Fg=0,del=0;
-  if(rigid){del=0;Fp=0;Fg=S.an==='anch'?5500*gA:5500*(gL+gR);}
-  else if(S.an==='anch'){del=gL;Fg=5500*gA;}
+  if(rigid){del=0;Fp=0;Fg=S.an==='anch'?4400*gA:5500*(gL+gR);}
+  else if(S.an==='anch'){del=gL;Fg=4400*gA;}
   else {del=gL+gR;Fp=thrust;Fs=KB*del;}
   S.F={p:Fp,s:Fs,g:Fg,tot:Fp+Fs+Fg};S.del=del;S.thr=thrust;
   // squirm

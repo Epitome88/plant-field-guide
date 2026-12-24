@@ -32,7 +32,7 @@
 "Add another switch",
 "Tighten the mounting bolts"
 ],
-"Chatter means the process sits inside a too-narrow deadband."
+"Chatter means the pressure keeps swinging across a deadband that is too narrow, past both the trip and the reset point."
 ]
 ],
 "i04": [
@@ -206,25 +206,25 @@
 "i18": [
 [
 "A guided wave radar reads wrong in a tank with foam. What do you check?",
-"The configured dielectric and the foam layer",
+"The echo curve, probe buildup and the foam layer",
 [
 "The fence",
 "The color",
 "Power"
 ],
-"GWR depends on dielectric; foam can confuse it."
+"Buildup or heavy foam can hide or mimic the surface echo. The configured dielectric shifts an interface reading, not the surface level."
 ]
 ],
 "i19": [
 [
-"A DP level on a closed tank reads high. The low side is a dry leg. What's likely?",
+"A DP level on a closed tank reads low. The low side is a dry leg. What's likely?",
 "Condensate has filled the dry leg",
 [
 "The tank is full",
 "Normal",
 "The transmitter's backwards"
 ],
-"Drain dry legs or use a wet leg or seals."
+"Liquid in the dry leg adds head to the low side, so DP and the reading drop. Drain the leg, or use a wet leg or seals."
 ]
 ],
 "i20": [
@@ -337,38 +337,38 @@
 ],
 "i29": [
 [
-"You add a HART communicator and the loop reading jumps. What's wrong?",
-"Not enough loop resistance (needs at least 250 Ω)",
+"A HART communicator finds no device, but the 4–20 mA reading is normal. What do you check first?",
+"Loop resistance (HART needs about 250 Ω or more)",
 [
-"Normal",
-"Bad PLC",
-"Too much power"
+"The PLC program",
+"The control valve",
+"The process pressure"
 ],
-"HART needs a load resistor."
+"HART needs a load resistor to turn the tone into a voltage the communicator can read."
 ]
 ],
 "i30": [
 [
-"An analog input card channel reads full scale with no transmitter connected. What's the card set to?",
-"The wrong input type for the signal",
+"You measure a steady 12.00 mA into a 4–20 mA input, but the channel reads full scale. What do you check first?",
+"The input type and range set for that channel",
 [
-"Normal",
-"Overload",
-"Good"
+"The control valve",
+"The process pressure",
+"The HMI colors"
 ],
-"Match the card configuration to the field device."
+"The current is right, so the fault is in the card setup or scaling. Match the card configuration to the field device."
 ]
 ],
 "i31": [
 [
 "A temperature loop oscillates steadily. What do you try first?",
-"Reduce gain (or increase integral time)",
+"Get operations' OK, put the loop in Manual and see if the cycling stops",
 [
 "Increase gain",
 "Add derivative",
 "Change setpoint"
 ],
-"Steady oscillation usually means too much gain."
+"If it keeps cycling in Manual, the cause is outside the loop. If it stops, check the valve for sticking, then reduce gain or increase integral time."
 ]
 ],
 "i32": [
@@ -446,13 +446,13 @@
 "v02": [
 [
 "A globe valve is installed with flow over the seat when it should be under. What's the effect?",
-"Higher closing force and possible packing leaks",
+"It is harder to open, and the packing stays under pressure when closed",
 [
 "Nothing",
-"Better",
+"It is harder to close",
 "Faster"
 ],
-"Install with the flow arrow."
+"Flow over the seat pushes the disc shut. Install with the flow arrow."
 ]
 ],
 "v03": [
@@ -506,13 +506,13 @@
 "v07": [
 [
 "You need to remove a transmitter from a 3-valve manifold. In what order?",
-"Open the equalizer, then close the high and low block valves, then vent",
+"Close the high-side block, open the equalizer, close the low-side block, then vent",
 [
-"Close the equalizer first",
+"Open the equalizer first, with both blocks open",
 "Remove it under pressure",
 "Open everything"
 ],
-"Never put one-sided pressure on the cell; equalize first."
+"Never have the equalizer open while both blocks are open. Close one block first, then equalize. Confirm zero pressure before you loosen a fitting."
 ]
 ],
 "v08": [

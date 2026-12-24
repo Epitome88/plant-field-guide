@@ -244,7 +244,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <h2>Chains</h2>
       <ul class="tight">
         <li>Roller chain: pins, bushings, rollers and link plates; "stretch" is really pin and bushing wear lengthening the pitch.</li>
-        <li>Replace at about 3% elongation (1.5% on precision drives): the chain rides up the teeth and jumps.</li>
+        <li>Replace at about 3% elongation (1.5% on fixed-centre or precision drives; follow the maker's limit): the chain rides up the teeth and jumps.</li>
         <li>Slack side sag about 2% of the span; use an idler on long or vertical drives.</li>
         <li>Lubricate into the pin/bushing joints on the slack side; dry chains wear many times faster.</li>
         <li>Replace sprockets when teeth are hooked; never run a new chain on worn sprockets.</li>
@@ -309,7 +309,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       </div>
     </section>
   </div>
-  <p class="note">A 10 hp, 1,750 rpm motor; 5 in driver and 12 in driven sheave with two B-section belts, or a #60 chain on 15T and 36T sprockets. Wear is sped up. Figures are illustrative.</p>
+  <p class="note">A 10 hp, 1,750 rpm motor; 5 in driver and 12 in driven sheave with two BX-section (cogged) belts, or a #60 chain on 15T and 36T sprockets. Wear is sped up. Figures are illustrative.</p>
 </div>
 <script>(function(){
 const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
@@ -419,7 +419,7 @@ PARTS=[
 {n:1,name:'Motor on slide base',c:'#4E7DB0',a:()=>[S.c1[0],-7,S.c1[1]+3.6],does:'Drives the small sheave; slides on its base to set tension.',fails:'Bearing failure from over-tensioned belts.',tip:'Mount the sheave as close to the motor bearing as possible.',spec:'10 hp, 1,750 rpm.'},
 {n:2,name:()=>bl()?'Driver sheave':'Drive sprocket',c:SHV,a:()=>[S.c1[0],1,S.c1[1]+R1],does:()=>bl()?'5 in two-groove sheave on the motor shaft.':'15-tooth sprocket on the motor shaft.',fails:()=>bl()?'Grooves wear dished: belts bottom out and slip.':'Teeth hook as the chain stretches.',tip:'Use a groove gauge or sprocket tooth gauge.',spec:'—'},
 {n:3,name:()=>bl()?'Driven sheave':'Driven sprocket',c:SHV,a:()=>[C2[0]+R2*0.7,1,C2[1]+R2*0.7],does:()=>bl()?'12 in sheave: 2.4:1 speed reduction.':'36-tooth sprocket: 2.4:1.',fails:'—',tip:'Bushing (QD or taper-lock) bolts torqued to spec.',spec:'—'},
-{n:4,name:()=>bl()?'V-belts (matched set)':'Roller chain',c:BLT,a:()=>[0,0.6,S.mid?S.mid[1]:0],does:()=>bl()?'Wedge into the grooves; friction on the groove sides transmits the power.':'Rollers engage the sprocket teeth; no slip.',fails:()=>bl()?'Slip and glaze when loose; crack from heat; turn over when misaligned.':'Pins and bushings wear: the chain gets longer.',tip:()=>bl()?'Replace as a matched set.':'Measure stretch over 12 pitches with a gauge.',spec:()=>bl()?'2 × B-section.':'#60 (¾ in pitch).'},
+{n:4,name:()=>bl()?'V-belts (matched set)':'Roller chain',c:BLT,a:()=>[0,0.6,S.mid?S.mid[1]:0],does:()=>bl()?'Wedge into the grooves; friction on the groove sides transmits the power.':'Rollers engage the sprocket teeth; no slip.',fails:()=>bl()?'Slip and glaze when loose; crack from heat; turn over when misaligned.':'Pins and bushings wear: the chain gets longer.',tip:()=>bl()?'Replace as a matched set.':'Measure stretch over 12 pitches with a gauge.',spec:()=>bl()?'2 × BX-section (cogged).':'#60 (¾ in pitch).'},
 {n:5,name:'Tight side',c:TGT,a:()=>S.tt||[0,0,0],does:'Carries the pulling tension T1.',fails:'—',tip:'—',spec:'—'},
 {n:6,name:'Slack side',c:SLK,a:()=>S.st||[0,0,0],does:'Returns at lower tension T2; it sags.',fails:'Too slack: flapping, whipping, jumping.',tip:()=>bl()?'—':'Aim for about 2% sag of the span.',spec:'—'},
 {n:7,name:()=>bl()?'Adjusting screw':'Idler tensioner',c:'#5B6670',a:()=>bl()?[S.c1[0]-6,-4,-9.2]:[0,1,S.idz],does:()=>bl()?'Moves the motor on the slide base to set tension.':'Spring-loaded idler on the slack side takes up wear.',fails:'—',tip:'Lock the motor bolts after adjusting.',spec:'—'},

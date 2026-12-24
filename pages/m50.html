@@ -276,7 +276,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <thead><tr><th>Reference</th><th>Covers</th></tr></thead>
         <tbody>
           <tr><td>ASME B30.9</td><td>Slings: ratings, inspection, removal criteria</td></tr>
-          <tr><td>ASME B30.26</td><td>Rigging hardware: shackles, hooks, eye bolts</td></tr>
+          <tr><td>ASME B30.26</td><td>Rigging hardware such as shackles and eye bolts</td></tr><tr><td>ASME B30.10</td><td>Hooks</td></tr>
           <tr><td>ASME B30.2 / B30.17</td><td>Overhead cranes</td></tr>
           <tr><td>OSHA 1910.184</td><td>Slings in general industry</td></tr>
           <tr><td>ASME P30.1</td><td>Lift planning</td></tr>
@@ -433,17 +433,17 @@ PARTS=[
 {n:6,name:'Lifting lugs',c:'#8E99A4',a:()=>lugP(1),does:'Designed attachment points on the skid.',fails:'Side loading or pulling at an angle they weren\'t designed for.',tip:'Use only marked lifting points.',spec:'—'},
 {n:7,name:'The load',c:'#4E7DB0',a:()=>bodyP(),does:'Skid with the equipment on it.',fails:'Loose parts that can fall; unknown weight.',tip:'Weigh it or take it from the nameplate or drawing, then add rigging.',spec:'—'},
 {n:8,name:'Center of gravity',c:'#2A3036',a:()=>cgP(),does:'Where the weight acts. The hanging load turns until this is under the hook.',fails:'Assumed centred when it isn\'t.',tip:'Motor end of a pump skid is usually the heavy end.',spec:'—'},
-{n:9,name:'Spreader bar',c:'#E08A2A',a:()=>S.rg==='sb'?barP():hookP(-3),does:'Holds the lower legs vertical so they pull straight up on the lugs.',fails:'Bar rating exceeded; top legs too flat.',tip:'Great for wide loads and lugs that can\'t take side load.',spec:'8 ft, 150 lb, rated 10,000 lb.'},
+{n:9,name:'Spreader bar',c:'#E08A2A',a:()=>S.rg==='sb'?barP():hookP(-3),does:'Holds the lower legs vertical so they pull straight up on the lugs.',fails:'Bar rating exceeded; top legs too flat.',tip:'Great for wide loads and lugs that can\'t take side load.',spec:'As long as the lug spacing, 150 lb, rated 10,000 lb.'},
 {n:10,name:'Tag line',c:'#C9A227',a:()=>tagP(),does:'Lets a person control swing from a safe distance.',fails:'—',tip:'Never wrap it around your hand; never stand under the load.',spec:'—'}
 ];
 // ---------- statics ----------
 const J=()=>JOBS[S.j];
 const rot=(p,th)=>[p[0]*Math.cos(th)-p[1]*Math.sin(th),p[0]*Math.sin(th)+p[1]*Math.cos(th)];
-function solve(){const j=J();const a=j.a,sb=S.rg==='sb';const Lb=sb?8/2:a;const top=sb?[[-Lb,2.2],[Lb,2.2]]:[[-a,0],[a,0]];const L1=S.L,L2=S.L+S.dL;
+function solve(){const j=J();const a=j.a,sb=S.rg==='sb';const Lb=a;const top=sb?[[-Lb,2.2],[Lb,2.2]]:[[-a,0],[a,0]];const L1=S.L,L2=S.L+S.dL;
   const cg=[j.c,-j.d];
   const hookAt=th=>{const P1=rot(top[0],th),P2=rot(top[1],th);const dx=P2[0]-P1[0],dy=P2[1]-P1[1],D=Math.hypot(dx,dy);if(D>L1+L2-1e-6)return null;
     const A=(L1*L1-L2*L2+D*D)/(2*D),h=Math.sqrt(Math.max(0,L1*L1-A*A));const mx=P1[0]+A*dx/D,my=P1[1]+A*dy/D;const H1=[mx-h*dy/D,my+h*dx/D],H2=[mx+h*dy/D,my-h*dx/D];return H1[1]>H2[1]?H1:H2;};
-  const f=th=>{const H=hookAt(th);if(!H)return NaN;const C=rot(cg,th);return H[0]-C[0];};
+  const f=th=>{const H=hookAt(th);if(!H)return NaN;const C=rot(sb?[j.c,2.2-j.d]:cg,th);return H[0]-C[0];};
   let lo=-1.2,hi=1.2,flo=f(lo),fhi=f(hi);let th=0;
   if(isNaN(flo)||isNaN(fhi)||flo*fhi>0){th=0;}else{for(let i=0;i<60;i++){const m=(lo+hi)/2,fm=f(m);if(fm*flo>0){lo=m;flo=fm;}else hi=m;}th=(lo+hi)/2;}
   const H=hookAt(th);if(!H)return {bad:'Slings too short to reach the hook.'};

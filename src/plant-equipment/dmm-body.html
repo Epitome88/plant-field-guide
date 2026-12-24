@@ -35,7 +35,7 @@
           <label for="pt">Probes on</label>
           <select id="pt"></select>
           <button class="btn" type="button" id="bMeas">Measure</button>
-          <button class="btn" type="button" id="bDead">Declare bucket dead</button>
+          <button class="btn" type="button" id="bDead">Declare load side dead</button>
         </div>
         <div class="readouts four">
           <div class="ro"><span>Display</span><b id="roD">—</b></div>
@@ -95,7 +95,7 @@
         <li><p><b>Dead:</b> test every combination: phase to phase (L1-L2, L2-L3, L1-L3) and phase to ground (L1-G, L2-G, L3-G).</p></li>
         <li><p><b>Live:</b> prove the meter again, so you know it didn't fail during the test.</p></li>
       </ol>
-      <p class="note">Only then is the conductor verified de-energised. A backfeed (control transformer, generator, a second supply) can leave one phase live with the disconnect off.</p>
+      <p class="note">Only then is the conductor verified de-energised. A backfeed (control transformer, generator, a second supply) can leave one phase live with the disconnect off. The line side of the disconnect stays live until the feeder upstream is locked out.</p>
     </section>
 
     <section class="card stack" id="ghost">
@@ -111,7 +111,7 @@
       <h2>Measuring current</h2>
       <ul class="tight">
         <li>An ammeter has almost no resistance. Connected across a voltage source, it's a dead short through the meter fuse.</li>
-        <li>For a 4–20 mA loop, break the loop at a test terminal or use the transmitter's test diode connections, and put the meter in series.</li>
+        <li>For a 4–20 mA loop, break the loop at a test terminal and put the meter in series. Or connect the meter across the transmitter's test terminals, if it has them: the loop then stays closed.</li>
         <li>For motor current, use a clamp around one conductor. Never break a power circuit to insert a meter.</li>
         <li>Opening a loop to insert a meter drives the PLC input to 0 mA: tell operations first.</li>
       </ul>

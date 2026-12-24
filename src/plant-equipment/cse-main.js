@@ -12,7 +12,7 @@ PARTS=[
 {n:4,name:'Inlet line and spectacle blind',c:'#3E86C9',a:()=>[-5.4,0,9],does:'Product feed. A spectacle blind turned to the solid side positively isolates it.',fails:'Relying on a closed valve: someone opens it, or it passes.',tip:'Blind or disconnect every line, as close to the tank as possible.',spec:'4 in, class 150 spectacle blind.'},
 {n:5,name:'Nitrogen line, valve and blind',c:'#6E9BC9',a:()=>[5.6,0,11],does:'Used to inert the tank. Must be blinded before entry.',fails:'A closed valve that passes slowly displaces oxygen during the job.',tip:'Nitrogen is odourless and gives no warning: people collapse without noticing.',spec:'1 in.'},
 {n:6,name:'Mixer and lockout',c:'#5B6670',a:()=>[0,0,14],does:'Agitator on the roof; its blades are inside the space.',fails:'Started by someone who didn\'t know you were inside.',tip:'Lock out at the disconnect and try-start.',spec:'15 hp.'},
-{n:7,name:'Ventilation blower and duct',c:'#E2C25A',a:()=>[8,4,1.4],does:'Blows clean air into the space through the manway.',fails:'Intake in dirty air pumps contaminants in.',tip:'Intrinsically safe (or air-driven) blower if flammables are possible.',spec:'2,000 cfm.'},
+{n:7,name:'Ventilation blower and duct',c:'#E2C25A',a:()=>[8,4,1.4],does:'Blows clean air into the space through the manway.',fails:'Intake in dirty air pumps contaminants in.',tip:'Use an explosion-proof (or air-driven) blower, grounded, if flammables are possible.',spec:'2,000 cfm.'},
 {n:8,name:'Blower intake hose',c:'#C9A227',a:()=>[S.intk==='truck'?-8:12,6,0.6],does:'Where the blower draws its air from.',fails:'Beside an engine: carbon monoxide.',tip:'Upwind, away from vents, engines and process releases.',spec:'—'},
 {n:9,name:'Vacuum truck',c:'#5D8BBB',a:()=>[-10,6,3],does:'Removes the sludge; its engine runs during the job.',fails:'Exhaust drawn into the space.',tip:'—',spec:'—'},
 {n:10,name:'Four-gas monitor and probe',c:'#E08A2A',a:()=>[3.4,5.2,1.2],does:'Reads O₂, LEL, H₂S and CO; the probe hose samples at any height.',fails:'Not bump tested: a dead sensor reads zero.',tip:'Allow 1–2 s per foot of hose for the sample to arrive.',spec:'Pump-drawn, 20 ft hose.'},
@@ -46,7 +46,7 @@ $('bEnter').addEventListener('click',()=>{if(S.in)return;const why=[];
   const recent=[0,1,2].map(lv=>S.reads.filter(r=>r.lv===lv&&S.t-r.t<90).pop());if(recent.some(r=>!r))why.push('you haven\'t tested all three levels recently');else{if(recent.some(r=>!r.vent)&&S.sc!=='clean')why.push('the readings were taken before ventilating');if(recent.some(r=>!okGas(r.g)))why.push('a reading is outside the limits');}
   if(!S.att)why.push('no attendant posted');if(!S.res)why.push('no retrieval system rigged');
   if(why.length){addLog('✘ Entry supervisor won\'t sign: '+why.join('; ')+'.');S.mist++;return;}
-  S.in=true;S.inT=0;S.alarm=false;S.ev=null;addLog('Permit signed. Entrant down the ladder to the mixer at the bottom, wearing a harness and a personal monitor. Attendant at the manway.');});
+  S.in=true;S.inT=0;S.alarm=false;S.ev=null;addLog((S.iso.in&&S.iso.n2&&S.iso.mx?'Permit signed.':'Permit signed in this exercise, but isolation is not complete. A real entry supervisor must refuse.')+' Entrant down the ladder to the mixer at the bottom, wearing a harness and a personal monitor. Attendant at the manway.');});
 $('bExit').addEventListener('click',()=>{if(!S.in)return;S.in=false;addLog('Attendant orders everyone out. Entrant climbs out.');});
 newJob();
 function step(dt){S.t+=dt;S.jt=(S.jt||0)+dt;S.ph+=dt;if(S.fan)S.fanT+=dt;

@@ -96,7 +96,7 @@ function step(dt,c){S.t+=dt;
   if(S.T>TMAX&&S.run){S.ovT+=dt;if(S.ovT>0.6){stop(S.t-S.startT<1.5?'start':'torque');}}else S.ovT=Math.max(0,S.ovT-dt);
   const tgt=75+25*S.rpm/500*(c.swl?2:1);if(c.dry&&S.rpm>5)S.Ts+=dt*22;else S.Ts+=(tgt-S.Ts)*Math.min(1,dt*0.3);
   if(S.Ts>250&&!S.burn){S.burn=true;}
-  if(c.psw&&S.run){if(S.Ts>140&&c.dry)stop('dry');if(S.P>RATE*1.1)stop('press');}
+  if(c.psw&&S.run){if(S.Ts>140&&c.dry)stop('dry');if(S.P>RATE)stop('press');}
   if(!RM)S.th+=(c.rev?-1:1)*S.rpm/60*2*Math.PI*dt*0.35;}
 function chart(c){const x0=56,x1=470,PM=400,X=p=>x0+Math.min(p,PM)/PM*(x1-x0);const y0=14,y1=196,QM=32,Y=q=>y1-Math.max(0,Math.min(q,QM))/QM*(y1-y0);
   let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;

@@ -231,7 +231,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <tr><td>P-101</td><td>Centrifugal pump, 20 hp</td><td>Suction ~10 psig, discharge ~75 psig</td></tr>
           <tr><td>FIC-101 / FT-101 / FV-101</td><td>Flow loop</td><td>200 gpm, valve ~55 %</td></tr>
           <tr><td>E-101</td><td>Steam-heated exchanger</td><td>70 → 160 °F</td></tr>
-          <tr><td>TIC-101 / TT-101 / TV-101</td><td>Temperature loop</td><td>160 °F, valve ~60 %</td></tr>
+          <tr><td>TIC-101 / TT-101 / TV-101</td><td>Temperature loop</td><td>160 °F, valve ~70 %</td></tr>
           <tr><td>ST-101</td><td>F&amp;T steam trap</td><td>Discharges condensate, outlet hot</td></tr>
         </tbody>
       </table></div>
@@ -293,7 +293,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <tr><td class="sym">Suction strainer plugging</td><td>"Flowmeter's bad"</td><td>Flow noisy and low, FIC output climbing</td><td>Strainer dP high, suction low, pump crackling</td></tr>
           <tr><td class="sym">Steam trap failed closed</td><td>"TT-101 is reading low"</td><td>Temp low, TV-101 at 100 %</td><td>Trap cold and silent, exchanger hammering</td></tr>
           <tr><td class="sym">TT-101 drifted low</td><td>"Lab says it's hot"</td><td>160 °F, all normal</td><td>TI-101 reads ~25 °F higher</td></tr>
-          <tr><td class="sym">FV-101 low instrument air</td><td>"Pump's worn"</td><td>FIC 100 %, flow ~140 gpm</td><td>Stem stuck ~40 %, supply gauge low; discharge pressure high</td></tr>
+          <tr><td class="sym">FV-101 low instrument air</td><td>"Pump's worn"</td><td>FIC 100 %, flow ~140 gpm</td><td>Stem stuck ~32 %, supply gauge low; discharge pressure high</td></tr>
           <tr><td class="sym">Starter fuse blown (single phasing)</td><td>"It keeps tripping"</td><td>Pump trip, alarm flood</td><td>One phase near zero amps, others high</td></tr>
           <tr><td class="sym">LT-101 impulse line plugged</td><td>"Pump sounds rough"</td><td>Level flat at 60 %</td><td>Sight glass falling; suction pressure dropping</td></tr>
         </tbody>
@@ -466,9 +466,9 @@ function step(dt){S.t+=dt;S.ph+=dt*8;
   const Lread=F('F')?60:S.L+0.6*Math.sin(S.t*0.7)+0.3*Math.sin(S.t*2.1);const makeup=Math.max(0,Math.min(400,S.Q+(60-Lread)*20));
   if(F('F'))S.L=Math.max(4,S.L-dt*0.6);else S.L+=(makeup-S.Q)*dt*0.004;S.L=Math.max(2,Math.min(98,S.L));S.Lread=Lread;
   // motor
-  if(S.run){S.n+=((F('E')?0.93:1)-S.n)*dt*2;}else S.n=Math.max(0,S.n-dt*0.6);
+  if(S.run){S.n+=((F('E')?(S.trips?0:0.93):1)-S.n)*dt*2;}else S.n=Math.max(0,S.n-dt*0.6);
   const load=S.run?S.Q/200:0;const sp=F('E');
-  S.amps=S.run?(sp?[0.3,38*load+6,36*load+6]:[22*load+3,22.4*load+3,21.8*load+3]):[0,0,0];
+  S.amps=S.run?(sp?(S.trips?[0.3,125,123]:[0.3,38*load+6,36*load+6]):[22*load+3,22.4*load+3,21.8*load+3]):[0,0,0];
   if(S.run){S.heat+=dt*(Math.max(...S.amps)/24>1.15?0.05*(Math.max(...S.amps)/24-1):-0.02);S.heat=Math.max(0,S.heat);if(S.heat>1){S.run=false;S.trips++;S.resetT=4;addLog('P-101 tripped on overload.');}}
   else if(S.resetT>0){S.resetT-=dt;if(S.resetT<=0&&S.trips<3){S.run=true;S.heat=0.55;addLog('Operator reset P-101 and restarted it.');}}
   hydraulics();

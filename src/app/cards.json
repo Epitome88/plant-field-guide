@@ -9,7 +9,7 @@
   "rows": [
    [
     "1",
-    "Lock and tag every energy source for the equipment."
+    "Lock and tag every energy source. Let stored energy (drive capacitors) discharge. Wear the PPE on the label until the test proves it dead."
    ],
    [
     "2",
@@ -46,20 +46,20 @@
   ],
   "rows": [
    [
-    "Rule",
-    "Offset ≤ 7200 / rpm mils; angularity ≤ 900 / rpm mil per inch. Excellent = half."
+    "Limits",
+    "Acceptable offset at the coupling and angle. Faster machines need tighter limits."
    ],
    [
     "1200 rpm",
-    "6 mils offset · 0.75 mil/in angle (excellent 3 · 0.38)"
+    "4 mils offset · 0.8 mil/in angle (excellent 2.5 · 0.5)"
    ],
    [
     "1800 rpm",
-    "4 mils offset · 0.5 mil/in angle (excellent 2 · 0.25)"
+    "3 mils offset · 0.5 mil/in angle (excellent 2 · 0.3)"
    ],
    [
     "3600 rpm",
-    "2 mils offset · 0.25 mil/in angle (excellent 1 · 0.13)"
+    "1.5 mils offset · 0.3 mil/in angle (excellent 1 · 0.2)"
    ],
    [
     "Check",
@@ -134,7 +134,7 @@
    ],
    [
     "Fault",
-    "Below about 3.8 mA or above 20.5 mA: treat as a failed signal (NAMUR NE 43)."
+    "3.6 mA or less, or 21 mA or more: failed signal (NAMUR NE 43). Valid measuring range is 3.8–20.5 mA; do not trust a reading between these limits."
    ],
    [
     "Open loop",
@@ -171,7 +171,7 @@
    ],
    [
     "IR₁ min",
-    "100 MΩ at 40 °C for most windings since 1970; 5 MΩ for random-wound under 1 kV (IEEE 43)."
+    "At 40 °C (IEEE 43): 5 MΩ for random-wound under 1 kV; 100 MΩ for form-wound windings built after about 1970."
    ],
    [
     "PI",
@@ -228,7 +228,11 @@
    ],
    [
     "!",
-    "Use the equipment label. Maintenance mode / energy-reducing settings lower it."
+    "Use the categories only if the label gives a PPE category. If it gives cal/cm², wear PPE rated at least that high, with face shield and balaclava or a hood from 1.2 cal/cm² up."
+   ],
+   [
+    "!",
+    "Maintenance mode / energy-reducing settings lower the energy."
    ]
   ]
  },

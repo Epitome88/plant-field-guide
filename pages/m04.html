@@ -332,7 +332,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       </div>
     </section>
   </div>
-  <p class="note">AODD: a 1 in pump, about 50 gpm open-flow at 100 psi air, 0.18 gal per cycle. Metering: 10 gph at 100% stroke and 120 spm, rated 150 psi, with a backpressure valve set at 25 psi. Numbers are illustrative.</p>
+  <p class="note">AODD: a 1 in pump, about 50 gpm open-flow at 100 psi air, 0.18 gal per cycle. Metering: 10 gph at 100% stroke and 120 spm, rated 175 psi, with a relief valve set at 165 psi and a backpressure valve set at 25 psi. Numbers are illustrative.</p>
 </div><script>(function(){
 const C={steel:'#A3ADB7',steelL:'#C8D0D7',steelD:'#7E8893',cut:'#BCC3CA',interior:'#262D34',sense:'#F07C1B',plus:'#F2C230',minus:'#D64545',mgo:'#F2F0EA',cer:'#E8E1D3',brass:'#C9A227',brassL:'#DCC06A'};
 const D=Math.PI/180,K=0.8660254;
@@ -476,7 +476,7 @@ function step(dt,c){S.t+=dt;
     if(c.ice&&S.run){S.ice+=dt;const cyc=S.ice%5;if(cyc>3.3)stall=true;}
     const Qt=stall?0:r.Q;S.Q+=(Qt-S.Q)*Math.min(1,dt/0.5);
     S.Pm+=((S.run?(stall&&c.dv<0.02?c.pa:r.Pd):0)-S.Pm)*Math.min(1,dt/0.6);
-    S.cpm=S.Q/0.18;S.scfm=S.run&&!stall?0.0138*S.cpm*(c.pa+14.7)/14.7+(c.rup?2:0):0;
+    S.cpm=S.Q/0.18;S.scfm=S.run&&!stall?0.0241*S.cpm*(c.pa+14.7)/14.7+(c.rup?2:0):0;
     if(S.cpm>0.5){S.s+=S.dir*S.cpm*4/60*dt;if(S.s>1){S.s=1;S.dir=-1;}if(S.s<-1){S.s=-1;S.dir=1;}}
     const f=Math.sin(Math.PI*(S.s+1)/2),amp=(c.damp?0.12:0.55)*S.Pm;S.Pi=S.cpm>0.5?S.Pm+amp*(f-0.64):S.Pm;
   }else{const run=S.run;const Lf=c.sl;

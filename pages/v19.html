@@ -246,7 +246,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
     <section class="card stack" id="dasr">
       <h2>Double-acting vs spring-return</h2>
       <ul class="tight">
-        <li><b>Double-acting:</b> air both ways, so more torque for its size. On air failure it stays where it is (fail last position), unless an accumulator or air reservoir is added.</li>
+        <li><b>Double-acting:</b> air both ways, so more torque for its size. On air failure it tends to stay where it is (fail last position), but nothing holds it and flow forces can move it, unless an accumulator or air reservoir is added.</li>
         <li><b>Spring-return:</b> the air stroke must also compress the springs, so it needs a bigger actuator. On loss of air or power it goes to its fail-safe position: the standard choice for shutdown valves.</li>
         <li>Spring torque falls as springs extend, so check the <b>spring end torque</b> against the valve's seating torque: it's the weakest point of the whole cycle.</li>
         <li>Fail-open is done by fitting the springs or pistons the other way round, or turning the actuator 90° on the valve.</li>
@@ -597,7 +597,7 @@ function ui(c){
   $('roP').textContent=S.Pa.toFixed(0)+' psi · '+pbS;
   $('roN').textContent=S.last!==null?S.last.toFixed(1)+' s':S.t0!==null&&S.mv!==0?'stroking…':'—';
   const n=[];let cls='ok';const want=S.air&&S.sol?90:(sr()||(S.air&&!S.sol))?0:null;
-  if(!S.air){n.push(sr()?'Air failure: the solenoid output is vented and the springs drive the valve to its fail-safe (closed) position.':'Air failure: a double-acting actuator has nothing to move it, so the valve stays where it was (fail last position).');if(sr()&&S.th>0.5&&S.mv===0){cls='warn';n.push(`It hasn't closed: spring torque (${spring(S.th,c).toFixed(0)}) is below the valve's ${vClose(S.th,c).toFixed(0)} in·lbf.`);}}
+  if(!S.air){n.push(sr()?'Air failure: the solenoid output is vented and the springs drive the valve to its fail-safe (closed) position.':'Air failure: a double-acting actuator has nothing to move it, so the valve tends to stay where it was (fail last position). Nothing holds it, so flow forces can still move it.');if(sr()&&S.th>0.5&&S.mv===0){cls='warn';n.push(`It hasn't closed: spring torque (${spring(S.th,c).toFixed(0)}) is below the valve's ${vClose(S.th,c).toFixed(0)} in·lbf.`);}}
   if(want!==null&&Math.abs(S.th-want)>0.5&&S.mv===0&&Math.abs(S.Pa-(S.sol&&S.air?c.sup:0))<2){cls='warn';
     if(want===90)n.push(`Stalled at ${S.th.toFixed(0)}°: the actuator gives ${Math.max(0,S.Ta).toFixed(0)} in·lbf but the valve needs ${vOpen(S.th,c).toFixed(0)}.`+(c.sup<60?' The air supply is too low.':'')+(c.seal?' Leaking piston seals halve the useful pressure.':'')+(c.brth?' Air trapped behind the pistons by the plugged breather is pushing back.':''));
     else n.push(`Won't close fully: it stopped at ${S.th.toFixed(0)}°. ${sr()?'Spring':'Air'} torque near closed (${sr()?spring(0,c).toFixed(0):Math.max(0,-S.Ta).toFixed(0)} in·lbf) is below the valve's seating torque (${vClose(0,c).toFixed(0)}).`+(c.brk?' A broken spring has cut the spring torque by more than half.':sr()?' The spring end torque is the weak point: at high line pressure the seats need more.':''));}

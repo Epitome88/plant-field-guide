@@ -237,7 +237,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <h2>Water balance</h2>
       <ul class="tight">
         <li><b>Evaporation</b> ≈ 0.001 × gpm × range (°F).</li>
-        <li><b>Cycles of concentration (C)</b> = makeup conductivity ÷ basin conductivity.</li>
+        <li><b>Cycles of concentration (C)</b> = basin (blowdown) conductivity ÷ makeup conductivity.</li>
         <li><b>Blowdown</b> = evaporation ÷ (C − 1) − drift.</li>
         <li><b>Makeup</b> = evaporation + blowdown + drift.</li>
         <li>Higher cycles save water but raise the scaling and corrosion risk; the treatment program sets the limit.</li>
@@ -273,7 +273,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
           <tr><td>CTI ATC-105 / STD-201</td><td>Thermal performance testing and certification</td></tr>
           <tr><td>ASHRAE 188</td><td>Legionellosis risk management for water systems</td></tr>
           <tr><td>CTI Guideline WTB-148</td><td>Legionella control in cooling towers</td></tr>
-          <tr><td>OSHA 1910.23 / .28</td><td>Fan deck walking surfaces and fall protection</td></tr>
+          <tr><td>OSHA 1910.22 / .28</td><td>Fan deck walking surfaces and fall protection</td></tr>
           <tr><td>CTI STD-111</td><td>Gear speed reducers for cooling towers</td></tr>
         </tbody>
       </table></div>
@@ -417,7 +417,7 @@ const QW=3000,FHP=30;
 const S={fm:'vfd',spd:0.8,ang:0,CWT:84,HWT:94,lvl:0.75,vib:0.08,trip:false,gbT:120,bio:0,t:0,trC:[],trT:0};
 const cfg=()=>({wb:+$('wb').value,ld:+$('ld').value/100,cy:+$('cy').value,sc:$('sc').checked,pn:$('pn').checked,de:$('de').checked,go:$('go').checked,mv:$('mv').checked,wt:$('wt').checked});
 PARTS=[
-{n:1,name:'Cold water basin',c:'#3E86C9',a:()=>[-5,0,0.9],does:'Collects cold water for the pump suction; holds enough volume to ride through changes.',fails:'Sludge and debris build up; ice in winter; low level starves the pump.',tip:'Keep suction strainers clean and the basin drained and cleaned at least yearly.',spec:'Concrete basin, 18 in operating depth.'},
+{n:1,name:'Cold water basin',c:'#3E86C9',a:()=>[-5,0,0.9],does:'Collects cold water for the pump suction; holds enough volume to ride through changes.',fails:'Sludge and debris build up; ice in winter; low level starves the pump.',tip:'Keep suction strainers clean and the basin drained, cleaned and disinfected at least once a year (CDC). OSHA advises twice a year.',spec:'Concrete basin, 18 in operating depth.'},
 {n:2,name:'Makeup float valve',c:'#C9A227',a:()=>[6.2,0,2.6],does:'Adds city or raw water to replace evaporation, blowdown and drift.',fails:'Stuck shut: level falls. Stuck open: basin overflows down the drain.',tip:'A makeup water meter is the cheapest way to spot a problem.',spec:'2 in mechanical float valve.'},
 {n:3,name:'Air inlet louvers',c:'#8E99A4',a:()=>[-8,-3,3.2],does:'Let air in low on the sides while keeping water splashing out and sunlight off the basin.',fails:'Ice forms on them in freezing weather; algae where the sun reaches.',tip:'In winter, ice on louvers means the fan is moving too much air for the load.',spec:'PVC louvers.'},
 {n:4,name:'Rain zone',c:'#9FC7E8',a:()=>[-3,0,3.4],does:'Open space under the fill where water falls as drops and air enters.',fails:'—',tip:'Air entering here should be at outdoor conditions; watch for recirculated plume.',spec:'—'},

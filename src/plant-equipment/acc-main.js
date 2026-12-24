@@ -11,7 +11,7 @@ PARTS=[
 {n:2,name:()=>S.ty==='bl'?'Bladder':'Piston and seals',c:()=>S.ty==='bl'?'#2A2D30':'#8E99A4',a:()=>S.ty==='bl'?[-1.6,0,9-S.gl*0.6]:[0,0,S.pz],does:()=>S.ty==='bl'?'Rubber bag holding the nitrogen; it squeezes as oil comes in.':'Free piston separating gas from oil.',fails:()=>S.ty==='bl'?'Ruptures from fatigue or crushing: oil gets into the gas side, storage is lost.':'Seal leak lets gas into the oil (or oil above the piston).',tip:'—',spec:()=>S.ty==='bl'?'NBR bladder.':'—'},
 {n:3,name:'Nitrogen charge',c:N2,a:()=>[1.6,0,7],does:'Compressed gas spring that stores the energy.',fails:'Leaks slowly through the gas valve or bladder.',tip:'Dry nitrogen only.',spec:()=>Math.round(S.p0)+' psi precharge.'},
 {n:4,name:'Gas valve and charging gauge',c:'#C9A227',a:()=>[0,0,12.8],does:'Schrader-type valve to fill and check the precharge.',fails:'—',tip:'Check precharge with the oil side at zero pressure.',spec:'—'},
-{n:5,name:()=>S.ty==='bl'?'Poppet (anti-extrusion) valve':'Oil end cap',c:'#5B6670',a:()=>[0,0,-10.4],does:()=>S.ty==='bl'?'Spring poppet that closes when the bladder expands fully, so the bladder can\'t be pushed out of the port.':'Oil port end.',fails:'Bladder hammering on it: low precharge.',tip:'—',spec:'—'},
+{n:5,name:()=>S.ty==='bl'?'Poppet (anti-extrusion) valve':'Oil end cap',c:'#5B6670',a:()=>[0,0,-10.4],does:()=>S.ty==='bl'?'Spring poppet that closes when the bladder expands fully, so the bladder can\'t be pushed out of the port.':'Oil port end.',fails:'Bladder hammering on it: precharge too high for the minimum pressure.',tip:'—',spec:'—'},
 {n:6,name:'Safety block',c:'#8E99A4',a:()=>[0,3,-14.4],does:'Manifold carrying the isolation, relief and dump valves.',fails:'—',tip:'—',spec:'—'},
 {n:7,name:'Isolation valve',c:'#5B6670',a:()=>[-2.2,0,-14],does:'Shuts the accumulator off from the system.',fails:'Left closed: the accumulator does nothing.',tip:'—',spec:'—'},
 {n:8,name:'Dump valve',c:'#C9A227',a:()=>[2.4,0,-14],does:'Solenoid valve, open when de-energised, that drains the accumulator to tank when the machine stops.',fails:'Stuck shut: the machine stays pressurised after shutdown.',tip:'Always confirm zero on the gauge.',spec:'Normally open.'},
@@ -45,7 +45,7 @@ function step(dt){const c=cfg();const sdt=dt;S.t+=sdt;
   if(on)S.cx=Math.min(1,S.cx+sdt/3*S.cv);else S.cx=Math.max(0,S.cx-sdt/2);
   if(S.load&&!S.lastLoad){S.cycT.push(S.t);}S.lastLoad=S.load;S.cycT=S.cycT.filter(x=>S.t-x<60);
   if(S.chk>0)S.chk-=dt;
-  S.slam=(S.p0>0&&S.p0<P2/4&&S.Voil<0.05&&S.ty==='bl')?1:0;
+  S.slam=(S.run&&S.p0>P1&&!c.iso&&S.Voil<0.05&&S.ty==='bl')?1:0;
   S.gl=gasVol(S.P,S.p0)/V0;S.pz=-9.6+19*(S.Voil/V0);
   if(S.t-S.trT>0.2){S.trT=S.t;S.tr.P.push(S.P);S.tr.V.push(S.Voil);if(S.tr.P.length>150){S.tr.P.shift();S.tr.V.shift();}}}
 // ---------- chart ----------
@@ -91,8 +91,8 @@ function ui(){const c=cfg();$('p0V').textContent=Math.round(S.p0)+' psi'+(c.rb?'
   if(S.run){
     if(c.iso){cls='warn';n.push('Isolation valve closed: the accumulator is cut off, so during each stroke pressure collapses and the cylinder crawls at pump flow only.');}
     if(S.p0<=1&&!c.iso){cls='warn';n.push(`No precharge: ${c.rb?'the bladder has ruptured and the gas has gone':'nothing to push the oil out'}. The accumulator is just a pipe; pressure swings instantly and the pump short-cycles (${cpm} starts a minute).`);}
-    else if(S.p0>P1&&!c.iso){cls='warn';n.push(`Precharge (${Math.round(S.p0)} psi) is above the 1,500 psi minimum: oil only goes in above ${Math.round(S.p0)} psi, so very little is stored and the cylinder slows.`);}
-    else if(S.p0<P2/4&&S.p0>0&&!c.iso){cls='warn';n.push(`Precharge below a quarter of maximum pressure: the bladder is compressed more than 4:1 at the top and slams into the poppet valve when it empties. It will fail early.`);}
+    else if(S.p0>P1&&!c.iso){cls='warn';n.push(`Precharge (${Math.round(S.p0)} psi) is above the 1,500 psi minimum: oil only goes in above ${Math.round(S.p0)} psi, so very little is stored and the cylinder slows.${S.ty==='bl'?' The bladder also hits the poppet valve at the bottom of each cycle.':''}`);}
+    else if(S.p0<P2/4&&S.p0>0&&!c.iso){cls='warn';n.push(`Precharge below a quarter of maximum pressure: the bladder is compressed more than 4:1 at the top and is crushed against the top of the shell. It will fail early.`);}
     if(c.rb&&S.p0>0){cls='warn';n.push(`Gas leaking: precharge down to ${Math.round(S.p0)} psi and falling.`);}
     if(S.cv>0&&S.cv<0.9){cls='warn';n.push(`Cylinder slowed to ${Math.round(S.cv*100)}%: not enough stored oil for the stroke.`);}
     if(!n.length)n.push(`Working: the 5 gpm pump tops up the accumulator between strokes and the accumulator supplies the ${c.cy} gpm burst. Pressure swings between about ${Math.round(Math.min(...S.tr.P.slice(-45)))} and ${Math.round(Math.max(...S.tr.P.slice(-45)))} psi.`);}

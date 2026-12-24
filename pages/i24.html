@@ -226,7 +226,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <li><b>High-performance butterfly (double offset):</b> shaft offset behind the seat and to one side, so the disc swings clear of the seat as it opens. Less seat wear; Class VI with PTFE seat, metal seats for fire-safe.</li>
         <li><b>Triple-offset butterfly:</b> conical metal seat, zero-friction seating, tight shutoff at high temperature.</li>
         <li><b>Concentric (resilient-seated) butterfly:</b> shaft through the disc centre and a rubber liner. Cheap, for water and HVAC; poor throttling.</li>
-        <li><b>Full-port ball:</b> bore equal to pipe. Huge capacity, good on/off; quick-opening-like characteristic and low F<sub>L</sub> wide open.</li>
+        <li><b>Full-port ball:</b> bore equal to pipe. Huge capacity, good on/off; roughly equal-% characteristic, with little control near shut, and low F<sub>L</sub> wide open.</li>
         <li><b>V-port (segmented) ball:</b> a V-notch in the ball edge gives an equal-% characteristic and a shearing action, good for slurries and fibrous stocks (pulp).</li>
       </ul>
     </section>
@@ -295,8 +295,8 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
     <section class="card stack full" id="install">
       <h2>Installation</h2>
       <ul class="tight">
-        <li><b>Disc clearance:</b> a butterfly disc swings out past the body faces. Check it clears pipe ID, lined pipe and adjacent fittings before bolting up.</li>
-        <li><b>Flow direction:</b> high-performance butterflies have a preferred direction (shaft downstream) for best shutoff and torque.</li>
+        <li><b>Disc clearance:</b> a butterfly disc swings out past the body faces. Check it clears pipe ID, lined pipe and adjacent fittings before bolting up. Install the valve with the disc fully closed.</li>
+        <li><b>Flow direction:</b> high-performance butterflies have a preferred direction for best shutoff and torque. It differs by maker, so follow the flow arrow and the manual.</li>
         <li><b>Shaft orientation:</b> horizontal shaft in slurries and liquids with solids, so solids do not collect in the lower bearing.</li>
         <li><b>Straight run:</b> keep elbows and pumps a few diameters away; uneven flow raises dynamic torque and vibration.</li>
         <li><b>Centre wafer bodies</b> on the bolts so the disc does not hit the gasket or flange.</li>
@@ -397,9 +397,9 @@ let vt='bfv',PARTS=[],sel=2;
 function partsFor(t){
   const b=t==='bfv',bl=t!=='bfv',L=b?8:16;
   return [
-  {n:1,name:b?'Wafer body':'Body',c:'#A3ADB7',side:'L',a:b?[-8,0,24]:[-12,0,22],does:b?'Thin ring clamped between the pipe flanges. Holds the seat and the shaft bearings.':'Holds the ball, seats and shaft; bolted between pipe flanges.',fails:'Corrosion or erosion at the seat area; cracked lugs from pipe strain.',tip:b?'Lug bodies allow dead-end service; wafer bodies need both flanges in place.':'Split-body designs allow seat replacement; check torque on body bolts.',spec:b?'Wafer or lug, ASME 150/300.':'Flanged, ASME 150–600.'},
+  {n:1,name:b?'Wafer body':'Body',c:'#A3ADB7',side:'L',a:b?[-8,0,24]:[-12,0,22],does:b?'Thin ring clamped between the pipe flanges. Holds the seat and the shaft bearings.':'Holds the ball, seats and shaft; bolted between pipe flanges.',fails:'Corrosion or erosion at the seat area; cracked lugs from pipe strain.',tip:b?'Only some lug bodies are rated for dead-end service, often at reduced pressure. Check the maker’s rating and fit a blind flange. Wafer bodies need both flanges in place.':'Split-body designs allow seat replacement; check torque on body bolts.',spec:b?'Wafer or lug, ASME 150/300.':'Flanged, ASME 150–600.'},
   {n:2,name:b?'Disc':'Ball',c:BR,side:'R',a:[0,0,0],does:b?'Rotates on the shaft. Edge-on (90°) it barely restricts flow; square to the flow (0°) it shuts.':'Rotates its bore into line with the pipe. Shut, the solid side faces the flow.',fails:'Erosion at the edge (butterfly) or across the port (ball); cavitation pitting.',tip:b?'Check disc-to-pipe clearance; the disc swings beyond the body faces.':'V-port balls shear solids. Keep the notch facing upstream as marked.',spec:b?'Double-offset, 316 SS.':(t==='vball'?'Segmented ball with 60° V-notch.':'Full bore, chrome-plated.')},
-  {n:3,name:'Shaft',c:BR,side:'R',a:[6,-30,0],does:'Transmits the actuator torque to the closure member.',fails:'Worn keys, splines or pins cause lost motion; shaft blowout risk is prevented by blowout-proof design.',tip:'Mark shaft-to-disc alignment; a loose pin lets the disc lag the indicator.',spec:'17-4PH or Nitronic; splined or keyed end.'},
+  {n:3,name:'Shaft',c:BR,side:'R',a:[6,-30,0],does:'Transmits the actuator torque to the closure member.',fails:'Worn keys, splines or pins cause lost motion; on older valves without a blowout-proof shaft, the shaft can separate and be blown out under pressure.',tip:'Mark shaft-to-disc alignment; a loose pin lets the disc lag the indicator.',spec:'17-4PH or Nitronic; splined or keyed end.'},
   {n:4,name:'Seat',c:'#1B1D1F',side:'R',a:b?[0,0,17.8]:[14,0,15],does:'Ring that the disc or ball presses against for shutoff.',fails:'Damage passes flow when shut; swelling raises breakaway torque.',tip:'Most leakage complaints are travel stops set wrong, not the seat. Check the closed stop first.',spec:'PTFE (Class VI) or metal (Class IV–V).'},
   {n:5,name:'Shaft bearings',c:'#C9B26A',side:'L',a:[-6,-22,0],does:'Support the shaft against the pressure load on the closure member.',fails:'Worn bearings let the disc drift off centre and leak.',tip:'High bearing friction shows as breakaway torque that grows with ΔP.',spec:'PTFE-lined or hardened sleeve bearings.'},
   {n:6,name:'Shaft packing',c:'#1B1D1F',side:'L',a:[-6,-32,0],does:'Seals the rotating shaft where it leaves the body.',fails:'Leaks if loose; friction if too tight.',tip:'Rotary shafts seal better than rising stems; still adjust in small steps.',spec:'PTFE or graphite; live-loaded options.'},

@@ -29,7 +29,7 @@
         </div>
         <div class="cfg">
           <label for="dg">Your call</label>
-          <select id="dg"><option value="">— choose —</option><option value="none">No arc flash PPE needed</option><option value="1">PPE category 1 (≥ 4 cal/cm²)</option><option value="2">PPE category 2 (≥ 8 cal/cm²)</option><option value="3">PPE category 3 (≥ 25 cal/cm²)</option><option value="4">PPE category 4 (≥ 40 cal/cm²)</option><option value="deen">De-energise: don't do this live</option></select>
+          <select id="dg"><option value="">— choose —</option><option value="none">No arc flash PPE needed</option><option value="1">Arc-rated PPE, 4 cal/cm² or more</option><option value="2">Arc-rated PPE, 8 cal/cm² or more</option><option value="3">Arc-rated PPE, 25 cal/cm² or more</option><option value="4">Arc-rated PPE, 40 cal/cm² or more</option><option value="deen">De-energise: don't do this live</option></select>
           <button class="btn" type="button" id="bFix">Submit</button>
         </div>
         <div class="readouts four">
@@ -110,7 +110,7 @@
           <tr><td>4</td><td>40 cal/cm²</td><td>Heavier flash suit, hood, AR gloves</td></tr>
         </tbody>
       </table></div>
-      <p class="note">When a label gives incident energy, choose PPE with an arc rating at least equal to it. Many sites don't allow energised work above 40 cal/cm²: treat it as a task to de-energise.</p>
+      <p class="note">Use this table only when the label gives a PPE category. When a label gives incident energy, do not use the categories. Choose PPE with an arc rating at least equal to the incident energy. From 1.2 to 12 cal/cm² you need a face shield and balaclava, or a hood. Above 12 cal/cm² you need an arc flash suit hood. Many sites don't allow energised work above 40 cal/cm²: treat it as a task to de-energise.</p>
     </section>
 
     <section class="card stack" id="bound">
@@ -118,7 +118,7 @@
       <div class="tblwrap"><table>
         <thead><tr><th>Boundary</th><th>Distance</th><th>Who can cross</th></tr></thead>
         <tbody>
-          <tr><td>Arc flash</td><td>From the label</td><td>Anyone wearing arc-rated PPE for the task</td></tr>
+          <tr><td>Arc flash</td><td>From the label</td><td>Qualified people wearing arc-rated PPE for the task; unqualified people only with that PPE and close supervision by a qualified person</td></tr>
           <tr><td>Limited approach (fixed parts)</td><td>3 ft 6 in</td><td>Qualified people, or unqualified people escorted by one</td></tr>
           <tr><td>Restricted approach</td><td>1 ft</td><td>Qualified people with shock protection (rubber gloves, insulated tools)</td></tr>
         </tbody>
@@ -148,8 +148,8 @@
           <tr><td class="sym">Doing repair work live because shutting down is inconvenient</td><td>Not a valid justification; de-energise and lock out</td></tr>
           <tr><td class="sym">Leaving maintenance mode on, or never turning it on</td><td>Use it for the work, then restore normal settings for selectivity</td></tr>
           <tr><td class="sym">Trusting an old label after a system change</td><td>Incident energy depends on the upstream equipment; re-study after changes</td></tr>
-          <tr><td class="sym">Cotton or synthetic clothing under the suit</td><td>Synthetics melt into skin; layers must be non-melting or arc-rated</td></tr>
-          <tr><td class="sym">Standing square in front of the door</td><td>Stand to the hinge side and keep as much distance as the task allows</td></tr>
+          <tr><td class="sym">Nylon, polyester or other synthetic clothing under the suit</td><td>Synthetics melt into skin; layers must be non-melting (such as cotton or wool) or arc-rated</td></tr>
+          <tr><td class="sym">Standing square in front of the door</td><td>Stand to one side, out of line with the door, and keep as much distance as the task allows. Do not count on the hinge side to protect you</td></tr>
         </tbody>
       </table></div>
       <p class="warnbox">The incident energy model on this page is a simplified Lee-type estimate for teaching, not an IEEE 1584 calculation. Use the label on the equipment, produced by a qualified engineering study, your site's electrical safety programme, and NFPA 70E training. Only qualified, trained people work inside the arc flash boundary.</p>

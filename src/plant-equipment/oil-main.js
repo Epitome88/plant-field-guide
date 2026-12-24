@@ -15,7 +15,7 @@ PARTS=[
 {n:6,name:'Desiccant breather',c:()=>S.c==='water'?'#E87AA8':'#3E86C9',a:()=>[-4,-1,9.6],does:'Lets the housing breathe as it heats and cools, but dries and filters the air coming in.',fails:()=>S.c==='water'?'Saturated: pink. It is no longer drying the air.':S.c==='dirt'?'Missing: the fill cap is a plain open vent.':'Fine.',tip:'Change it when the color turns.',spec:'3 µm filter + silica gel.'},
 {n:7,name:'Sample valve and bottle',c:'#E2C25A',a:()=>[6.9,-1.0,4.6],does:'Takes oil from the live, mixed zone of the sump.',fails:'Not flushed before sampling.',tip:'Flush, then fill three-quarters and cap.',spec:'Push-button valve with pitot tube.'},
 {n:8,name:'Magnetic drain plug',c:'#8E99A4',a:()=>[6.6,-1.0,1.1],does:'Drains the sump; its magnet collects iron particles.',fails:'Sampling here picks up sediment and settled water.',tip:'Inspect the magnet at every oil change: fine paste is normal, chunks are not.',spec:'—'},
-{n:9,name:'Top-up container',c:()=>S.c==='mix'?'#C8362A':'#C9A227',a:()=>[-7.5,5.5,2.4],does:'Sealed, labeled transfer container for top-ups.',fails:()=>S.c==='mix'?'This one is labeled VG 100 hydraulic oil: someone grabbed the wrong can.':'—',tip:'Match the color tag on the machine.',spec:'Tag: G220.'},
+{n:9,name:'Top-up container',c:()=>S.c==='mix'?'#C8362A':'#C9A227',a:()=>[-7.5,5.5,2.4],does:'Sealed, labeled transfer container for top-ups.',fails:()=>S.c==='mix'?'This one is labeled VG 46 hydraulic oil: someone grabbed the wrong can.':'—',tip:'Match the color tag on the machine.',spec:'Tag: G220.'},
 {n:10,name:'Thermometer',c:'#E08A2A',a:()=>[1,-1.6,9.4],does:'Shows the sump temperature.',fails:()=>S.c==='ox'?'Running hot: the cooling fins are packed with dust.':'—',tip:'Oil life halves for every 10 °C (18 °F) above about 60 °C.',spec:'Normal about 150 °F.'}
 ];
 function oilCol(){return {ok:'#C98A1B',water:'#D9C7A0',dirt:'#9C7A3A',wear:'#B57E25',mix:'#D9A53A',ox:'#4A2E0E'}[S.c];}
@@ -30,7 +30,7 @@ const DX={ok:['Healthy','Every result is inside its limits and in line with the 
   water:['Water ingress','2,000+ ppm water, milky sight glass and a pink, saturated breather. Change the breather, find the source (washdown, condensation), then drain or dehydrate the oil.'],
   dirt:['Dirt ingress','Silicon up from 6 to nearly 40 ppm with a jump in the particle code, and iron rising with it as the dirt wears the gears. The breather is missing. Fit a desiccant breather, seal the fill port and filter the oil with a cart.'],
   wear:['Active wear','Iron up to about 165 ppm and a PQ of 120 with clean, dry oil: large ferrous particles from the gears or bearings. Check the magnetic plug, open the inspection cover, add vibration readings (page 59), and plan a repair.'],
-  mix:['Wrong oil added','Viscosity has dropped to about 130 cSt: VG 220 thinned by VG 100. The top-up can is labeled hydraulic oil. Drain and refill with the right oil, and fix the labeling and color tags.'],
+  mix:['Wrong oil added','Viscosity has dropped to about 130 cSt: VG 220 thinned by VG 46. The top-up can is labeled hydraulic oil. Drain and refill with the right oil, and fix the labeling and color tags.'],
   ox:['Oxidized oil','Acid number up to 2.1 and viscosity up to about 264 cSt, dark oil and a sump at 205 °F. Clean the cooling fins, find why it runs hot, and change the oil.']};
 function newOne(){let c;do{c=CASES[Math.floor(Math.random()*CASES.length)];}while(c===S.c&&Math.random()<0.7);setCase(c);}
 function setCase(c){S.c=c;S.rep=null;S.done=false;S.msg='';S.bottle=false;$('dg').value='';S.T=c==='ox'?205:150;

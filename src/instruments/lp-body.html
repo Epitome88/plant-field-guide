@@ -143,11 +143,11 @@
       <ul class="tight">
         <li><b>Current in series:</b> open the loop at a disconnect terminal and put the meter in (mA range). Accurate, but the loop is broken while you connect: put the control loop in manual first.</li>
         <li><b>Test terminals:</b> many transmitters have TEST terminals across a diode, so a meter can read current without breaking the loop.</li>
-        <li><b>Clamp meter:</b> mA clamp meters read loop current without breaking it; accuracy ≈ ±0.2 % plus a few µA.</li>
+        <li><b>Clamp meter:</b> mA clamp meters read loop current without breaking it; accuracy ≈ ±0.2 % plus 2 counts (0.02 mA) up to 21 mA.</li>
         <li><b>Voltage across the 250 Ω:</b> 1–5 V means 4–20 mA; quick check from the cabinet.</li>
         <li><b>Voltage at the transmitter:</b> confirms it has enough to run. Less than the lift-off voltage at high output means the loop is starved.</li>
         <li><b>Open loop:</b> full supply voltage appears across the break and 0 V across everything else.</li>
-        <li><b>Loop calibrator:</b> can source current (simulate a transmitter) or power and read a transmitter (simulate the DCS).</li>
+        <li><b>Loop calibrator:</b> use simulate mode to replace a two-wire transmitter on a powered loop, and source mode only where the loop has no supply of its own. It can also power and read a transmitter (simulate the DCS).</li>
       </ul>
       <p class="warnbox">Breaking a loop removes the signal from the control system and can trip interlocks. Get permission, put loops in manual or bypass, and use the correct procedure for intrinsically safe and hazardous-area circuits: only approved meters and calibrators on IS loops.</p>
     </section>

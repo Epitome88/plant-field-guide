@@ -255,7 +255,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
     <section class="card stack" id="nonc">
       <h2>NO and NC devices vs XIC and XIO</h2>
       <ul class="tight">
-        <li>Wire stop buttons, E-stops and limit switches <b>normally closed</b>. The input is ON when all is well, and the program uses XIC.</li>
+        <li>Wire stop buttons, E-stops and over-travel limit switches <b>normally closed</b>. (Switches that only show a position can be NO or NC.) The input is ON when all is well, and the program uses XIC.</li>
         <li>Then a broken wire, lost power or failed contact looks like "stop": fail-safe.</li>
         <li>Wire a stop button NO and program XIO, and a broken wire means the stop button silently does nothing.</li>
         <li>E-stops must act through a safety relay or safety PLC that drops power directly; the PLC only gets a status input.</li>

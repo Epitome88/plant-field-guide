@@ -161,7 +161,7 @@
         <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
         <tbody>
           <tr><td class="sym">Steady cycling, sawtooth output</td><td>Valve stiction or deadband</td><td>Manual test: small output steps, watch valve travel (page 26 signature)</td></tr>
-          <tr><td class="sym">Smooth oscillation, slowly dying or growing</td><td>Gain too high or T<sub>i</sub> too short; added sensor lag</td><td>Halve gain or double T<sub>i</sub>; check transmitter damping</td></tr>
+          <tr><td class="sym">Smooth oscillation, slowly dying or growing</td><td>Gain too high or T<sub>i</sub> too short; added sensor lag</td><td>Fast cycling: halve gain. Slow cycling on a level loop: raise T<sub>i</sub> first, because less gain can make it worse. Check transmitter damping</td></tr>
           <tr><td class="sym">Output runs to 0 or 100 % and stays</td><td>Wrong action; valve or transmitter failed; out of capacity</td><td>Check action vs valve fail position; check PV quality and valve travel</td></tr>
           <tr><td class="sym">Slow recovery after upsets</td><td>Gain too low or T<sub>i</sub> too long; valve undersized</td><td>Compare valve position during upsets with its range</td></tr>
           <tr><td class="sym">Noisy output, valve wearing</td><td>Derivative on a noisy PV; too much gain</td><td>Remove D, add a small PV filter, check transmitter</td></tr>

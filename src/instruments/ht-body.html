@@ -122,7 +122,7 @@
           <tr><td>Start delimiter</td><td class="m">1</td><td>02 master→slave, 06 slave→master (short frame); 82/86 long frame</td></tr>
           <tr><td>Address</td><td class="m">1 or 5</td><td>Short: polling address 0–15 (63 in HART 6+); long: unique ID from command 0</td></tr>
           <tr><td>Command</td><td class="m">1</td><td>What to do</td></tr>
-          <tr><td>Byte count</td><td class="m">1</td><td>Number of data bytes that follow</td></tr>
+          <tr><td>Byte count</td><td class="m">1</td><td>Number of status and data bytes that follow (checksum not counted)</td></tr>
           <tr><td>Status</td><td class="m">2</td><td>Response only: communication and device status</td></tr>
           <tr><td>Data</td><td class="m">0–25+</td><td>Floats are IEEE 754, units are code numbers</td></tr>
           <tr><td>Checksum</td><td class="m">1</td><td>XOR of all bytes from the delimiter on</td></tr>

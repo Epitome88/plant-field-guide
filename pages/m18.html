@@ -258,7 +258,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <li><b>Pilot-operated check:</b> leak-tight check valve in the cylinder line, opened by pilot pressure from the other line. Holds well but lowering can be jerky.</li>
         <li><b>Counterbalance valve:</b> a pilot-assisted relief set above the load-induced pressure; it meters the oil out smoothly while lowering and holds when stopped.</li>
         <li>Mount load-holding valves directly on the cylinder port: a burst hose then can't drop the load.</li>
-        <li>Neither saves you from a leaking piston seal on a cylinder with a load that can push oil across the piston.</li>
+        <li>Neither stops drift from a leaking piston seal if the rod end can drain. If both ends are blocked, the cylinder locks, but the trapped pressure can rise to load ÷ rod area.</li>
       </ul>
     </section>
 
@@ -430,7 +430,7 @@ const cfg=()=>({wt:+$('wt').value,fc:+$('fc').value,ps:$('ps').checked,sw:$('sw'
 PARTS=[
 {n:1,name:'Valve body',c:'#A3ADB7',a:()=>[-8,0,10.8],does:'Cast or steel body with the spool bore and the P, T, A and B passages, bolted to a subplate.',fails:'—',tip:'Most industrial valves use the ISO 4401 (D03/D05) mounting pattern.',spec:'D05, 3,000 psi.'},
 {n:2,name:'Spool',c:'#C8D0D7',a:()=>[-8+S.sp*1.5,0,8],does:'Ground steel spool whose lands open and close the paths between ports.',fails:'Worn: leaks across the lands. Varnished: sticks.',tip:'Clean oil is what keeps spools working.',spec:'Clearance about 0.0005 in.'},
-{n:3,name:'Solenoid A',c:'#C9A227',a:()=>[-18,0,9],does:'Pushes the spool to connect P→A (raise).',fails:'Burned coil from low voltage, a stuck spool or heat.',tip:'Check resistance and voltage; use the manual override pin to test the valve.',spec:'24 VDC wet-pin.'},
+{n:3,name:'Solenoid A',c:'#C9A227',a:()=>[-18,0,9],does:'Pushes the spool to connect P→A (raise).',fails:'Burned coil from too much voltage, heat or moisture. AC coils also burn out on low voltage or a stuck spool.',tip:'Check resistance and voltage; use the manual override pin to test the valve.',spec:'24 VDC wet-pin.'},
 {n:4,name:'Solenoid B',c:'#C9A227',a:()=>[2,0,9],does:'Pushes the spool to connect P→B (lower).',fails:'—',tip:'—',spec:'—'},
 {n:5,name:'Centring springs',c:'#5B6670',a:()=>[-14,0,7.4],does:'Return the spool to centre when both solenoids are off.',fails:'Broken spring: spool doesn\'t centre.',tip:'—',spec:'—'},
 {n:6,name:'Meter-out flow control',c:'#5D8BBB',a:()=>[3.2,0,-1.6],does:'Needle restriction on the cap line with a free-flow check: controls lowering speed.',fails:'Wide open: nothing controls a falling load.',tip:'Lock the setting once adjusted.',spec:'—'},
@@ -464,8 +464,8 @@ function step(dt){const c=cfg();S.t+=dt;const W=c.wt;
   else{// centre
     let d=0;const hold=S.lh!=='none';
     if(S.ce==='float'&&!hold)d=W>0?vfc:0;else if(!hold)d=(c.sw?0.12:0.004)*W/10000;
-    if(c.ps)d+=0.035*W/10000;if(c.st&&Math.abs(S.sp)>0.1&&!hold)d+=0.15*W/10000;
-    v=-d;PA=pl;PB=c.ps?Math.min(PS*1.4,pl*AC/AN*0.3):0;pump=S.ce==='tandem'?'unloaded to tank (tandem)':S.ce==='float'?'blocked (float)':'over relief (closed centre)';}
+    if(c.ps&&(S.ce==='float'||c.sw))d+=0.035*W/10000;if(c.st&&Math.abs(S.sp)>0.1&&!hold)d+=0.15*W/10000;
+    const lk=c.ps&&W>0&&!(S.ce==='float'||c.sw);v=-d;PA=lk?W/(AC-AN):pl;PB=lk?PA:c.ps?Math.min(PS*1.4,pl*AC/AN*0.3):0;S.lk=lk;pump=S.ce==='tandem'?'unloaded to tank (tandem)':S.ce==='float'?'blocked (float)':'over relief (closed centre)';}
   S.x=Math.max(0,Math.min(STR,S.x+v*dt));S.v=v;S.PA=PA;S.PB=PB;S.pump=pump;S.chat=chat;S.run=run;S.m=m;
   if(S.t-S.trT>0.15){S.trT=S.t;for(const [k,val] of [['X',S.x],['A',PA],['B',PB],['M',m]]){S.tr[k].push(val);if(S.tr[k].length>140)S.tr[k].shift();}}}
 // ---------- chart ----------
@@ -522,11 +522,12 @@ function ui(){const c=cfg();$('wtV').textContent=c.wt.toLocaleString()+' lb ('+M
   if(c.st&&S.cmd===0){cls='warn';n.push('Varnished spool hasn\'t fully centred: it\'s still slightly open, so the cylinder creeps.');}
   if(S.m===1&&pl+40>PS){cls='warn';n.push(`Too heavy: the load needs ${Math.round(pl)} psi on the cap end but the relief is at 2,000. The cylinder stalls and the pump dumps over the relief.`);}
   if(S.m===-1&&S.run){cls='warn';n.push(S.lh==='poc'?'Lowering with a pilot-operated check and the flow control wide open: the load falls faster than the pump fills the rod end, pilot pressure collapses, the check slams shut, then reopens: violent chatter.':'Load running away: the flow control is too far open, so the load falls faster than the pump can fill the rod end. Nothing but that restriction is controlling it. Close the flow control or fit a counterbalance valve.');}
-  if(S.PA>3000||S.PB>3000){cls='warn';n.push(`Pressure intensification: ${Math.round(Math.max(S.PA,S.PB))} psi, above the 3,000 psi rating of the cylinder and hoses. Meter-out with the pump forcing against a restriction multiplies pressure by the area ratio.`);}
+  if(S.m===0&&S.lk){cls='warn';n.push(`The piston seal leaks but both ports are blocked, so the cylinder locks and both gauges climb to load ÷ rod area: ${Math.round(S.PA)} psi${S.PA>3000?', above the 3,000 psi rating of the cylinder and hoses':''}. Never trust oil to hold a load: block it.`);}
+  else if(S.PA>3000||S.PB>3000){cls='warn';n.push(`Pressure intensification: ${Math.round(Math.max(S.PA,S.PB))} psi, above the 3,000 psi rating of the cylinder and hoses. The restriction holds oil in the cap end, so the cap end carries the load pressure plus the pump\'s push from the rod side.`);}
   if(S.m===0){const d=-S.v;
     if(d>0.05&&S.ce==='float'&&S.lh==='none'){cls='warn';n.push('Float centre with no holding valve: A is open to tank, so the load just drops.');}
     else if(d>0.003){cls='warn';n.push(`Drifting down ${(d*60).toFixed(1)} in/min in neutral: ${c.ps?'oil is bypassing the piston seal (a holding valve can\'t stop that)':c.sw&&S.lh==='none'?'the worn spool leaks across its lands; a pilot-operated check or counterbalance valve on the cylinder would stop it':'leakage'}.`);}
-    else n.push(`Holding at ${S.x.toFixed(1)} in with ${Math.round(S.PA)} psi trapped in the cap end${S.lh!=='none'?' behind the '+(S.lh==='cb'?'counterbalance valve':'pilot-operated check'):''}. Pump: ${S.pump}.`);}
+    else if(!S.lk)n.push(`Holding at ${S.x.toFixed(1)} in with ${Math.round(S.PA)} psi trapped in the cap end${S.lh!=='none'?' behind the '+(S.lh==='cb'?'counterbalance valve':'pilot-operated check'):''}. Pump: ${S.pump}.`);}
   if(S.m===1&&!n.length&&S.x>=STR-0.01)n.push('At the top of the stroke: the cylinder has stopped, so the pump flow is going over the relief at 2,000 psi (heat). Release the valve.');
   if(S.m===1&&!n.length)n.push(`Raising at ${S.v.toFixed(1)} in/s: ${QP} gpm into the cap end; cap pressure ${Math.round(S.PA)} psi = load ÷ bore area.`);
   if(S.m===-1&&!S.run&&!n.length)n.push(S.lh==='cb'?`Lowering smoothly at ${Math.abs(S.v).toFixed(1)} in/s: the counterbalance valve meters cap oil out against its setting, with ${Math.round(S.PB)} psi of pilot pressure in the rod end.`:`Lowering at ${Math.abs(S.v).toFixed(1)} in/s, controlled by the meter-out flow control.`);

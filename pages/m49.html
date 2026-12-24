@@ -279,7 +279,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <tbody>
           <tr><td class="sym">Using an old revision</td><td>Wrong valve isolated, wrong wire lifted</td><td>Check the revision block and the controlled copy</td></tr>
           <tr><td class="sym">Reading distance off a P&amp;ID</td><td>Looking in the wrong place</td><td>Use the plot plan or isometric for location</td></tr>
-          <tr><td class="sym">Ignoring the bypass</td><td>Isolating the control valve but leaving the bypass open</td><td>Trace every path around the equipment</td></tr>
+          <tr><td class="sym">Ignoring the bypass</td><td>Both block valves are closed, but flow still reaches downstream equipment through the bypass</td><td>Trace every path around the equipment</td></tr>
           <tr><td class="sym">Assuming fail position</td><td>Valve goes the "wrong" way on loss of air</td><td>Read FC/FO on the P&amp;ID and check the actuator</td></tr>
           <tr><td class="sym">Not updating drawings after a change</td><td>The next person is misled</td><td>Red-line markups through management of change</td></tr>
         </tbody>
@@ -411,7 +411,7 @@ PARTS=[
 {n:2,name:'4" line PW-1001',c:'#2A3036',a:()=>[-11,0,7.4],does:'Pump discharge to the reducer. Line number 4"-PW-1001-CS1-IH.',fails:'—',tip:'The line number tells you size, service, spec and insulation.',spec:'4 in Sch 40 carbon steel, class 150.'},
 {n:3,name:'PI-101 pressure gauge',c:'#F4F4F2',a:()=>[-13.2,0.4,5.4],does:'Local discharge pressure gauge.',fails:'—',tip:'Plain circle on the P&ID: field mounted, local reading only.',spec:'0–160 psi.'},
 {n:4,name:'FT-101 magnetic flowmeter',c:'#2F9E5B',a:()=>[-9,0,7.9],does:'Measures flow for FIC-101; signal goes to JB-1.',fails:'—',tip:'Flanged in: on the isometric it has its own BOM item and two flanged joints.',spec:'4 in, 4–20 mA HART.'},
-{n:5,name:'V-11 upstream block valve',c:'#8E99A4',a:()=>[-5.5,0,8.6],does:'Gate valve isolating the control valve from upstream.',fails:'—',tip:'Isolating the control valve needs V-11, V-12 and the bypass V-13 closed.',spec:'4 in class 150 gate.'},
+{n:5,name:'V-11 upstream block valve',c:'#8E99A4',a:()=>[-5.5,0,8.6],does:'Gate valve isolating the control valve from upstream.',fails:'—',tip:'V-11 and V-12 isolate the control valve; drain and vent between them. To stop all flow to E-101, the bypass V-13 must be closed too.',spec:'4 in class 150 gate.'},
 {n:6,name:'FV-101 control valve (FC)',c:'#C9A227',a:()=>[0,0,9.6],does:'Throttles flow on FIC-101\'s output. FC: fails closed on loss of air or signal.',fails:'—',tip:'FC under the valve symbol on the P&ID; air-to-open on the actuator nameplate.',spec:'3 in globe, 4 in flanges.'},
 {n:7,name:'V-12 downstream block valve',c:'#8E99A4',a:()=>[4,0,8.6],does:'Gate valve isolating the control valve from downstream.',fails:'—',tip:'—',spec:'4 in class 150 gate.'},
 {n:8,name:'V-13 bypass globe (NC)',c:'#E2C25A',a:()=>[-0.5,3,7.8],does:'Manual bypass for running while the control valve is out. Normally closed.',fails:'Left cracked open: the loop can\'t control low flows.',tip:'NC next to a valve on the P&ID means it\'s normally closed.',spec:'4 in globe.'},
@@ -430,7 +430,7 @@ const QS=[
 {dw:'pid',t:'P&ID: tap the valve that is normally closed.',a:['v13'],p:8,why:'V-13, the bypass globe, is marked NC.'},
 {dw:'pid',t:'P&ID: tap the line number of the 3-inch line.',a:['ln2'],p:10,why:'3"-PW-1002-CS1-IH starts after the 4 × 3 reducer.'},
 {dw:'pid',t:'P&ID: tap the controller that is a function inside the PLC.',a:['fic'],p:15,why:'FIC-101 is a circle inside a square: a shared display and control function.'},
-{dw:'pid',t:'P&ID: you need to isolate FV-101 for repair. Tap the bypass valve you must also check is closed.',a:['v13'],p:8,why:'Closing V-11 and V-12 isn\'t enough if the bypass V-13 is open.'},
+{dw:'pid',t:'P&ID: V-11 and V-12 are closed to stop flow to E-101. Tap the bypass valve you must also check is closed.',a:['v13'],p:8,why:'Flow still reaches E-101 if the bypass V-13 is open. For a repair of FV-101 alone, V-11 and V-12 isolate it and V-13 can carry the flow.'},
 {dw:'loop',t:'Loop sheet: where does FT-101\'s + wire land in the marshalling cabinet? Tap the terminal.',a:['tba5'],p:15,why:'MC-01 pair 3 black lands on TB-A terminal 5.'},
 {dw:'loop',t:'Loop sheet: tap the PLC channel that drives FV-101.',a:['ao'],p:15,why:'AO card slot 4, channel 1, through TB-A 7 and 8.'},
 {dw:'loop',t:'Loop sheet: tap the multipair cable pair that carries FT-101.',a:['pr3'],p:14,why:'MC-01 pair 3, from JB-1 TB1 1–2 to TB-A 5–6.'},
@@ -519,7 +519,7 @@ function iso(){let g='';const O=[92,150],ix=(x,y,z)=>[O[0]+(x-y)*0.866*17.5,O[1]
   const n0=ix(-2,-4,4),n1=ix(-2,-1,4);g+=`<line x1="${n0[0]}" y1="${n0[1]}" x2="${n1[0]}" y2="${n1[1]}" stroke="currentColor" stroke-width="1.4" marker-end=""/><text x="${n1[0]+3}" y="${n1[1]}" font-weight="700">N</text>`;
   // BOM
   const bx=372;g+=`<text x="${bx}" y="16" font-weight="700">Bill of materials</text>`;
-  const bom=[['1','Pipe 4" Sch 40 A106 B','28 ft',''],['2','Pipe 3" Sch 40 A106 B','6 ft',''],['3','Elbow 90° LR 4" BW','2',''],['4','Tee 4" BW','2',''],['5','Reducer 4×3 conc. BW','1',''],['6','Flange WN 4" cl 150 RF','10',''],['7','Gasket SW 4" cl 150','10','gk'],['8','Stud set 5/8" × 3½"','10',''],['9','Gate valve 4" cl 150','2',''],['10','Globe valve 4" cl 150','1',''],['11','FV-101 (by instruments)','1',''],['12','FT-101 (by instruments)','1','']];
+  const bom=[['1','Pipe 4" Sch 40 A106 B','28 ft',''],['2','Pipe 3" Sch 40 A106 B','6 ft',''],['3','Elbow 90° LR 4" BW','3',''],['4','Tee 4" BW','2',''],['5','Reducer 4×3 conc. BW','1',''],['6','Flange WN 4" cl 150 RF','10',''],['7','Gasket SW 4" cl 150','10','gk'],['8','Stud set 5/8" × 3½"','10',''],['9','Gate valve 4" cl 150','2',''],['10','Globe valve 4" cl 150','1',''],['11','FV-101 (by instruments)','1',''],['12','FT-101 (by instruments)','1','']];
   bom.forEach((r,i)=>{const y=30+i*13;g+=r[3]?`<g data-a="${r[3]}" data-p="2" style="cursor:pointer"><rect x="${bx-2}" y="${y-9}" width="186" height="12" fill="${hlc(r[3])}" opacity=".6"/>`:'<g>';g+=`<text x="${bx}" y="${y}" font-size="7.6">${r[0]}</text><text x="${bx+14}" y="${y}" font-size="7.6">${r[1]}</text><text x="${bx+182}" y="${y}" text-anchor="end" font-size="7.6">${r[2]}</text></g>`;});
   g+=`<text x="${bx}" y="${30+12*13+6}" font-size="7" opacity=".75">Line 4"-PW-1001-CS1-IH · Sheet 1 of 1 · Rev 2</text>`;
   g+=`<text x="8" y="306" font-size="8" opacity=".75">Dimensions centre to centre or centre to face. ● shop weld (SW) · <tspan fill="#E0533A">● field weld (FW)</tspan>. Not to scale.</text>`;

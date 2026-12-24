@@ -254,7 +254,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
 
     <section class="card stack" id="operate">
       <h2>Operating effort</h2>
-      <div class="eq">Stem thrust ≈ ΔP · A<sub>seat</sub> · μ + packing friction + P · A<sub>stem</sub> &nbsp; · &nbsp; Torque = thrust · stem factor</div>
+      <div class="eq">Stem thrust ≈ ΔP · A<sub>seat</sub> · μ + packing friction ± P · A<sub>stem</sub> (+ closing, − opening) &nbsp; · &nbsp; Torque = thrust · stem factor</div>
       <ul class="tight">
         <li>Unseating against full differential pressure is the hardest moment. Equalise first with a bypass if one is fitted.</li>
         <li>Rim force limit: many standards and companies aim for about 80–100 lbf on the handwheel rim (ergonomic limits vary). Above that, fit a gearbox or actuator (page 17 and 18).</li>
@@ -283,7 +283,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <h2>Maintenance</h2>
       <ul class="tight">
         <li><b>Packing:</b> tighten gland nuts evenly a little at a time; over-tightening raises friction and scores the stem. Replace when adjustment no longer stops the leak.</li>
-        <li><b>Backseating</b> lets the packing be adjusted with the valve in service, but follow site rules: many sites don't allow repacking under pressure, and the backseat isn't a guaranteed seal.</li>
+        <li><b>Backseating</b> lets the packing be adjusted with the valve in service, but it isn't a guaranteed seal. Don't repack a valve under pressure on the backseat: isolate and depressurise it first.</li>
         <li><b>Stem threads and yoke nut:</b> clean and grease regularly; a dry yoke nut wears fast and raises torque.</li>
         <li><b>Exercise</b> valves that sit open for years so they'll close when needed (partial stroke if full closure isn't allowed).</li>
         <li><b>Seat leakage:</b> check by isolating and monitoring the downstream bleed; lapped or replaced seats are a shop job.</li>
@@ -296,7 +296,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
         <tbody>
           <tr><td class="sym">Passes when closed</td><td>Wire-drawn or damaged seats or wedge; debris; not fully seated; thermal movement</td><td>Close firmly; check stem position against the "closed" mark; flush, then lap or replace trim</td></tr>
-          <tr><td class="sym">Very hard to open</td><td>Thermal binding, pressure locking, high ΔP, dry or damaged yoke nut, over-tight packing</td><td>Equalise with bypass; check cavity pressure; lubricate threads; back off gland slightly</td></tr>
+          <tr><td class="sym">Very hard to open</td><td>Thermal binding, pressure locking, high ΔP, dry or damaged yoke nut, over-tight packing</td><td>Equalise with bypass; check cavity pressure; lubricate threads. If the packing is too tight, depressurise the valve before you loosen the gland</td></tr>
           <tr><td class="sym">Stem leak</td><td>Packing worn or loose; scored stem</td><td>Tighten gland evenly; repack; inspect stem finish</td></tr>
           <tr><td class="sym">Handwheel turns, stem doesn't move</td><td>Stripped yoke nut or stem threads; broken stem-to-wedge connection</td><td>Watch stem height while turning; isolate and inspect</td></tr>
           <tr><td class="sym">Chatter or noise partly open</td><td>Used for throttling; wedge vibrating</td><td>Open fully or close; use a throttling valve</td></tr>
@@ -534,7 +534,7 @@ function ui(c){
   else if(h.a<0.03)n.push(`Unseating takes about ${rf.F.toFixed(0)} lbf on the rim.`);
   if(c.lock&&h.a>=0.03)n.push('Pressure locking only matters when the valve is closed with liquid trapped in the bonnet.');
   if(c.bind&&h.a>=0.03)n.push('Thermal binding only bites at the seat; once unseated the wedge moves freely.');
-  if(c.pack){if(atBack)n.push('Stem shoulder is on the backseat: the packing is isolated from the process and the leak stops.');else{cls='warn';n.push('Stem leaking past worn packing. Tighten the gland evenly, or backseat and repack per site rules.');}}
+  if(c.pack){if(atBack)n.push('Stem shoulder is on the backseat: the packing is isolated from the process and the leak stops.');else{cls='warn';n.push('Stem leaking past worn packing. Tighten the gland evenly. If that does not stop it, isolate and depressurise the valve, then repack. Do not rely on the backseat to repack under pressure.');}}
   $('status').className='status '+cls;$('status').textContent=n.join(' ');
 }
 $('close').addEventListener('click',()=>{$('turns').value=0;});

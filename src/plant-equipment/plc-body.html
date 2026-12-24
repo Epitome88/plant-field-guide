@@ -138,7 +138,7 @@
         <thead><tr><th>Standard</th><th>Covers</th></tr></thead>
         <tbody>
           <tr><td>IEC 61131-2</td><td>PLC equipment requirements and tests (input types 1, 2, 3)</td></tr>
-          <tr><td>IEC 61131-3</td><td>Programming languages (ladder, ST, FBD, SFC, IL)</td></tr>
+          <tr><td>IEC 61131-3</td><td>Programming languages (ladder, ST, FBD, SFC; IL in editions before 2025)</td></tr>
           <tr><td>UL 508A / NFPA 79</td><td>Industrial control panels; machine electrical</td></tr>
           <tr><td>IEC 61508 / 62061 / ISO 13849</td><td>Functional safety (safety PLCs)</td></tr>
           <tr><td>ISA/IEC 62443</td><td>Industrial cybersecurity</td></tr>
@@ -154,7 +154,7 @@
           <tr><td class="sym">Sensor LED on, input LED off</td><td>No field power; sinking/sourcing mismatch; broken wire; wrong common</td><td>Volts at the input terminal to its common</td></tr>
           <tr><td class="sym">Input LED on, program doesn't see it</td><td>Wrong address; card not configured; input forced off</td><td>Online monitoring of the tag (page 41)</td></tr>
           <tr><td class="sym">Output LED on, device off</td><td>Blown output fuse; field supply off; open wire; failed device</td><td>Volts at the output terminal and at the device</td></tr>
-          <tr><td class="sym">Fault LED solid red</td><td>Major fault: watchdog, I/O module lost, bad instruction</td><td>Controller fault log</td></tr>
+          <tr><td class="sym">Fault LED red (on many Logix CPUs: flashing = major fault, solid = CPU inoperable)</td><td>Major fault: watchdog, I/O module lost, bad instruction</td><td>Controller fault log</td></tr>
           <tr><td class="sym">Counts missing at speed</td><td>Pulse shorter than filter + scan</td><td>Filter setting; use a high-speed counter</td></tr>
           <tr><td class="sym">Program gone after power loss</td><td>Dead battery, no backup</td><td>Battery LED; load from SD card</td></tr>
         </tbody>

@@ -103,9 +103,9 @@
       <h2>Reverse-rim maths</h2>
       <ul class="tight">
         <li>Indicator A, on the motor shaft, reads the pump hub rim; indicator B, on the pump shaft, reads the motor hub rim. The planes here are 8 in apart.</li>
-        <li>Half of each 6 o'clock reading (sag-corrected) is the centreline offset at that plane.</li>
+        <li>Half of each 6 o'clock reading (sag-corrected) is the centreline offset at that plane. Watch the sign: a motor that is high reads plus at A and minus at B.</li>
         <li>Two offsets in two planes define the motor's line: <span class="eq">slope = (offset at A − offset at B) / span</span>.</li>
-        <li>Project that line to each foot: <span class="eq">foot = offset at B + slope × (distance from B to the foot)</span>. Shim the opposite amount.</li>
+        <li>Project that line to each foot: <span class="eq">foot = offset at B − slope × (distance from B back to the foot)</span>. Shim the opposite amount.</li>
         <li>Or plot it: draw the pump line flat, plot the two offsets, extend the line to the feet. That's the graphical method shown in the chart.</li>
       </ul>
     </section>
@@ -165,7 +165,7 @@
         <thead><tr><th>Symptom</th><th>Likely causes</th><th>Check first</th></tr></thead>
         <tbody>
           <tr><td class="sym">Readings don't repeat</td><td>Soft foot; loose bracket; bearing clearance; turning one shaft</td><td>Soft foot; bracket bolts</td></tr>
-          <tr><td class="sym">12 + 6 ≠ 3 + 9</td><td>Bad reading, sag, indicator sticking</td><td>Retake the set</td></tr>
+          <tr><td class="sym">12 + 6 ≠ 3 + 9</td><td>Bad reading, loose bracket, indicator sticking (sag does not show up here: measure it on a pipe)</td><td>Retake the set</td></tr>
           <tr><td class="sym">Moves don't do what the maths says</td><td>Sign error; feet measured from the wrong plane</td><td>Write the dimensions on the job sheet</td></tr>
           <tr><td class="sym">Can't move far enough sideways</td><td>Bolt bound</td><td>Move the stationary machine; drill the holes</td></tr>
           <tr><td class="sym">Good cold, vibrates hot</td><td>Thermal growth; pipe strain</td><td>Hot check or target offsets</td></tr>

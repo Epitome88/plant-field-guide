@@ -227,7 +227,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       Pointer angle = 270° × P / P<sub>full scale</sub><br>
       Gear ratio ≈ R<sub>sector</sub> / R<sub>pinion</sub> (often 6:1 or more)</div>
       <p class="note">The tube behaves like a spring. As long as the metal stays below its yield point, the motion is proportional and returns to zero. Push it past yield and the tube takes a <b>permanent set</b>: it no longer returns to zero and the span is wrong.</p>
-      <p class="note"><b>Element types by range:</b> below about 10–15 psi, gauges use diaphragm or capsule elements, which have more area and more force. C-tubes cover roughly 15 to 10,000 psi. Higher ranges use helical or spiral tubes, which give more tip travel from a stiffer, heavier-walled tube.</p>
+      <p class="note"><b>Element types by range:</b> below about 10–15 psi, gauges use diaphragm or capsule elements, which have more area and more force. C-tubes commonly cover about 15 to 1,000 psi; the limit varies by maker. Higher ranges use helical or spiral tubes, which give more tip travel from a stiffer, heavier-walled tube.</p>
     </section>
 
     <section class="card stack" id="specs">
@@ -385,14 +385,14 @@ tip:'After installing a liquid-filled gauge, open the vent so the case can breat
 spec:'Nitrile or other elastomer, with a cut-off or slide vent.'},
 {n:7,name:'Fill liquid',c:'#E3B04B',side:'L',a:[-20,-1,92],
 does:'Surrounds the movement and damps pointer swing from pulsation and vibration. It also lubricates the gears and keeps out moisture.',
-fails:'Darkens with age and UV, thickens in cold so the pointer lags, and expands in heat. Glycerin is not compatible with strong oxidizers.',
-tip:'Use silicone fill for cold climates. Never use a glycerin-filled gauge on oxygen or chlorine service.',
+fails:'Darkens with age and UV, thickens in cold so the pointer lags, and expands in heat. Glycerin and silicone are not compatible with strong oxidizers: they can ignite or explode.',
+tip:'Use silicone fill for cold climates. Never use a glycerin-filled or silicone-filled gauge on oxygen, chlorine or other strong oxidizers. Use a dry gauge or an inert fill such as halocarbon that the maker approves for the service.',
 spec:'Glycerin (most common) or silicone oil. Filled to about 75–80 %, leaving an air space for expansion.'},
 {n:8,name:'Bourdon tube',c:'#F07C1B',side:'R',a:[17,-14,99.4],
 does:'The sensing element. A flattened tube bent into a C, sealed at the tip and open at the socket end. Pressure inside makes it uncurl in proportion to the pressure.',
 fails:'Permanent set from overpressure, fatigue cracks from pulsation, corrosion from the process, and rupture.',
 tip:'A gauge that stays off zero after an overpressure event has a yielded tube. Replace it; do not just reset the pointer.',
-spec:'Phosphor bronze for general service, 316 stainless for corrosive or high-pressure service, Monel for some chemicals. C-type to about 10,000 psi.'},
+spec:'Phosphor bronze for general service, 316 stainless for corrosive or high-pressure service, Monel for some chemicals. C-type commonly to about 1,000 psi; helical tubes above that.'},
 {n:9,name:'Tube tip',c:'#A3ADB7',side:'R',a:[31.9,-14,81.6],
 does:'The closed, free end of the tube. It moves only a few millimetres from zero to full scale.',
 fails:'Cracked tip weld or braze on fatigued gauges.',

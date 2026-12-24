@@ -247,7 +247,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
         <li><b>Parallel offset:</b> the shaft centrelines are parallel but not in line, measured in thousandths (mils) at the coupling.</li>
         <li><b>Angularity:</b> the centrelines cross at an angle, measured as gap difference per inch of coupling diameter (mils per inch).</li>
         <li>Both occur in the vertical and horizontal planes, so there are four numbers to fix.</li>
-        <li>The faster the machine, the tighter the tolerance. At 1800 rpm a common acceptable limit is about 4 mils offset and 0.5 mil/in.</li>
+        <li>The faster the machine, the tighter the tolerance. At 1800 rpm a common acceptable limit is about 3 mils offset and 0.5 mil/in.</li>
         <li><b>Thermal growth:</b> hot machines grow; align them cold to a calculated offset so they come into line when running.</li>
         <li>The coupling's own misalignment rating is how much it can survive, not what the machine should run at.</li>
       </ul>
@@ -409,7 +409,7 @@ const PARTS=[
  does:()=>({jaw:'Rubber or urethane spider squeezed between the jaws: it passes torque, soaks up shock and lets the shafts be slightly out of line.',gear:'Crowned hub teeth slide inside the sleeve teeth to take up misalignment, lubricated by grease.',disc:'Stacks of thin stainless steel discs bolted alternately to the hub and spacer; they bend to take up misalignment with no sliding and no lubrication.'})[S.ty],
  fails:()=>({jaw:'Hardens, cracks and turns to dust from misalignment, heat, overload or oil.',gear:'Dry or misaligned teeth wear fast, then lock up and pass big bending loads to the bearings.',disc:'Cracks from fatigue when the angle per pack is too great; then the coupling stops driving.'})[S.ty],
  tip:()=>({jaw:'Look for rubber dust under the coupling on every round.',gear:'Grease every 6–12 months; keep the seals in good shape.',disc:'Check the packs for buckled or cracked laminations.'})[S.ty],
- spec:()=>({jaw:'Shore 92A urethane: about 1° and 0.015 in.',gear:'About 1.5° per mesh.',disc:'About 0.5° per pack.'})[S.ty]},
+ spec:()=>({jaw:'Shore 92A urethane: about 1° and 0.015 in.',gear:'About 1.5° per mesh.',disc:'About 0.5° per pack at most. This model starts cracking discs above about 0.25°.'})[S.ty]},
 {n:4,name:()=>({jaw:'Jaws',gear:'Sleeve flanges and bolts',disc:'Spacer'})[S.ty],c:HUB,a:()=>S.ty==='jaw'?[-0.3,0,4.6]:S.ty==='gear'?[-0.9,0,8.6]:mode('b',-5.5,5.5)([0,0,3.8]),
  does:()=>({jaw:'Interlocking jaws on each hub push on the spider legs.',gear:'Join the two sleeves at the centre.',disc:'Tube between the disc packs; lets you take out the pump\'s rotating assembly without moving the motor.'})[S.ty],
  fails:()=>({jaw:'Metal-to-metal contact if the spider fails: noisy, but still drives.',gear:'Loose bolts let the sleeves shift and leak grease.',disc:'Wrong length: the discs are pre-bent.'})[S.ty],tip:'Torque bolts to the manufacturer\'s figure.',spec:()=>S.ty==='disc'?'7.8 in between packs.':'—'},
@@ -462,7 +462,7 @@ function step(dt,c){S.t+=dt;const run=S.run;
   const driven=!(S.ty==='disc'&&S.broken);S.prpm=driven?S.rpm:Math.max(0,S.prpm-dt*900);if(driven)S.prpm=S.rpm;
   S.w+=((run?1:0)-S.w)*Math.min(1,dt*0.18);
   S.offR=c.off+(c.hot?10*S.w:0);S.angR=c.ang+(c.hot?0.25*S.w:0);
-  const oa=7200/S.n,aa=900/S.n;S.oa=oa;S.aa=aa;S.sev=Math.max(Math.abs(S.offR)/oa,Math.abs(S.angR)/aa);
+  const oa={1200:4,1800:3,3600:1.5}[S.n],aa={1200:0.8,1800:0.5,3600:0.3}[S.n];S.oa=oa;S.aa=aa;S.sev=Math.max(Math.abs(S.offR)/oa,Math.abs(S.angR)/aa);
   const nr=S.rpm/1800,tqf=c.tq/75,ty=S.ty;let [kO,kA]=KS[ty];
   if(ty==='gear'){const f=(c.dry?4:1)*(S.e<0.2?3:1);kO*=f;kA*=f;kO*=0.6+0.5*tqf;kA*=0.6+0.5*tqf;}
   if(ty==='jaw'&&S.e<=0){kO*=4;kA*=4;}
@@ -484,7 +484,7 @@ function step(dt,c){S.t+=dt;const run=S.run;
 // ---------- chart ----------
 function chart(c){let g=`<g font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">`;
   const x0=56,x1=440,y0=14,y1=226,OM=30,AM=3,X=o=>x0+(Math.max(-OM,Math.min(OM,o))+OM)/(2*OM)*(x1-x0),Y=a=>y1-(Math.max(-AM,Math.min(AM,a))+AM)/(2*AM)*(y1-y0);
-  const oa=7200/S.n,aa=900/S.n;
+  const oa={1200:4,1800:3,3600:1.5}[S.n],aa={1200:0.8,1800:0.5,3600:0.3}[S.n];
   g+=`<rect x="${X(-oa)}" y="${Y(aa)}" width="${X(oa)-X(-oa)}" height="${Y(-aa)-Y(aa)}" fill="#C9A227" opacity=".18"/><rect x="${X(-oa/2)}" y="${Y(aa/2)}" width="${X(oa/2)-X(-oa/2)}" height="${Y(-aa/2)-Y(aa/2)}" fill="#2F9E5B" opacity=".28"/>`;
   for(let o=-30;o<=30;o+=10)g+=`<line x1="${X(o)}" y1="${y0}" x2="${X(o)}" y2="${y1}" stroke="currentColor" opacity="${o?0.07:0.25}"/><text x="${X(o)}" y="${y1+12}" text-anchor="middle">${o}</text>`;
   for(let a=-3;a<=3;a+=1)g+=`<line x1="${x0}" y1="${Y(a)}" x2="${x1}" y2="${Y(a)}" stroke="currentColor" opacity="${a?0.07:0.25}"/><text x="${x0-4}" y="${Y(a)+3}" text-anchor="end">${a}</text>`;

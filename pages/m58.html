@@ -213,8 +213,8 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <h2>The procedure</h2>
       <ol class="steps">
         <li><p><b>Take it out of service</b> with the operator: bypass throttled by hand, block valves closed and locked, body drained and vented to zero.</p></li>
-        <li><p><b>Isolate the actuator</b>: lock off air and signal, vent it, and separate the stem connector with the valve at its fail position.</p></li>
-        <li><p><b>Break the bonnet joint</b> evenly with a couple of nuts still engaged, then lift off the actuator and bonnet with the stem and plug.</p></li>
+        <li><p><b>Isolate the actuator</b>: lock off air and signal and vent it. With no air, the spring still pushes on the stem connector. Take the spring force off the way the actuator manual says (often by backing off the spring adjuster). Only then separate the connector.</p></li>
+        <li><p><b>Loosen the packing nuts</b> so the packing does not grip the stem. The packing box can hold trapped fluid. <b>Break the bonnet joint</b> evenly with a couple of nuts still engaged, then lift off the actuator and bonnet with the stem and plug.</p></li>
         <li><p><b>Read the trim</b> and replace the plug and seat ring as a matched pair.</p></li>
         <li><p><b>Fit the seat ring</b> on a new gasket, clean, square and to torque (or clamped by the cage on cage-guided valves).</p></li>
         <li><p><b>Reassemble</b> on a new bonnet gasket, nuts tightened in a star pattern in passes.</p></li>
@@ -267,7 +267,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <div class="tblwrap"><table>
         <thead><tr><th>Mistake</th><th>What it does</th><th>Instead</th></tr></thead>
         <tbody>
-          <tr><td class="sym">Unbolting with air on the actuator</td><td>Spring force or air drives the stem when the connector comes apart</td><td>Lock off and vent air first</td></tr>
+          <tr><td class="sym">Unbolting with air on the actuator</td><td>Spring force or air drives the stem when the connector comes apart</td><td>Lock off and vent air, then relieve the spring force before you loosen the connector</td></tr>
           <tr><td class="sym">Removing every bonnet nut before the joint breaks</td><td>Trapped pressure lifts the bonnet</td><td>Keep two nuts engaged; confirm zero</td></tr>
           <tr><td class="sym">Replacing only the plug</td><td>New plug on a worn seat still leaks</td><td>Matched plug and seat ring</td></tr>
           <tr><td class="sym">Reusing the gasket</td><td>Spiral-wound gaskets don't recover: the joint leaks</td><td>New gasket every time</td></tr>
@@ -433,7 +433,7 @@ const Z0=4;
 const S={blk:false,byp:false,P:120,air:true,act:true,conn:true,lift:0,liftT:0,trimNew:false,gkNew:false,packOut:false,packNew:false,gland:false,trav:0.45,travT:0.45,cond:'wire',stroke:[],flow:0,ph:0,set:false,leak:true,pk:true};
 PARTS=[
 {n:1,name:'Valve body',c:'#BCC3CA',a:()=>[-6,0,Z0+2],does:'Pressure-containing body with the inlet passage under the seat and the outlet above it (flow-to-open).',fails:'Erosion and cavitation downstream of the seat; gasket face damage.',tip:'Drain and vent through the body before breaking any joint.',spec:'3 in, Class 300.'},
-{n:2,name:'Seat ring',c:()=>S.trimNew?'#E2C25A':'#8C7D6A',a:()=>[1.3,0,Z0-0.7],does:'The ring the plug closes on. Its line contact sets the shutoff.',fails:'Wire drawing across the seat line; cavitation pitting below it.',tip:'Replace with the plug as a matched pair.',spec:'Class IV metal seat.'},
+{n:2,name:'Seat ring',c:()=>S.trimNew?'#E2C25A':'#8C7D6A',a:()=>[1.3,0,Z0-0.7],does:'The ring the plug closes on. Its line contact sets the shutoff.',fails:'Wire drawing across the seat line; cavitation pitting just downstream of it.',tip:'Replace with the plug as a matched pair.',spec:'Class IV metal seat.'},
 {n:3,name:'Plug',c:()=>S.trimNew?'#E2C25A':'#8C7D6A',a:()=>[0,0,Z0+0.4+L()],does:'Contoured plug: its position sets the flow area. Closed, it presses on the seat ring.',fails:()=>S.cond==='cav'?'Cavitation pitting on the contour.':'Wire-drawn grooves at the seat line.',tip:'Never lap a badly damaged plug: replace it.',spec:'Equal percentage, 3/4 in travel.'},
 {n:4,name:'Stem',c:'#C8D0D7',a:()=>[0,0,Z0+6.5+L()],does:'Connects the plug to the actuator. Its surface finish is what the packing seals on.',fails:'Scratches leak through new packing; bent stems bind.',tip:'Run a fingernail along it: if it catches, replace the stem.',spec:'Polished, about 4–8 µin Ra.'},
 {n:5,name:'Bonnet and guide bushing',c:'#A3ADB7',a:()=>[-2.8,0,Z0+5.4+L()],does:'Closes the top of the body, guides the stem and holds the packing.',fails:'Worn guide lets the plug vibrate.',tip:'Mark bonnet-to-body orientation before lifting.',spec:'—'},
@@ -441,7 +441,7 @@ PARTS=[
 {n:7,name:'Packing set',c:'#F2F0EA',a:()=>[0.7,0,Z0+7.6+L()],does:'Seals the stem where it leaves the bonnet.',fails:'Worn, scratched stem, wrong order or orientation, too tight or too loose.',tip:'PTFE V-rings: open side toward the pressure.',spec:'Adapter, 3 V-rings, adapter, spacer.'},
 {n:8,name:'Packing follower and gland studs',c:'#7E8893',a:()=>[1.3,0,Z0+9.3+L()],does:'Push the packing down with a set load.',fails:'Uneven or excessive torque.',tip:'Torque to the manual, stroke, re-check.',spec:'Live-loaded with Belleville springs.'},
 {n:9,name:'Stem connector',c:'#5B6670',a:()=>[0.9,0,Z0+12+L()],does:'Clamps the plug stem to the actuator stem at the right length.',fails:'Set wrong: no seat load, or the actuator bottoms out before the plug seats.',tip:'Set with the plug on the seat and the actuator at the travel the manual gives.',spec:'Travel indicator on the yoke.'},
-{n:10,name:'Spring-diaphragm actuator',c:'#3E86C9',a:()=>[3.6,0,Z0+15.6+L()],does:'Air on the diaphragm against the spring strokes the valve; on air failure the spring closes it.',fails:'Torn diaphragm; air left on during maintenance.',tip:'Lock off and vent before separating the stem.',spec:'Air to open, fail closed. 6–30 psi bench set.'}
+{n:10,name:'Spring-diaphragm actuator',c:'#3E86C9',a:()=>[3.6,0,Z0+15.6+L()],does:'Air on the diaphragm against the spring strokes the valve; on air failure the spring closes it.',fails:'Torn diaphragm; air left on during maintenance.',tip:'Lock off and vent, then relieve the spring force, before separating the stem.',spec:'Air to open, fail closed. 6–30 psi bench set.'}
 ];
 const L=()=>S.lift*5;
 wireUI();legend();
@@ -449,27 +449,27 @@ function onReset(){Object.assign(S,{blk:false,byp:false,P:120,air:true,act:true,
 window.__vj=c=>{procReset();S.cond=c;};
 const PROC_DONE='TV-210 is back in control with its bypass closed. Watch it for the first few hours: packing can consolidate and need a re-torque, and the loop may need retuning if the old valve had been sticking.';
 procInit([
-{t:'Take it out of service',ctx:'TV-210 controls cooling water to exchanger E-210. It has two block valves and a hand bypass. The body is at about 120 psig.',opts:[
+{t:'Take it out of service',ctx:'TV-210 controls cooling water to exchanger E-210. (Most cooling water valves fail open so cooling is not lost. This one fails closed because the process must not be overcooled.) It has two block valves and a hand bypass. The body is at about 120 psig.',opts:[
   {t:'With the operator: crack the bypass and close the control valve\'s blocks together while they hold temperature, then lock the blocks closed and drain and vent the body to zero',ok:true,why:'The process stays in control on the bypass, and the body is proved empty and at zero before anything is opened.'},
   {t:'Close both blocks quickly, then ask the operator to open the bypass',why:'Flow stops while nobody is controlling it: the exchanger temperature runs away until the bypass is opened.'},
   {t:'Close the blocks and start work: the valve is shut off on both sides',why:'Closed blocks trap 120 psig in the body. It has to be drained, vented and proved at zero.'}],
   go:()=>{S.blk=true;S.byp=true;},rec:'Bypass in use by the operator; blocks closed and locked; body drained and vented: 0 psig.'},
 {t:'The actuator',ctx:'The actuator is air-to-open, fail-closed: the spring closes the valve. It\'s at 40 % open on air.',opts:[
-  {t:'Lock off the air supply and signal, vent the actuator so the spring closes the valve, then separate the stem connector',ok:true,why:'At its fail position with no air, the actuator has no stored air energy, and the spring is resting at its seated preload.'},
-  {t:'Leave the air on so the plug stays lifted off the seat while you unbolt',why:'With air on, the stem moves the moment the connector comes apart, and someone can change the signal.'},
+  {t:'Lock off the air supply and signal, vent the actuator, relieve the spring force as the actuator manual says, then separate the stem connector',ok:true,why:'Venting removes the air energy, but the spring still pushes on the connector. Never loosen the connector with spring force on it: the parts can move suddenly.'},
+  {t:'Leave the plant air and signal on so the positioner holds the plug off the seat while you unbolt',why:'Someone can change the signal and move the stem under your hands. If the manual needs air to lift the plug, use a separate regulated supply, not the positioner.'},
   {t:'Pull the signal wires but leave the supply air on',why:'With supply air the positioner can still stroke the valve, and the actuator holds stored energy.'}],
-  go:()=>{S.air=false;S.travT=0;},wait:()=>S.trav>0.01,waitT:'Venting…',rec:'Air and signal locked off; actuator vented, valve at fail-closed; stem connector separated.'},
+  go:()=>{S.air=false;S.travT=0;},wait:()=>S.trav>0.01,waitT:'Venting…',rec:'Air and signal locked off; actuator vented, valve at fail-closed; spring force relieved per the manual; stem connector separated.'},
 {t:'Break the bonnet joint',ctx:'The body gauge reads 0 psig and the drain is open.',opts:[
   {t:'Loosen all the bonnet nuts evenly, leave two engaged until the joint breaks, then remove them and lift the actuator and bonnet with the stem and plug',ok:true,why:'If anything is still trapped, the joint seeps under the remaining nuts instead of launching the bonnet.'},
   {t:'Remove all the nuts, then pry the bonnet up',why:'A blocked drain or passing block can leave pressure trapped. With every nut off, it can lift the bonnet.'},
   {t:'Heat the nuts to loosen them faster',why:'Heat on a valve that may hold process fluid is a hot-work job, and it can damage the gasket faces.'}],
   go:()=>{S.liftT=1;},wait:()=>S.lift<0.98,waitT:'Lifting…',rec:'Bonnet joint broken evenly with two nuts engaged; actuator and bonnet lifted out.'},
-{t:'Read the trim',ctx:()=>S.cond==='wire'?'The old plug and seat both have fine, sharp grooves cut straight across the seat line.':'The plug contour and the body just below the seat are pitted and rough, like cinder, with the seat line itself still fairly sharp.',opts:()=>[
-  {t:'Wire drawing: leakage across a seat that wasn\'t closing tight. Replace plug and seat ring, and check the actuator\'s seat load at setup',ok:S.cond==='wire',why:S.cond==='wire'?'Sharp grooves across the seat line are fluid cutting through a small gap at high speed. New matched trim, and make sure the actuator can seat it.':'Look again: the damage is rough pitting below the seat, not grooves across it.'},
-  {t:'Cavitation: replace plug and seat ring, and tell the engineer the service may need anti-cavitation trim',ok:S.cond==='cav',why:S.cond==='cav'?'Pitting downstream of the seat is bubbles collapsing on the metal. Same trim will fail the same way: the sizing should be reviewed.':'Look again: these are sharp grooves across the seat line, not pitting below it.'},
+{t:'Read the trim',ctx:()=>S.cond==='wire'?'The old plug and seat both have fine, sharp grooves cut straight across the seat line.':'The plug contour and the body just above the seat, on the outlet side, are pitted and rough, like cinder, with the seat line itself still fairly sharp.',opts:()=>[
+  {t:'Wire drawing: leakage across a seat that wasn\'t closing tight. Replace plug and seat ring, and check the actuator\'s seat load at setup',ok:S.cond==='wire',why:S.cond==='wire'?'Sharp grooves across the seat line are fluid cutting through a small gap at high speed. New matched trim, and make sure the actuator can seat it.':'Look again: the damage is rough pitting downstream of the seat, not grooves across it.'},
+  {t:'Cavitation: replace plug and seat ring, and tell the engineer the service may need anti-cavitation trim',ok:S.cond==='cav',why:S.cond==='cav'?'Pitting downstream of the seat is bubbles collapsing on the metal. Same trim will fail the same way: the sizing should be reviewed.':'Look again: these are sharp grooves across the seat line, not pitting downstream of it.'},
   {t:'Lap the plug into the old seat with grinding compound and refit them',why:'Lapping can clean up light marks, not deep grooves or pitting. It removes the contour and still leaks.'},
   {t:'Replace only the plug: the seat looks usable',why:'A new plug on a damaged seat still leaks. Plug and seat ring are replaced as a matched pair.'}],
-  rec:()=>S.cond==='wire'?'Found: wire drawing across plug and seat line (passing when closed). Plug and seat ring to be replaced; seat load to be checked.':'Found: cavitation pitting on plug contour and body below the seat. Plug and seat ring to be replaced; engineer notified to review trim selection.'},
+  rec:()=>S.cond==='wire'?'Found: wire drawing across plug and seat line (passing when closed). Plug and seat ring to be replaced; seat load to be checked.':'Found: cavitation pitting on plug contour and body downstream of the seat. Plug and seat ring to be replaced; engineer notified to review trim selection.'},
 {t:'Fit the new seat ring',ctx:'The old seat ring is out and the body threads and gasket face are cleaned.',opts:[
   {t:'New seat ring gasket, a light coat of the specified anti-seize on the threads, screw it in square and tighten to the manual torque with the seat ring tool',ok:true,why:'An even, correct torque seals the ring to the body so flow can\'t bypass under it.'},
   {t:'Reuse the old seat gasket: it looks fine',why:'Once crushed, it doesn\'t seal again: flow leaks under the ring and erodes the body.'},
@@ -480,7 +480,7 @@ procInit([
   {t:'Reuse the old bonnet gasket: it\'s only a few months old',why:'Spiral-wound gaskets don\'t spring back after being compressed. It will leak.'},
   {t:'Tighten the nuts one at a time, all the way, going round',why:'The first nuts pull the bonnet over: the joint leaks and the plug can bind in the guide.'}],
   go:()=>{S.gkNew=true;S.liftT=0;},wait:()=>S.lift>0.02,waitT:'Lowering…',rec:'New spiral-wound bonnet gasket; bonnet nuts tightened in a star pattern, three passes to torque.'},
-{t:'Remove the old packing',ctx:'The follower is off. The old packing is hard and glazed.',opts:[
+{t:'Remove the old packing',ctx:'The follower is off. The old packing is hard and glazed. (On many valves it is easier to push it out from below while the bonnet is off, before the body is closed.)',opts:[
   {t:'Use a packing extractor, keeping off the stem, then check the stem with a fingernail and look at the bore',ok:true,why:'The packing seals on the stem and bore surfaces: any scratch is a leak path. This stem is smooth.'},
   {t:'Dig it out with a screwdriver',why:'The screwdriver scratches the stem and bore, and new packing leaks along the scratches.'},
   {t:'Leave the old rings in and add new rings on top',why:'Old hard rings don\'t seal and the new ones can\'t be loaded properly.'}],
@@ -497,7 +497,7 @@ procInit([
   go:()=>{S.gland=true;S.pk=false;},rec:'Gland nuts torqued evenly to the manual; re-checked after strokes.'},
 {t:'Set up the actuator',ctx:'The actuator is back on the yoke. Air is still locked off.',opts:[
   {t:'With the plug on the seat, set the stem connector at the travel the manual gives, then with air: stroke 0–100 % and back, check travel and seating, run the positioner calibration',ok:true,why:'The stem length sets the seat load. The stroke test proves full travel and low friction.'},
-  {t:'Couple the stems wherever they meet and put it in service',why:'Too long and the actuator bottoms before the plug seats (it passes, the cause of wire drawing); too short and it never reaches full open.'},
+  {t:'Couple the stems wherever they meet and put it in service',why:'Too short and the actuator bottoms before the plug seats (it passes, the cause of wire drawing); too long and the plug seats early, so the valve never reaches full open.'},
   {t:'Skip the positioner: it remembers the old calibration',why:'New trim and packing change the travel and friction. The old calibration no longer fits.'}],
   go:()=>{S.air=true;S.set=true;S.stroke=[];S.sweep={t:0};},wait:()=>!!S.sweep,waitT:'Stroke test…',rec:()=>'Stem connector set at seated travel; stroke 0–100–0 %: full travel '+(0.75).toFixed(2)+' in, deadband about 0.5 %; positioner auto-calibrated.'},
 {t:'Return to service',ctx:'The valve is stroked and calibrated, still isolated. The operator is on the radio.',opts:[
@@ -527,7 +527,7 @@ function body(){let g='';
   const w=S.blk?'#2A3036':DK;
   g+=sec([[-9,-1.4],[-9,1.4],[-2.6,1.4],[-2.6,-1.0],[1.8,-1.0],[1.8,-2.8],[-3.2,-2.8],[-3.2,-1.4]],`fill="${w}"`);
   g+=sec([[-1.8,-0.4],[2.6,-0.4],[2.6,-1.4],[9,-1.4],[9,1.4],[2.6,1.4],[2.6,3.0],[1.6,3.0],[1.6,5],[-1.6,5],[-1.6,3.0],[-1.8,3.0]],`fill="${w}"`)+sec([[-1.0,-1.05],[1.0,-1.05],[1.0,-0.35],[-1.0,-0.35]],`fill="${w}"`);
-  if(S.cond==='cav'&&!S.trimNew)for(let k=0;k<14;k++){const x=-1.6+((k*37)%30)/10,z=-2.6+((k*13)%14)/10;g+=sec([[x,z],[x+0.12,z],[x+0.12,z+0.1],[x,z+0.1]],`fill="#C8566F"`);}
+  if(S.cond==='cav'&&!S.trimNew)for(let k=0;k<14;k++){const x=2.8+((k*37)%30)/10,z=-1.35+((k*13)%14)/40;g+=sec([[x,z],[x+0.12,z],[x+0.12,z+0.1],[x,z+0.1]],`fill="#C8566F"`);}
   if(!S.blk){const ph=S.ph*12;g+=flow([[-9,0,Z0],[-2.9,0,Z0],[-2.9,0,Z0-1.9],[0,0,Z0-1.9],[0,0,Z0+0.2],[2.6,0,Z0+0.6],[9,0,Z0]],FL,1.2,ph);}
   return part(1,g);}
 function seat(){const c=S.trimNew?'#E2C25A':'#8C7D6A';let s=sec([[-1.55,-1.05],[-1.0,-1.05],[-1.0,-0.35],[-1.55,-0.35]],`fill="${c}" ${ES}`)+sec([[1.0,-1.05],[1.55,-1.05],[1.55,-0.35],[1.0,-0.35]],`fill="${c}" ${ES}`);

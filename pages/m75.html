@@ -387,7 +387,7 @@ function feats(){const p=S.p,pos=2*Math.hypot(p.dx,p.dy),bonus=Math.max(0,Math.m
   return [
   ['len','Overall length 4.000 ±.010',`Caliper: ${p.len.toFixed(4)}`,Math.abs(p.len-4)<=0.010+1e-9,`${p.len.toFixed(4)} is ${Math.abs(p.len-4)<=0.010+1e-9?'inside':'outside'} 3.990–4.010.`],
   ['hole','Hole Ø.502/.500',`Bore gauge: Ø${r4(p.h)}`,p.h>=0.5-1e-9&&p.h<=0.502+1e-9,p.h<0.5?`Ø${r4(p.h)} is under the .500 low limit: a .500 pin won't go.`:p.h>0.502?`Ø${r4(p.h)} is over the .502 high limit.`:`Ø${r4(p.h)} is within .500–.502.`],
-  ['flat','Top face ⏥ .002',`Indicator sweep on the plate: ${r4(p.f)} total`,p.f<=0.002+1e-9,`${r4(p.f)} ${p.f<=0.002?'is within':'is over'} .002.`],
+  ['flat','Top face ⏥ .002',`Indicator sweep, top face leveled to the plate first: ${r4(p.f)} total`,p.f<=0.002+1e-9,`${r4(p.f)} ${p.f<=0.002?'is within':'is over'} .002.`],
   ['pos','Hole ⌖ Ø.010 Ⓜ | A | B | C',`CMM: ${r4(p.dx)} off in X, ${r4(p.dy)} off in Y from basic`,pos<=allow+1e-9,`Position = 2 × √(${r4(p.dx)}² + ${r4(p.dy)}²) = Ø${r4(pos)}. Bonus = ${r4(p.h)} − .500 = ${r4(bonus)}${p.h>0.502?' (capped at the .002 size range)':p.h<0.5?' (none: hole under MMC)':''}, so allowed = Ø${r4(allow)}: ${pos<=allow+1e-9?'good':'reject'}${pos>0.010&&pos<=allow+1e-9?' (good only because of the bonus)':''}.`]];}
 PARTS=[
 {n:1,name:'Granite surface plate',c:'#2A3036',a:()=>[-1,4,-0.4],does:'A flat reference surface: the measuring zero for heights and flatness.',fails:'Dirt or burrs under the part tilt every reading.',tip:'Wipe the plate and the part; cover it when not in use.',spec:'Grade A: flat within about 0.0002 in over 24 in.'},
@@ -396,7 +396,7 @@ PARTS=[
 {n:4,name:'Datum C (back face)',c:'#4E7DB0',a:()=>[1.2,3,1.2],does:'Tertiary datum: one point; locks the last direction.',fails:'—',tip:'X is measured from B, Y from C.',spec:'—'},
 {n:5,name:'Bored hole',c:'#C9A227',a:()=>[2.5-(S.p?S.p.dx*80:0),2-(S.p?S.p.dy*80:0),1.8],does:'Ø.500–.502 hole located at basic 1.500 from B and 1.000 from C.',fails:'Bored undersize, or off position so the mating bolt won\'t line up.',tip:'Measure size with a bore gauge, location with a CMM or height gauge and pin.',spec:()=>S.p?'Ø'+r4(S.p.h):'—'},
 {n:6,name:'Top face',c:'#C8D0D7',a:()=>[3,1,1.81],does:'Controlled for flatness .002.',fails:'Warped by clamping or heat while machining.',tip:'Flatness needs no datum: it\'s the surface compared to itself.',spec:()=>S.p?'Flatness '+r4(S.p.f):'—'},
-{n:7,name:'Height gauge and indicator',c:'#8E99A4',a:()=>[6.4,-1.6,4.6],does:'Sweeps the top face for flatness and measures heights from the plate.',fails:'Indicator not zeroed on a gauge block.',tip:'Read the total swing.',spec:'Resolution .0001.'},
+{n:7,name:'Height gauge and indicator',c:'#8E99A4',a:()=>[6.4,-1.6,4.6],does:'Sweeps the top face for flatness and measures heights from the plate.',fails:'Indicator not zeroed on a gauge block.',tip:'For flatness, level the top face on three jacks first, then read the total swing. With the part flat on the plate you are checking parallelism.',spec:'Resolution .0001.'},
 {n:8,name:'Gauge pin',c:'#E2C25A',a:()=>[2.5,2,3.4],does:'Go/no-go pin: a .500 pin must enter, .5021 must not.',fails:'Forced in: damages the pin and the hole.',tip:'Pins should slide in under their own weight.',spec:'Class ZZ pins.'}
 ];
 wireUI();legend();

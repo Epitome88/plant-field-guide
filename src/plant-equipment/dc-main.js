@@ -16,7 +16,7 @@ PARTS=[
 {n:8,name:'Hopper',c:'#A3ADB7',a:()=>[0,0,2.8],does:'Collects the cake knocked off the bags.',fails:'Bridges or fills if the airlock stops.',tip:'A level probe or a knock with a hammer tells you if it\'s full.',spec:'—'},
 {n:9,name:'Rotary airlock',c:'#5B6670',a:()=>[0,1,0.6],does:'Discharges dust while sealing against air leaking in.',fails:'Jammed rotor, broken chain or shear pin.',tip:'Rotation sensor alarms catch most stoppages.',spec:'8 in, 20 rpm.'},
 {n:10,name:'Differential pressure gauge',c:'#F4F4F2',a:()=>[4.4,1.6,9],does:'Reads pressure drop across the bags in inches of water.',fails:'Plugged sensing lines read wrong.',tip:'Trend it: it tells you the bags\' health.',spec:'0–10 in WC.'},
-{n:11,name:'Exhaust fan and belt drive',c:'#4E7DB0',a:()=>[8,0,8],does:'Moves the air through the whole system.',fails:'Slipping belts slow the fan: everything else looks like a bag problem.',tip:'Check fan rpm against nameplate.',spec:'25 hp, 4,800 cfm at 12 in WC.'},
+{n:11,name:'Exhaust fan and belt drive',c:'#4E7DB0',a:()=>[8,0,8],does:'Moves the air through the whole system.',fails:'Slipping belts slow the fan: everything else looks like a bag problem.',tip:'Check fan rpm against nameplate.',spec:'25 hp, 4,800 cfm at about 7 in WC.'},
 {n:12,name:'Stack and broken-bag detector',c:'#3A4048',a:()=>[11,0,15],does:'Triboelectric probe in the stack reads dust in the exhaust.',fails:'—',tip:'Small spikes after each pulse are normal; a steady high reading is a leak.',spec:'—'}
 ];
 wireUI();legend();

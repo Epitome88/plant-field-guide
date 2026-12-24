@@ -268,7 +268,7 @@ ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
       <h2>Installation</h2>
       <ul class="tight">
         <li><b>Direction:</b> the sharp, square edge of the bore faces upstream; the bevel faces downstream. The tab is usually stamped with size, β and "INLET" or an arrow.</li>
-        <li><b>Straight run:</b> typically 10–40 pipe diameters upstream and about 5 downstream, depending on β and what is upstream (elbows, valves, reducers). A flow conditioner can shorten it.</li>
+        <li><b>Straight run:</b> depends on β and what is upstream (elbows, valves, reducers). One elbow needs from about 6 pipe diameters at β 0.2 to about 44 at β 0.6 and above. Other layouts can need 100 or more. Allow about 4–8 downstream. Use the ISO 5167-2 or AGA 3 table. A flow conditioner can shorten the run.</li>
         <li><b>Centering and gaskets:</b> the bore must be concentric with the pipe, and gaskets must not protrude into the bore. A protruding gasket acts as a second restriction.</li>
         <li><b>Tap orientation:</b> for liquids, taps at the side (up to 45° below horizontal) so gas does not collect; for gas, on top; for steam, at the side with condensate pots.</li>
         <li><b>Transmitter position:</b> below the taps for liquid and steam, above for gas. Slope impulse lines at least 1 in per foot.</li>
@@ -409,7 +409,7 @@ const PARTS=[
 {n:11,name:'Gaskets',c:'#1B1D1F',side:'L',a:[-1.3,0,30],does:'Seal the plate between the flange faces.',fails:'Gaskets protruding into the bore act as an extra restriction and shift the reading.',tip:'Gasket ID must not be smaller than the pipe ID, and must be centered.',spec:'Spiral-wound or sheet gaskets per piping spec.'},
 {n:12,name:'Flange studs',c:'#7E8893',side:'L',a:[-18,0,-40],does:'Clamp the flanges and plate together.',fails:'Uneven torque bends the plate.',tip:'Tighten in a star pattern and center the plate before final torque.',spec:'B7 studs with 2H nuts, typical.'},
 {n:13,name:'Vena contracta',c:'#FFD27A',side:'R',a:[13,0,8],does:'Where the jet is narrowest and fastest, just downstream of the plate. Pressure is lowest here.',fails:'Cavitation and flashing in liquids if the pressure here drops below vapor pressure.',tip:'If you hear crackling or the meter gets noisy at high flow, check for cavitation at the vena contracta.',spec:'Located about ½ D downstream, depending on β.'},
-{n:14,name:'Meter run pipe',c:'#A3ADB7',side:'L',a:[-55,-20,RW],does:'The straight pipe before and after the plate that lets the flow profile settle.',fails:'Elbows, valves or reducers too close upstream distort the profile and shift C.',tip:'Count pipe diameters upstream and downstream; compare with the ISO 5167 tables for your β.',spec:'Typically 10–40 D upstream and about 5 D downstream, or less with a flow conditioner.'}
+{n:14,name:'Meter run pipe',c:'#A3ADB7',side:'L',a:[-55,-20,RW],does:'The straight pipe before and after the plate that lets the flow profile settle.',fails:'Elbows, valves or reducers too close upstream distort the profile and shift C.',tip:'Count pipe diameters upstream and downstream; compare with the ISO 5167 tables for your β.',spec:'One elbow: about 6 D (β 0.2) to 44 D (β 0.6 and above) upstream; other layouts can need 100 D or more. About 4–8 D downstream. Less with a flow conditioner.'}
 ];
 const colX={L:-100,R:124};let co='';
 for(const side of ['L','R']){
@@ -472,7 +472,7 @@ function update(){
   $('roQ').textContent=ind.toFixed(0)+' gpm';$('roL').textContent=loss.toFixed(2)+' psi';
   const err=q>0?(ind-q)/q*100:0;const st=$('status');
   const base=`Transmitter range 0–${urv} inH₂O (sized for ${qmax} gpm). Pipe velocity ${vel.toFixed(1)} ft/s.`;
-  if(beta<0.2||beta>0.75){st.className='status warn';st.textContent='β outside the usual 0.2–0.75 range covered by ISO 5167. '+base;}
+  if(beta<0.2||beta>0.75){st.className='status warn';st.textContent='β outside the usual 0.2–0.75 design range. The orifice standards stop at 0.75. '+base;}
   else if(fault==='rev'){st.className='status warn';st.textContent=`Plate backwards: the bevel meets the flow first, C rises, and DP drops. Reads about ${Math.abs(err).toFixed(0)} % low (illustrative). `+base;}
   else if(fault==='worn'){st.className='status warn';st.textContent=`Rounded edge: C rises a few percent, so the meter reads about ${Math.abs(err).toFixed(1)} % low and keeps getting worse as it erodes (illustrative).`;}
   else if(fault==='run'){st.className='status warn';st.textContent=`Distorted flow profile from an upstream fitting: the reading wanders and is biased by a few percent (illustrative). Add straight run or a flow conditioner.`;}
