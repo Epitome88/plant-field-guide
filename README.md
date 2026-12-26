@@ -47,6 +47,8 @@ src/plant-equipment/    Plant equipment page sources (X-body.html + X-main.js)
                         proc.js (procedures), scen.js (whole-plant scenarios)
 src/valves/             Valve guide page sources
 src/instruments/        Instrumentation guide page sources and tab list
+src/drawing/            Realistic drawing look (shading, shadows, bolt holes,
+                        motor ribs, weld beads), added by the app build
 tools/                  Page-adding and page-test scripts
 docs/                   Project plan, build notes, accuracy review
 ```
@@ -56,7 +58,8 @@ docs/                   Project plan, build notes, accuracy review
 The build scripts were written for the original workspace and use absolute paths under `/home/claude/`. To rebuild, either recreate that layout or edit the paths at the top of each script.
 
 - **Plant equipment page:** `python3 build.py X "Title"` in `src/plant-equipment`. It combines `X-body.html` and `X-main.js` with `common.js`, and with `proc.js` or `scen.js` where the page uses them, into `X.html`.
-- **App:** `python3 build.py` in `src/app`. It builds `index.html` and copies every page into `pages/`.
+- **App:** `python3 build.py` in `src/app`. It builds `index.html`, copies every page into `pages/`, and adds the realistic drawing look to each page with a drawing.
+- **Drawing look only:** `python3 src/drawing/look.py pages` adds the look to built pages that do not have it. A page that has it is not changed. Shapes for single pages are in `src/drawing/detail.py`, by page id. In a recreated workspace, keep `drawing/` next to `app/`.
 - **Tests:** `tools/tpage.py` loads a page in Playwright and saves screenshots; checks also run at 390 px phone width.
 
 ## Accuracy

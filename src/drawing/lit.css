@@ -1,0 +1,7 @@
+/* studio backdrop for the drawing */
+.figure{background:radial-gradient(120% 95% at 42% 34%,#FBFCFD 0%,#E6EBF0 46%,#C9D2DA 100%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .figure{background:radial-gradient(120% 95% at 42% 34%,#33404B 0%,#1C252D 50%,#0E1419 100%)}}
+:root[data-theme="dark"] .figure{background:radial-gradient(120% 95% at 42% 34%,#33404B 0%,#1C252D 50%,#0E1419 100%)}
+/* dark words outside a part get a light halo in dark mode */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #rig text:is([fill="#2a2f35" i],[fill="#2A3036" i],[fill="#3A4048" i],[fill="#15202B" i]){paint-order:stroke;stroke:rgba(232,238,243,.85);stroke-width:3px;stroke-linejoin:round}}
+:root[data-theme="dark"] #rig text:is([fill="#2a2f35" i],[fill="#2A3036" i],[fill="#3A4048" i],[fill="#15202B" i]){paint-order:stroke;stroke:rgba(232,238,243,.85);stroke-width:3px;stroke-linejoin:round}

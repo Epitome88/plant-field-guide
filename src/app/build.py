@@ -1,4 +1,6 @@
-import json,re,shutil,html
+import json,re,shutil,html,sys,pathlib
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent.parent/'drawing'))
+import look  # the drawing look: src/drawing
 B='/home/claude/'
 itabs=json.load(open(B+'book/tabs.json'))
 vs=open(B+'vbook/index.html').read();i=vs.find('const TABS=')+11;j=vs.find(';\nconst $',i);vtabs=json.loads(vs[i:j])
@@ -13,6 +15,7 @@ for t in vtabs:
 for t in json.load(open('mtabs.json')):
   k='m'+t['key'];shutil.copy(B+'pe/%s.html'%t['src'],'pages/%s.html'%k)
   pages.append(dict(k=k,g='m',num=t['num'],title=t['title'],desc=t['desc'],sim=t.get('sim',''),sec=t['sec'],id=t['id']))
+print('drawing look added to',look.apply_dir('pages',[p['k'] for p in pages]),'pages')
 def strip(s):
   s=re.sub(r'<script.*?</script>','',s,flags=re.S);s=re.sub(r'<svg.*?</svg>','',s,flags=re.S);s=re.sub(r'<[^>]+>',' ',s);return re.sub(r'\s+',' ',html.unescape(s)).strip()
 secs=[];parts=[]
